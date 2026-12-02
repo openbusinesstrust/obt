@@ -1,5 +1,5 @@
 /**
- * The OBT receipt checker (B3 clause 8.2) over its EXAMPLE fixtures (fixtures/: an example authority, issuer and
+ * The OBT receipt checker (Part 3 clause 8.2) over its EXAMPLE fixtures (fixtures/: an example authority, issuer and
  * receipt, none real; made by the first issuer's own software, its SD-JWT issuer and receipt rules, which is not part of
  * this repository). Nothing is mocked: WebCrypto, the X.509 reader, the disclosures and the status list run for real.
  */
@@ -41,7 +41,7 @@ describe('🔴 a valid receipt with no time stamp given: every step passes but s
     expect((r.claims as { document: { number: string } }).document.number).toBe('FT 2027/118');
     expect((r.claims as { seller: { tax_id: string } }).seller.tax_id).toBe('PT123456789');
   });
-  it('a holder that dropped the disclosures: still valid, the tax ids absent (B3 8.1)', async () => {
+  it('a holder that dropped the disclosures: still valid, the tax ids absent (Part 3 clause 8.1)', async () => {
     const [jwt] = text('receipt-valid.sd-jwt').trim().split('~');
     const r = await checkReceipt(`${jwt}~`, full({ checkClaims: undefined }));
     expect(r.verdict).toBe('valid');
@@ -49,7 +49,7 @@ describe('🔴 a valid receipt with no time stamp given: every step passes but s
   });
 });
 
-describe('🔴 the time stamp (B3 7-04, 8.2 step 4, 10-04)', () => {
+describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)', () => {
   const stamped = (name: string, over: Partial<CheckOptions> = {}) => full({
     timeStamp: bytes(name), timeStampAnchors: [bytes('example-tsa-root.der')], ...over,
   });
@@ -60,7 +60,7 @@ describe('🔴 the time stamp (B3 7-04, 8.2 step 4, 10-04)', () => {
     expect(r.complete).toBe(true);
     expect(r.timeStamp).toEqual({ at: '2027-01-14T11:00:05.000Z', tsa: 'OBT Example Time-Stamp Authority (not real)' });
   });
-  it('🔴 B3 10-04: a seal expired since it sealed: not valid at the current time, valid with the stamp from its time', async () => {
+  it('🔴 OBT-RCP-10-04: a seal expired since it sealed: not valid at the current time, valid with the stamp from its time', async () => {
     const without = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full());
     expect([without.verdict, codes(without).header]).toEqual(['not_valid', 'bad_chain']);
     const withStamp = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr'));
@@ -185,7 +185,7 @@ describe('🔒 steps that cannot run are said, never passed', () => {
   });
 });
 
-describe('🔴 the chain: only a CA on the issuer list makes a seal (RFC 5280 6.1; B3 6.1-02, 10-02, 10-05)', () => {
+describe('🔴 the chain: only a CA on the issuer list makes a seal (RFC 5280 6.1; OBT-RCP-6.1-02, 10-02, 10-05)', () => {
   it('a seal that signs a certificate in its own issuer\'s name: refused, never valid (the forged seal attack)', async () => {
     // No status list: the chain alone must refuse it (the forged seal would also sign its own status list).
     const r = await checkReceipt(text('receipt-forged-under-a-seal.sd-jwt'), full({ fetchStatusList: undefined }));
@@ -216,7 +216,7 @@ describe('🔴 the chain: only a CA on the issuer list makes a seal (RFC 5280 6.
   });
 });
 
-describe('🔴 the header and the issuer\'s names (B3 6.1-04, 5.2-02)', () => {
+describe('🔴 the header and the issuer\'s names (OBT-RCP-6.1-04, 5.2-02)', () => {
   it('no iat in the header: refused', async () => {
     const r = await checkReceipt(text('receipt-no-header-iat.sd-jwt'), full());
     expect(r.steps.find((s) => s.id === 'header')?.code).toBe('bad_header');
@@ -227,7 +227,7 @@ describe('🔴 the header and the issuer\'s names (B3 6.1-04, 5.2-02)', () => {
   });
 });
 
-describe('🔴 the status list (B3 9.2, 9.3)', () => {
+describe('🔴 the status list (Part 3 clauses 9.2 and 9.3)', () => {
   it('signed by another issuer under the same authority: refused (9.3-03)', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ fetchStatusList: async () => text('status-other-issuer.jwt') }));
     expect(r.verdict).toBe('not_valid');
@@ -247,11 +247,11 @@ describe('🔴 the status list (B3 9.2, 9.3)', () => {
   });
 });
 
-describe('🔴 the binding: the PDF, the e-invoice or the GOBL envelope (B3 8.2 step 9; gobl-binding.md 6)', () => {
+describe('🔴 the binding: the PDF, the e-invoice or the GOBL envelope (Part 3 clause 8.2 step 9; gobl-binding.md 6)', () => {
   const DOCS = F('gobl');
   const goblClaims = JSON.parse(fs.readFileSync(path.join(DOCS, 'receipt-claims.json'), 'utf8')) as { document: Record<string, unknown> };
   const envelope = new Uint8Array(fs.readFileSync(path.join(DOCS, 'envelope-final.json')));
-  it('the e-invoice by its `einvoices` entry: the hash of its business document in canonical form (B3 5.3-18, 5.3-19)', async () => {
+  it('the e-invoice by its `einvoices` entry: the hash of its business document in canonical form (OBT-RCP-5.3-18, 5.3-19)', async () => {
     const xml = new TextEncoder().encode('<?xml version="1.0"?>\n<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID></Invoice>');
     const canonical = new TextEncoder().encode('<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"><cbc:CustomizationID xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">urn:cen.eu:en16931:2017</cbc:CustomizationID></Invoice>');
     const digest = Buffer.from(await crypto.subtle.digest('SHA-256', canonical)).toString('hex');
@@ -278,7 +278,7 @@ describe('🔴 the binding: the PDF, the e-invoice or the GOBL envelope (B3 8.2 
   });
 });
 
-describe('🔴 B3 10-06: a listed authority vouches only for the issuers its entry names', () => {
+describe('🔴 OBT-RCP-10-06: a listed authority vouches only for the issuers its entry names', () => {
   it('pinned to this issuer: valid; pinned to another or to none: an unknown issuer, never valid; no pin: as before', async () => {
     const pinned = await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [['VATPT-000000000']] }));
     expect(pinned.verdict).toBe('valid');
@@ -295,7 +295,7 @@ describe('🔴 B3 10-06: a listed authority vouches only for the issuers its ent
   });
 });
 
-describe('🔴 B3 10-07: the seal certificate was not revoked when it sealed', () => {
+describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it sealed', () => {
   const rev = (r: Awaited<ReturnType<typeof checkReceipt>>) => r.steps.find((x) => x.id === 'revocation');
   it('no CRL given and none fetched: not checked, never "not revoked"; the receipt valid but the check not complete', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [] }));

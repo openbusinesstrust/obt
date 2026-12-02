@@ -38,7 +38,7 @@ export interface ReceiptAnnex {
   national_currency: string;
   keeping_period: { calendar_years: number };
   report_authority: string;
-  /** The national reporting regimes of `report[].regime` (B3 5.8-06), each with what it is. */
+  /** The national reporting regimes of `report[].regime` (OBT-RCP-5.8-06), each with what it is. */
   report_regimes: Record<string, string>;
   document_kinds: Record<string, string[]>;
   simplified_kinds: string[];
@@ -53,13 +53,13 @@ export interface ReceiptAnnex {
   block_members: { top: string[]; decision: string[]; withholding: string[] };
   /** How the governing State writes one of its own articles in `law` (OBT-PT-3-10 for Portugal). */
   national_article_pattern: string;
-  /** The act and the form of an item of the State's rate lists (OBT-PT-3-11 for Portugal; B3 OBT-RCP-5.5-19). */
+  /** The act and the form of an item of the State's rate lists (OBT-PT-3-11 for Portugal; OBT-RCP-5.5-19). */
   list_item_act: string;
   list_item_pattern: string;
 }
 
 /**
- * The country annexes, by country. The governing State's annex (the seller's country in v0, B3 OBT-RCP-4-02) applies
+ * The country annexes, by country. The governing State's annex (the seller's country in v0, OBT-RCP-4-02) applies
  * its document rules; a place-of-supply State's annex applies its place rules to the decisions placed in it (4-04).
  */
 export const RECEIPT_ANNEXES: Readonly<Record<string, ReceiptAnnex>> = { PT: ptAnnexJson };
@@ -125,7 +125,7 @@ interface Claims {
 }
 
 /**
- * The EU digital reporting at issue (B3 5.8-06, 5.8-07): Directive 2006/112/EC Arts. 262 and 263 as Directive (EU)
+ * The EU digital reporting at issue (OBT-RCP-5.8-06, 5.8-07): Directive 2006/112/EC Arts. 262 and 263 as Directive (EU)
  * 2025/516 Art. 5 replaces them, "with effect from 1 July 2030"; its Art. 6(5): "They shall apply those measures from
  * 1 July 2030." (CELEX 32025L0516).
  */
@@ -133,13 +133,13 @@ export const EU_DIGITAL_REPORTING = 'EU-DRR';
 export const EU_DIGITAL_REPORTING_FROM = '2030-07-01';
 
 /**
- * The facilitation service of Directive 2006/112/EC Art. 46a (B3 OBT-RCP-5.5-38). Directive (EU) 2025/516 Art. 3 point
+ * The facilitation service of Directive 2006/112/EC Art. 46a (OBT-RCP-5.5-38). Directive (EU) 2025/516 Art. 3 point
  * (2) inserts the article, under "Amendments to Directive 2006/112/EC with effect from 1 July 2028"; its Art. 6(3):
  * "They shall apply those measures from 1 July 2028." (CELEX 32025L0516). This is the ONE place the day is written;
  * Part 3's rule and its Annex D name the same day. If an amending act moves it, this line changes.
  */
 export const FACILITATION_SERVICE_FROM = '2028-07-01';
-/** The place-of-supply rule word of Annex A.3 and the Directive article it cites (B3 OBT-RCP-5.5-38). */
+/** The place-of-supply rule word of Annex A.3 and the Directive article it cites (OBT-RCP-5.5-38). */
 const FACILITATION_SERVICE_RULE = 'facilitation_service';
 const FACILITATION_SERVICE_ARTICLE = '46a';
 
@@ -151,11 +151,18 @@ function cents(m: string): bigint {
   const [i, f] = (neg ? m.slice(1) : m).split('.');
   return (neg ? -1n : 1n) * (BigInt(i) * 100n + BigInt(f));
 }
-/** The EN 16931 categories that carry no VAT (B3 5.5-05). One list: the claims builder reads it too. */
+/** The EN 16931 categories that carry no VAT (OBT-RCP-5.5-05). One list: the claims builder reads it too. */
 export const ZERO_VAT_CATEGORIES: ReadonlySet<string> = new Set(['Z', 'E', 'AE', 'K', 'G', 'O']);
 const ZERO_VAT = ZERO_VAT_CATEGORIES;
 /** The special schemes of Title XII Chapter 6 (OSS union, non-union, import): the seller's identification State governs (Art. 219a(2)(b)). */
 const SPECIAL_SCHEMES: ReadonlySet<string> = new Set(['oss_union', 'oss_non_union', 'ioss']);
+/**
+ * The cross-border exemption for small enterprises (Directive Art. 284(2)): by its own words a supply in a Member State
+ * other than the one where the seller is established. Art. 219a(2) has no derogation for it (its point (b) names only
+ * the special schemes of Title XII Chapter 6; this exemption is Chapter 1), so the invoicing rules of the State of
+ * supply govern the document (Art. 219a(1)), and version 0 does not cover it (OBT-RCP-4-02).
+ */
+const SME_CROSS_BORDER_SCHEME = 'sme_cross_border';
 const NEEDS_REASON = new Set(['E', 'AE', 'K', 'G', 'O']);
 const signOf = (d: Decision): bigint => (d.allowance !== undefined ? -1n : 1n);
 const blockOf = (d: Decision, block: string): { mention?: unknown } | undefined =>
@@ -352,9 +359,14 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
   }
   // 4-02: v0 covers a document only when the seller's State governs it. A decision that charges another State's VAT
   // with the seller owing it outside a special scheme puts the document under that State's invoicing rules
-  // (Directive Art. 219a(1); none of the derogations of 219a(2) applies), which v0 does not cover.
+  // (Directive Art. 219a(1); none of the derogations of 219a(2) applies), which v0 does not cover. The cross-border
+  // small-business exemption is the same case with no VAT charged, so the category cannot find it: the scheme does.
   for (const [i, d] of decisions.entries()) {
     const place = d.place_of_supply?.country;
+    if (d.scheme === SME_CROSS_BORDER_SCHEME) {
+      fail('OBT-RCP-4-02', `decision ${i}: the cross-border small-business exemption (Art. 284(2)) is for a supply in a Member State other than the seller's, so that State's invoicing rules govern the document (Art. 219a(1)), which version 0 does not cover`);
+      continue;
+    }
     if (place && place !== sellerCountry && !ZERO_VAT.has(d.vat_category as string) && d.liability?.who === 'supplier'
       && !SPECIAL_SCHEMES.has(d.scheme as string)) {
       fail('OBT-RCP-4-02', `decision ${i}: the seller owes ${place}'s VAT outside a special scheme, so ${place}'s invoicing rules govern the document (Art. 219a(1)), which version 0 does not cover`);
@@ -405,13 +417,13 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
   basisRules(claims, decisions, fail);
 }
 
-/** The categories whose rate is read from a tier (B3 5.5-19): every other one takes its zero from the treatment. */
+/** The categories whose rate is read from a tier (OBT-RCP-5.5-19): every other one takes its zero from the treatment. */
 const RATED_CATEGORIES: ReadonlySet<string> = new Set(['S', 'L', 'M']);
 
-/** The VAT Directive by the ELI naming the act as a whole (B3 OBT-RCP-5.5-32). */
+/** The VAT Directive by the ELI naming the act as a whole (OBT-RCP-5.5-32). */
 const VAT_DIRECTIVE_ELI = 'http://data.europa.eu/eli/dir/2006/112/oj';
 /**
- * B3 OBT-RCP-5.5-36: the points of Directive Annex III, the only supplies a State's reduced rates may cover (Art. 98(1)
+ * OBT-RCP-5.5-36: the points of Directive Annex III, the only supplies a State's reduced rates may cover (Art. 98(1)
  * and (2)), in the Annex's order, as in force since Directive (EU) 2022/542 (point 14 deleted). annexIIIPoints.drift
  * reads them from the Directive's text on disk.
  */
@@ -420,20 +432,20 @@ export const ANNEX_III_POINTS: readonly string[] = Object.freeze([
   '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29',
 ]);
 /**
- * B3 OBT-RCP-5.5-36: the Directive's articles that let a State reduce the rate of a supply outside Annex III: Portugal's
+ * OBT-RCP-5.5-36: the Directive's articles that let a State reduce the rate of a supply outside Annex III: Portugal's
  * Lisbon bridge tolls (Art. 104(4)), the rates applied on 1 January 2021 (Art. 105a(1), (2) and (3)), and housing not part
  * of a social policy (Art. 105b).
  */
 export const REDUCED_RATE_ARTICLES: readonly string[] = Object.freeze(['104(4)', '105a(1)', '105a(2)', '105a(3)', '105b']);
 const ANNEX_III_POINT_FORM = /^Annex III\(([0-9]{1,2}[a-z]?)\)$/;
-/** Whether a Directive article names a provision that lets a State reduce a rate (B3 OBT-RCP-5.5-36). */
+/** Whether a Directive article names a provision that lets a State reduce a rate (OBT-RCP-5.5-36). */
 export function isReducedRateBasis(article: string): boolean {
   const point = ANNEX_III_POINT_FORM.exec(article);
   return point ? ANNEX_III_POINTS.includes(point[1]) : REDUCED_RATE_ARTICLES.includes(article);
 }
 
 /**
- * B3 5.5-19 to 5.5-22 (decision F10, 28 November 2026): what each decision was made
+ * OBT-RCP-5.5-19 to 5.5-22 (decision F10, 28 November 2026): what each decision was made
  * from. Run last, so a receipt broken in an older way keeps its first reason. Every shape is read defensively: these
  * rules also run on claims the schema refused (a member of the wrong type never throws).
  */
@@ -471,7 +483,7 @@ function basisRules(claims: Claims, decisions: Decision[], fail: (id: string, te
 }
 
 /**
- * The Portuguese annex's rules that hold on every receipt (B3 OBT-RCP-4-04): a decision placed in Portugal names its
+ * The Portuguese annex's rules that hold on every receipt (OBT-RCP-4-04): a decision placed in Portugal names its
  * region (OBT-PT-3-02), and a Portuguese act is one of the annex's codes (3-03), its article in the annex's form (3-10);
  * a rate read from one of CIVA's lists cites its item (3-11).
  */
@@ -485,7 +497,7 @@ function ptRulesOnEveryReceipt(annex: ReceiptAnnex, decisions: Decision[], fail:
     for (const l of d.law ?? []) {
       if (has(annex.national_acts, l.act) && !articleForm.test(l.article)) fail('OBT-PT-3-10', `decision ${i}: ${l.act} "${l.article}" is not in the annex's form (e.g. "18.º n.º 1 c)")`);
     }
-    // 3-11: a rate read from one of CIVA's lists cites its item (B3 5.5-19).
+    // 3-11: a rate read from one of CIVA's lists cites its item (OBT-RCP-5.5-19).
     const basis = d.basis as { rate?: unknown } | undefined;
     if (d.place_of_supply?.country === 'PT' && typeof basis === 'object' && basis !== null && basis.rate === 'national_list_item'
       && !(Array.isArray(d.law) ? d.law : []).some((l) => l.act === annex.list_item_act && listItem.test(String(l.article)))) {

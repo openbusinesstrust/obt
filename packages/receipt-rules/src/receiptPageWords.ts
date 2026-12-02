@@ -1,5 +1,5 @@
 /**
- * The words of the receipt's page (B3 7-05: "a page that shows the receipt only"), in English,
+ * The words of the receipt's page (OBT-RCP-7-05: "a page that shows the receipt only"), in English,
  * Portuguese and Spanish. A Brazilian visitor reads the Portuguese words. User-text rules: correct diacritics, no
  * em-dashes, no codes (each code the receipt carries has its words here), currency symbols (the amounts go through
  * host's money formatter, `receiptViewFormat.ts`). The first issuer's tests hold them complete against the receipt's
@@ -60,11 +60,11 @@ export interface ReceiptPageWords {
   aContrario: string;
   /** "Art." before an article number. */
   art: string;
-  /** An EU act by its ELI kind (B3 5.5 `law[].act`). */
+  /** An EU act by its ELI kind (Part 3 clause 5.5 `law[].act`). */
   euAct: Record<'dir' | 'reg' | 'reg_impl' | 'dec' | 'dec_impl', string>;
   receiptOnly: string;
   download: string;
-  /** B3 7-04: the receipt's time stamp, for a checker that gets the file, not the address. */
+  /** OBT-RCP-7-04: the receipt's time stamp, for a checker that gets the file, not the address. */
   downloadStamp: string;
   notReady: string;
   notFound: string;

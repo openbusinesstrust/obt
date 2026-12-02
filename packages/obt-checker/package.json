@@ -2,7 +2,7 @@
   "name": "@openbusinesstrust/checker",
   "version": "0.1.0",
   "private": true,
-  "description": "The OBT compliance receipt checker (B3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. Dependency-free ESM for browsers and Node.",
+  "description": "The OBT compliance receipt checker (Part 3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. Dependency-free ESM for browsers and Node.",
   "type": "module",
   "main": "src/index.mjs",
   "types": "src/index.d.mts",

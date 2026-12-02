@@ -1,4 +1,4 @@
-// THE OBT HOST'S UPLOAD CHECK (B3 OBT-RCP-9.5-02): "The OBT host shall accept an upload to an issuer's folder, with no
+// THE OBT HOST'S UPLOAD CHECK (OBT-RCP-9.5-02): "The OBT host shall accept an upload to an issuer's folder, with no
 // password, when the token is signed by a key registered for that folder, its `sub` equals the URI it is uploaded to,
 // its `iat` is newer than the copy it replaces, and its `exp` is in the future. It shall never change a token."
 //
@@ -15,7 +15,7 @@
 // trailing bits). A copy with other text for the same bytes verifies too, so without this rule anyone holding the
 // token before its upload could store such a copy first and make the issuer's own copy "not newer" (409).
 //
-// Beyond 9.5-02 it refuses, before a checker would, what B3 9.3 forbids: a token that is not statuslist+jwt with x5c,
+// Beyond 9.5-02 it refuses, before a checker would, what Part 3 clause 9.3 forbids: a token that is not statuslist+jwt with x5c,
 // ES256, `ttl`, 4 bits per entry; `exp` more than two hours after `iat` (9.3-02); a list that does not inflate or is
 // larger than the checker reads; a signing certificate not valid now. The OBT standby key (9.6) is not accepted yet,
 // as the checker does not accept it.
@@ -34,7 +34,7 @@ const COMPACT_JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 const FOLDER = /^[a-z0-9][a-z0-9-]{0,62}$/;
 /** A path segment under a folder: unreserved characters only, never "." or "..". */
 const SEGMENT = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/;
-/** B3 9.3-02: `exp` at most two hours after `iat`. */
+/** OBT-RCP-9.3-02: `exp` at most two hours after `iat`. */
 const MAX_LIFETIME_S = 2 * 3600;
 const CLOCK_SKEW_S = 300;
 
@@ -82,7 +82,7 @@ export async function acceptStatusListUpload({ uri, body, registry, current = nu
   try { jws = decodeJws(body); } catch (err) { return refuse(400, 'malformed', `the token cannot be read: ${err.message}`); }
   const h = jws.header;
   if (h.typ !== 'statuslist+jwt' || h.alg !== 'ES256' || !Array.isArray(h.x5c) || h.x5c.length === 0 || !h.x5c.every((c) => typeof c === 'string')) {
-    return refuse(422, 'bad_header', 'the header is not typ statuslist+jwt, alg ES256, with x5c (B3 9.3-01, 9.3-03)');
+    return refuse(422, 'bad_header', 'the header is not typ statuslist+jwt, alg ES256, with x5c (OBT-RCP-9.3-01, 9.3-03)');
   }
   let leaf;
   try { leaf = parseCertificate(Uint8Array.from(atob(h.x5c[0]), (c) => c.charCodeAt(0))); } catch (err) {
@@ -98,15 +98,15 @@ export async function acceptStatusListUpload({ uri, body, registry, current = nu
   const p = jws.payload;
   if (p.sub !== uri) return refuse(422, 'wrong_sub', 'the token\'s sub is not the address it is uploaded to');
   if (!Number.isInteger(p.iat) || !Number.isInteger(p.exp) || !Number.isInteger(p.ttl) || p.ttl <= 0) {
-    return refuse(422, 'bad_claims', 'the token needs iat, exp and a positive ttl, in whole seconds (B3 9.3-01)');
+    return refuse(422, 'bad_claims', 'the token needs iat, exp and a positive ttl, in whole seconds (OBT-RCP-9.3-01)');
   }
   const t = Math.floor(now.getTime() / 1000);
   if (p.exp <= t) return refuse(422, 'expired', 'the token has expired');
   if (p.iat > t + CLOCK_SKEW_S) return refuse(422, 'iat_in_future', 'the token is dated in the future');
-  if (p.exp - p.iat > MAX_LIFETIME_S || p.exp <= p.iat) return refuse(422, 'exp_too_far', 'exp is not within two hours after iat (B3 9.3-02)');
+  if (p.exp - p.iat > MAX_LIFETIME_S || p.exp <= p.iat) return refuse(422, 'exp_too_far', 'exp is not within two hours after iat (OBT-RCP-9.3-02)');
   const list = p.status_list;
   if (list === null || typeof list !== 'object' || list.bits !== 4 || typeof list.lst !== 'string') {
-    return refuse(422, 'bad_list', 'the status list is not 4 bits per entry (B3 9.3-01)');
+    return refuse(422, 'bad_list', 'the status list is not 4 bits per entry (OBT-RCP-9.3-01)');
   }
   try {
     const raw = await inflate(b64urlToBytes(list.lst));

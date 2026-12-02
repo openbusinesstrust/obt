@@ -1,4 +1,4 @@
-/** The OBT receipt checker (B3 clause 8.2). See index.mjs. */
+/** The OBT receipt checker (Part 3 clause 8.2). See index.mjs. */
 export type StepId = 'parse' | 'header' | 'signature' | 'timestamp' | 'revocation' | 'disclosures' | 'claims' | 'type' | 'time' | 'status' | 'binding';
 export type StatusWord = 'valid' | 'invalid' | 'suspended' | 'withdrawn' | 'replaced' | 'unknown';
 
@@ -14,22 +14,22 @@ export interface CheckResult {
   verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid';
   /** true only when all ten steps ran. */
   complete: boolean;
-  /** As the seal certificate names it (B3 8-02); anchorIndex: which of `trustAnchors` the chain reached, -1 none. */
+  /** As the seal certificate names it (OBT-RCP-8-02); anchorIndex: which of `trustAnchors` the chain reached, -1 none. */
   issuer: { name: string | null; id: string | null; anchored: boolean; anchorIndex: number } | null;
   claims: Record<string, unknown> | null;
   status: StatusWord | null;
   /** The status list token's iat (seconds) when the status was read, else null. */
   statusListIat: number | null;
-  /** A time stamp from a trusted authority that holds: the chain was checked at `at` (ISO), not now (B3 10-04). */
+  /** A time stamp from a trusted authority that holds: the chain was checked at `at` (ISO), not now (OBT-RCP-10-04). */
   timeStamp: { at: string; tsa: string } | null;
   steps: CheckStep[];
 }
 
 export interface CheckOptions {
-  /** DER certificates of the OBT issuer list. None: every chain is "an unknown issuer" (B3 8-02). */
+  /** DER certificates of the OBT issuer list. None: every chain is "an unknown issuer" (OBT-RCP-8-02). */
   trustAnchors?: Uint8Array[];
   /**
-   * For each of `trustAnchors`, the organizationIdentifiers of the issuers the OBT issuer list names under it (B3 10-06).
+   * For each of `trustAnchors`, the organizationIdentifiers of the issuers the OBT issuer list names under it (OBT-RCP-10-06).
    * A chain to that anchor whose seal names another identifier is "an unknown issuer". null or absent: no pin.
    */
   trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>;
@@ -38,7 +38,7 @@ export interface CheckOptions {
   checkClaims?: (claims: Record<string, unknown>) => { failures: string[] };
   /** The bytes of the receipt type's metadata file. */
   typeMetadata?: Uint8Array;
-  /** Reads a status list token (statuslist+jwt) at its URI: the only network a check needs (B3 8-01). */
+  /** Reads a status list token (statuslist+jwt) at its URI: the only network a check needs (OBT-RCP-8-01). */
   fetchStatusList?: (uri: string) => Promise<string>;
   /** The bytes of the document in hand (step 9). */
   document?: Uint8Array;
@@ -47,11 +47,11 @@ export interface CheckOptions {
   /** DER certificates of the trusted (qualified) time-stamp authorities. A stamp from another one is not relied on. */
   timeStampAnchors?: Uint8Array[];
   /**
-   * DER CRLs a holder passes along (B3 10-07): each is used only when its issuer signed it and it covers the time the
+   * DER CRLs a holder passes along (OBT-RCP-10-07): each is used only when its issuer signed it and it covers the time the
    * chain is checked at. Tried before `fetchCrl`.
    */
   revocationLists?: Uint8Array[];
-  /** Reads a DER CRL at a certificate's CRL distribution point (B3 10-07), when no given CRL counts. */
+  /** Reads a DER CRL at a certificate's CRL distribution point (OBT-RCP-10-07), when no given CRL counts. */
   fetchCrl?: (uri: string) => Promise<Uint8Array>;
   subtle?: SubtleCrypto;
 }

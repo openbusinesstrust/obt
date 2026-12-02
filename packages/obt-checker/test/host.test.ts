@@ -1,5 +1,5 @@
 /**
- * The OBT host's upload check (B3 OBT-RCP-9.5-02) over the EXAMPLE fixtures: the example issuer's status lists, its
+ * The OBT host's upload check (OBT-RCP-9.5-02) over the EXAMPLE fixtures: the example issuer's status lists, its
  * seal registered for the folder "issuer-example". Nothing is mocked: WebCrypto, the X.509 reader and inflate run.
  */
 import fs from 'node:fs';
@@ -34,7 +34,7 @@ beforeAll(async () => {
 const upload = (body: string, over: Partial<Parameters<typeof acceptStatusListUpload>[0]> = {}) =>
   acceptStatusListUpload({ uri: FX.statusUri, body, registry, current: null, now: NOW, ...over });
 
-describe('🔴 B3 9.5-02: what the host takes', () => {
+describe('🔴 OBT-RCP-9.5-02: what the host takes', () => {
   it('a first copy signed by the folder\'s key: stored, exactly as it came', async () => {
     const body = text('status-valid.jwt');
     expect(await upload(body)).toEqual({ ok: true, outcome: 'stored', token: body, iat: iatOf(body), exp: iatOf(body) + 7200, replaces: null });

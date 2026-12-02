@@ -2,7 +2,7 @@
 //
 // A pack is a list of cases: facts in OBT's neutral words, the date, and the decision the law expects, with the
 // provision it rests on. An adapter is the developer's one function: it takes a case's facts and date and answers in
-// B3's words (OBT Part 3, the compliance receipt). The runner asks the adapter every case, compares, and returns a
+// Part 3's words (OBT Part 3, the compliance receipt). The runner asks the adapter every case, compares, and returns a
 // report. The expected answers come from the law, never from an engine's output.
 //
 // Dependency-free ESM for Node 20+ (node:crypto for the packs' SHA-256, node:fs to read them).
@@ -35,11 +35,11 @@ const FACT_KEYS = {
     'country', 'region', 'oss_registered', 'union_threshold_exceeded', 'small_enterprise_exempt',
     'small_enterprise_exempt_in', 'union_turnover_within_limit', 'tbe_supplies_within_limit',
   ],
-  // business_proof: B3's own words for a buyer outside the EU (Reg. 282/2011 Art. 18(3)). location_evidence: the items
-  // of Reg. 282/2011 Art. 24f, each { kind (B3 Annex A.3's location_evidence.kinds), country, provided_by }.
+  // business_proof: Part 3's own words for a buyer outside the EU (Reg. 282/2011 Art. 18(3)). location_evidence: the items
+  // of Reg. 282/2011 Art. 24f, each { kind (Part 3 Annex A.3's location_evidence.kinds), country, provided_by }.
   // acquisitions_taxed: the buyer's intra-Community acquisitions of goods are subject to VAT (Art. 2(1)(b)(i)), so a sale
   // of goods to it is no distance sale (Art. 14(4)); false: a person of Art. 3(1). location_presumption: Reg. 282/2011
-  // Art. 24a or 24b places the customer, { article (B3 Annex A.3's location_evidence.presumption words), country }.
+  // Art. 24a or 24b places the customer, { article (Part 3 Annex A.3's location_evidence.presumption words), country }.
   buyer: [
     'country', 'postal_code', 'taxable_person', 'vat_number', 'vat_number_valid', 'business_proof', 'location_evidence',
     'acquisitions_taxed', 'location_presumption',
@@ -72,7 +72,7 @@ const FACT_KEYS = {
     'transported_by',
   ],
 };
-/** OBT Part 3's place-of-supply rule words (B3 5.5), the words a case's `supply.rule` and expected `rule` may use. */
+/** OBT Part 3's place-of-supply rule words (Part 3 clause 5.5), the words a case's `supply.rule` and expected `rule` may use. */
 export const PLACE_OF_SUPPLY_RULES = Object.freeze([
   'ancillary_transport', 'cultural_activity', 'deemed_supplier', 'electronic_service', 'energy_via_network',
   'event_admission_physical', 'event_virtual', 'facilitation_service', 'general_service', 'goods', 'goods_chain_transport',
@@ -83,14 +83,14 @@ export const PLACE_OF_SUPPLY_RULES = Object.freeze([
 ]);
 const RULES = new Set(PLACE_OF_SUPPLY_RULES);
 const ART59_POINTS = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'none']);
-/** B3 Annex A.3 `location_evidence.kinds`: Reg. 282/2011 Art. 24f points (a) to (f), and Art. 24b(c). */
+/** Part 3 Annex A.3 `location_evidence.kinds`: Reg. 282/2011 Art. 24f points (a) to (f), and Art. 24b(c). */
 export const LOCATION_EVIDENCE_KINDS = Object.freeze([
   'billing_address', 'ip_geolocation', 'bank_location', 'mobile_country_code', 'fixed_line_location', 'other_commercial',
   'decoder_or_viewing_card',
 ]);
 /** Who gave an item of evidence: Reg. 282/2011 Art. 24b turns on "a person involved in the supply ... other than the supplier or the customer". */
 const EVIDENCE_PROVIDERS = new Set(['customer', 'supplier', 'third_party']);
-/** B3 Annex A.3 `location_evidence.presumption`, the presumptions that place a customer alone (Art. 24b(d) needs items). */
+/** Part 3 Annex A.3 `location_evidence.presumption`, the presumptions that place a customer alone (Art. 24b(d) needs items). */
 const LOCATION_PRESUMPTIONS = new Set(['art_24a', 'art_24b_a', 'art_24b_b', 'art_24b_c']);
 const FREE_OF_CHARGE = new Set(['for_business']);
 const TRANSPORTED_BY = new Set(['supplier', 'customer']);
@@ -100,7 +100,7 @@ const CALL_OFF_STOCK_EVENTS = new Set(['transfer_out', 'call_off', 'twelve_month
 const VOUCHER_KINDS = new Set(['single_purpose', 'multi_purpose']);
 const VOUCHER_EVENTS = new Set(['transfer', 'redemption']);
 const VOUCHER_KEYS = new Set(['kind', 'event', 'in_name_of_other']);
-/** B3 Annex A.3 `scheme`; a case's `expect.scheme` may also be null: no special scheme. */
+/** Part 3 Annex A.3 `scheme`; a case's `expect.scheme` may also be null: no special scheme. */
 const SCHEMES = new Set(['oss_union', 'oss_non_union', 'ioss', 'margin_scheme', 'sme', 'sme_cross_border']);
 const COUNTRY = /^[A-Z]{2}$/;
 const evidenceWellFormed = (list) => Array.isArray(list) && list.length > 0 && list.every((e) => isObj(e)
@@ -276,7 +276,7 @@ export function compareAnswer(expect, answer) {
 
 /**
  * Asks `adapter` every case of every pack and compares. `adapter(facts, date)` answers
- * `{ engine: { id, version, data }, outcome, decision?, needs? }` (decision in B3's words; needs as B3 fact kinds).
+ * `{ engine: { id, version, data }, outcome, decision?, needs? }` (decision in Part 3's words; needs as Part 3's fact kinds).
  * An adapter that throws fails that case (`diffs: [{ member: 'error' }]`), never the run.
  */
 const isExact = (r) => r.pass && !r.less_exact;

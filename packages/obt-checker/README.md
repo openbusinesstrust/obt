@@ -1,6 +1,6 @@
 # OBT receipt checker
 
-The check a relying party runs on an Open Business Trust compliance receipt before it relies on it: OBT Part 3 (B3)
+The check a relying party runs on an Open Business Trust compliance receipt before it relies on it: OBT Part 3,
 clause 8.2, in its order. Plain ES modules, no dependency: it runs in a browser (the landing page's checker, which sends
 nothing anywhere) and in Node 20+, on WebCrypto.
 
@@ -11,14 +11,14 @@ import { checkReceipt } from '@openbusinesstrust/checker';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 
 const result = await checkReceipt(compactSdJwt, {
-  trustAnchors: [rootCertificateDer],          // the OBT issuer list (B3 clause 10); none: "an unknown issuer"
+  trustAnchors: [rootCertificateDer],          // the OBT issuer list (Part 3 clause 10); none: "an unknown issuer"
   checkClaims: checkReceiptClaims,             // Annex A.1, clause 5 and the country annex
   typeMetadata: typeMetadataBytes,             // the file the receipt's vct names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
   document: invoiceFileBytes,                  // the file in hand, for the binding
-  timeStamp: stampBytes,                       // the bytes served at <address>/timestamp (B3 7-04), when the holder has them
+  timeStamp: stampBytes,                       // the bytes served at <address>/timestamp (OBT-RCP-7-04), when the holder has them
   timeStampAnchors: [qualifiedTsaRootDer],     // the time-stamp authorities a stamp is relied on from
-  revocationLists: [crlDer],                   // CRLs the holder passes along (B3 10-07), tried first
+  revocationLists: [crlDer],                   // CRLs the holder passes along (OBT-RCP-10-07), tried first
   fetchCrl: (uri) => fetch(uri).then(async (r) => new Uint8Array(await r.arrayBuffer())), // the seal's CRL point
 });
 // result.verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid'
@@ -26,7 +26,7 @@ const result = await checkReceipt(compactSdJwt, {
 //               type, time, status, binding (ok null = not run, and the result is not complete)
 ```
 
-| B3 8.2 step | Here |
+| Part 3 clause 8.2 step | Here |
 | --- | --- |
 | 1. Parse; refuse a key binding JWT | `parse` |
 | 2. Header; the chain from `x5c` to a trust anchor; never a key from the issuer's domain | `header`: `typ`, `alg`, `x5c`, the header's `iat` equal to the claims' (6.1-04); the chain (below). An unanchored chain answers `unknown_issuer`, never `valid` (8-02) |
@@ -37,7 +37,7 @@ const result = await checkReceipt(compactSdJwt, {
 | 6. `vct` and `vct#integrity` | `type` |
 | 7. `nbf`, `exp` | `time` |
 | 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status`: 4 bits per entry (Token Status List draft 20); signed by the receipt's issuer (the same key, or a renewed seal with the same organizationIdentifier and URIs, 9.3-03); `exp` required and not past; a reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet: such a list fails closed |
-| 9. The binding to the document in hand | `binding`: the file's SHA-256 against `file_sha256`; an e-invoice against `einvoices` (B3 5.3-18, 5.3-19): the SHA-256 of its business document in Exclusive XML Canonicalization (`src/xmlCanonical.mjs`, also exported as `@openbusinesstrust/checker/xml` for an issuer that makes the hash), then the entry's syntax, BT-24 and BT-23 against the XML; a GOBL envelope against `gobl` (its `uuid` and `dig`, and the body's digest by GOBL's short rule; a body the short rule does not confirm is "not confirmed", never a pass) |
+| 9. The binding to the document in hand | `binding`: the file's SHA-256 against `file_sha256`; an e-invoice against `einvoices` (OBT-RCP-5.3-18, 5.3-19): the SHA-256 of its business document in Exclusive XML Canonicalization (`src/xmlCanonical.mjs`, also exported as `@openbusinesstrust/checker/xml` for an issuer that makes the hash), then the entry's syntax, BT-24 and BT-23 against the XML; a GOBL envelope against `gobl` (its `uuid` and `dig`, and the body's digest by GOBL's short rule; a body the short rule does not confirm is "not confirmed", never a pass) |
 
 The chain (RFC 5280 6.1, the parts a receipt needs): each certificate signed by the next and the last by an anchor;
 every certificate above the seal a CA with keyCertSign, within its path length; the seal no CA, with digitalSignature
@@ -65,7 +65,7 @@ first issuer's own software (its SD-JWT issuer and receipt rules), which is not 
 
 **The vectors, as data** (`fixtures/vectors.json`): 33 cases, each a receipt of this folder, the inputs a checker is
 given (the issuer list, the CRLs, the time stamp, the status list, the document, the time; what a vector leaves out is
-in `defaults`) and what B3 clause 8.2 makes of it. A checker conforms when it gives each vector's `expect.verdict` and
+in `defaults`) and what Part 3 clause 8.2 makes of it. A checker conforms when it gives each vector's `expect.verdict` and
 `expect.complete`; `expect.steps` names the steps of this checker that did not pass, by its own codes (informative for
 another checker). `test/vectorOptions.mjs` is the one reading of a vector into options, and `test/vectors.test.ts` holds
 this checker to every vector. The claim rules alone have their own vectors: the spec's `receipt-v0/vectors.json`.
@@ -74,7 +74,7 @@ it); the test checks that it is the file `vct#integrity` names.
 
 ## The OBT host's upload check (`@openbusinesstrust/checker/host`)
 
-B3 OBT-RCP-9.5-02: "The OBT host shall accept an upload to an issuer's folder, with no password, when the token is
+OBT-RCP-9.5-02: "The OBT host shall accept an upload to an issuer's folder, with no password, when the token is
 signed by a key registered for that folder, its `sub` equals the URI it is uploaded to, its `iat` is newer than the copy
 it replaces, and its `exp` is in the future. It shall never change a token."
 
@@ -95,7 +95,7 @@ const answer = await acceptStatusListUpload({
 ```
 
 A pure function: no storage, no network, no clock of its own, so any host wraps it. Beyond 9.5-02 it refuses what a
-checker would (B3 9.3): not `statuslist+jwt` with `x5c` and ES256, no `ttl`, not 4 bits, `exp` more than two hours after
+checker would (Part 3 clause 9.3): not `statuslist+jwt` with `x5c` and ES256, no `ttl`, not 4 bits, `exp` more than two hours after
 `iat`, a list that does not inflate, a signing certificate not valid now. A body that is not exactly one compact JWS (a
 line end included) is refused, never trimmed, and so is a part that is not the one canonical base64url text of its
 bytes (other trailing bits verify too, so anyone holding the token first could block the issuer's own copy). The

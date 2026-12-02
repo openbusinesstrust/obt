@@ -4,7 +4,7 @@
  *
  * The listing is the host's: what packages/obt-vat-conformance `checkImplementations` accepted from the landing page's
  * implementations.json. A version is tested only when the listing names that exact engine: the same id, version and
- * data, as B3 5.5's `engine` names them. Any other version, an older one included, is "not tested".
+ * data, as Part 3 clause 5.5's `engine` names them. Any other version, an older one included, is "not tested".
  */
 
 export interface EngineListingEntry {
@@ -16,7 +16,7 @@ export interface EngineListingEntry {
 }
 export type EngineTest = { tested: true; entry: EngineListingEntry } | { tested: false };
 
-/** The test of one decision's engine (B3 5.5 `engine`: id, version, data). Unknown or partial: not tested. */
+/** The test of one decision's engine (Part 3 clause 5.5 `engine`: id, version, data). Unknown or partial: not tested. */
 export function engineTestOf(engine: unknown, listing: readonly EngineListingEntry[]): EngineTest {
   const e = typeof engine === 'object' && engine !== null ? engine as Record<string, unknown> : {};
   const entry = listing.find((x) => x.engine.id === e.id && x.engine.version === e.version && x.engine.data === e.data);

@@ -33,7 +33,7 @@ export interface CaseFacts {
   };
 }
 
-/** B3 Annex A.3 `location_evidence.kinds` (Reg. 282/2011 Art. 24f points (a) to (f), and Art. 24b(c)). */
+/** Part 3 Annex A.3 `location_evidence.kinds` (Reg. 282/2011 Art. 24f points (a) to (f), and Art. 24b(c)). */
 export type LocationEvidenceKind = 'billing_address' | 'ip_geolocation' | 'bank_location' | 'mobile_country_code' | 'fixed_line_location' | 'other_commercial' | 'decoder_or_viewing_card';
 export declare const LOCATION_EVIDENCE_KINDS: readonly LocationEvidenceKind[];
 
@@ -55,7 +55,7 @@ export interface CaseExpectation {
 export interface ConformanceCase { id: string; title: string; date: string; facts: CaseFacts; expect: CaseExpectation; rests_on: string }
 export interface Pack { pack: string; version: string; title: string; law_read_on: string; cases: ConformanceCase[]; sha256?: string }
 
-/** What an adapter answers for one case: the decision in B3's words (OBT Part 3), the fact kinds it still needs. */
+/** What an adapter answers for one case: the decision in Part 3's words (OBT Part 3), the fact kinds it still needs. */
 export interface ConformanceAnswer {
   engine: { id: string; version: string; data: string };
   outcome: 'decided' | 'provisional' | 'needs_facts';
@@ -99,7 +99,7 @@ export declare function endpointAdapter(url: string, opts?: {
   sleep?: (ms: number) => Promise<void>; now?: () => number;
 }): Adapter;
 
-/** OBT Part 3's place-of-supply rule words (B3 5.5). */
+/** OBT Part 3's place-of-supply rule words (Part 3 clause 5.5). */
 export type PlaceOfSupplyRule =
   | 'ancillary_transport' | 'cultural_activity' | 'deemed_supplier' | 'electronic_service' | 'energy_via_network'
   | 'event_admission_physical' | 'event_virtual' | 'facilitation_service' | 'general_service' | 'goods' | 'goods_chain_transport'

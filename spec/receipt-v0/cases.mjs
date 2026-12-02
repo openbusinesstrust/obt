@@ -10,14 +10,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const base = JSON.parse(readFileSync(join(here, 'example-claims.json'), 'utf8'));
 export const clone = () => structuredClone(base);
 // A standard-rated Portuguese decision on the example's 1,000.00 (23 %, mainland).
-// An EN 16931 e-invoice bound by its canonical hash (B3 5.3-18): a Peppol BIS Billing 3.0 UBL invoice.
+// An EN 16931 e-invoice bound by its canonical hash (OBT-RCP-5.3-18): a Peppol BIS Billing 3.0 UBL invoice.
 const EINVOICE = () => ({ sha256: 'a'.repeat(64), syntax: 'ubl-2.1', specification: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', process: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0' });
 const S23 = () => ({ vat_category: 'S', rate: '23', vat: '230.00', treatment: 'taxable', liability: { who: 'supplier' },
   place_of_supply: { country: 'PT', region: 'mainland', rule: 'general_service' }, vatex: undefined, pt: undefined,
   law: [{ act: 'PT-CIVA', article: '18.º n.º 1 c)' }],
   basis: { rate: 'standard_default', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } });
 // A platform's facilitation service to a consumer, placed in mainland Portugal under Directive Art. 46a, with its tax
-// point on 1 July 2028, the first day Art. 46a applies (B3 OBT-RCP-5.5-38): a whole receipt of that day.
+// point on 1 July 2028, the first day Art. 46a applies (OBT-RCP-5.5-38): a whole receipt of that day.
 const DIRECTIVE = 'http://data.europa.eu/eli/dir/2006/112/oj';
 const facilitationService2028 = (c) => {
   Object.assign(c, { iat: 1846231320, nbf: 1846231320, exp: 2177452800 });
@@ -30,6 +30,16 @@ const facilitationService2028 = (c) => {
     place_of_supply: { country: 'PT', region: 'mainland', rule: 'facilitation_service' },
     law: [{ act: DIRECTIVE, article: '46a' }, { act: 'PT-CIVA', article: '18.º n.º 1 c)' }],
   });
+};
+/**
+ * OBT-RCP-4-02: the cross-border exemption for small enterprises (Directive Art. 284(2)), on a service on a property in
+ * a Member State other than the seller's. No VAT is charged, and that State's invoicing rules govern the document
+ * (Art. 219a(1); Art. 219a(2) has no derogation for this exemption), so version 0 does not cover it.
+ */
+const smeCrossBorder = (d, place, nationalLaw, pt) => {
+  Object.assign(d, { vat_category: 'E', rate: '0', vat: '0.00', treatment: 'exempt_no_credit', liability: { who: 'supplier' },
+    scheme: 'sme_cross_border', vatex: undefined, place_of_supply: place, pt,
+    law: [{ act: DIRECTIVE, article: '47' }, { act: DIRECTIVE, article: '284(2)' }, ...nationalLaw] });
 };
 export const clean = (o) => { for (const d of o.decisions ?? []) for (const k of Object.keys(d)) if (d[k] === undefined) delete d[k]; return o; };
 export const cases = [
@@ -53,8 +63,8 @@ export const cases = [
   ['an attested check without its code location', (c) => { c.checks[0].provenance = { kind: 'tee_attested', tee: 'aws-nitro', measurement: 'ab'.repeat(48), measurements_url: 'https://issuer.example/pcr0', attestation_url: 'https://issuer.example/att/1' }; }],
   ['an engine with a plain SHA-256 of the inputs', (c) => { c.decisions[0].engine.inputs_commitment = 'sha256:' + 'a'.repeat(64); }],
   ['an article-level ELI', (c) => { c.decisions[0].law[0].act = 'http://data.europa.eu/eli/dir/2006/112/art_44/oj'; }],
-  ['a consolidated-version ELI (it redirects for any date, B3 5.5)', (c) => { c.decisions[0].law[0].act = 'http://data.europa.eu/eli/dir/2006/112/2025-04-14'; }],
-  ['no withholding, yet a withholder named (B3 5.6: absent otherwise)', (c) => { c.withholding = { applies: false, known_at: 'issue', by: 'customer' }; }],
+  ['a consolidated-version ELI (it redirects for any date, Part 3 clause 5.5)', (c) => { c.decisions[0].law[0].act = 'http://data.europa.eu/eli/dir/2006/112/2025-04-14'; }],
+  ['no withholding, yet a withholder named (Part 3 clause 5.6: absent otherwise)', (c) => { c.withholding = { applies: false, known_at: 'issue', by: 'customer' }; }],
   ['a decision that cites only EU law (no Portuguese article)', (c) => { c.decisions[0].law = c.decisions[0].law.filter((l) => !l.act.startsWith('PT-')); }],
   ['a Portuguese article with a degree sign for the ordinal', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = l.article.replace('6.º', '6°'); }],
   ['a Portuguese article written with words and commas', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = '6.º, n.º 6, alínea a)'; }],
@@ -88,7 +98,7 @@ export const cases = [
   ['currency XYZ (BR-CL-04)', (c) => { c.document.currency = 'XYZ'; }],
   ['country XX (BR-CL-14)', (c) => { c.buyer.country = 'XX'; }],
   ['30 February (PEPPOL-EN16931-F001)', (c) => { c.document.supply_date = '2027-02-30'; }],
-  ['a chargeable date that is no calendar date: 31 February (B3 5.1-07, 5.3-15)', (c) => { c.document.chargeable_date = '2027-02-31'; }],
+  ['a chargeable date that is no calendar date: 31 February (OBT-RCP-5.1-07, 5.3-15)', (c) => { c.document.chargeable_date = '2027-02-31'; }],
   ['a rate written as 0.00 (one spelling only)', (c) => { c.decisions[0].rate = '0.00'; }],
   ['money written as -0.00 (one spelling only)', (c) => { c.decisions[0].vat = '-0.00'; }],
   ['a negative charge', (c) => { c.decisions.push({ ...c.decisions[0], ...S23(), charge: 1, net: '-10.00', vat: '-2.30' }); delete c.decisions[1].lines; Object.assign(c.document, { net: '990.00', vat: '-2.30', gross: '987.70' }); }],
@@ -109,21 +119,23 @@ export const cases = [
   ['pt.kind that does not fit the document type (an NC as 380)', (c) => { c.pt.kind = 'NC'; }],
   ['an FS without the simplified flag', (c) => { c.pt.kind = 'FS'; }],
   ['a malformed ATCUD', (c) => { c.pt.atcud = 'abc-118'; }],
-  ['a place in Portugal with no region, on a receipt Germany governs (B3 4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service' }); }],
-  ['an OSS sale into Portugal by a German seller, with no Portuguese article (B3 5.5-18)', (c) => { germanyOssIntoPortugal(c, []); }],
-  ['an OSS sale into Portugal by a German seller, its Portuguese article in the wrong form (B3 4-04)', (c) => { germanyOssIntoPortugal(c, [{ act: 'PT-CIVA', article: 'Artigo 18.º, n.º 1, alínea c)' }]); }],
-  ['a Portuguese seller owing Spanish VAT outside a special scheme (B3 4-02: Spain governs, not covered)', (c) => { Object.assign(c.decisions[0], { vat_category: 'S', rate: '21', vat: '210.00', treatment: 'taxable', liability: { who: 'supplier' }, place_of_supply: { country: 'ES', rule: 'immovable_property' }, vatex: undefined, pt: undefined }); Object.assign(c.document, { vat: '210.00', gross: '1210.00' }); }],
-  ['a standard rate that does not say where its tier came from (B3 5.5-19)', (c) => { Object.assign(c.decisions[0], S23()); delete c.decisions[0].basis.rate; Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
-  ['a rate basis on a reverse charge, which has no tier (B3 5.5-19)', (c) => { c.decisions[0].basis.rate = 'national_list_item'; }],
-  ['one kind of fact named twice (B3 5.5-20)', (c) => { c.decisions[0].basis.facts.push({ kind: 'buyer_taxable_status', source: 'seller_stated' }); }],
-  ['a supply nature "checked" with no check behind it (B3 5.5-21)', (c) => { c.decisions[0].basis.facts.find((f) => f.kind === 'supply_nature').source = 'checked'; }],
-  ['a buyer location "evidenced" with no location evidence (B3 5.5-21)', (c) => { c.decisions[0].basis.facts.find((f) => f.kind === 'buyer_location').source = 'evidenced'; }],
-  ['a list-item rate that cites no Directive point (B3 5.5-36)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law = c.decisions[0].law.filter((l) => !l.article.startsWith('Annex III')); }],
-  ['a list-item rate citing a deleted Annex III point (B3 5.5-36: point 14 is gone)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law.find((l) => l.article.startsWith('Annex III')).article = 'Annex III(14)'; }],
-  ['an Annex III point cited under another EU act, not the Directive (B3 5.5-36)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law.find((l) => l.article.startsWith('Annex III')).act = 'http://data.europa.eu/eli/reg_impl/2011/282/oj'; }],
+  ['a place in Portugal with no region, on a receipt Germany governs (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service' }); }],
+  ['an OSS sale into Portugal by a German seller, with no Portuguese article (OBT-RCP-5.5-18)', (c) => { germanyOssIntoPortugal(c, []); }],
+  ['an OSS sale into Portugal by a German seller, its Portuguese article in the wrong form (OBT-RCP-4-04)', (c) => { germanyOssIntoPortugal(c, [{ act: 'PT-CIVA', article: 'Artigo 18.º, n.º 1, alínea c)' }]); }],
+  ['a Portuguese seller owing Spanish VAT outside a special scheme (OBT-RCP-4-02: Spain governs, not covered)', (c) => { Object.assign(c.decisions[0], { vat_category: 'S', rate: '21', vat: '210.00', treatment: 'taxable', liability: { who: 'supplier' }, place_of_supply: { country: 'ES', rule: 'immovable_property' }, vatex: undefined, pt: undefined }); Object.assign(c.document, { vat: '210.00', gross: '1210.00' }); }],
+  ['a Portuguese small business exempt in Spain under the cross-border scheme (OBT-RCP-4-02: Spain governs, not covered)', (c) => { smeCrossBorder(c.decisions[0], { country: 'ES', rule: 'immovable_property' }, [{ act: 'PT-CIVA', article: '58.º-A n.º 1' }], { saft_exemption_code: 'M45', mention: 'IVA – regime transfronteiriço de isenção' }); }],
+  ['a German small business exempt in Portugal under the cross-border scheme (OBT-RCP-4-02: Portugal governs, not covered)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'immovable_property' }); smeCrossBorder(c.decisions[0], c.decisions[0].place_of_supply, [], undefined); c.decisions[0].de = { mention: 'Exempt - Directive 2006/112/EC, Article 284' }; }],
+  ['a standard rate that does not say where its tier came from (OBT-RCP-5.5-19)', (c) => { Object.assign(c.decisions[0], S23()); delete c.decisions[0].basis.rate; Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
+  ['a rate basis on a reverse charge, which has no tier (OBT-RCP-5.5-19)', (c) => { c.decisions[0].basis.rate = 'national_list_item'; }],
+  ['one kind of fact named twice (OBT-RCP-5.5-20)', (c) => { c.decisions[0].basis.facts.push({ kind: 'buyer_taxable_status', source: 'seller_stated' }); }],
+  ['a supply nature "checked" with no check behind it (OBT-RCP-5.5-21)', (c) => { c.decisions[0].basis.facts.find((f) => f.kind === 'supply_nature').source = 'checked'; }],
+  ['a buyer location "evidenced" with no location evidence (OBT-RCP-5.5-21)', (c) => { c.decisions[0].basis.facts.find((f) => f.kind === 'buyer_location').source = 'evidenced'; }],
+  ['a list-item rate that cites no Directive point (OBT-RCP-5.5-36)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law = c.decisions[0].law.filter((l) => !l.article.startsWith('Annex III')); }],
+  ['a list-item rate citing a deleted Annex III point (OBT-RCP-5.5-36: point 14 is gone)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law.find((l) => l.article.startsWith('Annex III')).article = 'Annex III(14)'; }],
+  ['an Annex III point cited under another EU act, not the Directive (OBT-RCP-5.5-36)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); c.decisions[0].law.find((l) => l.article.startsWith('Annex III')).act = 'http://data.europa.eu/eli/reg_impl/2011/282/oj'; }],
   ['a list-item rate that does not cite its item (OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23()); c.decisions[0].basis.rate = 'national_list_item'; Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
-  ['an assumed fact under a "correct" promise (B3 5.5-22)', (c) => { c.decisions[0].basis.facts.push({ kind: 'supply_location', source: 'assumed' }); }],
-  ['a stand-in rate under a "correct" promise (B3 5.5-22)', (c) => { Object.assign(c.decisions[0], S23()); c.decisions[0].basis.rate = 'assumed_default'; Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
+  ['an assumed fact under a "correct" promise (OBT-RCP-5.5-22)', (c) => { c.decisions[0].basis.facts.push({ kind: 'supply_location', source: 'assumed' }); }],
+  ['a stand-in rate under a "correct" promise (OBT-RCP-5.5-22)', (c) => { Object.assign(c.decisions[0], S23()); c.decisions[0].basis.rate = 'assumed_default'; Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
   ['a basis that is not an object', (c) => { c.decisions[0].basis = 'x'; }],
   ['a basis whose facts are not a list', (c) => { c.decisions[0].basis.facts = 'buyer_taxable_status'; }],
   ['a basis with an empty fact', (c) => { c.decisions[0].basis.facts.push(null); }],
@@ -140,29 +152,29 @@ export const cases = [
   ['M35 on an invoice before 1 July 2026', (c) => { c.document.issue_date = '2026-06-30'; c.document.supply_date = '2026-06-30'; c.exp = Date.UTC(2037, 0, 1) / 1000; c.decisions[0].pt = { saft_exemption_code: 'M35', mention: 'IVA - autoliquidação' }; }],
   ['a withholding at 23 % that names the 11.5 % basis', (c) => { c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_c' } }; }],
   ['a waiver that is not in CIRS Art. 101.º-B n.º 1', (c) => { c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_z' } }; }],
-  ['a legal reference to another article than its entry (B3 5.5-37, Part 10 OBT-REF-7-04)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_45'; }],
-  ['a legal reference that names no edition (B3 5.5-37, Part 10 OBT-REF-7-02)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112/art_44'; }],
-  ['a legal reference to another act than its entry (B3 5.5-37, Part 10 OBT-REF-7-03)', (c) => { c.decisions[0].law[0].ref = 'eu:reg-impl.2011.282@2025-04-14/art_44'; }],
-  ['a legal reference without the a contrario reading of its entry (B3 5.5-37, Part 10 OBT-REF-7-05)', (c) => { c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a'; }],
-  ['a legal reference that does not parse, never repaired (B3 5.5-37, LexPin LEXPIN-4-03)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/article_44'; }],
+  ['a legal reference to another article than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-04)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_45'; }],
+  ['a legal reference that names no edition (OBT-RCP-5.5-37, Part 10 OBT-REF-7-02)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112/art_44'; }],
+  ['a legal reference to another act than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-03)', (c) => { c.decisions[0].law[0].ref = 'eu:reg-impl.2011.282@2025-04-14/art_44'; }],
+  ['a legal reference without the a contrario reading of its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-05)', (c) => { c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a'; }],
+  ['a legal reference that does not parse, never repaired (OBT-RCP-5.5-37, LexPin LEXPIN-4-03)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/article_44'; }],
   // The review choices F1 and F2 (decided 30 November 2026): the reports are a list, each with its regime; the e-invoices
   // are a list, each with its syntax and BT-24.
-  ['the report as one object, not a list (B3 5.8-05)', (c) => { c.report = c.report[0]; }],
-  ['a report with no regime (B3 5.8-06)', (c) => { delete c.report[0].regime; }],
-  ['a report regime the governing State\'s annex does not list (B3 5.8-06)', (c) => { c.report[0].regime = 'PT-SAFT'; }],
-  ['the EU digital reporting for a document issued before 1 July 2030 (B3 5.8-07)', (c) => { c.report.push({ ...c.report[0], regime: 'EU-DRR' }); }],
-  ['the same authority and regime reported twice (B3 5.8-08)', (c) => { c.report.push({ ...c.report[0] }); }],
-  ['the e-invoice hash as the old single member einvoice_sha256 (B3 5.3-11)', (c) => { c.document.einvoice_sha256 = 'a'.repeat(64); }],
-  ['two e-invoice entries with one hash (B3 5.3-18)', (c) => { c.document.einvoices = [EINVOICE(), { ...EINVOICE(), syntax: 'cii-d16b' }]; }],
-  ['an e-invoice syntax EN 16931-3 does not bind (B3 5.3-18)', (c) => { c.document.einvoices = [{ ...EINVOICE(), syntax: 'ubl-2.0' }]; }],
-  ['an e-invoice entry with no BT-24 (B3 5.3-18)', (c) => { const e = EINVOICE(); delete e.specification; c.document.einvoices = [e]; }],
-  ['a BT-24 with a space at its end: the XML\'s value has its ends trimmed (B3 5.3-18)', (c) => { c.document.einvoices = [{ ...EINVOICE(), specification: 'urn:cen.eu:en16931:2017 ' }]; }],
-  ['a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (B3 5.5-38)', (c) => { c.decisions[0].place_of_supply.rule = 'facilitation_service'; }],
-  ['a facilitation service from 1 July 2028 that does not cite Art. 46a (B3 5.5-38)', (c) => { facilitationService2028(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '46a'); }],
+  ['the report as one object, not a list (OBT-RCP-5.8-05)', (c) => { c.report = c.report[0]; }],
+  ['a report with no regime (OBT-RCP-5.8-06)', (c) => { delete c.report[0].regime; }],
+  ['a report regime the governing State\'s annex does not list (OBT-RCP-5.8-06)', (c) => { c.report[0].regime = 'PT-SAFT'; }],
+  ['the EU digital reporting for a document issued before 1 July 2030 (OBT-RCP-5.8-07)', (c) => { c.report.push({ ...c.report[0], regime: 'EU-DRR' }); }],
+  ['the same authority and regime reported twice (OBT-RCP-5.8-08)', (c) => { c.report.push({ ...c.report[0] }); }],
+  ['the e-invoice hash as the old single member einvoice_sha256 (OBT-RCP-5.3-11)', (c) => { c.document.einvoice_sha256 = 'a'.repeat(64); }],
+  ['two e-invoice entries with one hash (OBT-RCP-5.3-18)', (c) => { c.document.einvoices = [EINVOICE(), { ...EINVOICE(), syntax: 'cii-d16b' }]; }],
+  ['an e-invoice syntax EN 16931-3 does not bind (OBT-RCP-5.3-18)', (c) => { c.document.einvoices = [{ ...EINVOICE(), syntax: 'ubl-2.0' }]; }],
+  ['an e-invoice entry with no BT-24 (OBT-RCP-5.3-18)', (c) => { const e = EINVOICE(); delete e.specification; c.document.einvoices = [e]; }],
+  ['a BT-24 with a space at its end: the XML\'s value has its ends trimmed (OBT-RCP-5.3-18)', (c) => { c.document.einvoices = [{ ...EINVOICE(), specification: 'urn:cen.eu:en16931:2017 ' }]; }],
+  ['a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (OBT-RCP-5.5-38)', (c) => { c.decisions[0].place_of_supply.rule = 'facilitation_service'; }],
+  ['a facilitation service from 1 July 2028 that does not cite Art. 46a (OBT-RCP-5.5-38)', (c) => { facilitationService2028(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '46a'); }],
 ];
 // Valid variants of the example: each must pass.
 /**
- * B3 4-02, 4-04: a German seller's service to a Portuguese business. The place is Portugal (Directive Art. 44), the
+ * OBT-RCP-4-02, 4-04: a German seller's service to a Portuguese business. The place is Portugal (Directive Art. 44), the
  * buyer owes the VAT (Art. 196), and Germany governs the invoice (Art. 219a(2)(a)(i)). No German annex exists, so the
  * receipt carries no Portuguese block, no report and no Portuguese article; Portugal's place rule still applies.
  */
@@ -177,7 +189,7 @@ function germanyGoverns(c, place) {
 }
 
 /**
- * B3 4-04, 5.5-18: a German seller's electronic service to a Portuguese consumer, declared through the Union OSS. The
+ * OBT-RCP-4-04, 5.5-18: a German seller's electronic service to a Portuguese consumer, declared through the Union OSS. The
  * place is Portugal (Directive Art. 58), the VAT is Portugal's, and Germany governs the invoice (Art. 219a(2)(b)).
  */
 function germanyOssIntoPortugal(c, ptLaw) {
@@ -192,23 +204,23 @@ function germanyOssIntoPortugal(c, ptLaw) {
 }
 
 export const good = [
-  ['one invoice bound as its PDF and as its EN 16931 XML in two syntaxes (B3 5.3-11, 5.3-18, 5.3-20)', (c) => {
+  ['one invoice bound as its PDF and as its EN 16931 XML in two syntaxes (OBT-RCP-5.3-11, 5.3-18, 5.3-20)', (c) => {
     c.document.einvoices = [EINVOICE(), { sha256: 'b'.repeat(64), syntax: 'cii-d16b', specification: 'urn:cen.eu:en16931:2017' }];
   }],
-  ['an OSS sale into Portugal by a German seller, citing the Portuguese rate article (B3 5.5-18)', (c) => { germanyOssIntoPortugal(c, [{ act: 'PT-CIVA', article: '18.º n.º 1 c)' }]); }],
-  ['a receipt Germany governs, its place in the Azores (B3 4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
+  ['an OSS sale into Portugal by a German seller, citing the Portuguese rate article (OBT-RCP-5.5-18)', (c) => { germanyOssIntoPortugal(c, [{ act: 'PT-CIVA', article: '18.º n.º 1 c)' }]); }],
+  ['a receipt Germany governs, its place in the Azores (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
   ['a withholding of 23 % under CIRS Art. 101.º n.º 1 b)', (c) => { c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
   ['no withholding, waived under CIRS Art. 101.º-B n.º 1 a)', (c) => { c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_a' } }; }],
   ['M40 on a service to a business outside the EU (O, VATEX-EU-O)', (c) => { Object.assign(c.buyer, { country: 'US', business_proof: 'non_eu_tax_number', vat_id_on_document: false, tax_id: 'US123456789' }); c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'US', rule: 'general_service' }, treatment: 'out_of_scope', liability: { who: 'none' }, vat_category: 'O', vatex: 'VATEX-EU-O', basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } }); delete c.decisions[0].rate; }],
   ['M13 second-hand goods to a consumer, margin scheme (E, VATEX-EU-F, the AT words with their dash)', (c) => { Object.assign(c.buyer, { is_business: false, vat_id_on_document: false }); delete c.buyer.business_proof; delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-F', pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' }, basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] } }); }],
   ['a standard-rated mainland service at 23 %', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
-  ['verba 2.27 at 6 %, the list item and its Directive point cited (B3 5.5-19, 5.5-36, OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); }],
+  ['verba 2.27 at 6 %, the list item and its Directive point cited (OBT-RCP-5.5-19, 5.5-36, OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); }],
   ['a list item\'s lettered point, verba 2.5 a) at 6 % (OBT-PT-3-10, 3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.5 a)' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(3)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); }],
-  ['an assumed fact under a provisional promise (B3 5.5-22)', (c) => { c.decisions[0].basis.facts.push({ kind: 'supply_location', source: 'assumed' }); c.assurance.treatment = 'provisional'; }],
-  ['each law entry with its legal reference, the national one read a contrario (B3 5.5-37, Part 10 clause 7)', (c) => {
+  ['an assumed fact under a provisional promise (OBT-RCP-5.5-22)', (c) => { c.decisions[0].basis.facts.push({ kind: 'supply_location', source: 'assumed' }); c.assurance.treatment = 'provisional'; }],
+  ['each law entry with its legal reference, the national one read a contrario (OBT-RCP-5.5-37, Part 10 clause 7)', (c) => {
     c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_44';
     c.decisions[0].law[1].ref = 'eu:dir.2006.112@2025-04-14/art_196';
     c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a!a-contrario';
   }],
-  ['a platform\'s facilitation service to a consumer on 1 July 2028, citing Art. 46a (B3 5.5-38)', facilitationService2028],
+  ['a platform\'s facilitation service to a consumer on 1 July 2028, citing Art. 46a (OBT-RCP-5.5-38)', facilitationService2028],
 ];

@@ -1,5 +1,5 @@
 /**
- * The e-invoice in a receipt (B3 OBT-RCP-5.3-18 and 5.3-19): read an EN 16931 XML, find its business document (the
+ * The e-invoice in a receipt (OBT-RCP-5.3-18 and 5.3-19): read an EN 16931 XML, find its business document (the
  * file's root element, or the business document inside a Peppol envelope), and write that element as W3C Exclusive XML
  * Canonicalization writes it, without comments (https://www.w3.org/TR/xml-exc-c14n/, the node set: that element, its
  * descendants, their attributes and namespace nodes). An `einvoices` entry's `sha256` is over those bytes, so the same
