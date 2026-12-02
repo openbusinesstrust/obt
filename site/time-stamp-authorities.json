@@ -1,0 +1,4 @@
+{
+  "note": "The time-stamp authorities the landing page relies on a receipt's time stamp from (OBT-RCP-7-04: a qualified trust service provider, eIDAS Art. 42). Each entry: name, the root certificate (base64 DER) of its time-stamping units as the EU trusted list publishes it. A stamp from an authority not listed here is read but not relied on: the chain is checked at the current time. v0: none is listed yet; the first is the provider Tytle picks (open issue 12). An example authority is never listed.",
+  "timeStampAuthorities": []
+}

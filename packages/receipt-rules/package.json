@@ -1,0 +1,78 @@
+{
+  "name": "@openbusinesstrust/receipt-rules",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The OBT compliance receipt's data rules (OBT Part 3, clause 5, and the country annexes of Part 7): the JSON Schema of Annex A.1, the cross-member rules a schema cannot state, the Portugal annex, and the check of a law entry's legal reference (Part 10). One module that an issuer runs before it signs and a checker runs after.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./check": {
+      "types": "./dist/receiptCheck.d.ts",
+      "import": "./dist/receiptCheck.js"
+    },
+    "./law-entry-ref": {
+      "types": "./dist/lawEntryRef.d.ts",
+      "import": "./dist/lawEntryRef.js"
+    },
+    "./law-entry-ref-pt": {
+      "types": "./dist/lawEntryRefPt.d.ts",
+      "import": "./dist/lawEntryRefPt.js"
+    },
+    "./schema-validator": {
+      "types": "./dist/receiptSchemaValidator.d.ts",
+      "import": "./dist/receiptSchemaValidator.js"
+    },
+    "./view": {
+      "types": "./dist/receiptView.d.ts",
+      "import": "./dist/receiptView.js"
+    },
+    "./view-format": {
+      "types": "./dist/receiptViewFormat.d.ts",
+      "import": "./dist/receiptViewFormat.js"
+    },
+    "./page-words": {
+      "types": "./dist/receiptPageWords.d.ts",
+      "import": "./dist/receiptPageWords.js"
+    },
+    "./engine-test": {
+      "types": "./dist/engineTest.d.ts",
+      "import": "./dist/engineTest.js"
+    },
+    "./escape-html": {
+      "types": "./dist/escapeHtml.d.ts",
+      "import": "./dist/escapeHtml.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "bundle": "tsx build/bundle.ts",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.1.0",
+    "ajv": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.5",
+    "esbuild": "0.27.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.3.2",
+    "vitest": "^4.0.15"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

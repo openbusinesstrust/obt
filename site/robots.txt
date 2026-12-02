@@ -1,0 +1,6 @@
+# openbusinesstrust.eu: every crawler, AI crawlers too, may read every page and every file.
+# The index for agents is /llms.txt; every page has a Markdown twin (add .md to its address).
+User-agent: *
+Allow: /
+
+Sitemap: https://openbusinesstrust.eu/sitemap.xml

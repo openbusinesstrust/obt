@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="x.sch" type="application/xml"?>
+<Invoice  xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2" xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" >
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
+  <cbc:ProfileID> urn:fdc:peppol.eu:2017:poacc:billing:01:1.0 </cbc:ProfileID>
+  <cbc:ID>FT 2027/14</cbc:ID>
+  <!-- a comment: dropped -->
+  <cbc:IssueDate>2027-01-14</cbc:IssueDate>
+  <cbc:Note languageID='pt' xml:lang="pt">Serviços &amp; apoio &#x41;&#65; &apos;x&apos; &lt;b&gt; <![CDATA[<cdata> & more]]></cbc:Note>
+  <cbc:Note/>
+  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="9946" >509178944</cbc:EndpointID></cac:Party></cac:AccountingSupplierParty>
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="H87" listID="x	y&#9;z&#xA;w">2</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount></cac:InvoiceLine>
+</Invoice>
+<!-- after -->

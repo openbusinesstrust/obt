@@ -1,0 +1,8 @@
+{
+  "note": "EXAMPLE fixtures: the authority, the issuer and the receipt are not real. Made by the first issuer's own software, which is not part of this repository.",
+  "now": "2027-01-14T11:30:00.000Z",
+  "statusUri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1",
+  "idx": 7,
+  "issuer": "https://issuer.example",
+  "crlUri": "https://ca.example/crl/obt-example-root.crl"
+}

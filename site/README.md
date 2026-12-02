@@ -1,0 +1,173 @@
+# openbusinesstrust.eu: the landing page and its checker
+
+The OBT landing page, with the receipt checker of OBT Part 3 (the compliance receipt) clause 8.2 in the page. Nothing
+here is deployed yet.
+
+| File | What |
+| --- | --- |
+| `src/index.template.html` | The page: every section; each word is a `{{t:<key>}}` slot |
+| `src/siteWords.ts` | Every word of the page and of the checker's answers, in English, Portuguese (pt-PT) and Spanish. The build refuses a slot with no word and a word no page uses; the test holds the three lists to the same keys |
+| `src/checkerFlow.ts` | What the checker does with an input and how its answer reads (no DOM: tested in Node) |
+| `src/page.ts` | The page's script: the paste box, the drop zone, the examples, the result |
+| `issuers.json` | The OBT issuer list the page checks against (B3 clause 10). v0: empty, so every real receipt reads "signed by an unknown issuer" until an issuer is listed |
+| `implementations.json` | The VAT engine versions tested against the OBT VAT test sets (packages/obt-vat-conformance), each with its company's signed report under `reports/`. v0: empty, so every receipt's engine reads "not tested for this version". The first issuer's build checks it into the engine listing that its receipt pages and this page read; then the page is rebuilt. |
+| `index.html`, `pt/index.html`, `es/index.html` | BUILT: one file per language, the script, its data and its styles inlined. Open it from disk or serve it as it is. The Portuguese and Spanish pages say that the spec is in English and that the English text prevails |
+| `build/obtSite.ts`, `build/build.ts` | The build: the page script bundled with the checker and the receipt rules read as source, the tested engine versions checked from `implementations.json`, the inputs hashed |
+| `obt.md`, `llms.txt`, `robots.txt` | The Markdown twin, the index for agents (it lists every part's Markdown twin; the site's test fails on a part it leaves out), and the crawlers' file (every crawler may read everything) |
+| `build/specSite.ts`, `build/specMarkdown.ts`, `build/pages.ts` | The whole site: a page and a Markdown twin for each part of the spec, the spec's machine-readable files, the receipt's type metadata at its `vct` address, `llms-full.txt`, `sitemap.xml`, `/.well-known/security.txt`. `pages.ts --out <empty folder>` writes it; the public repository's Pages workflow runs it on each push and once a month |
+
+The page is built again after any change here, in the checker package, or in the receipt rules, words or view. The
+build runs with the receipt rules package's tools (esbuild, ajv):
+
+```bash
+cd packages/receipt-rules && npm ci
+npx tsx ../../site/build/build.ts
+```
+
+It reads only the files of this repository and the packages that package installs; it refuses an input from anywhere
+else, and an entry of `implementations.json` the conformance package does not accept.
+
+Each page names the sha256 of its inputs on its second line; the build's test fails when it is stale, runs the
+checker flow over the examples, and checks the page's own rules (one script, its hash in the CSP, no external script,
+font or style, no long dash).
+
+## The whole site
+
+| Address | What |
+| --- | --- |
+| `/`, `/pt/`, `/es/` | The landing page with the checker, in English, Portuguese and Spanish (a switch in the top bar; `hreflang` links between them); its Markdown twin `/obt.md` (English) |
+| `/spec/` | The spec's start page: every part, its version, the machine-readable files |
+| `/spec/part-3` (one per part, the glossary and the receipt's rulebook) | The part, with a menu of the parts and of its clauses, and an anchor on every rule id (`/spec/part-3#OBT-RCP-5.2-03`) |
+| `/spec/part-3.md` | Its Markdown twin: the part's own text |
+| `/spec/receipt-v0/...` | The spec's machine-readable files, as they are |
+| `/vct/receipt/v0` | The receipt's type metadata, at the address its `vct` names (Part 3, OBT-RCP-5.2-03) |
+| `/llms.txt`, `/llms-full.txt` | The index for agents, and the whole spec in one file |
+| `/spec/search.json` | The search box's index: each part, clause heading and rule, with its address |
+| `/robots.txt`, `/sitemap.xml` | Every crawler may read everything; every page and twin is listed |
+| `/.well-known/security.txt` | Where to report a vulnerability (RFC 9116; Part 8, OBT-SEC-8-03) |
+
+The build reads only the public tree. It refuses a tree that still holds a note for us only, so run it on an export
+(`export-obt.mjs --to`), never on this repository. Each spec page loads nothing from anywhere: its one style block by
+its hash and one script by its hash (the search box), and fetches only this site; its JSON-LD is schema.org
+`TechArticle`. On a narrow screen the menu folds into one "The parts and clauses" button.
+
+The search box (in the bar of every spec page) reads `/spec/search.json` on first use: every part, every clause
+heading and every rule with its words. A rule id comes first, then a heading, then a rule's words; every word of the
+query must match; Enter opens the first match. Without scripts the box stays hidden and the page reads as it is.
+
+```
+openbusinesstrust.eu/spec/part-3
++--------------------------------------------------------------------------+
+| Open Business Trust   Checker  Spec  GitHub  For agents [Search the spec] |
+|--------------------------------------------------------------------------|
+| The specification         | OBT Part 3: Compliance Receipt               |
+| Part 0 · Overview and ... | Version: v0 working draft, 28 November 2026  |
+| Part 1 · Business Key     |                                              |
+| Part 2 · Agent Mandate .. | 5.2 The receipt                              |
+|>Part 3 · Compliance Rec.. |  vct, vct#integrity | M | OBT-RCP-5.2-03 |   |
+|   1 Scope                 |   vct shall be https://openbusinesstrust.eu/ |
+|   5 Data model            |   vct/receipt/v0 ...                         |
+|   ...                     |                                              |
+| Glossary                  | For agents and programs: this page in        |
+| EU rulebook · Compliance  | Markdown · llms.txt · the whole spec in one  |
+|                           | file                                         |
++--------------------------------------------------------------------------+
+```
+
+## What the page promises, and why it holds
+
+- **The receipt and the files never leave the browser.** The page loads no font, no script and no style from
+  anywhere: everything is in the one file, and its Content Security Policy allows only that script (by its hash). The
+  only network the checker uses is the one B3 8-01 allows: the issuer's public status list, and the receipt itself
+  when the visitor pastes its address.
+- **An example is never "valid".** The examples are sealed under an EXAMPLE authority (`packages/obt-checker/fixtures`,
+  none real). The page checks them against that authority only when a visitor presses an example, and says "Valid
+  example". A pasted receipt is checked against `issuers.json` alone, so a test receipt reads "signed by an unknown
+  issuer", as B3 10-05 asks.
+- **The receipt in words is the receipt page's.** The card under the verdict is the receipt rules package's view
+  (`packages/receipt-rules`, `./view`), the same view an issuer's receipt address shows, so both say the same.
+
+## The screens
+
+Desktop, first view:
+
+```
+openbusinesstrust.eu
++----------------------------------------------------------------------+
+| Open Business Trust            Checker  The parts  Standards  Build  |
+|----------------------------------------------------------------------|
+|  Open proof that a business, its AI agent and its invoice            |
+|  are what they claim.                                                |
+|                                                                      |
+|  Built on the EU wallet standards. Free to use, free to check.       |
+|                                                                      |
+|  [ Check a receipt ]  [ Read the spec (v0) ]                         |
+|  Started by Tytle · Text CC BY 4.0 · Code Apache 2.0 · For agents:   |
+|  obt.md                                                              |
+|----------------------------------------------------------------------|
+| CHECK A RECEIPT                                                      |
+| It runs in your browser. The receipt and your files stay here.       |
+|  +----------------------------------------------------------------+  |
+|  | Paste a receipt (it starts with eyJ) or its address (https://)  |  |
+|  +----------------------------------------------------------------+  |
+|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+  |
+|  : Or drop the receipt here. Drop the invoice too, to check that :  |
+|  : it is the same document.                     [ Choose files ] :  |
+|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+  |
+|  Try: (A valid receipt) (A cancelled invoice) (A changed receipt)    |
+|       (A forged seal)                                  [ Check → ]   |
++----------------------------------------------------------------------+
+```
+
+The answers, as built (screenshots of 28 Nov 2026; the card under a sealed answer is the receipt's own page view):
+
+```
+"A valid receipt"                          "A changed receipt"
++----------------------------------+       +----------------------------------+
+| ✓ Valid example                  |       | ✗ Not valid                      |
+|   Checked against the example    |       |   The seal does not match.       |
+|   authority, as of 14 Jan 2027,  |       |   Someone changed this receipt   |
+|   11:30 GMT. A real receipt is   |       |   after it was sealed. Ask the   |
+|   checked against the OBT issuer |       |   seller for a new one.          |
+|   list.                          |       |----------------------------------|
+|----------------------------------|       | > How we checked (the nine       |
+| Sealed by  Example Issuer, Lda.  |       |   steps of Part 3, clause 8.2)   |
+|            (not real) ·          |       +----------------------------------+
+|            VATPT-000000000       |
+| Chain      to the example        |       "A forged seal"
+|            authority (not real) ✓|       +----------------------------------+
+| Time       14 Jan 2027, 11:00    |       | ✗ Not valid                      |
+| stamp      GMT, by OBT Example   |       |   Its certificate chain is not   |
+|            Time-Stamp Authority  |       |   allowed: a certificate in x5c  |
+|            (not real) ✓ (the     |       |   that signs another is not a CA.|
+|            chain is checked at   |       +----------------------------------+
+|            that time)    [NEW]   |
+| Status     Valid, list of 14 Jan |       "A cancelled invoice"
+|            2027, 11:10 GMT ✓     |       +----------------------------------+
+| Your       not given: drop the   |
+| document   invoice to compare    |
+|----------------------------------|
+| (shield) VAT compliance receipt  |       | ! Cancelled                      |
+|          Valid                   |       |   The document was cancelled. Do |
+| Document  Invoice FT 2027/118    |       |   not rely on this receipt.      |
+|           Net €1,000.00 VAT €0.00|       | ... the facts and the card, with |
+|           Total €1,000.00        |       |     the badge "Cancelled"        |
+| Seller    Portugal · tax number  |       +----------------------------------+
+|           hidden                 |
+| Buyer     Germany · a business   |       A receipt pasted from a real issuer,
+| VAT       Reverse charge · All   |       while the issuer list is empty
+| decision  lines; The buyer owes  |       +----------------------------------+
+|           the VAT; > Law         |       | ? Signed by an unknown issuer    |
+| Tax       Communicated to the    |       |   The seal checks out, but its   |
+| authority Portuguese Tax         |       |   issuer is not on the OBT       |
+|           Authority (AT)         |       |   issuer list. Do not rely on it |
+|----------------------------------|       |   as an OBT receipt.             |
+| > How we checked (nine steps...) |       | > What it says (from an unknown  |
+| > The disclosed details (JSON)   |       |   issuer)                        |
++----------------------------------+       +----------------------------------+
+```
+
+Times are in the visitor's own time zone, with its name.
+
+Phone (about 400 px): one column; the buttons and the example chips wrap; the facts list stacks its labels above
+their values.

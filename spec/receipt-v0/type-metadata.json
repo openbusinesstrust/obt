@@ -1,0 +1,2117 @@
+{
+  "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
+  "name": "OBT Compliance Receipt v0",
+  "description": "A sealed statement of an issuer's VAT decision about one invoice or note: which document, the decision for each set of lines with its legal basis, the facts checked, the tax authority's answer and the issuer's promise. The invoice stays the legal document.",
+  "display": [
+    {
+      "locale": "en",
+      "name": "VAT compliance receipt",
+      "description": "The issuer's sealed statement of the VAT treatment of one invoice or note. The invoice stays the legal document."
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "iss"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iss_reg_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer registration number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Receipt type"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct#integrity"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Receipt type integrity"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "jti"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Receipt id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "replaces"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Receipt it replaces"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iat"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issued at"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "nbf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Valid from"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "exp"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Can be checked until"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status list"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "idx"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Index"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "uri"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Address"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "rev_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Cancel id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Type"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "number"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Number"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "issue_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issue date"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "supply_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Supply date"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "supply_period"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Supply period"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "supply_period",
+        "start"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Start"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "supply_period",
+        "end"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "End"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "currency"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Currency"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "net"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Net amount"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT amount"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gross"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Gross amount"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat_national"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Vat national"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat_national",
+        "currency"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Currency"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat_national",
+        "amount"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Amount"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat_national",
+        "fx_rate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Fx rate"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "vat_national",
+        "fx_rate_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Fx rate date"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "file_sha256"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "File hash (SHA-256)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gobl"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "GOBL envelope"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gobl",
+        "uuid"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "UUID"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gobl",
+        "dig"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gobl",
+        "dig",
+        "alg"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Algorithm"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "gobl",
+        "dig",
+        "val"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Value"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "address"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Address"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "preceding"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Preceding"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "preceding",
+        null,
+        "number"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "preceding",
+        null,
+        "issue_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issue date"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "preceding",
+        null,
+        "address"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Address"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "line_count"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Line count"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "deliver_to_country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Deliver to country"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "einvoices"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "E-invoices (EN 16931 XML)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "einvoices",
+        null,
+        "sha256"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Hash (SHA-256, canonical XML)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "einvoices",
+        null,
+        "syntax"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Syntax (EN 16931-3)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "einvoices",
+        null,
+        "specification"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Specification identifier (BT-24)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "einvoices",
+        null,
+        "process"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Business process (BT-23)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "chargeable_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Chargeable date"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "cash_accounting"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Cash accounting"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
+        "simplified"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Simplified"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "seller"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Seller"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "seller",
+        "country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "seller",
+        "tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax number"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "seller",
+        "vat_id_on_document"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT number on the document"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Buyer"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer",
+        "country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer",
+        "establishment_country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Establishment country"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer",
+        "is_business"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Business buyer"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer",
+        "business_proof"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof of business status"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "buyer",
+        "tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax number"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "buyer",
+        "vat_id_on_document"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT number on the document"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "made_by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issued through"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "made_by",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "made_by",
+        "app"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "App"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "made_by",
+        "may_issue"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "May issue"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT decisions"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "lines"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Lines"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "charge"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Charge"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "allowance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Allowance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "net"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Net amount"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Place of supply"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "region"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Region"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "rule"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Rule"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "below_union_threshold"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Below union threshold"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "location_evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Location evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "location_evidence",
+        "kinds"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kinds"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "location_evidence",
+        "count"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Count"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "place_of_supply",
+        "location_evidence",
+        "presumption"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Presumption"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "scheme"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Scheme"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "treatment"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Treatment"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "liability"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Who owes the VAT"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "liability",
+        "who"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Who"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "liability",
+        "basis"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding basis"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "conditions"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Conditions"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "rate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Rate"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "vat_category"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT category (EN 16931)"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "vatex"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT exemption reason code (VATEX)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Legal basis"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law",
+        null,
+        "act"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Act"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law",
+        null,
+        "article"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Article"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law",
+        null,
+        "reading"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Reading"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law",
+        null,
+        "consolidation"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Consolidation"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "law",
+        null,
+        "ref"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Ref"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "basis"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding basis"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "basis",
+        "rate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Rate"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "basis",
+        "facts"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Facts"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "basis",
+        "facts",
+        null,
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "basis",
+        "facts",
+        null,
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Engine"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine",
+        "id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine",
+        "version"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Version"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine",
+        "data"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Data"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine",
+        "decision_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Decision id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "engine",
+        "inputs_commitment"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Inputs commitment"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "vat"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT amount"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "applies"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Applies"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "known_at"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Known at"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "rate"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Rate"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "base"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Base"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "amount"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Amount"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "By"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checks"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "what"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "What"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "result"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Result"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "time"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Time"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "By"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "allowed"
+    },
+    {
+      "path": [
+        "checks",
+        null,
+        "reference"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Reference"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Reports to tax authorities"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report",
+        null,
+        "to"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Authority"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report",
+        null,
+        "regime"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Reporting regime"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report",
+        null,
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "By"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report",
+        null,
+        "result"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Result"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "report",
+        null,
+        "time"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Time"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "assurance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Promise"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "assurance",
+        "treatment"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Treatment"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "assurance",
+        "terms"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Terms"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "assurance",
+        "terms#integrity"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Terms integrity"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "code_lists"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Code list editions"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "code_lists",
+        "en16931"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "EN 16931 code lists"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "pt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Portugal block (OBT Part 7-PT)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "pt",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "pt",
+        "atcud"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "ATCUD"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "pt",
+        "hash_chars"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Signature characters"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "pt",
+        "certified_program"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Certified program number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "pt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Portugal block (OBT Part 7-PT)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "pt",
+        "saft_exemption_code"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "AT exemption code"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "decisions",
+        null,
+        "pt",
+        "mention"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Mention on the document"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "pt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Portugal block (OBT Part 7-PT)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "pt",
+        "basis"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding basis"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "withholding",
+        "pt",
+        "waiver"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding waiver"
+        }
+      ],
+      "sd": "never"
+    }
+  ],
+  "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0/schema.json",
+  "obt_schema#integrity": "sha256-TdcGub3ONyarEB6FbCJ6IIl/qT47OnGCgMtFBJu13g8=",
+  "obt_statements": {
+    "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",
+    "promise": "assurance.treatment \"correct\": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. \"provisional\": at least one decision rests on a rate or a rule the issuer's engine marks as provisional, and the issuer states the decision and its basis only. With conditions: right if the condition is met. When the buyer's business status rests on the customer's word only, the treatment is \"provisional\". The issuer's terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.",
+    "limits": "A receipt does not bind a tax authority. A place of supply that rests on a presumption stays open to the authority's rebuttal (Regulation (EU) No 282/2011, Arts. 24d(2) and 45a(2)). A mention in a country block is a copy for comparison, not the mention the law requires: the document carries that. Booking from a receipt is not deducting: a deduction needs the invoice (Directive 2006/112/EC, Art. 178(a)). A receipt states no names, addresses or line descriptions, no payment, delivery or sale of the invoice, and no score or rating of any party. It is not an identification of the seller for anti-money-laundering purposes.",
+    "legal_document": "The invoice stays the legal document. A receipt is not an invoice and does not amend one (Directive 2006/112/EC, Arts. 203 and 219). It is never issued, sent or used as an invoice, as a document that amends one, or as the \"bill or receipt\" of Regulation (EU) No 282/2011, Art. 9a(1)(b).",
+    "after_exp": "After exp the receipt cannot be checked: a checker refuses it.",
+    "unknown_status": "A status value a checker does not know means: do not rely on the receipt.",
+    "status_values": {
+      "0": "valid: rely on it. Not cancelled, not withdrawn, not replaced, as far as the issuer knows.",
+      "1": "invalid: the document was cancelled. Do not rely on it.",
+      "2": "suspended: do not rely on it for now. It is under review.",
+      "3": "withdrawn: the issuer's VAT statement was wrong. The document still stands until a credit or debit note corrects it. A buyer waits for that note.",
+      "12": "replaced: a newer receipt for the same document exists, and its \"replaces\" names this one. This one was true for its time."
+    },
+    "end_of_life": "If the issuer stops, the OBT standby key, authorised in advance by the issuer, signs fresh copies of the issuer's status lists with their last values. After the last list, a checker treats a receipt as \"valid as of the last list\" and says so. A checker that does not accept the standby key cannot read the status, and does not rely on the receipt.",
+    "seller_leaves": "When the seller leaves the issuer, the status of its receipts no longer changes: their status meaning freezes at that day.",
+    "second_issuer": "Two issuers may make a receipt for the same document. Both stand, each for its own statement.",
+    "keys": "A checker finds the issuer's key only in the x5c header of the receipt, and accepts a chain only to a certification authority the OBT issuer list names for receipts. OBT does not use /.well-known/jwt-vc-issuer for receipts."
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "request": {
+    "method": "POST",
+    "target": "https://api.tytle.io/vat/v1/decide",
+    "headers": {
+      "Content-Type": "application/json",
+      "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+      "OBT-Present": "<base64url of obt_present below>",
+      "Signature-Input": "obt=(\"@method\" \"@target-uri\" \"content-digest\" \"obt-present\");created=1799920800;nonce=\"b2c9f1e0\";keyid=\"urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs\";tag=\"obt-present-v0\"",
+      "Signature": "obt=:MEUCIQDk2v8Xr1Lq9Tn4Wz7Yb0Hs6Fd4Jg2Ka9Ec7UbQp3RvAIgM5n8Kt1Wq4Zx7Yc0Hs3Fd6Jg9Ka2Ec5Ub8Qp1Rv4=:"
+    },
+    "body": {
+      "seller": {
+        "country": "PT"
+      },
+      "buyer": {
+        "country": "DE",
+        "is_business": true,
+        "tax_id": "DE123456788"
+      },
+      "lines": [
+        {
+          "category": "consulting",
+          "net": "1000.00"
+        }
+      ]
+    }
+  },
+  "obt_present": {
+    "v": "0",
+    "key": "<the Business Key of business-key-v0/example-claims.json: issuer-signed JWT>~",
+    "mandate": "<the Agent Mandate of agent-mandate-v0/example-claims.json: issuer-signed JWT>~<disclosure: subAttrs[0].attrs.tax_id>~<KB-JWT>"
+  },
+  "kb_jwt": {
+    "header": {
+      "typ": "kb+jwt",
+      "alg": "ES256"
+    },
+    "payload": {
+      "iat": 1799920800,
+      "aud": "https://api.tytle.io",
+      "nonce": "b2c9f1e0",
+      "sd_hash": "Dy-RYwZfaaoC3inJbLslgPvMp09bH-clYP_3qbRqtW4"
+    }
+  }
+}

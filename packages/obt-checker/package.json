@@ -1,0 +1,47 @@
+{
+  "name": "@openbusinesstrust/checker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The OBT compliance receipt checker (B3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. Dependency-free ESM for browsers and Node.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "types": "src/index.d.mts",
+  "exports": {
+    ".": {
+      "import": "./src/index.mjs",
+      "types": "./src/index.d.mts"
+    },
+    "./rules": {
+      "import": "./rules/receipt-rules.mjs",
+      "types": "./rules/receipt-rules.d.mts"
+    },
+    "./host": {
+      "import": "./src/host.mjs",
+      "types": "./src/host.d.mts"
+    },
+    "./timestamp": {
+      "import": "./src/timestamp.mjs",
+      "types": "./src/timestamp.d.mts"
+    },
+    "./xml": {
+      "import": "./src/xmlCanonical.mjs",
+      "types": "./src/xmlCanonical.d.mts"
+    }
+  },
+  "files": [
+    "src",
+    "rules",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.5",
+    "typescript": "^5.3.2",
+    "vitest": "^4.0.15"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

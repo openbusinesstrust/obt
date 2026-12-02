@@ -1,0 +1,7 @@
+{
+  "name": "@openbusinesstrust/site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The OBT landing page: its sources (src/), its build (build/) and the page it builds (index.html). The build runs with the receipt rules package's tools: npm ci in packages/receipt-rules first.",
+  "type": "module"
+}

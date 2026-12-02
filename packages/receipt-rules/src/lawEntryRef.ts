@@ -1,0 +1,112 @@
+/**
+ * AN OPTIONAL LEGAL REFERENCE BESIDE A RECEIPT'S `law` ENTRY: THE CHECK THAT READS NO TEXT.
+ *
+ * The legal reference string is its own part of the OBT specification, optional at first (decided 30 November 2026): an
+ * engine may give the string beside each law entry, and if it gives one, it must pass the check. The part is OBT Part 10
+ * (`spec/obt-part10-legal-references.md`); this file is its clause 7, rules OBT-REF-7-02 to
+ * 7-06. The receipt's `law` entry keeps its frozen form (`act`, `article`, and `reading` / `consolidation` where they
+ * apply). A `ref` beside it is a second spelling of the SAME provision, and `lawEntryRefProblem` says whether it is:
+ * a sentence that names what is wrong, or null.
+ *
+ * THE RULES:
+ *   7-02  The reference is well formed, and it names its edition.
+ *   7-03  THE SAME ACT. An act of the EU legislator: the ELI its key gives (LexPin, LEXPIN-5-04) is the entry's `act`. A
+ *         State's act: the act key its country annex gives for the entry's act code is the reference's act key.
+ *   7-04  THE SAME PLACE. The path, written in the form Part 3 sets for an EU article (`54(1)`, `59c(1)(b)`,
+ *         `Annex III(10)`) or the country annex sets for a national one (Portugal: `18.º n.º 1 c)`,
+ *         `Lista I verba 2.27`), is the entry's `article`, to the character.
+ *   7-05  The reference carries `!a-contrario` exactly when the entry's `reading` is `a_contrario`.
+ *   7-06  Where the entry gives `consolidation`: it is the CELEX number of the reference's key and edition.
+ *
+ * NO TEXT, NO REGISTER, NO ENGINE. A public checker runs these rules in a browser and holds no law on disk, so this
+ * file imports only the grammar of the string and the derivation of the official ids. It writes a place by the
+ * specification's own forms, and a test holds those forms equal to what the issuer's renderers write (the receipt's
+ * `directiveArticleOf` and `directiveRateArticleOf`, the VAT engine's `renderNationalArticle`) for every provision
+ * the engine can cite: `__tests__/lawEntryRef.test.ts`. The same test bundles this file for a browser and fails when
+ * it reaches a file outside its short list.
+ *
+ * Whether the place EXISTS in the text of the edition (OBT-REF-7-07) needs the register and the law on disk:
+ * `lawEntryRefPlace.ts`.
+ */
+import { celexOf, eliOf } from '@lexpin-standard/lexpin/eu-official-ids';
+import { legalRefWork, parseLegalRef, type LegalRefSegment } from '@lexpin-standard/lexpin';
+
+/** A `law` entry of the receipt, as far as this check reads it. */
+export interface LawEntryWithRef {
+  act: string;
+  article: string;
+  reading?: string;
+  consolidation?: string;
+}
+
+/** What a country annex gives this check (OBT Part 7 for Portugal: `lawEntryRefPt.ts`). */
+export interface NationalLawRefForm {
+  /** The act key of each national act code (LexPin, LEXPIN-5-05): `PT-CIVA` is `pt:civa`. */
+  actKeys: Readonly<Record<string, string>>;
+  /** A place of the act in the written form the annex sets for `article`. Null when the path has no such form. */
+  articleOfPath(actCode: string, path: readonly LegalRefSegment[]): string | null;
+}
+
+const EU_ARTICLE = /^[1-9][0-9]*[a-z]*$/;
+const NUMBER = /^[1-9][0-9]*$/;
+const LETTERS = /^[a-z]+$/;
+const ROMAN = /^[ivxlc]+$/;
+
+/**
+ * A place of an act of the EU legislator in the form Part 3 writes an article (OBT-RCP-5.5-32 and 5.5-36): the
+ * article with its letter, then its numbered paragraph and its lettered point in brackets (`44`, `54(1)`, `33(a)`,
+ * `59c(1)(b)`); a point of an annex as `Annex III(10c)`. Null for any other path: a range, a recital, a title, a
+ * deeper part than the form holds.
+ */
+export function euArticleOfPath(path: readonly LegalRefSegment[]): string | null {
+  if (path.some((s) => s.to !== undefined)) return null;
+  const [first, ...rest] = path;
+  if (first === undefined) return null;
+  if (first.kind === 'anx') {
+    const [point, ...more] = rest;
+    if (!ROMAN.test(first.label) || point?.kind !== 'pnt' || more.length > 0) return null;
+    return `Annex ${first.label.toUpperCase()}(${point.label})`;
+  }
+  if (first.kind !== 'art' || !EU_ARTICLE.test(first.label)) return null;
+  const section = rest[0]?.kind === 'par' ? rest.shift() : undefined;
+  const point = rest[0]?.kind === 'pnt' ? rest.shift() : undefined;
+  if (rest.length > 0) return null;
+  if (section !== undefined && !NUMBER.test(section.label)) return null;
+  if (point !== undefined && !LETTERS.test(point.label)) return null;
+  return `${first.label}${section !== undefined ? `(${section.label})` : ''}${point !== undefined ? `(${point.label})` : ''}`;
+}
+
+export function lawEntryRefProblem(entry: LawEntryWithRef, ref: string, national: NationalLawRefForm): string | null {
+  // 7-02
+  const parsed = parseLegalRef(ref);
+  if (!parsed.ok) return `the reference "${ref}" does not parse (${parsed.error} at "${parsed.at}")`;
+  if (parsed.ref.edition === undefined) return `the reference "${ref}" names no edition`;
+  const work = legalRefWork(parsed.ref);
+
+  // 7-03, then the written form of 7-04
+  let article: string | null;
+  if (parsed.ref.jur === 'eu') {
+    const eli = eliOf(work);
+    if (eli === null) return `the reference "${ref}" is no Directive, Regulation or Decision of the EU: its key gives no ELI`;
+    if (entry.act !== eli) return `the reference "${ref}" is the act ${eli}, and the entry's act is ${entry.act}`;
+    article = euArticleOfPath(parsed.ref.path);
+  } else {
+    const key = Object.prototype.hasOwnProperty.call(national.actKeys, entry.act) ? national.actKeys[entry.act] : undefined;
+    if (key === undefined) return `the reference "${ref}" is a national act (${work}), and the entry's act ${entry.act} is no act code of the country annex`;
+    if (key !== work) return `the reference "${ref}" is the act ${work}, and the entry's act ${entry.act} is ${key}`;
+    article = national.articleOfPath(entry.act, parsed.ref.path);
+  }
+  if (article === null) return `the reference "${ref}" names a place the entry's article form cannot write`;
+  if (article !== entry.article) return `the reference "${ref}" is "${article}", and the entry's article is "${entry.article}"`;
+
+  // 7-05
+  const reading = parsed.ref.reading === 'a-contrario' ? 'a_contrario' : undefined;
+  if (reading !== entry.reading) return `the reference "${ref}" has the reading ${reading ?? 'none'}, and the entry's is ${entry.reading ?? 'none'}`;
+
+  // 7-06
+  if (entry.consolidation !== undefined) {
+    const celex = celexOf(work, parsed.ref.edition);
+    if (celex !== entry.consolidation) return `the reference "${ref}" is the consolidation ${celex ?? 'of no CELEX number'}, and the entry's is ${entry.consolidation}`;
+  }
+  return null;
+}
