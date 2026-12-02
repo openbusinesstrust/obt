@@ -1,0 +1,441 @@
+{
+  "$comment": "OBT Part 7, Portugal annex v0 (obt-part7-pt-annex.md), machine-readable. check.mjs reads it for a receipt whose seller.country is PT.",
+  "country": "PT",
+  "version": "v0",
+  "national_currency": "EUR",
+  "keeping_period": {
+    "calendar_years": 10,
+    "source": "CIVA Art. 52.º n.º 1"
+  },
+  "report_authority": "PT-AT",
+  "report_regimes": {
+    "PT-EFATURA": "DL 198/2012 Art. 3.º: the communication of the elements of each invoice to AT, in real time, by a SAF-T (PT) file or by entry on the Portal das Finanças (n.º 1 a) to c)); the system AT calls e-Fatura"
+  },
+  "document_kinds": {
+    "FT": [
+      "380",
+      "386"
+    ],
+    "FR": [
+      "380"
+    ],
+    "FS": [
+      "380"
+    ],
+    "NC": [
+      "381"
+    ],
+    "ND": [
+      "383"
+    ]
+  },
+  "simplified_kinds": [
+    "FS"
+  ],
+  "regions": [
+    "mainland",
+    "azores",
+    "madeira"
+  ],
+  "national_acts": {
+    "PT-CIVA": "Código do IVA",
+    "PT-RITI": "Regime do IVA nas Transações Intracomunitárias",
+    "PT-CIRS": "Código do IRS",
+    "PT-EBF": "Estatuto dos Benefícios Fiscais",
+    "PT-DL-198-1990": "Decreto-Lei n.º 198/90",
+    "PT-DL-346-1985": "Decreto-Lei n.º 346/85",
+    "PT-DL-221-1985": "Decreto-Lei n.º 221/85",
+    "PT-DL-199-1996": "Decreto-Lei n.º 199/96",
+    "PT-DL-21-2007": "Decreto-Lei n.º 21/2007",
+    "PT-DL-362-1999": "Decreto-Lei n.º 362/99",
+    "PT-DL-19-2017": "Decreto-Lei n.º 19/2017",
+    "PT-DL-97-2026": "Decreto-Lei n.º 97/2026",
+    "PT-LEI-17-2023": "Lei n.º 17/2023",
+    "PT-LEI-10-A-2022": "Lei n.º 10-A/2022"
+  },
+  "exemption_codes_source": {
+    "table": "CÓDIGOS DE MOTIVO DE ISENÇÃO - Manual de Integração de Software - Comunicação das Faturas à AT (Autoridade Tributária e Aduaneira)",
+    "version": "V4.0 (18-06-2026)",
+    "sha256": "3bfb696cde5e95e7a50b9b9762b16428a16597d0fcd0c6c8679130b19f1d2f3f",
+    "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Faturacao/Fatcorews/Documents/Tabela_Codigos_Motivo_Isencao.pdf"
+  },
+  "exemption_codes": {
+    "M01": {
+      "mentions": [
+        "Artigo 16.º n.º 6 do CIVA"
+      ],
+      "legal_basis": "Artigo 16.º n.º 6 alíneas a) a d) do CIVA",
+      "categories": {
+        "E": "VATEX-EU-79-C"
+      },
+      "category_source": "at_text"
+    },
+    "M02": {
+      "mentions": [
+        "Artigo 6.º do Decreto-Lei n.º 198/90, de 19 de junho"
+      ],
+      "legal_basis": "Artigo 6.º do Decreto-Lei n.º 198/90, de 19 de junho",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M04": {
+      "mentions": [
+        "Isento artigo 13.º do CIVA"
+      ],
+      "legal_basis": "Artigo 13.º do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M05": {
+      "mentions": [
+        "Isento artigo 14.º do CIVA"
+      ],
+      "legal_basis": "Artigo 14.º do CIVA",
+      "categories": {
+        "G": "VATEX-EU-G"
+      },
+      "category_source": "engine"
+    },
+    "M06": {
+      "mentions": [
+        "Isento artigo 15.º do CIVA"
+      ],
+      "legal_basis": "Artigo 15.º do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M07": {
+      "mentions": [
+        "Isento artigo 9.º do CIVA"
+      ],
+      "legal_basis": "Artigo 9.º do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "engine"
+    },
+    "M09": {
+      "mentions": [
+        "IVA – não confere direito a dedução"
+      ],
+      "legal_basis": "Artigo 62.º alínea b) do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M10": {
+      "mentions": [
+        "IVA – regime de isenção"
+      ],
+      "legal_basis": "Artigo 53.º n.º 1 do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "engine"
+    },
+    "M11": {
+      "mentions": [
+        "Regime particular do tabaco"
+      ],
+      "legal_basis": "Decreto-Lei n.º 346/85, de 23 de agosto",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M12": {
+      "mentions": [
+        "Regime da margem de lucro – Agências de viagens"
+      ],
+      "legal_basis": "Decreto-Lei n.º 221/85, de 3 de julho",
+      "categories": {
+        "E": "VATEX-EU-D"
+      },
+      "category_source": "engine"
+    },
+    "M13": {
+      "mentions": [
+        "Regime da margem de lucro – Bens em segunda mão"
+      ],
+      "legal_basis": "Decreto-Lei n.º 199/96, de 18 de outubro",
+      "categories": {
+        "E": "VATEX-EU-F"
+      },
+      "category_source": "engine"
+    },
+    "M14": {
+      "mentions": [
+        "Regime da margem de lucro – Objetos de arte"
+      ],
+      "legal_basis": "Decreto-Lei n.º 199/96, de 18 de outubro",
+      "categories": {
+        "E": "VATEX-EU-I"
+      },
+      "category_source": "engine"
+    },
+    "M15": {
+      "mentions": [
+        "Regime da margem de lucro – Objetos de coleção e antiguidades"
+      ],
+      "legal_basis": "Decreto-Lei n.º 199/96, de 18 de outubro",
+      "categories": {
+        "E": "VATEX-EU-J"
+      },
+      "category_source": "engine"
+    },
+    "M16": {
+      "mentions": [
+        "Isento artigo 14.º do RITI"
+      ],
+      "legal_basis": "Artigo 14.º do RITI",
+      "categories": {
+        "K": "VATEX-EU-IC"
+      },
+      "category_source": "engine"
+    },
+    "M19": {
+      "mentions": [
+        "Outras isenções",
+        "IVA - Isenção prevista na Lei n.º 10-A/2022, de 28 de abril"
+      ],
+      "legal_basis": "Isenções temporárias determinadas em diploma próprio",
+      "categories": {
+        "E": null
+      },
+      "category_source": "engine"
+    },
+    "M20": {
+      "mentions": [
+        "IVA – regime forfetário"
+      ],
+      "legal_basis": "Artigo 59.º-D n.º 2 do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M21": {
+      "mentions": [
+        "IVA – não confere direito à dedução (ou expressão similar)"
+      ],
+      "legal_basis": "Artigo 72.º n.º 4 do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M25": {
+      "mentions": [
+        "Mercadorias à consignação"
+      ],
+      "legal_basis": "Artigo 38.º n.º 1 alínea a) do CIVA",
+      "categories": {
+        "O": null
+      },
+      "category_source": "at_text"
+    },
+    "M26": {
+      "mentions": [
+        "Isenção de IVA com direito à dedução no cabaz alimentar"
+      ],
+      "legal_basis": "Lei n.º 17/2023, de 14 de abril",
+      "categories": {
+        "E": null
+      },
+      "category_source": "at_text"
+    },
+    "M30": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea i) do CIVA",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M31": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea j) do CIVA",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M32": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea l) do CIVA",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M33": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea m) do CIVA",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M34": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea n) do CIVA",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M35": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 2.º n.º 1 alínea j) do CIVA – Verba 2.42 da Lista I",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine",
+      "applies_from": "2026-07-01"
+    },
+    "M40": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 6.º n.º 6 alínea a) do CIVA, a contrário",
+      "categories": {
+        "AE": "VATEX-EU-AE",
+        "O": "VATEX-EU-O"
+      },
+      "category_source": "engine"
+    },
+    "M41": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Artigo 8.º n.º 3 do RITI",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "at_text"
+    },
+    "M42": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Decreto-Lei n.º 21/2007, de 29 de janeiro",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "engine"
+    },
+    "M43": {
+      "mentions": [
+        "IVA - autoliquidação"
+      ],
+      "legal_basis": "Decreto-Lei n.º 362/99, de 16 de setembro",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "at_text"
+    },
+    "M44": {
+      "mentions": [
+        "IVA – Regras específicas - artigo 6.º"
+      ],
+      "legal_basis": "Artigo 6.º do CIVA – Regras específicas",
+      "categories": {
+        "O": "VATEX-EU-O"
+      },
+      "category_source": "engine"
+    },
+    "M45": {
+      "mentions": [
+        "IVA – regime transfronteiriço de isenção"
+      ],
+      "legal_basis": "Artigo 58.º-A do CIVA",
+      "categories": {
+        "E": null
+      },
+      "category_source": "engine"
+    },
+    "M46": {
+      "mentions": [
+        "IVA – e-TaxFree"
+      ],
+      "legal_basis": "Decreto-Lei n.º 19/2017, de 14 de fevereiro",
+      "categories": {
+        "G": "VATEX-EU-G"
+      },
+      "category_source": "at_text"
+    },
+    "M99": {
+      "mentions": [
+        "Não sujeito ou não tributado"
+      ],
+      "legal_basis": "Outras situações de não liquidação do imposto (Exemplos: artigo 2.º n.º 2; artigo 3.º n.ºs 4, 6 e 7; artigo 4.º n.º 5, todos do CIVA).",
+      "categories": {
+        "O": "VATEX-EU-O"
+      },
+      "category_source": "engine"
+    }
+  },
+  "withholding_bases": {
+    "cirs_101_1_a": "16.5",
+    "cirs_101_1_b": "23",
+    "cirs_101_1_c": "11.5",
+    "cirs_101_1_d": "20"
+  },
+  "withholding_waivers": {
+    "cirs_101b_1_a": "Sem retenção, nos termos do n.º 1 do artigo 101.º-B do Código do IRS.",
+    "cirs_101b_1_b": "Sem retenção, nos termos do n.º 1 do artigo 101.º-B do Código do IRS.",
+    "cirs_101b_1_c": null,
+    "cirs_101b_1_d": null
+  },
+  "patterns": {
+    "atcud": "^[A-Z0-9]{8,}-[0-9]+$",
+    "hash_chars": "^[A-Za-z0-9+/]{4}$",
+    "certified_program": "^[0-9]{1,6}$"
+  },
+  "block_members": {
+    "top": ["kind", "atcud", "hash_chars", "certified_program"],
+    "decision": ["saft_exemption_code", "mention"],
+    "withholding": ["basis", "waiver"]
+  },
+  "list_item_act": "PT-CIVA",
+  "list_item_pattern": "^Lista (?:I|II) verba [1-9][0-9]?(?:\\.[0-9]{1,2}){1,3}(?: [a-z]\\))?$",
+  "national_article_pattern": "^(?:[1-9][0-9]{0,2}\\.º(?:-[A-Z])?(?: n\\.º [1-9][0-9]?)?(?: ([a-z])\\1?\\)(?: (?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\\))?)?|Lista (?:I|II) verba [1-9][0-9]?(?:\\.[0-9]{1,2}){1,3}(?: [a-z]\\))?)$",
+  "cius_pt_bt118": {
+    "S": "S",
+    "NOR": "S",
+    "AA": "S",
+    "RED": "S",
+    "INT": "S",
+    "Z": "Z",
+    "E": "E",
+    "ISE": "E",
+    "AE": "AE",
+    "IC": "K",
+    "G": "G",
+    "O": "O",
+    "NA": "O",
+    "OUT": "E"
+  },
+  "cius_pt_source": {
+    "version": "2.1.1"
+  }
+}

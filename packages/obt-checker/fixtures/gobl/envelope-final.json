@@ -1,0 +1,142 @@
+{
+  "$schema": "https://gobl.org/draft-0/envelope",
+  "head": {
+    "uuid": "01a1f0a1-f24b-7704-9063-86aebba26247",
+    "dig": {
+      "alg": "sha256",
+      "val": "8bb1101df86addb52b51f5bc55b9adc6f6e81df68d1718a2bdb2d48a12371148"
+    },
+    "stamps": [
+      {
+        "prv": "obt-receipt",
+        "val": "https://tytle.io/obt/receipt/rc-0118"
+      }
+    ]
+  },
+  "doc": {
+    "$schema": "https://gobl.org/draft-0/bill/invoice",
+    "$regime": "PT",
+    "$addons": [
+      "pt-saft-v1"
+    ],
+    "uuid": "01a1f0a1-f24a-728b-a35d-afa1688b0bfe",
+    "type": "standard",
+    "series": "FT 2027",
+    "code": "118",
+    "issue_date": "2027-01-14",
+    "value_date": "2027-01-14",
+    "currency": "EUR",
+    "tax": {
+      "ext": {
+        "pt-saft-invoice-type": "FT",
+        "pt-saft-source": "P"
+      }
+    },
+    "supplier": {
+      "name": "Marta Costa",
+      "agent": {
+        "name": "Claude",
+        "identities": [
+          {
+            "key": "obt-mandate",
+            "code": "obt-m-7Q4K2M"
+          }
+        ]
+      },
+      "tax_id": {
+        "country": "PT",
+        "code": "123456789"
+      },
+      "addresses": [
+        {
+          "street": "Rua do Exemplo 1",
+          "locality": "Lisboa",
+          "code": "1000-001",
+          "country": "PT"
+        }
+      ]
+    },
+    "customer": {
+      "name": "Beispiel GmbH",
+      "tax_id": {
+        "country": "DE",
+        "code": "123456788"
+      },
+      "addresses": [
+        {
+          "street": "Beispielstrasse 1",
+          "locality": "Berlin",
+          "code": "10115",
+          "country": "DE"
+        }
+      ]
+    },
+    "lines": [
+      {
+        "i": 1,
+        "quantity": "1",
+        "item": {
+          "name": "Consulting",
+          "price": "1000.00",
+          "unit": "one",
+          "ext": {
+            "pt-saft-product-type": "S"
+          }
+        },
+        "sum": "1000.00",
+        "taxes": [
+          {
+            "cat": "VAT",
+            "key": "reverse-charge",
+            "ext": {
+              "pt-region": "DE",
+              "pt-saft-exemption": "M40",
+              "pt-saft-tax-rate": "ISE"
+            }
+          }
+        ],
+        "total": "1000.00",
+        "notes": [
+          {
+            "key": "legal",
+            "code": "M40",
+            "src": "pt-saft-exemption",
+            "text": "Artigo 6.º n.º 6 alínea a) do CIVA, a contrário"
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "sum": "1000.00",
+      "total": "1000.00",
+      "taxes": {
+        "categories": [
+          {
+            "code": "VAT",
+            "rates": [
+              {
+                "key": "reverse-charge",
+                "ext": {
+                  "pt-region": "DE",
+                  "pt-saft-exemption": "M40",
+                  "pt-saft-tax-rate": "ISE"
+                },
+                "base": "1000.00",
+                "amount": "0.00"
+              }
+            ],
+            "amount": "0.00"
+          }
+        ],
+        "sum": "0.00"
+      },
+      "tax": "0.00",
+      "total_with_tax": "1000.00",
+      "payable": "1000.00"
+    }
+  },
+  "sigs": [
+    "eyJhbGciOiJFUzI1NiIsImtpZCI6IjAxYTFmMTU3LWI1NDgtN2MwNi1hYWM5LTI0YmE2MzBiOGEyNyJ9.eyJ1dWlkIjoiMDFhMWYwYTEtZjI0Yi03NzA0LTkwNjMtODZhZWJiYTI2MjQ3IiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjhiYjExMDFkZjg2YWRkYjUyYjUxZjViYzU1YjlhZGM2ZjZlODFkZjY4ZDE3MThhMmJkYjJkNDhhMTIzNzExNDgifSwiaWF0IjoxNzk1MDUwNDE5fQ.wPWrwK4rcac9yFftA2cBRFqgbmPwoZeMw_B0Hrzvqspr0TOlkz9ACDafUFBqM5LGLAp5PX2NxBHbkBMROTYraw",
+    "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjppZXRmOnBhcmFtczpvYXV0aDpqd2stdGh1bWJwcmludDpzaGEtMjU2OlZnQ1BGaUN4c2lVYXBCd2VobkpiWnpFU3JWbDN5RHg1bjZnay1uQVJVcEUifQ.eyJ1dWlkIjoiMDFhMWYwYTEtZjI0Yi03NzA0LTkwNjMtODZhZWJiYTI2MjQ3IiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjhiYjExMDFkZjg2YWRkYjUyYjUxZjViYzU1YjlhZGM2ZjZlODFkZjY4ZDE3MThhMmJkYjJkNDhhMTIzNzExNDgifSwiaWF0IjoxNzk1MDUwNDE5fQ.IsTYw8cnyyf6P3pNDxNrWbULJGDbaJFJ8HhLeNl0s0Vl-pFOqs-I3NzziPbMCLODX_lORKgaErTpnb6tqOtcsg"
+  ]
+}

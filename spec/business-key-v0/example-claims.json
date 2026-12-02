@@ -1,0 +1,110 @@
+{
+  "iss_reg_id": "VATPT-000000000",
+  "vct": "https://openbusinesstrust.eu/vct/key/v0",
+  "vct#integrity": "sha256-3pRk0m2vQ9xL7tB1cF4nY8wE6jH5gS2aD0zK9uV3iO4=",
+  "iat": 1799539200,
+  "nbf": 1799539200,
+  "exp": 1831075200,
+  "cnf": {
+    "jwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU",
+      "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0"
+    }
+  },
+  "status": {
+    "status_list": {
+      "idx": 4127,
+      "uri": "https://openbusinesstrust.eu/status/tytle/keys/1"
+    }
+  },
+  "rev_id": "73920481165502",
+  "business": {
+    "country": "PT",
+    "legal_form": "sole_trader",
+    "name": "Marta Costa",
+    "tax_id": "PT123456789",
+    "vat_id": "PT123456789"
+  },
+  "facts": {
+    "vat_number_valid": true,
+    "vat_scheme": "standard",
+    "activity_registered_at_least_years": 1,
+    "holder_identity_assurance": "substantial",
+    "tax_portal_access_proven": true
+  },
+  "checked": {
+    "business.country": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "business.legal_form": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "business.name": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "business.tax_id": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "business.vat_id": {
+      "as_of": "2027-01-10",
+      "source": "VIES",
+      "evidence": 0
+    },
+    "facts.vat_number_valid": {
+      "as_of": "2027-01-10",
+      "source": "VIES",
+      "evidence": 0
+    },
+    "facts.vat_scheme": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "facts.activity_registered_at_least_years": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    },
+    "facts.holder_identity_assurance": {
+      "as_of": "2027-01-08",
+      "source": "issuer_kyc",
+      "evidence": 2
+    },
+    "facts.tax_portal_access_proven": {
+      "as_of": "2027-01-10",
+      "source": "PT-AT",
+      "evidence": 1
+    }
+  },
+  "evidence": [
+    {
+      "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+      "verifier": "VATPT-000000000",
+      "time": "2027-01-10T09:12:04Z",
+      "proof_digest": "blinded-sha256:W1sxZTU5YjFlNGQ3YzJhOGYwZTZkNGIyYzBhOGU2ZjQ",
+      "reference": "WAPIAAAAW1kFo2x7"
+    },
+    {
+      "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+      "verifier": "VATPT-000000000",
+      "time": "2027-01-10T09:12:31Z",
+      "proof_digest": "blinded-sha256:Q2hlY2tlZCB0aGUgdGF4IHBvcnRhbCBsb2dpbiBhdCA5"
+    },
+    {
+      "type": "https://openbusinesstrust.eu/evidence/kyc/v0",
+      "verifier": "VATPT-000000000",
+      "time": "2027-01-08T15:40:00Z",
+      "proof_digest": "blinded-sha256:S1lDIGNoZWNrIG9mIHRoZSBwZXJzb24gYmVoaW5kIGl0"
+    }
+  ]
+}

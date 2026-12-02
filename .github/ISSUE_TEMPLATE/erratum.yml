@@ -1,0 +1,29 @@
+name: A mistake in the specification
+description: A rule that is wrong, unclear, or contradicts another one.
+labels: [erratum]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The part, the clause and the rule id.
+      placeholder: Part 3, clause 5.2, OBT-RCP-5.2-03
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Quote the words, and say why they are wrong or unclear. Name the law or the standard if it is about one.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say
+      description: Your words for the rule, if you have them.
+  - type: textarea
+    id: test
+    attributes:
+      label: A test that shows it
+      description: A receipt, a claim set or a VAT case that the rule handles wrongly today (sample data only).

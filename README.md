@@ -1,2 +1,51 @@
-# obt
-The official Open Business Trust specification.
+# Open Business Trust (OBT)
+
+Open proof that a business, its AI agent and its invoice are what they claim. OBT adds three credentials to the EU's
+digital identity tools: a **Business Key** (who this business is), an **Agent Mandate** (what this agent may do for
+it) and a **Compliance Receipt** (the tax decision on a sale, sealed by its issuer). It states facts with their date
+and their source, never a rating. Anyone can check an OBT credential for free, and the issuer is never asked about the credential being checked.
+
+**Status:** v0, a public working draft, open for comment. Nothing here is a published standard yet, and any part can still change.
+**Editor:** LJ, Tytle.
+
+## What is here
+
+| Folder | What |
+| --- | --- |
+| `spec/` | The specification: Part 0 (overview and principles) to Part 10 (legal references), the glossary, the receipt's rulebook, and the receipt's data (`receipt-v0/`: the JSON Schema, the type metadata, the Portugal annex, the EN 16931 code lists, the claim vectors) |
+| `packages/obt-checker` | `@openbusinesstrust/checker`: the receipt checker of Part 3 clause 8.2, for browsers and Node, with its signed test vectors |
+| `packages/receipt-rules` | `@openbusinesstrust/receipt-rules`: the receipt's data rules (what an issuer runs before it signs) and the receipt in words |
+| `packages/obt-vat-conformance` | `@openbusinesstrust/vat-conformance`: the VAT test sets for a VAT engine, and their runner |
+| `site/` | The site openbusinesstrust.eu: the landing page with the checker in it (its sources, its build, the built page) and the build of the whole site, with a page and a Markdown twin for each part of the specification |
+
+The legal references (Part 10) use LexPin, a standard of its own: `github.com/lexpin-standard/lexpin`. The receipt
+rules depend on its package.
+
+## Run the tests
+
+Node.js 22 or later.
+
+```bash
+(cd packages/obt-checker && npm ci && npm test)
+(cd packages/obt-vat-conformance && npm ci && npm test)
+(cd packages/receipt-rules && npm ci && npm run build && npm test)
+(cd packages/receipt-rules && npm run bundle -- --check)                    # the checker's rules bundle is today's
+(cd packages/receipt-rules && npx tsx ../../site/build/build.ts --check)    # the landing page is today's
+node spec/receipt-v0/make-vectors.mjs --check                              # the claim vectors are today's
+(cd packages/receipt-rules && npx tsx ../../site/build/pages.ts --out /tmp/obt-site)   # the whole site builds
+```
+
+## The site
+
+https://openbusinesstrust.eu is built from this repository and published by GitHub Pages (`.github/workflows/pages.yml`)
+on each push to `main`. Every page has a Markdown twin (add `.md` to its address); `llms.txt`, `llms-full.txt`,
+`robots.txt` and `sitemap.xml` are for agents and crawlers; the receipt's type metadata is at the address its `vct`
+names.
+
+## Licences
+
+- The text of the specification: CC BY 4.0 (`LICENSE-CC-BY-4.0`).
+- The code, the schemas, the test vectors and the test sets: Apache 2.0 (`LICENSE`).
+
+Part 9 (governance) says how the work is decided, and gives the royalty-free promise of every contributor.
+`CONTRIBUTING.md` is its short form. Report a vulnerability in private: `SECURITY.md`.

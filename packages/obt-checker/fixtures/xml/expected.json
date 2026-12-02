@@ -1,0 +1,33 @@
+{
+  "$comment": "Made with libxml2 (xmllint: using libxml version 20913) and xml-crypto, by a script outside this repository; never by the checker's own code.",
+  "files": {
+    "packages/obt-checker/fixtures/xml/cii-invoice.xml": {
+      "sha256": "4a46bc0516d84662e3bd2bf0613251524e69a376913dd7a15bc2ee6d66cecff2",
+      "by": "xmllint --exc-c14n, comments taken off"
+    },
+    "packages/obt-checker/fixtures/xml/namespace-edges.xml": {
+      "sha256": "f8196d6e29c2f9ba737d73e5959c24999a9a7cf8c2db4f47c328f1341dccd9d3",
+      "by": "xmllint --exc-c14n, comments taken off"
+    },
+    "packages/obt-checker/fixtures/xml/processing-instruction.xml": {
+      "sha256": "67958dc40768778147b570baa2f7e907bb1a6b791649f46e5ecbad0be128d985",
+      "by": "xmllint --exc-c14n, comments taken off"
+    },
+    "packages/obt-checker/fixtures/xml/ubl-invoice-in-envelope.xml": {
+      "sha256": "55170845c5a030dd7acca616aca7f4d1a4d85c7469c3aee605fd19fe5e416c4e",
+      "by": "xml-crypto ExclusiveCanonicalization"
+    },
+    "packages/obt-checker/fixtures/xml/ubl-invoice-latin1.xml": {
+      "sha256": "6e0c1583c3918d031f1bc92d360bc8f039f26ab727971e0ec056d3c153e8330e",
+      "by": "xmllint --exc-c14n, comments taken off"
+    },
+    "packages/obt-checker/fixtures/xml/ubl-invoice-utf8.xml": {
+      "sha256": "6e0c1583c3918d031f1bc92d360bc8f039f26ab727971e0ec056d3c153e8330e",
+      "by": "xmllint --exc-c14n, comments taken off"
+    },
+    "packages/obt-checker/fixtures/xml/ubl-invoice.xml": {
+      "sha256": "55170845c5a030dd7acca616aca7f4d1a4d85c7469c3aee605fd19fe5e416c4e",
+      "by": "xmllint --exc-c14n, comments taken off"
+    }
+  }
+}

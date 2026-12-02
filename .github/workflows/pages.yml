@@ -1,0 +1,58 @@
+name: site
+
+# Builds openbusinesstrust.eu from this repository (site/build/pages.ts) and publishes it with GitHub Pages: on each
+# push to main, by hand, and on the first of each month, so that /.well-known/security.txt never passes its Expires.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The build's tools
+        working-directory: packages/receipt-rules
+        run: npm ci
+      - name: The landing page is today's
+        working-directory: packages/receipt-rules
+        run: npx tsx ../../site/build/build.ts --check
+      - name: The site
+        working-directory: packages/receipt-rules
+        run: npx tsx ../../site/build/pages.ts --out ../../_site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: The published site serves its agent files, its hidden folder too
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for f in llms.txt robots.txt sitemap.xml spec/part-3.md vct/receipt/v0 .well-known/security.txt; do
+            curl -fsS -o /dev/null "${SITE%/}/$f" || { echo "not served: $f"; exit 1; }
+          done

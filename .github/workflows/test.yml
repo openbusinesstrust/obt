@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The checker
+        working-directory: packages/obt-checker
+        run: npm ci && npm test
+      - name: The VAT conformance test sets
+        working-directory: packages/obt-vat-conformance
+        run: npm ci && npm test
+      - name: The receipt rules
+        working-directory: packages/receipt-rules
+        run: npm ci && npm run build && npm test
+      - name: The checker's rules bundle is today's
+        working-directory: packages/receipt-rules
+        run: npm run bundle -- --check
+      - name: The landing page is today's
+        working-directory: packages/receipt-rules
+        run: npx tsx ../../site/build/build.ts --check
+      - name: The claim vectors are today's
+        run: node spec/receipt-v0/make-vectors.mjs --check
+      - name: The whole site builds
+        working-directory: packages/receipt-rules
+        run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"

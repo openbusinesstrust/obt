@@ -1,0 +1,66 @@
+{
+  "iss_reg_id": "VATPT-000000000",
+  "vct": "https://openbusinesstrust.eu/vct/mandate/v0",
+  "vct#integrity": "sha256-9aQx4bN0m3Lr7tC1vF8kY2wE5jH6gS3aD9zK0uV4iO7=",
+  "iat": 1799573400,
+  "nbf": 1799573400,
+  "exp": 1807315200,
+  "adm_nbf": 1799573400,
+  "adm_exp": 1806537599,
+  "cnf": {
+    "jwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "kZp2vYw7sQ1mR8tN4cX6bL0eJ3hG5fD9aU2iO7kW1zE",
+      "y": "Ht5mQ9wB2nV7cX4kL1pR8sY3eJ6gF0aD5zU2iO9tK4M"
+    }
+  },
+  "status": {
+    "status_list": {
+      "idx": 88,
+      "uri": "https://openbusinesstrust.eu/status/tytle/mandates/1"
+    }
+  },
+  "rev_id": "58201746193377",
+  "agent": {
+    "app": "app_3k9q",
+    "client_id": "cl_7Hn2Qw9xZ4"
+  },
+  "subAttrs": [
+    {
+      "sub_id": "obt-key:sha256:9c1e04Xk2Lm7Qp3Rv8Tn1Wz5Yb0Hs6Fd4Jg2Ka9Ec7Ub",
+      "attrs": {
+        "country": "PT",
+        "legal_form": "sole_trader",
+        "tax_id": "PT123456789"
+      }
+    }
+  ],
+  "acts": [
+    "quote",
+    "issue_invoice",
+    "send_invoice",
+    "buy"
+  ],
+  "limits": {
+    "per_document": {
+      "amount": "1500.00",
+      "currency": "EUR"
+    },
+    "per_month": {
+      "amount": "2000.00",
+      "currency": "EUR"
+    },
+    "counterparties": "any"
+  },
+  "ts12": {
+    "start_date": "2027-01-10",
+    "end_date": "2027-03-31",
+    "reference_number": "obt-m-7Q4K2M",
+    "purpose": "Quote, invoice and buy for the business"
+  },
+  "approval": {
+    "how": "tytle_connected_apps",
+    "time": "2027-01-10T09:30:00Z"
+  }
+}

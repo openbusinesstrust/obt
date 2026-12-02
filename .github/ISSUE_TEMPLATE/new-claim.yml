@@ -1,0 +1,30 @@
+name: A new claim or a new value
+description: Ask for a member, a code list value or a country annex rule that a credential cannot say today.
+labels: [proposal]
+body:
+  - type: input
+    id: credential
+    attributes:
+      label: Which credential
+      description: Business Key, Agent Mandate, Compliance Receipt, or a country annex.
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: The case it cannot say today
+      description: A real kind of sale or document, described with sample data only.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Its source
+      description: The article of the law, or the clause of the standard, that the new claim serves.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The member or the value, and its meaning. A new member or a new meaning needs a new version of the type (Part 9, OBT-GOV-7-03).
