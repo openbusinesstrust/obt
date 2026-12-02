@@ -25,6 +25,8 @@ export const PT_ACT_KEYS: Readonly<Record<string, string>> = Object.freeze({
   'PT-DL-221-1985': 'pt:dl.1985.221',
   'PT-DL-199-1996': 'pt:dl.1996.199',
   'PT-DL-21-2007': 'pt:dl.2007.21',
+  // The regime that Decreto-Lei n.º 21/2007 approves in its annex: an act of its own (LexPin LEXPIN-5-07).
+  'PT-RENUNCIA': 'pt:renuncia',
   'PT-DL-362-1999': 'pt:dl.1999.362',
   'PT-DL-19-2017': 'pt:dl.2017.19',
   'PT-DL-97-2026': 'pt:dl.2026.97',
