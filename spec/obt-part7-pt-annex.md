@@ -110,6 +110,7 @@ The buyer withholds IRS on many services of an individual seller (CIRS Art. 101.
 | `PT-DL-221-1985` | Decreto-Lei n.º 221/85 (travel agents) | `pt:dl.1985.221` |
 | `PT-DL-199-1996` | Decreto-Lei n.º 199/96 (second-hand goods, art, antiques) | `pt:dl.1996.199` |
 | `PT-DL-21-2007` | Decreto-Lei n.º 21/2007 (immovable property) | `pt:dl.2007.21` |
+| `PT-RENUNCIA` | Regime da renúncia à isenção do IVA nas operações relativas a bens imóveis (the annex of Decreto-Lei n.º 21/2007) | `pt:renuncia` |
 | `PT-DL-362-1999` | Decreto-Lei n.º 362/99 (gold) | `pt:dl.1999.362` |
 | `PT-DL-19-2017` | Decreto-Lei n.º 19/2017 (e-TaxFree) | `pt:dl.2017.19` |
 | `PT-DL-97-2026` | Decreto-Lei n.º 97/2026 (housing construction) | `pt:dl.2026.97` |
@@ -117,6 +118,11 @@ The buyer withholds IRS on many services of an individual seller (CIRS Art. 101.
 | `PT-LEI-10-A-2022` | Lei n.º 10-A/2022 | `pt:lei.2022.10-a` |
 
 The act key is the act part of a legal reference (LexPin LEXPIN-5-05): a `law` entry's optional `ref` names it.
+
+Decreto-Lei n.º 21/2007 and the regime that it approves and prints in its annex are two acts: the regime's articles are
+numbered on their own. `PT-DL-21-2007` is the decree-law, with its own articles. `PT-RENUNCIA` is the regime: its
+artigo 6.º n.º 2 makes the buyer of a property account for the VAT when the seller opted to tax the sale (AT's code
+M42). LexPin cites such a text by a name of its own, apart from the act that approves it (LEXPIN-5-07).
 
 ## Annex B (normative): AT's exemption codes and the EU VAT categories
 
@@ -207,4 +213,5 @@ the codes cited by a name, and the worked examples. Annex A of this part gives t
 | v0 working draft | 28 November 2026 | M40 takes AE or O, as the engine renders it (an EU business owes the VAT; outside the EU no State taxes it); the receipt's text pattern accepts AT's dash (–), found by a valid M13 case |
 | v0 working draft | 28 November 2026 | First text: scope, the `pt` blocks, the 33 codes with their categories (engine-checked where the engine renders them), the withholding heads and waivers of CIRS Arts. 101.º and 101.º-B (2025 consolidation), the status events |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
+| v0 working draft | 2 December 2026 | Annex A: the act code `PT-RENUNCIA` (`pt:renuncia`), the regime of the option to tax a property that Decreto-Lei n.º 21/2007 approves in its annex. The decree-law and the regime are two acts (LexPin LEXPIN-5-07), and `PT-DL-21-2007` stays the decree-law. A receipt can now cite the regime's artigo 6.º n.º 2 (AT's code M42) with no doubt about which artigo 6.º it names. `pt-annex-v0.json` lists the code (`national_acts`). |
 | v0 working draft | 2 December 2026 | Clause 3: the Portuguese half of Part 3's table for call-off stock and vouchers (RITI Art. 7.º-A n.º 4 a) with Art. 14.º n.º 1 a); CIVA Art. 7.º n.º 13 and n.º 14, Art. 16.º n.º 13 to n.º 15), as a description with no rule id; the expired multi-purpose voucher, a supply of services of Portuguese law alone (CIVA Art. 7.º n.º 15 b); the rate is AT's reading, Ofício-Circulado n.º 30208/2019); the end of the call-off stock regime (RITI Art. 7.º n.º 4), not in version 0. OBT-PT-3-02: a regional rate cites CIVA Art. 18.º n.º 3 and not the act that fixes it. Annex B: an M45 document is outside version 0 (Part 3 OBT-RCP-4-02). No rule, list or member changes. |
