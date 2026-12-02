@@ -40,7 +40,7 @@ selects it.
 | Id | Requirement |
 | --- | --- |
 | OBT-PT-3-01 | The block holds only `saft_exemption_code` and `mention`. |
-| OBT-PT-3-02 | A decision whose `place_of_supply.country` is PT names its `region`: `mainland`, `azores` or `madeira`. Each region has its own rates (CIVA Art. 18.º n.º 3), and the place-of-supply rules apply between the regions (Art. 6.º n.º 16). This rule, OBT-PT-3-03, OBT-PT-3-10 and OBT-PT-3-11 hold on every receipt, whatever State governs it (B3 OBT-RCP-4-04): a German seller's OSS sale into the Azores names its region and cites Portuguese law in this form. |
+| OBT-PT-3-02 | A decision whose `place_of_supply.country` is PT names its `region`: `mainland`, `azores` or `madeira`. Each region has its own rates (CIVA Art. 18.º n.º 3), and the place-of-supply rules apply between the regions (Art. 6.º n.º 16). This rule, OBT-PT-3-03, OBT-PT-3-10 and OBT-PT-3-11 hold on every receipt, whatever State governs it (OBT-RCP-4-04): a German seller's OSS sale into the Azores names its region and cites Portuguese law in this form. In version 0 a decision placed in the Azores or in Madeira cites CIVA Art. 18.º n.º 3 for its regional rate. It does not cite the act that fixes that rate: Annex A has no code for those acts yet. |
 | OBT-PT-3-03 | A Portuguese act in `law` is cited by a code from Annex A of this annex. |
 | OBT-PT-3-04 | A decision with no VAT (category Z, E, AE, K, G or O) carries `saft_exemption_code`; a decision with VAT carries none. AT: the code is mandatory whenever the line is exempt or VAT is not charged, and excludes a tax percentage. |
 | OBT-PT-3-05 | `saft_exemption_code` is one of the 33 codes of AT's table (*Códigos de Motivo de Isenção*, V4.0 of 18 June 2026). |
@@ -49,7 +49,31 @@ selects it.
 | OBT-PT-3-08 | `mention` is the words AT's table gives for the code, compared after replacing long dashes by `-` and runs of spaces by one. For M19, also the reason AT asks for Lei n.º 10-A/2022 (Ofício-Circulado 30246/2022, point 9). A mention on the receipt is a copy for comparison; the document carries the mention the law requires. For M21, AT's words include «(ou expressão similar)»: the receipt copies the table's words and never judges a similar expression. |
 | OBT-PT-3-09 | When the bound document is a CIUS-PT e-invoice (an entry of `document.einvoices`), a checker compares its BT-118 with `vat_category` through Annex C, and its BT-121 with `pt.saft_exemption_code` (CIUS-PT puts AT's code there: "o valor é um alfanumérico (5)"; a VATEX code does not fit). The receipt itself always uses the EN 16931 code. |
 | OBT-PT-3-10 | A Portuguese article in `law` is written in one form only: the article number with `.º` (and its inserted-article letter, `36.º-A`), then optionally ` n.º ` and the paragraph, then optionally the alínea with `)` (one letter, or the doubled letter that follows `z)`: `aa)`), then optionally the subalínea in roman numerals with `)`: `18.º n.º 1 c)`, `6.º n.º 6 a) ii)`. An item of CIVA's rate lists is `Lista I verba 2.32` or `Lista II verba 1.4.1`, with its lettered point when the item has them: `Lista I verba 2.5 a)`. Never a word (`Artigo`, `alínea`), a comma, or a sign that looks like `º` (`°`, `o`). Pattern: `national_article_pattern` in `receipt-v0/pt-annex-v0.json`. |
-| OBT-PT-3-11 | A decision placed in Portugal whose `basis.rate` is `national_list_item` (B3 OBT-RCP-5.5-19) cites the item in `law`: a `PT-CIVA` entry in the list-item form of OBT-PT-3-10, `Lista I verba 2.27` (building work on a dwelling, materials at most 20 % of the contract), `Lista II verba 1.4.1`, or the lettered point that set the rate (`Lista I verba 2.5 a)`, medicines). Beside it, `law` cites the Directive point the item applies (B3 OBT-RCP-5.5-36): `Annex III(10)` for verba 2.27, `Annex III(3)` for verba 2.5 a), and Art. 105a(3) for an item of Lista II that Annex III does not hold (the rate Portugal applied on 1 January 2021, not lower than 12 %). The item is the receipt's link from the rate to the line of the law that sets it. Pattern: `list_item_pattern` in `receipt-v0/pt-annex-v0.json`. |
+| OBT-PT-3-11 | A decision placed in Portugal whose `basis.rate` is `national_list_item` (OBT-RCP-5.5-19) cites the item in `law`: a `PT-CIVA` entry in the list-item form of OBT-PT-3-10, `Lista I verba 2.27` (building work on a dwelling, materials at most 20 % of the contract), `Lista II verba 1.4.1`, or the lettered point that set the rate (`Lista I verba 2.5 a)`, medicines). Beside it, `law` cites the Directive point the item applies (OBT-RCP-5.5-36): `Annex III(10)` for verba 2.27, `Annex III(3)` for verba 2.5 a), and Art. 105a(3) for an item of Lista II that Annex III does not hold (the rate Portugal applied on 1 January 2021, not lower than 12 %). The item is the receipt's link from the rate to the line of the law that sets it. Pattern: `list_item_pattern` in `receipt-v0/pt-annex-v0.json`. |
+
+**Call-off stock and vouchers in Portuguese law.** Part 3 says what `law` cites in the Directive for a supply that the
+Directive deems, or regards as another supply (clause 5.5, the table after the member table). The table below is its
+Portuguese half. It describes; it is no rule of its own, because a check cannot see from a receipt that a supply is a
+call-off or that a voucher paid for it.
+
+| The supply | `law` cites, beside the Directive article |
+| --- | --- |
+| The supply to the customer under call-off stock arrangements («regime de vendas à consignação em transferências intracomunitárias de bens») | `PT-RITI` `7.º-A n.º 4 a)`, with `14.º n.º 1 a)` |
+| A transfer of a single-purpose voucher («vale de finalidade única») | `PT-CIVA` `7.º n.º 13` |
+| The supply that a supplier who did not issue a single-purpose voucher is deemed to make to its issuer | The article of the supply itself. The CIVA has no words of its own for this supply: AT reads it so (Ofício-Circulado n.º 30208/2019, point III), which is doctrine |
+| Goods or services handed over for a multi-purpose voucher («vale de finalidade múltipla») | `PT-CIVA` `7.º n.º 14`, and `16.º n.º 13` for the taxable amount (`16.º n.º 14` or `16.º n.º 15` where one of them sets it) |
+
+Two more things of Portuguese law:
+
+- **An expired multi-purpose voucher.** When the holder's right ends and the price is not given back, Portuguese law
+  has a supply of services of its own, due on the day the right ends (CIVA Art. 7.º n.º 15 b)). The Directive's
+  Art. 30b has no such rule. CIVA Art. 29.º n.º 1 b) asks for an invoice for each supply of services; AT's circular on
+  vouchers does not speak of the document. When a document is issued for it, its receipt states an ordinary service,
+  and `law` cites `PT-CIVA` `7.º n.º 15 b)`. AT applies the standard rate of Art. 18.º n.º 1 c) to it
+  (Ofício-Circulado n.º 30208/2019, point V): that is AT's reading (doctrine), not the words of the law.
+- **The end of the call-off stock regime.** When the year ends or a condition ends, the goods count as transferred
+  under RITI Art. 7.º n.º 1 (Art. 7.º n.º 4), exempt when the conditions of Art. 14.º n.º 1 c) hold. That is a
+  transfer of the seller's own goods, which version 0 does not cover (Part 3 clause 5.4).
 
 ## 4 The `pt` block of `withholding`
 
@@ -134,12 +158,14 @@ the "AT text" rows, until AT or eSPap publishes a mapping, or the engine renders
 | M42 | Decreto-Lei n.º 21/2007 | AE | VATEX-EU-AE | Engine |
 | M43 | Decreto-Lei n.º 362/99 | AE | VATEX-EU-AE | AT text |
 | M44 | Artigo 6.º do CIVA, regras específicas | O | VATEX-EU-O | Engine |
-| M45 | Artigo 58.º-A do CIVA | E | - | Engine |
+| M45 | Artigo 58.º-A do CIVA | E | - | Engine; outside version 0 |
 | M46 | Decreto-Lei n.º 19/2017 | G | VATEX-EU-G | AT text |
 | M99 | Outras situações de não liquidação do imposto | O | VATEX-EU-O | Engine |
 
 A margin-scheme decision (M12 to M15) also has `scheme` = `margin_scheme` (Part 3 clause 5.5-15); M10 has `sme` and
-M45 `sme_cross_border` (clause 5.5-16).
+M45 `sme_cross_border` (clause 5.5-16). A document with an M45 line is outside version 0: the supply is in another
+Member State, and that State's invoicing rules govern the document (Part 3 OBT-RCP-4-02). The row stays, because
+the code is in AT's table.
 
 ## Annex C (normative): CIUS-PT category words
 
@@ -173,11 +199,12 @@ the codes cited by a name, and the worked examples. Annex A of this part gives t
 | v0 working draft | 30 November 2026 | Annex B: M12 to M15 (the margin schemes) are rendered by the engine, as E with VATEX-EU-D, F, I and J, since engine 0.31.0; their rows say "Engine", and `pt-annex-v0.json` says `engine` for them. Thirteen rows stay "AT text". |
 | v0 working draft | 30 November 2026 | With Part 3's `report` list and `einvoices`: Portugal's report has the regime `PT-EFATURA` (1-03, the three ways of DL 198/2012 Art. 3.º n.º 1); 2-05 holds for each entry; 3-09 names an `einvoices` entry. `pt-annex-v0.json` lists the regime (`report_regimes`). |
 | v0 working draft | 30 November 2026 | Annex D, the register for Portugal of a legal reference, is LexPin's: `https://github.com/lexpin-standard/lexpin/blob/main/registers/lexpin-register-pt.md` (LexPin is a standard of its own). This part keeps one sentence that points to it. Annex A names LexPin for its act keys (LEXPIN-5-05, until now LEXPIN-5-05). No rule of this part changed. |
-| v0 working draft | 29 November 2026 | OBT-PT-3-10 and 3-11: a rate-list item's lettered point (`Lista I verba 2.5 a)`): CIVA's verbas 2.5, 2.38 and 4.2 have them, and the engine names the point that set the rate (open issue 7, VAT engine 0.127.0). OBT-PT-3-11 also names the Directive point beside the item (B3 OBT-RCP-5.5-36) Annex A gives each act code its act key, the act part of a legal reference (Part 10 LEXPIN-5-05; Part 10 is its own part). Annex D: the register for Portugal (Part 10 LEXPIN-5-07): the kinds with the rule that makes a key from the official number, the four codes cited by name, worked examples. |
+| v0 working draft | 29 November 2026 | OBT-PT-3-10 and 3-11: a rate-list item's lettered point (`Lista I verba 2.5 a)`): CIVA's verbas 2.5, 2.38 and 4.2 have them, and the engine names the point that set the rate (open issue 7, VAT engine 0.127.0). OBT-PT-3-11 also names the Directive point beside the item (OBT-RCP-5.5-36) Annex A gives each act code its act key, the act part of a legal reference (Part 10 LEXPIN-5-05; Part 10 is its own part). Annex D: the register for Portugal (Part 10 LEXPIN-5-07): the kinds with the rule that makes a key from the official number, the four codes cited by name, worked examples. |
 | v0 working draft | 29 November 2026 | From a second checker written from the text alone: OBT-PT-4-01 says the block holds no other member (both may be absent); OBT-PT-3-08 says how M21's «(ou expressão similar)» is read |
 | v0 working draft | 28 November 2026 | OBT-PT-3-11: a rate read from one of CIVA's lists cites its item (decision F10, refined: "don't lose quality"); it holds on every receipt, with 3-02, 3-03 and 3-10 |
-| v0 working draft | 28 November 2026 | OBT-PT-3-10: the one written form of a Portuguese article (with B3's new OBT-RCP-5.5-17), checked against every article heading of CIVA, CIRS, EBF and RITI on disk; the OBT-PT-3-09 row rejoined to its table (a blank line had cut it off). Strict rules for the national reference (decided 28 November 2026). |
+| v0 working draft | 28 November 2026 | OBT-PT-3-10: the one written form of a Portuguese article (with Part 3's new OBT-RCP-5.5-17), checked against every article heading of CIVA, CIRS, EBF and RITI on disk; the OBT-PT-3-09 row rejoined to its table (a blank line had cut it off). Strict rules for the national reference (decided 28 November 2026). |
 | v0 working draft | 28 November 2026 | CIUS-PT 2.1.1 read (its published pack): it holds AT's code in BT-121 (5 characters), lets BT-118 hold Portuguese words (Annex C, OBT-PT-3-09), and maps no code to a category, so the "AT text" rows of Annex B stay open; M99 stays O |
 | v0 working draft | 28 November 2026 | M40 takes AE or O, as the engine renders it (an EU business owes the VAT; outside the EU no State taxes it); the receipt's text pattern accepts AT's dash (–), found by a valid M13 case |
 | v0 working draft | 28 November 2026 | First text: scope, the `pt` blocks, the 33 codes with their categories (engine-checked where the engine renders them), the withholding heads and waivers of CIRS Arts. 101.º and 101.º-B (2025 consolidation), the status events |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
+| v0 working draft | 2 December 2026 | Clause 3: the Portuguese half of Part 3's table for call-off stock and vouchers (RITI Art. 7.º-A n.º 4 a) with Art. 14.º n.º 1 a); CIVA Art. 7.º n.º 13 and n.º 14, Art. 16.º n.º 13 to n.º 15), as a description with no rule id; the expired multi-purpose voucher, a supply of services of Portuguese law alone (CIVA Art. 7.º n.º 15 b); the rate is AT's reading, Ofício-Circulado n.º 30208/2019); the end of the call-off stock regime (RITI Art. 7.º n.º 4), not in version 0. OBT-PT-3-02: a regional rate cites CIVA Art. 18.º n.º 3 and not the act that fixes it. Annex B: an M45 document is outside version 0 (Part 3 OBT-RCP-4-02). No rule, list or member changes. |

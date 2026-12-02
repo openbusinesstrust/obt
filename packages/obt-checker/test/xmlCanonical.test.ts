@@ -1,5 +1,5 @@
 /**
- * The e-invoice in a receipt (B3 OBT-RCP-5.3-18, 5.3-19): the checker's own Exclusive XML Canonicalization against
+ * The e-invoice in a receipt (OBT-RCP-5.3-18, 5.3-19): the checker's own Exclusive XML Canonicalization against
  * the answers of two other implementations (fixtures/xml/expected.json: libxml2 and xml-crypto, written by a script
  * outside this repository, never by this code), over hand-made files that each hit a
  * hard case; then what the hash promises (one invoice, one hash: alone or in its Peppol
@@ -98,7 +98,7 @@ describe('🔒 what the checker refuses to read, and why', () => {
   });
 });
 
-describe('🔒 step 9 with an e-invoice (B3 8.2 step 9)', () => {
+describe('🔒 step 9 with an e-invoice (Part 3 clause 8.2 step 9)', () => {
   const entry = { sha256: sha(read(X('ubl-invoice.xml')).canonical), syntax: 'ubl-2.1', specification: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', process: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0' };
   it('the invoice alone and in its envelope are the document the receipt names', async () => {
     expect(await bindingOf({ einvoices: [entry] }, X('ubl-invoice.xml'))).toMatchObject({ ok: true, code: 'ok' });

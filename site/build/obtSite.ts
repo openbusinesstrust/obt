@@ -98,11 +98,11 @@ function fill(html: string, key: string, value: string): string {
 export interface IssuerEntry { name: string; certificate: string; for?: string[]; organization_identifiers?: string[] }
 interface TimeStampAuthorityEntry { name: string; certificate: string }
 
-/** One issuers.json entry as the page's anchor. B3 10-06: an entry for receipts names the issuers it vouches for. */
+/** One issuers.json entry as the page's anchor. OBT-RCP-10-06: an entry for receipts names the issuers it vouches for. */
 export function receiptIssuerAnchorOf(i: IssuerEntry): { name: string; der: string; ids: string[] } {
   const ids = i.organization_identifiers;
   if (!Array.isArray(ids) || ids.length === 0 || !ids.every((x) => typeof x === 'string' && x.trim() !== '')) {
-    throw new Error(`issuers.json: "${i.name}" names no organization_identifiers (B3 10-06)`);
+    throw new Error(`issuers.json: "${i.name}" names no organization_identifiers (OBT-RCP-10-06)`);
   }
   return { name: i.name, der: i.certificate, ids };
 }

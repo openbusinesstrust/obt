@@ -1,4 +1,4 @@
-// B3 clause 8.2 step 4: a receipt's RFC 3161 time stamp (B3 OBT-RCP-7-04: "an RFC 3161 time stamp over the SHA-256 of
+// Part 3 clause 8.2 step 4: a receipt's RFC 3161 time stamp (OBT-RCP-7-04: "an RFC 3161 time stamp over the SHA-256 of
 // the ASCII of the issuer-signed JWT, from a qualified trust service provider"), read with no dependency so it runs in
 // a browser and in Node. What it checks, in order:
 //   - the reply (TimeStampResp) is granted, and its token is a CMS SignedData over a TSTInfo (RFC 3161 2.4.2, RFC 5652);
@@ -231,7 +231,7 @@ export async function readTimeStamp(reply, opts) {
     const t = children(content, tstNode);
     if (smallInt(content, t[0]) !== 1) return bad('the TSTInfo is not version 1');
     const [hashAlg, hashed] = children(content, t[2]);
-    if (DIGESTS[oidOf(content, children(content, hashAlg)[0])] !== 'SHA-256') return bad('the stamp\'s imprint is not SHA-256 (B3 7-04)');
+    if (DIGESTS[oidOf(content, children(content, hashAlg)[0])] !== 'SHA-256') return bad('the stamp\'s imprint is not SHA-256 (OBT-RCP-7-04)');
     const imprint = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(opts.issuerJwt)));
     if (!sameBytes(octets(content, hashed), imprint)) return bad('the stamp is over another receipt');
     const genTime = generalizedTime(content, t[4]);

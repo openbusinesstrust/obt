@@ -5,7 +5,7 @@
  * Browser-safe: Intl only, no Node module, no country module (the caller passes the time zone: a server the seller's
  * country's, a browser the viewer's), and the host's own way of writing an amount and a date
  * (`receiptViewFormat.ts`). Every value is escaped; every code the receipt carries is shown in words
- * (receiptPageWords.ts); no party is named (B3 5.1). Its CSS is scoped to `.rv` and reads only the host's colour
+ * (receiptPageWords.ts); no party is named (Part 3 clause 5.1). Its CSS is scoped to `.rv` and reads only the host's colour
  * tokens (--card --line --fg --muted --accent --ok-fg --ok-bg --bad-fg --bad-bg --warn-fg --warn-bg --grey-fg --grey-bg).
  */
 import { escapeHtml } from './escapeHtml.js';
@@ -171,7 +171,7 @@ export function renderReceiptBody(
     ? w.withholdingApplies(rateOf(String(wh.rate ?? ''), locale), moneyOf(wh.base, currency, locale, f), moneyOf(wh.amount, currency, locale, f))
     : w.withholdingNone)}</dd>`;
 
-  // One row per report (B3 5.8: a list; from 1 July 2030 the EU digital reporting can stand beside the national one).
+  // One row per report (Part 3 clause 5.8: a list; from 1 July 2030 the EU digital reporting can stand beside the national one).
   const reportRow = (Array.isArray(c.report) ? c.report : []).map(obj).filter((r) => str(r.to) && str(r.time))
     .map((r) => `<dt>${escapeHtmlValue(w.label.taxAuthority)}</dt><dd>${escapeHtmlValue(w.reportAccepted(w.authority[String(r.to)] ?? String(r.to), momentOf(new Date(String(r.time)), locale, f, timeZone, opts.zoneName)))}</dd>`)
     .join('');

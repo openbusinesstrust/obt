@@ -1,4 +1,4 @@
-// THE OBT RECEIPT CHECKER (B3 clause 8.2): the nine steps a checker takes before it relies on a receipt, in order.
+// THE OBT RECEIPT CHECKER (Part 3 clause 8.2): the nine steps a checker takes before it relies on a receipt, in order.
 // Dependency-free: it runs in a browser (the landing page) and in Node, with WebCrypto. It never contacts the issuer
 // (8-01): the only network is the status list, through a function the caller passes. A chain that does not reach a
 // trust anchor the caller passes is "signed by an unknown issuer", never valid (8-02). Every value of a receipt is data
@@ -9,8 +9,8 @@
 //   complete: true only when all ten steps ran; false when one could not run (no time stamp given, or one from an
 //             authority not on the trusted list; no status list reached; no rules, type metadata or document given).
 //             The page says which.
-//   timeStamp: { at, tsa } when a time stamp from a trusted authority holds: the chain was checked at `at` (B3 10-04).
-//   steps: [{ id, ok: true | false | null, code, detail }] in B3's order; null = not run.
+//   timeStamp: { at, tsa } when a time stamp from a trusted authority holds: the chain was checked at `at` (OBT-RCP-10-04).
+//   steps: [{ id, ok: true | false | null, code, detail }] in Part 3's order; null = not run.
 
 import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue } from './x509.mjs';
 import { readTimeStamp } from './timestamp.mjs';
@@ -19,7 +19,7 @@ import { readEinvoice } from './xmlCanonical.mjs';
 
 export const STATUS_WORDS = { 0: 'valid', 1: 'invalid', 2: 'suspended', 3: 'withdrawn', 12: 'replaced' };
 
-/** The steps in B3 8.2's order (the claims step is step 5's second half). */
+/** The steps in Part 3 clause 8.2's order (the claims step is step 5's second half). */
 export const STEP_IDS = ['parse', 'header', 'signature', 'timestamp', 'revocation', 'disclosures', 'claims', 'type', 'time', 'status', 'binding'];
 
 const enc = new TextEncoder();
@@ -75,7 +75,7 @@ const maySignCrls = (c) => c.keyUsage === null || c.keyUsage.has(6);
 const MAX_CRLS = 8;
 
 /**
- * B3 10-07: whether each certificate below the trust anchor was revoked by `at` (the time-stamp time, else now). A CRL
+ * OBT-RCP-10-07: whether each certificate below the trust anchor was revoked by `at` (the time-stamp time, else now). A CRL
  * counts for a certificate when its issuer is the certificate's issuer, the issuer may sign CRLs and signed it, it has no
  * critical extension this reader does not apply, it was issued by now, and it covers `at` (issued at or after it, or
  * current at it). Of those, the newest decides: a certificate listed from a moment at or before `at` was revoked then -
@@ -127,7 +127,7 @@ async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl) {
  * The chain from x5c to an anchor (RFC 5280 6.1, the parts a receipt needs): each certificate signed by the next, the
  * last by an anchor; every certificate above the seal a CA allowed to sign certificates, within its path length; the
  * seal no CA, with digitalSignature or nonRepudiation; no unknown critical extension; no self-signed certificate in x5c
- * (the root is never in x5c, B3 6.1-02; HAIP forbids a self-signed one, 10-05); each valid at `at`.
+ * (the root is never in x5c, OBT-RCP-6.1-02; HAIP forbids a self-signed one, 10-05); each valid at `at`.
  * Answers { ok, anchored, anchorIndex, leaf, detail }.
  */
 async function checkChain(subtle, x5c, anchors, at) {
@@ -237,7 +237,7 @@ export async function inflate(bytes) {
 }
 
 /**
- * Whether the status list's signer is the receipt's issuer (B3 9.3-03): the same key, or a renewed seal of the same
+ * Whether the status list's signer is the receipt's issuer (OBT-RCP-9.3-03): the same key, or a renewed seal of the same
  * issuer under the OBT issuer list (the same organizationIdentifier and the same subjectAltName URIs). The OBT standby
  * key (9.6) is not accepted yet: a list it signs fails closed, which 9.6-03 allows.
  */
@@ -251,7 +251,7 @@ function sameIssuer(listChain, receiptChain) {
   return id !== null && id === nameValue(b.subject, 'organizationIdentifier') && uris(a) === uris(b);
 }
 
-/** The value at `idx` of a status list token, after its own checks (B3 9.3; Token Status List draft 20). */
+/** The value at `idx` of a status list token, after its own checks (Part 3 clause 9.3; Token Status List draft 20). */
 async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now) {
   const jws = decodeJws(String(token).trim());
   if (jws.header.typ !== 'statuslist+jwt' || jws.header.alg !== 'ES256' || !Array.isArray(jws.header.x5c) || jws.header.x5c.length === 0) {
@@ -283,7 +283,7 @@ export function goblShortCanonical(v) {
 
 /**
  * Step 9: is the file in hand the document the receipt names? The file's SHA-256 against `file_sha256` (the PDF); an
- * e-invoice against `einvoices` (B3 5.3-18, 5.3-19: the SHA-256 of its business document in Exclusive XML
+ * e-invoice against `einvoices` (OBT-RCP-5.3-18, 5.3-19: the SHA-256 of its business document in Exclusive XML
  * Canonicalization, then its syntax, BT-24 and BT-23 against the entry that hash finds); a GOBL envelope against `gobl`
  * (gobl-binding.md section 6: the header's uuid and dig, and the body's digest by the short rule). The short rule is
  * right only for a body without null, unknown members, fractional numbers or control characters, so a body it does not
@@ -333,13 +333,13 @@ export async function bindingOf(document, bytes, subtle = globalThis.crypto.subt
 
 /**
  * Checks one receipt. Options: trustAnchors (DER certificates of the OBT issuer list), trustAnchorIssuers (for each
- * anchor, the organizationIdentifiers of the issuers the list names under it; B3 10-06: a chain to a listed authority
+ * anchor, the organizationIdentifiers of the issuers the list names under it; OBT-RCP-10-06: a chain to a listed authority
  * whose seal names any other identifier is an unknown issuer; null or absent for an anchor: no pin), now (a Date), checkClaims
  * (claims => { failures: string[] }: the rules of Annex A.1 and clause 5), typeMetadata (the bytes of the type metadata
  * file), fetchStatusList (uri => Promise<string>), document (the bytes of the file in hand), timeStamp (the bytes served
  * at `<address>/timestamp`), timeStampAnchors (DER certificates of the trusted time-stamp authorities), revocationLists
  * (DER CRLs a holder passes along) and fetchCrl (uri => Promise<Uint8Array>: a certificate's CRL distribution point;
- * B3 10-07), subtle (WebCrypto).
+ * OBT-RCP-10-07), subtle (WebCrypto).
  */
 export async function checkReceipt(compact, options = {}) {
   const subtle = options.subtle ?? globalThis.crypto.subtle;
@@ -376,10 +376,10 @@ export async function checkReceipt(compact, options = {}) {
     return result('not_valid');
   }
   if (typeof h.iat !== 'number' || h.iat !== jws.payload.iat) {
-    step('header', false, 'bad_header', 'the header\'s iat is missing or not the claims\' iat (B3 6.1-04)');
+    step('header', false, 'bad_header', 'the header\'s iat is missing or not the claims\' iat (OBT-RCP-6.1-04)');
     return result('not_valid');
   }
-  // Step 4 is read first: a time stamp from a trusted authority sets the time the chain is checked at (B3 10-04: "A
+  // Step 4 is read first: a time stamp from a trusted authority sets the time the chain is checked at (OBT-RCP-10-04: "A
   // checker shall validate the chain at the time-stamp time"). Its step is reported in its place, after the signature.
   let stamp = null;
   if (options.timeStamp) stamp = await readTimeStamp(options.timeStamp, { issuerJwt, anchors: options.timeStampAnchors ?? [], now, subtle });
@@ -392,7 +392,7 @@ export async function checkReceipt(compact, options = {}) {
     return result('not_valid');
   }
   if (!chain.ok) { step('header', false, 'bad_chain', chain.detail); return result('not_valid'); }
-  // B3 10-06: an authority on the list vouches only for the issuers its entry names, not for every seal it signs.
+  // OBT-RCP-10-06: an authority on the list vouches only for the issuers its entry names, not for every seal it signs.
   const pins = chain.anchored ? options.trustAnchorIssuers?.[chain.anchorIndex] : undefined;
   if (chain.anchored && Array.isArray(pins)) {
     const sealId = nameValue(chain.leaf.subject, 'organizationIdentifier');
@@ -420,7 +420,7 @@ export async function checkReceipt(compact, options = {}) {
   }
   step('signature', true, 'ok', 'signed by the certificate\'s key');
 
-  // 4. The time stamp (B3 7-04), read before step 2.
+  // 4. The time stamp (OBT-RCP-7-04), read before step 2.
   let timeStamp = null;
   if (!stamp) step('timestamp', null, 'not_run', 'no time stamp given: the chain is checked at the current time');
   else if (stamp.ok === false) { step('timestamp', false, stamp.code, stamp.detail); return result('not_valid', { issuer }); }
@@ -430,7 +430,7 @@ export async function checkReceipt(compact, options = {}) {
     step('timestamp', true, 'ok', `stamped ${timeStamp.at} by "${stamp.tsa}": the chain is checked at that time`);
   }
 
-  // 4, the chain at that time: revoked or not (B3 10-07), each certificate below the anchor by its issuer's CRL.
+  // 4, the chain at that time: revoked or not (OBT-RCP-10-07), each certificate below the anchor by its issuer's CRL.
   if (!chain.anchored) step('revocation', null, 'not_run', 'the issuer is not on the OBT issuer list: no revocation to check');
   else {
     const issuers = chain.certs.map((c, k) => chain.certs[k + 1] ?? chain.anchor);
@@ -493,7 +493,7 @@ export async function checkReceipt(compact, options = {}) {
         read = { ok: false, detail: `the status list cannot be read: ${err.message}` };
       }
       if (!read.ok) { step('status', false, 'bad_status_list', read.detail); return result('not_valid', { issuer, claims, timeStamp }); }
-      // B3 9.2: a reserved value is "do not rely".
+      // Part 3 clause 9.2: a reserved value is "do not rely".
       status = STATUS_WORDS[read.value] ?? 'unknown';
       statusListIat = read.iat;
       step('status', status === 'valid', status === 'valid' ? 'ok' : `status_${status}`, `${status}, ${read.detail}`);

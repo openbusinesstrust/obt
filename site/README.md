@@ -9,7 +9,7 @@ here is deployed yet.
 | `src/siteWords.ts` | Every word of the page and of the checker's answers, in English, Portuguese (pt-PT) and Spanish. The build refuses a slot with no word and a word no page uses; the test holds the three lists to the same keys |
 | `src/checkerFlow.ts` | What the checker does with an input and how its answer reads (no DOM: tested in Node) |
 | `src/page.ts` | The page's script: the paste box, the drop zone, the examples, the result |
-| `issuers.json` | The OBT issuer list the page checks against (B3 clause 10). v0: empty, so every real receipt reads "signed by an unknown issuer" until an issuer is listed |
+| `issuers.json` | The OBT issuer list the page checks against (Part 3 clause 10). v0: empty, so every real receipt reads "signed by an unknown issuer" until an issuer is listed |
 | `implementations.json` | The VAT engine versions tested against the OBT VAT test sets (packages/obt-vat-conformance), each with its company's signed report under `reports/`. v0: empty, so every receipt's engine reads "not tested for this version". The first issuer's build checks it into the engine listing that its receipt pages and this page read; then the page is rebuilt. |
 | `index.html`, `pt/index.html`, `es/index.html` | BUILT: one file per language, the script, its data and its styles inlined. Open it from disk or serve it as it is. The Portuguese and Spanish pages say that the spec is in English and that the English text prevails |
 | `build/obtSite.ts`, `build/build.ts` | The build: the page script bundled with the checker and the receipt rules read as source, the tested engine versions checked from `implementations.json`, the inputs hashed |
@@ -78,12 +78,12 @@ openbusinesstrust.eu/spec/part-3
 
 - **The receipt and the files never leave the browser.** The page loads no font, no script and no style from
   anywhere: everything is in the one file, and its Content Security Policy allows only that script (by its hash). The
-  only network the checker uses is the one B3 8-01 allows: the issuer's public status list, and the receipt itself
+  only network the checker uses is the one OBT-RCP-8-01 allows: the issuer's public status list, and the receipt itself
   when the visitor pastes its address.
 - **An example is never "valid".** The examples are sealed under an EXAMPLE authority (`packages/obt-checker/fixtures`,
   none real). The page checks them against that authority only when a visitor presses an example, and says "Valid
   example". A pasted receipt is checked against `issuers.json` alone, so a test receipt reads "signed by an unknown
-  issuer", as B3 10-05 asks.
+  issuer", as OBT-RCP-10-05 asks.
 - **The receipt in words is the receipt page's.** The card under the verdict is the receipt rules package's view
   (`packages/receipt-rules`, `./view`), the same view an issuer's receipt address shows, so both say the same.
 

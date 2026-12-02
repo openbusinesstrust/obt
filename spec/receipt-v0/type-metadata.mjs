@@ -1,4 +1,4 @@
-// Writes the receipt's type metadata file (B3 clause 6.4, Annex A.2): type-metadata.json, the file the receipt's `vct`
+// Writes the receipt's type metadata file (Part 3 clause 6.4, Annex A.2): type-metadata.json, the file the receipt's `vct`
 // names and its `vct#integrity` pins. Built, never hand-edited, from the receipt's own sources so it cannot drift:
 //   - the claims (every member, its path, mandatory or not) from the JSON Schema of Annex A.1;
 //   - the country block members from each country annex (`block_members`);

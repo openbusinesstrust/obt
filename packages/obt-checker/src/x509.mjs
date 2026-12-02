@@ -1,4 +1,4 @@
-// A minimal DER and X.509 reader for the OBT receipt checker: only what B3 clause 8.2 steps 2 and 3 need (the chain
+// A minimal DER and X.509 reader for the OBT receipt checker: only what Part 3 clause 8.2 steps 2 and 3 need (the chain
 // from x5c to a trust anchor, each certificate's validity, its key, its subject and its subjectAltName URIs). No
 // dependency: it runs as it is in a browser and in Node (WebCrypto). Every read is bounded by its parent's length; a
 // malformed certificate throws a RangeError, which the checker reports as a failed step.
@@ -133,7 +133,7 @@ export function parseCertificate(der) {
     extKeyUsageCritical: false,
     /** subjectKeyIdentifier bytes, or null (a CMS signer may name its certificate by it). */
     ski: null,
-    /** cRLDistributionPoints: the URIs of each point's full name (B3 10-07: where the issuing authority's CRL is). */
+    /** cRLDistributionPoints: the URIs of each point's full name (OBT-RCP-10-07: where the issuing authority's CRL is). */
     crlUris: [],
   };
   const [algId] = children(bytes, spki);

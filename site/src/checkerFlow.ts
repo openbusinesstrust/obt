@@ -2,17 +2,17 @@
  * THE CHECKER ON THE OBT LANDING PAGE: what it does with an input and how its answer reads. No DOM here (page.ts wires
  * it to the page), so obtSite.test.ts runs it in Node over the examples.
  *
- * - The check is packages/obt-checker (B3 clause 8.2), the claims rules packages/receipt-rules (the issuer's own), the receipt
+ * - The check is packages/obt-checker (Part 3 clause 8.2), the claims rules packages/receipt-rules (the issuer's own), the receipt
  *   in words the receipt page's own view (the same package's receiptView.ts, with its reference format). This file adds only the page's words for each answer.
- * - The network (B3 8-01): the status list, and, when the visitor pastes the receipt's https address, the receipt and its
- *   time stamp at that address (B3 6.1-03, 7-04: what a holder gets from the issuer, once). A pasted or dropped receipt
+ * - The network (OBT-RCP-8-01): the status list, and, when the visitor pastes the receipt's https address, the receipt and its
+ *   time stamp at that address (OBT-RCP-6.1-03, 7-04: what a holder gets from the issuer, once). A pasted or dropped receipt
  *   never makes the page contact its issuer: its time stamp comes only as a dropped .tsr file. An example never touches
  *   the network.
  * - A time stamp is relied on only from an authority on the page's time-stamp list (time-stamp-authorities.json; an
- *   example's from the example authority); then the chain is checked at the stamp's time (B3 10-04).
+ *   example's from the example authority); then the chain is checked at the stamp's time (OBT-RCP-10-04).
  * - An example is checked against the EXAMPLE authority only, and reads "Valid example"; anything pasted or dropped is
- *   checked against the OBT issuer list alone (B3 10-02, 10-05).
- * - Every value is escaped (B3 8-04: a receipt's values are data).
+ *   checked against the OBT issuer list alone (OBT-RCP-10-02, 10-05).
+ * - Every value is escaped (OBT-RCP-8-04: a receipt's values are data).
  * - Every word of an answer is the page's language's (siteWords.ts, `flow`); English when none is named.
  */
 import { checkReceipt, STEP_IDS, type CheckResult, type CheckStep, type StepId } from '@openbusinesstrust/checker';
@@ -28,8 +28,8 @@ export type ExampleName = (typeof EXAMPLE_NAMES)[number];
 
 /** What the page carries (built into index.html by build-obt-site.ts). */
 export interface SiteData {
-  /** The OBT issuer list (B3 clause 10): each anchor's name and DER certificate. */
-  /** `ids`: the organizationIdentifiers the list names under the authority (B3 10-06). */
+  /** The OBT issuer list (Part 3 clause 10): each anchor's name and DER certificate. */
+  /** `ids`: the organizationIdentifiers the list names under the authority (OBT-RCP-10-06). */
   issuers: { name: string; der: Uint8Array; ids: string[] }[];
   /** The time-stamp authorities a stamp is relied on from (qualified, eIDAS Art. 42): each its name and root (DER). */
   timeStampAuthorities: { name: string; der: Uint8Array }[];
@@ -38,9 +38,9 @@ export interface SiteData {
     /** The example time-stamp authority's root, and its stamp of the valid example receipt. */
     tsaRoot: Uint8Array;
     stamp: Uint8Array;
-    /** The example authority's CRL (B3 10-07): an example is checked offline, so its CRL comes with it. */
+    /** The example authority's CRL (OBT-RCP-10-07): an example is checked offline, so its CRL comes with it. */
     crl: Uint8Array;
-    /** The moment the examples are checked at: their status lists live two hours (B3 9.3-02). */
+    /** The moment the examples are checked at: their status lists live two hours (OBT-RCP-9.3-02). */
     now: string;
     receipts: { valid: string; changed: string; forged: string };
     status: { valid: string; cancelled: string };
@@ -127,7 +127,7 @@ export async function bodyOf(res: Response, max: number): Promise<Uint8Array> {
 
 export type ResolvedInput = { kind: 'receipt'; compact: string; address?: string } | { kind: 'problem'; message: string };
 
-/** The pasted text: a receipt, or its https address (fetched as the receipt, B3 6.1-03). */
+/** The pasted text: a receipt, or its https address (fetched as the receipt, OBT-RCP-6.1-03). */
 export async function resolvePasted(text: string, net: Net, lang: SiteLang = 'en'): Promise<ResolvedInput> {
   const P = SITE_WORDS[lang].flow.problems;
   const t = text.trim();
@@ -183,7 +183,7 @@ const b64 = (s: string): Uint8Array => Uint8Array.from(atob(s), (c) => c.charCod
 export const fromBase64 = b64;
 
 /**
- * B3 7-04: `<address>/timestamp?for=<the hex SHA-256 of the receipt's issuer-signed JWT>`, the query and fragment of a
+ * OBT-RCP-7-04: `<address>/timestamp?for=<the hex SHA-256 of the receipt's issuer-signed JWT>`, the query and fragment of a
  * pasted address dropped (`?download=1`, `#...`). `for` asks for THIS receipt's stamp: an older, replaced receipt has
  * its own, and a replacement that lands between the two reads is never paired with this receipt.
  */
@@ -233,7 +233,7 @@ export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now:
         if (!HTTPS.test(uri)) throw new Error('the status list is not at an https address');
         return net.fetchText(uri, STATUS_LIST_MEDIA_TYPE);
       },
-    // B3 10-07: an example's CRL comes with it; a real seal's CRL is read at its certificate's distribution point
+    // OBT-RCP-10-07: an example's CRL comes with it; a real seal's CRL is read at its certificate's distribution point
     // (https only; a CRL host that does not allow the page leaves the check not made, never passed).
     revocationLists: example ? [data.example.crl] : [],
     ...(example ? {} : {
