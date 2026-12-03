@@ -59,9 +59,6 @@ const BRAND = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" strok
 export const SPEC_STYLE = `:root{
   --bg:#f7f7f4;--paper:#ffffff;--line:#e3e3dd;--line-strong:#cfcfc7;--fg:#1a1a18;--muted:#5a5a55;--accent:#106b5e;--accent-soft:#e3f1ee;--code-bg:#f0f0ec;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#101010;--paper:#161615;--line:#2c2c29;--line-strong:#3b3b37;--fg:#ececea;--muted:#a3a39d;--accent:#5fc2b2;--accent-soft:#13332e;--code-bg:#1f1f1d;
-  color-scheme:dark}}
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -186,6 +183,7 @@ function pageHtml(p: PageIn, headings: Heading[]): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="${SPEC_CSP}">
 <meta name="referrer" content="no-referrer">
 <title>${esc(plain(p.title))} · Open Business Trust</title>
