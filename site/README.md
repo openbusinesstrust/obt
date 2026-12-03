@@ -1,7 +1,7 @@
 # openbusinesstrust.eu: the landing page and its checker
 
-The OBT landing page, with the receipt checker of OBT Part 3 (the compliance receipt) clause 8.2 in the page. Nothing
-here is deployed yet.
+The OBT landing page, with the receipt checker of OBT Part 3 (the compliance receipt) clause 8.2 in the page. It is
+served at https://openbusinesstrust.eu, built by the public repository's Pages workflow.
 
 | File | What |
 | --- | --- |
@@ -37,7 +37,7 @@ font or style, no long dash).
 | --- | --- |
 | `/`, `/pt/`, `/es/` | The landing page with the checker, in English, Portuguese and Spanish (a switch in the top bar; `hreflang` links between them); its Markdown twin `/obt.md` (English) |
 | `/spec/` | The spec's start page: every part, its version, the machine-readable files |
-| `/tests/`, `/tests/pt` (one per VAT test set) | The VAT test sets of `packages/obt-vat-conformance`: every case with its facts, the expected decision, the law it rests on and the law's own words, an anchor on every case id (`/tests/pt#pt-001`); each page's Markdown twin and the set's JSON (`/tests/pt-2026.1.json`). Built by `build/testsSite.ts`; a pack member it does not show is refused |
+| `/tests/`, `/tests/pt` (one per VAT test set) | The VAT test sets of `packages/obt-vat-conformance`: every case with its facts, the expected decision, the law it rests on and the law's own words, an anchor on every case id (`/tests/pt#pt-001`); each page's Markdown twin and the set's JSON (`/tests/pt-2026.2.json`). Built by `build/testsSite.ts`; a pack member it does not show is refused |
 | `/spec/part-3` (one per part, the glossary and the receipt's rulebook) | The part, with a menu of the parts and of its clauses, and an anchor on every rule id (`/spec/part-3#OBT-RCP-5.2-03`) |
 | `/spec/part-3.md` | Its Markdown twin: the part's own text |
 | `/spec/receipt-v0/...` | The spec's machine-readable files, as they are |
@@ -59,7 +59,7 @@ query must match; Enter opens the first match. Without scripts the box stays hid
 ```
 openbusinesstrust.eu/spec/part-3
 +--------------------------------------------------------------------------+
-| Open Business Trust   Checker  Spec  GitHub  For agents [Search the spec] |
+| Open Business Trust  Checker Spec Tests GitHub For agents [Search: ...]  |
 |--------------------------------------------------------------------------|
 | The specification         | OBT Part 3: Compliance Receipt               |
 | Part 0 · Overview and ... | Version: v0 working draft, 28 November 2026  |
@@ -90,35 +90,58 @@ openbusinesstrust.eu/spec/part-3
 
 ## The screens
 
-Desktop, first view:
+Desktop, first view (LJ, Tytle, 3 December 2026: "less information, only what matters", lots of space, no label above a
+title and no dots between words). Three sections: the four parts, the checker, the test sets.
 
 ```
 openbusinesstrust.eu
-+----------------------------------------------------------------------+
-| Open Business Trust            Checker  The parts  Standards  Build  |
-|----------------------------------------------------------------------|
-|  Open proof that a business, its AI agent and its invoice            |
-|  are what they claim.                                                |
-|                                                                      |
-|  Built on the EU wallet standards. Free to use, free to check.       |
-|                                                                      |
-|  [ Check a receipt ]  [ Read the spec (v0) ]                         |
-|  Started by Tytle · Text CC BY 4.0 · Code Apache 2.0 · For agents:   |
-|  obt.md                                                              |
-|----------------------------------------------------------------------|
-| CHECK A RECEIPT                                                      |
-| It runs in your browser. The receipt and your files stay here.       |
-|  +----------------------------------------------------------------+  |
-|  | Paste a receipt (it starts with eyJ) or its address (https://)  |  |
-|  +----------------------------------------------------------------+  |
-|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+  |
-|  : Or drop the receipt here. Drop the invoice too, to check that :  |
-|  : it is the same document.                     [ Choose files ] :  |
-|  +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+  |
-|  Try: (A valid receipt) (A cancelled invoice) (A changed receipt)    |
-|       (A forged seal)                                  [ Check → ]   |
-+----------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| Open Business Trust                       Spec  Tests  GitHub    EN PT ES  |
+|----------------------------------------------------------------------------|
+|                                                                            |
+|  Open proof that a business,                                               |
+|  its AI agent and its invoice                                              |
+|  are what they claim.                                                      |
+|                                                                            |
+|  Four open credentials, built on the EU wallet standards.                  |
+|  Free to use, free to check.                                               |
+|                                                                            |
+|  [ Read the spec ]  [ Check a receipt ]                                    |
+|                                                                            |
+|                                                                            |
+|  ---------------  ---------------  ------------------  ---------------     |
+|  Business Key     Agent Mandate    Compliance Receipt  Present             |
+|  Who the          What its AI      Why the VAT on an   How an agent        |
+|  business is,     agent may do,    invoice is right.   shows them          |
+|  with proof.      up to which                          inside a call.      |
+|                   amount.                                                  |
+|  v0 draft         Outline          v0 draft            Outline             |
+|  (each column links to its part: /spec/part-1 to /spec/part-4)             |
+|                                                                            |
+|  Check a receipt                                                           |
+|  See whether a receipt is sealed by a listed issuer, unchanged, and still  |
+|  in force.                                                                 |
+|  +----------------------------------------------------------------------+  |
+|  | (lock) It runs in your browser. The receipt and your files stay here.|  |
+|  | Paste a receipt (it starts with eyJ) or its address (https://...)    |  |
+|  | Or drop the receipt here ...                        [ Choose files ] |  |
+|  | Try: (A valid receipt) (A cancelled invoice) (A changed receipt)     |  |
+|  |      (A forged seal)                                    [ Check -> ] |  |
+|  +----------------------------------------------------------------------+  |
+|                                                                            |
+|  Tested in the open                                                        |
+|  Public test sets for VAT engines. Each case cites the law it comes from.  |
+|  See the test sets ->                                                      |
+|                                                                            |
+|  Free to use. Text CC BY 4.0, code Apache 2.0. For agents: obt.md llms.txt |
+|  Started by Tytle.                                                         |
+|  OBT is not an EU initiative, and no EU body endorses it.                  |
++----------------------------------------------------------------------------+
 ```
+
+A tested engine shows under "Tested in the open" once `implementations.json` lists one; with none, nothing shows there
+(the test sets' page says so). The roadmap, the standards, who runs it, the code sample and how it is run are in the
+Markdown twin (`obt.md`) and in the spec (Part 0, Part 9), not on the page.
 
 The answers, as built (screenshots of 28 Nov 2026; the card under a sealed answer is the receipt's own page view):
 

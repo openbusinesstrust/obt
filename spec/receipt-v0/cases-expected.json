@@ -122,6 +122,7 @@
     "a BT-24 with a space at its end: the XML's value has its ends trimmed (OBT-RCP-5.3-18)": "schema: /document/einvoices/0/specification must match pattern \"^[^\\u0000-\\u0020\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\u0000-\\u0020\\u007F])?$\"",
     "a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (OBT-RCP-5.5-38)": "OBT-RCP-5.5-38: decision 0: facilitation_service is for a tax point from 2028-07-01 (Directive Art. 46a); this one is 2027-01-13",
     "a facilitation service from 1 July 2028 that does not cite Art. 46a (OBT-RCP-5.5-38)": "OBT-RCP-5.5-38: decision 0: facilitation_service cites Directive Art. 46a in law",
+    "a call-off of a call-off stock on 1 July 2029, after Art. 17a ceased to apply (OBT-RCP-5.5-39)": "OBT-RCP-5.5-39: decision 0: Directive Art. 17a(3) (call-off stock) ceases to apply on 2029-06-30; this tax point is 2029-07-01",
     "a chargeable date that is no calendar date: 31 February (OBT-RCP-5.1-07, 5.3-15)": "OBT-RCP-5.1-07: 2027-02-31 is not a calendar date"
   },
   "$comment_schema_rule": "For each broken copy the JSON Schema refuses, the rule of the text it breaks: the most exact one, else OBT-RCP-5.1-01 (the claims validate against Annex A.1). make-vectors.mjs writes it as the vector's `rule`, so a checker that names rules, not schema paths, is held to the same rule.",

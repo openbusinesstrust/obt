@@ -6,11 +6,17 @@
  *
  * Every member of a case is shown. A pack or case member this file does not know is refused, so a new member of the
  * pack format can never go missing from a page unseen.
+ *
+ * `packs/` holds one file per pack, the version that is read; `packs/archive/` holds the earlier versions, as they were
+ * published (the package's rule). A page shows the version that is read and links each earlier version's JSON, served
+ * at /tests/archive/<file>, so a report that names an earlier version can still be checked.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const PACKS_DIR = 'packages/obt-vat-conformance/packs';
+/** The earlier versions of the packs, each as it was published. */
+export const ARCHIVE_DIR = `${PACKS_DIR}/archive`;
 const PACKAGE_DIR = 'packages/obt-vat-conformance';
 
 interface Source { quote: string; ref: string }
@@ -32,6 +38,8 @@ export interface TestPackPage {
   title: string;
   md: string;
   cases: Array<{ id: string; title: string }>;
+  /** The earlier versions of the pack, served at /tests/archive/<file>, oldest first. */
+  earlier: Array<{ file: string; json: Buffer; version: string; cases: number }>;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -64,22 +72,53 @@ function refuseUnknown(what: string, o: Record<string, unknown>, known: readonly
   if (unknown.length) throw new Error(`${what} has a member the test pages do not show: ${unknown.join(', ')}. Add it to site/build/testsSite.ts.`);
 }
 
-/** The packs of the tree, in a stable order (by file name), each read and checked for members this file knows. */
+/**
+ * The packs of the tree, in a stable order (by file name), each read and checked for members this file knows. A page
+ * is named after its pack, so two files of one pack (two versions side by side) are refused: the page would be written
+ * twice, and a reader would not know which version it shows.
+ */
 function packsOf(root: string): Array<{ file: string; json: Buffer; pack: Pack }> {
   const dir = path.join(root, PACKS_DIR);
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
+  const packs = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
     const json = fs.readFileSync(path.join(dir, file));
     const pack = JSON.parse(json.toString('utf8')) as Pack;
     refuseUnknown(file, pack as unknown as Record<string, unknown>, PACK_KEYS);
     for (const c of pack.cases) refuseUnknown(`${file}, case ${c.id}`, c as unknown as Record<string, unknown>, CASE_KEYS);
     return { file, json, pack };
   });
+  const seen = new Map<string, string>();
+  for (const { file, pack } of packs) {
+    const other = seen.get(pack.pack);
+    if (other) throw new Error(`two files of the pack ${pack.pack}: ${other} and ${file}. The test pages show one version of each pack; keep one file.`);
+    seen.set(pack.pack, file);
+  }
+  return packs;
+}
+
+/** The archived versions, by pack name, oldest first. An archived pack with no pack that is read is refused. */
+function archiveOf(root: string, names: ReadonlySet<string>): Map<string, TestPackPage['earlier']> {
+  const dir = path.join(root, ARCHIVE_DIR);
+  const out = new Map<string, TestPackPage['earlier']>();
+  if (!fs.existsSync(dir)) return out;
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    const json = fs.readFileSync(path.join(dir, file));
+    const pack = JSON.parse(json.toString('utf8')) as Pack;
+    if (!names.has(pack.pack)) throw new Error(`${ARCHIVE_DIR}/${file} is a version of the pack ${pack.pack}, which packs/ does not hold`);
+    const list = out.get(pack.pack) ?? [];
+    list.push({ file, json, version: pack.version, cases: pack.cases.length });
+    out.set(pack.pack, list);
+  }
+  for (const list of out.values()) list.sort((a, b) => a.version.localeCompare(b.version, 'en', { numeric: true }));
+  return out;
 }
 
 /** One page per pack, in Markdown, with an anchor on every case id. */
 export function testPackPages(root: string, origin: string, repository: string): TestPackPage[] {
-  return packsOf(root).map(({ file, json, pack }) => {
+  const packs = packsOf(root);
+  const archive = archiveOf(root, new Set(packs.map((p) => p.pack.pack)));
+  return packs.map(({ file, json, pack }) => {
     const slug = pack.pack;
+    const earlier = archive.get(slug) ?? [];
     const lines: string[] = [
       `# VAT test set: ${pack.pack}, version ${pack.version}`,
       '',
@@ -88,6 +127,7 @@ export function testPackPages(root: string, origin: string, repository: string):
       'The expected answers come from the law, never from an engine\'s output: each case names the law it rests on and quotes its words. An engine gets the facts and the tax point only.',
       '',
       `- The set as data: [${code(file)}](${origin}/tests/${file})`,
+      ...(earlier.length ? [`- Earlier versions: ${earlier.map((e) => `[${code(e.file)}](${origin}/tests/archive/${e.file}) (${e.cases} case${e.cases === 1 ? '' : 's'})`).join(', ')}`] : []),
       `- Run it on your engine: [${code(PACKAGE_DIR)}](${repository}/tree/main/${PACKAGE_DIR}) (its README: the adapter, the fact words, how exact a citation must be)`,
       `- [Every test set](${origin}/tests/)`,
       '',
@@ -100,7 +140,7 @@ export function testPackPages(root: string, origin: string, repository: string):
       lines.push(`- **Rests on:** ${text(c.rests_on)}`, '');
       for (const s of c.sources ?? []) lines.push(`> "${text(s.quote)}"`, `> ${code(s.ref)}`, '');
     }
-    return { slug, file, json, title: `VAT test set: ${pack.pack}`, md: lines.join('\n'), cases: pack.cases.map((c) => ({ id: c.id, title: oneLine(c.title) })) };
+    return { slug, file, json, title: `VAT test set: ${pack.pack}`, md: lines.join('\n'), cases: pack.cases.map((c) => ({ id: c.id, title: oneLine(c.title) })), earlier };
   });
 }
 

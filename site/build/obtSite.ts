@@ -217,7 +217,8 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
   html = fill(html, 'LANG_NOTE', parts.note);
   html = fill(html, 'VIEW_STYLE', RECEIPT_VIEW_STYLE.trim());
   html = fill(html, 'SPEC_HREF', SPEC_HREF);
-  html = fill(html, 'TESTED_ENGINES', testedEnginesHtml(engines.listing, lang));
+  // The tested engines, when one is listed; with none, nothing (the test sets' page says so).
+  html = fill(html, 'TESTED_ENGINES', engines.listing.length ? testedEnginesHtml(engines.listing, lang) : '');
   html = fill(html, 'DATA_JSON', scriptJson(data));
   html = fill(html, 'SCRIPT', script);
   const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]);

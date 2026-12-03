@@ -143,6 +143,17 @@ export const FACILITATION_SERVICE_FROM = '2028-07-01';
 const FACILITATION_SERVICE_RULE = 'facilitation_service';
 const FACILITATION_SERVICE_ARTICLE = '46a';
 
+/**
+ * The end of call-off stock, Directive 2006/112/EC Art. 17a (OBT-RCP-5.5-39). Directive (EU) 2025/516 Art. 2 point
+ * (2)(b) adds Art. 17a(8): "This Article shall cease to apply on 30 June 2029."; its Art. 6(2): "They shall apply those
+ * measures from 1 January 2027." (CELEX 32025L0516). This is the ONE place the day is written; Part 3's rule and its
+ * Annex D name the same day.
+ */
+export const CALL_OFF_STOCK_UNTIL = '2029-06-30';
+const CALL_OFF_STOCK_ARTICLE = '17a';
+/** A Directive citation's article, without its paragraph and point: `17a(3)` is Art. 17a (Part 3's written form). */
+const articleOfCitation = (article: string): string => article.split('(')[0];
+
 const MONEY = /^-?\d+\.\d{2}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isMoney = (m: unknown): m is string => typeof m === 'string' && MONEY.test(m);
@@ -402,6 +413,14 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
     }
     if (!(d.law ?? []).some((l) => l.act === VAT_DIRECTIVE_ELI && l.article === FACILITATION_SERVICE_ARTICLE)) {
       fail('OBT-RCP-5.5-38', `decision ${i}: ${FACILITATION_SERVICE_RULE} cites Directive Art. ${FACILITATION_SERVICE_ARTICLE} in law`);
+    }
+  }
+  // 5.5-39: call-off stock ends with Art. 17a(8). A decision citing Art. 17a, any paragraph, is refused for a tax point
+  // after that day, read as 5.5-38 reads it.
+  for (const [i, d] of decisions.entries()) {
+    const callOff = (d.law ?? []).find((l) => l.act === VAT_DIRECTIVE_ELI && typeof l.article === 'string' && articleOfCitation(l.article) === CALL_OFF_STOCK_ARTICLE);
+    if (callOff && taxPoint !== undefined && taxPoint > CALL_OFF_STOCK_UNTIL) {
+      fail('OBT-RCP-5.5-39', `decision ${i}: Directive Art. ${callOff.article} (call-off stock) ceases to apply on ${CALL_OFF_STOCK_UNTIL}; this tax point is ${taxPoint}`);
     }
   }
   // 5.7-05: in v0 every check was made by the issuer.
