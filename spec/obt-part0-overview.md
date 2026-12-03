@@ -188,7 +188,7 @@ Each version is opened by a gate, not a date.
 | --- | --- | --- |
 | v0 | Parts 0, 3, 6, 8, 9 and 10 and the glossary written; Part 1 a working draft; Parts 2 and 4 outlines; the Portugal annex; a reference checker; the VAT packs | The first EU agent sale with a key and a receipt |
 | v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT packs; the Agent Mandate proposed to the EU as an extension of the wallet's e-mandate | A second company issues or checks under the spec |
-| v1 | A neutral home (Part 9: once two companies run OBT); the Brazil annex; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 | - |
+| v1 | A neutral home (Part 9: once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 | - |
 
 ## Annex A (informative): one sale, end to end
 
@@ -216,3 +216,4 @@ numbers and keys are examples.
 | v0 working draft | 30 November 2026 | First text: the law map, the family and its chain, the 15 principles in normative words (C2 now says that a checker refuses an unknown member and a new member needs a new version of the type, as Parts 1 and 3 do), the roles, related work, the versions, one sale end to end. |
 | v0 working draft | 2 December 2026 | The promise on checks says what the parts guarantee: the issuer is never asked about the credential being checked (the executive summary and E3; was "the issuer never learns who checks", which an issuer that hosts its own status list, as OBT-RCP-9.5-01 allows, can see). New clause 8.1: how a wallet carries each credential, from Parts 1 to 3. Annex B step 9: the buyer's agent checks without asking the issuer (was "offline"). |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
+| v0 working draft | 3 December 2026 | The roadmap's v1 names more EU country annexes, not a Brazil annex: OBT covers EU Member States only. |
