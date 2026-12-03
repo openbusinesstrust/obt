@@ -63,7 +63,7 @@ first issuer's own software (its SD-JWT issuer and receipt rules), which is not 
 
 `npm test` runs the checker over them; the first issuer's own tests run it over a receipt its real issuing code made.
 
-**The vectors, as data** (`fixtures/vectors.json`): 33 cases, each a receipt of this folder, the inputs a checker is
+**The vectors, as data** (`fixtures/vectors.json`): 36 cases, each a receipt of this folder, the inputs a checker is
 given (the issuer list, the CRLs, the time stamp, the status list, the document, the time; what a vector leaves out is
 in `defaults`) and what Part 3 clause 8.2 makes of it. A checker conforms when it gives each vector's `expect.verdict` and
 `expect.complete`; `expect.steps` names the steps of this checker that did not pass, by its own codes (informative for

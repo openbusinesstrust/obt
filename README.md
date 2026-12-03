@@ -32,6 +32,7 @@ Node.js 22 or later.
 (cd packages/receipt-rules && npm run bundle -- --check)                    # the checker's rules bundle is today's
 (cd packages/receipt-rules && npx tsx ../../site/build/build.ts --check)    # the landing page is today's
 node spec/receipt-v0/make-vectors.mjs --check                              # the claim vectors are today's
+node spec/business-key-v0/make-vectors.mjs --check                         # the Business Key's claim vectors are today's
 (cd packages/receipt-rules && npx tsx ../../site/build/pages.ts --out /tmp/obt-site)   # the whole site builds
 ```
 

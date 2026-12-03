@@ -1,0 +1,612 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json",
+  "title": "OBT Business Key v0: the claims after disclosure processing",
+  "description": "Normative (OBT Part 1, Annex A.1). Validates the claims a checker holds after it has verified the issuer-signed JWT and replaced each disclosed digest by its member (RFC 9901 clause 7.1). A member the holder did not disclose is absent: so business.name, business.tax_id and the other members of OBT-KEY-6.2-01, with their checked entries, are optional here, though an issued key always has business.name and business.tax_id (an issuer checks its full claims, Annex A.1). Patterns are ECMA-262 regular expressions with the u flag: $ matches only at the end of the string. The rules a schema cannot state are in clause 5 and Annex A.3, and in the rules package (checkKeyClaims).",
+  "type": "object",
+  "required": [
+    "vct",
+    "vct#integrity",
+    "iat",
+    "nbf",
+    "exp",
+    "cnf",
+    "status",
+    "rev_id",
+    "business",
+    "facts",
+    "checked"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "iss": {
+      "$ref": "#/$defs/origin"
+    },
+    "iss_reg_id": {
+      "$ref": "#/$defs/issuerId"
+    },
+    "vct": {
+      "const": "https://openbusinesstrust.eu/vct/key/v0"
+    },
+    "vct#integrity": {
+      "$ref": "#/$defs/sri"
+    },
+    "iat": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "nbf": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "exp": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "cnf": {
+      "type": "object",
+      "required": [
+        "jwk"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "jwk": {
+          "type": "object",
+          "required": [
+            "kty",
+            "crv",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kty": {
+              "const": "EC"
+            },
+            "crv": {
+              "const": "P-256"
+            },
+            "x": {
+              "$ref": "#/$defs/b64url256"
+            },
+            "y": {
+              "$ref": "#/$defs/b64url256"
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "rev_id": {
+      "$ref": "#/$defs/rev_id"
+    },
+    "business": {
+      "type": "object",
+      "required": [
+        "country",
+        "legal_form"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "country": {
+          "$ref": "#/$defs/isoCountry"
+        },
+        "legal_form": {
+          "enum": [
+            "sole_trader",
+            "company",
+            "other_legal_person"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "tax_id": {
+          "$ref": "#/$defs/taxId"
+        },
+        "vat_id": {
+          "$ref": "#/$defs/vatId"
+        },
+        "euid": {
+          "$ref": "#/$defs/euid"
+        },
+        "lei": {
+          "$ref": "#/$defs/lei"
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vat_number_valid": {
+          "const": true
+        },
+        "vat_scheme": {
+          "enum": [
+            "standard",
+            "sme_exempt"
+          ]
+        },
+        "activity_registered_at_least_years": {
+          "enum": [
+            1,
+            3,
+            5
+          ]
+        },
+        "holder_identity_assurance": {
+          "enum": [
+            "substantial",
+            "high"
+          ]
+        },
+        "tax_portal_access_proven": {
+          "const": true
+        },
+        "invoiced_net_at_least_eur": {
+          "enum": [
+            10000,
+            50000,
+            100000,
+            250000,
+            1000000
+          ]
+        },
+        "volume_period": {
+          "type": "string",
+          "pattern": "^[12][0-9]{3}$"
+        }
+      }
+    },
+    "checked": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "business.country",
+          "business.legal_form",
+          "business.name",
+          "business.tax_id",
+          "business.vat_id",
+          "business.euid",
+          "business.lei",
+          "facts.vat_number_valid",
+          "facts.vat_scheme",
+          "facts.activity_registered_at_least_years",
+          "facts.holder_identity_assurance",
+          "facts.tax_portal_access_proven",
+          "facts.invoiced_net_at_least_eur",
+          "facts.volume_period"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/checkedEntry"
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@-]*)*$"
+    },
+    "sri": {
+      "type": "string",
+      "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
+    },
+    "numericDate": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "issuerId": {
+      "type": "string",
+      "pattern": "^VAT[A-Z]{2}-[0-9A-Z+*]{2,15}$"
+    },
+    "rev_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+    },
+    "isoCountry": {
+      "enum": [
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AI",
+        "AL",
+        "AM",
+        "AO",
+        "AQ",
+        "AR",
+        "AS",
+        "AT",
+        "AU",
+        "AW",
+        "AX",
+        "AZ",
+        "BA",
+        "BB",
+        "BD",
+        "BE",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BJ",
+        "BL",
+        "BM",
+        "BN",
+        "BO",
+        "BQ",
+        "BR",
+        "BS",
+        "BT",
+        "BV",
+        "BW",
+        "BY",
+        "BZ",
+        "CA",
+        "CC",
+        "CD",
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "CK",
+        "CL",
+        "CM",
+        "CN",
+        "CO",
+        "CR",
+        "CU",
+        "CV",
+        "CW",
+        "CX",
+        "CY",
+        "CZ",
+        "DE",
+        "DJ",
+        "DK",
+        "DM",
+        "DO",
+        "DZ",
+        "EC",
+        "EE",
+        "EG",
+        "EH",
+        "ER",
+        "ES",
+        "ET",
+        "FI",
+        "FJ",
+        "FK",
+        "FM",
+        "FO",
+        "FR",
+        "GA",
+        "GB",
+        "GD",
+        "GE",
+        "GF",
+        "GG",
+        "GH",
+        "GI",
+        "GL",
+        "GM",
+        "GN",
+        "GP",
+        "GQ",
+        "GR",
+        "GS",
+        "GT",
+        "GU",
+        "GW",
+        "GY",
+        "HK",
+        "HM",
+        "HN",
+        "HR",
+        "HT",
+        "HU",
+        "ID",
+        "IE",
+        "IL",
+        "IM",
+        "IN",
+        "IO",
+        "IQ",
+        "IR",
+        "IS",
+        "IT",
+        "JE",
+        "JM",
+        "JO",
+        "JP",
+        "KE",
+        "KG",
+        "KH",
+        "KI",
+        "KM",
+        "KN",
+        "KP",
+        "KR",
+        "KW",
+        "KY",
+        "KZ",
+        "LA",
+        "LB",
+        "LC",
+        "LI",
+        "LK",
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LY",
+        "MA",
+        "MC",
+        "MD",
+        "ME",
+        "MF",
+        "MG",
+        "MH",
+        "MK",
+        "ML",
+        "MM",
+        "MN",
+        "MO",
+        "MP",
+        "MQ",
+        "MR",
+        "MS",
+        "MT",
+        "MU",
+        "MV",
+        "MW",
+        "MX",
+        "MY",
+        "MZ",
+        "NA",
+        "NC",
+        "NE",
+        "NF",
+        "NG",
+        "NI",
+        "NL",
+        "NO",
+        "NP",
+        "NR",
+        "NU",
+        "NZ",
+        "OM",
+        "PA",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        "PK",
+        "PL",
+        "PM",
+        "PN",
+        "PR",
+        "PS",
+        "PT",
+        "PW",
+        "PY",
+        "QA",
+        "RE",
+        "RO",
+        "RS",
+        "RU",
+        "RW",
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SG",
+        "SH",
+        "SI",
+        "SJ",
+        "SK",
+        "SL",
+        "SM",
+        "SN",
+        "SO",
+        "SR",
+        "SS",
+        "ST",
+        "SV",
+        "SX",
+        "SY",
+        "SZ",
+        "TC",
+        "TD",
+        "TF",
+        "TG",
+        "TH",
+        "TJ",
+        "TK",
+        "TL",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TW",
+        "TZ",
+        "UA",
+        "UG",
+        "UM",
+        "US",
+        "UY",
+        "UZ",
+        "VA",
+        "VC",
+        "VE",
+        "VG",
+        "VI",
+        "VN",
+        "VU",
+        "WF",
+        "WS",
+        "YE",
+        "YT",
+        "ZA",
+        "ZM",
+        "ZW"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$"
+    },
+    "taxId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[0-9A-Z+*]{2,18}$"
+    },
+    "vatId": {
+      "type": "string",
+      "pattern": "^(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)[0-9A-Z+*]{2,12}$"
+    },
+    "organizationId": {
+      "type": "string",
+      "pattern": "^(VAT|NTR|PSD|LEI)[A-Z]{2}-[0-9A-Za-z+*./-]{1,35}$"
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "status_list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status_list": {
+          "type": "object",
+          "required": [
+            "idx",
+            "uri"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "idx": {
+              "$ref": "#/$defs/index"
+            },
+            "uri": {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          }
+        }
+      }
+    },
+    "b64url256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B\\u200E\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uE000-\\uF8FF\\uFE00-\\uFE0F\\uFEFF\\uFFF9-\\uFFFB\\uFFFE\\uFFFF\\u200C\\u200D](?:[^\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B\\u200E\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uE000-\\uF8FF\\uFE00-\\uFE0F\\uFEFF\\uFFF9-\\uFFFB\\uFFFE\\uFFFF]*[^\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u061C\\u180E\\u200B\\u200E\\u200F\\u2028-\\u202E\\u2060-\\u2069\\uE000-\\uF8FF\\uFE00-\\uFE0F\\uFEFF\\uFFF9-\\uFFFB\\uFFFE\\uFFFF\\u200C\\u200D])?$"
+    },
+    "euid": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Z]{2}[A-Za-z0-9]{1,20}\\.[A-Za-z0-9./-]{1,40}$"
+    },
+    "lei": {
+      "type": "string",
+      "pattern": "^[0-9A-Z]{18}[0-9]{2}$"
+    },
+    "source": {
+      "oneOf": [
+        {
+          "enum": [
+            "VIES",
+            "GLEIF",
+            "BRIS",
+            "issuer_kyc",
+            "issuer_ledger",
+            "eudi_wallet_pid"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Z]{2}-[A-Z]{2,10}$"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "type",
+        "by",
+        "proof_digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "https://openbusinesstrust.eu/evidence/vies/v0",
+            "https://openbusinesstrust.eu/evidence/tax-register/v0",
+            "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+            "https://openbusinesstrust.eu/evidence/kyc/v0",
+            "https://openbusinesstrust.eu/evidence/ledger/v0",
+            "https://openbusinesstrust.eu/evidence/lei/v0",
+            "https://openbusinesstrust.eu/evidence/business-register/v0"
+          ]
+        },
+        "by": {
+          "$ref": "#/$defs/organizationId"
+        },
+        "proof_digest": {
+          "type": "string",
+          "pattern": "^blinded-sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "stated"
+            }
+          }
+        }
+      }
+    },
+    "checkedEntry": {
+      "type": "object",
+      "required": [
+        "as_of",
+        "source",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "$ref": "#/$defs/date"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "target": "https://api.tytle.io/vat/v1/decide",
+    "target": "https://api.receiver.example/vat/v1/decide",
     "headers": {
       "Content-Type": "application/json",
       "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
@@ -38,7 +38,7 @@
     },
     "payload": {
       "iat": 1799920800,
-      "aud": "https://api.tytle.io",
+      "aud": "https://api.receiver.example",
       "nonce": "b2c9f1e0",
       "sd_hash": "Dy-RYwZfaaoC3inJbLslgPvMp09bH-clYP_3qbRqtW4"
     }

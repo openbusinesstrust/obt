@@ -75,7 +75,7 @@ The receipt is not a qualified electronic attestation of attributes. Clause 10.4
 - [5] OpenID for Verifiable Credentials High Assurance Interoperability Profile 1.0 (HAIP).
 - [6] IETF RFC 3161: "Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)".
 - [7] IETF RFC 5280: "Internet X.509 Public Key Infrastructure Certificate and CRL Profile".
-- [8] IETF RFC 7515 (JWS), RFC 7518 (JWA), RFC 8259 (JSON), RFC 3339 (date and time), RFC 4648 (base64url).
+- [8] IETF RFC 7515 (JWS), RFC 7518 (JWA), RFC 8259 (JSON), RFC 7493 (I-JSON), RFC 3339 (date and time), RFC 4648 (base64url).
 - [9] EN 16931-1:2017+A1:2019: "Electronic invoicing - Part 1: Semantic data model of the core elements of an
   electronic invoice", and its code lists: UNTDID 1001, UNCL 5305, the VATEX code list, ISO 4217, ISO 3166-1
   alpha-2, in the edition the receipt names (`code_lists.en16931`).
@@ -221,6 +221,7 @@ that means the same in every Member State is in the EU layer; a code of one Stat
 | OBT-RCP-5.1-06 | Every VATEX code, currency code and country code shall be a member of the EN 16931 code-list edition named in `code_lists.en16931`. Version 0's editions, as data: `receipt-v0/en16931-code-lists.json` (each edition's VATEX, currency and country codes, taken from the Commission's genericode files). |
 | OBT-RCP-5.1-07 | Every date shall be a real calendar date. |
 | OBT-RCP-5.1-08 | A string member that is not a code (a document number, an article, a country block value) shall match its pattern in Annex A.1. No member holds free text. [SEC] |
+| OBT-RCP-5.1-09 | The claims, each disclosure, each JOSE header (the issuer-signed JWT's, the KB-JWT's, the status list token's) and the KB-JWT's payload shall be I-JSON (RFC 7493 [8] clause 2.3): a member name appears once in its object, at any depth. Each is also UTF-8 with no byte order mark (RFC 7493 clause 2.1). A checker shall refuse a duplicate name at the step that reads that text (Part 6: `parse` for the issuer-signed JWT, `disclosures` for a disclosure, `status` for a status list token), never read it: two parsers would read two values (two `x5c`, two issuers, two lists), and two checkers could match two different businesses. [SEC] |
 
 ### 5.2 The frame
 
@@ -772,3 +773,4 @@ a valid national invoice but cannot be an EN 16931 invoice (clause 5.5-10).
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
 | v0 working draft | 2 December 2026 | OBT-RCP-4-02 also refuses every decision whose `scheme` is `sme_cross_border`. The cross-border exemption for small enterprises (Art. 284(2)) is for a supply in a Member State other than the seller's, and Art. 219a(2) has no derogation for it, so the State of supply's invoicing rules govern the document (Art. 219a(1)). The test of 4-02 read the category (S, L or M), and this decision is category E, so the check let it pass. 5.5-16 and 5.5-25 keep the value and say that it is not in version 0. Two broken copies, one per direction (a Portuguese seller in Spain, a German seller in Portugal). A tighter check, no change to a member or a list. |
 | v0 working draft | 3 December 2026 | OBT-RCP-5.5-39: a decision that cites Art. 17a (call-off stock) is refused for a tax point after 30 June 2029, the day Art. 17a(8) ends it (Directive (EU) 2025/516 Art. 2 point (2)); Annex D gives the date, and clause 4.3 says so where it speaks of call-off stock. A valid call-off receipt and its copy of 1 July 2029 join the cases and the vectors. |
+| v0 working draft | 3 December 2026 | OBT-RCP-5.1-09: the claims, the disclosures, the JOSE headers and the KB-JWT are I-JSON (RFC 7493), in UTF-8 with no byte order mark, and a checker refuses a member name that appears twice in one object at the step that reads it (found in the review of the Business Key, whose Part 1 takes clause 5.1). The OBT checker refuses it, with three signed vectors: a payload with two issuer numbers, a header with two `x5c`, a status list token with two lists. In each the last value is the right one, so a checker that reads the last of two finds a valid receipt. |

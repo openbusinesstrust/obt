@@ -14,6 +14,7 @@
 // refused, never guessed.
 
 import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy } from './x509.mjs';
+import { parseIJson } from './iJson.mjs';
 
 /** "This checker cannot read this" (an algorithm, a curve): the stamp is not relied on, never called broken. */
 class Unsupported extends Error {}
@@ -26,7 +27,7 @@ function iatOf(issuerJwt) {
   try {
     const part = String(issuerJwt).split('.')[1] ?? '';
     const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((part.length + 3) % 4);
-    const iat = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))).iat;
+    const iat = parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))).iat;
     return typeof iat === 'number' ? iat : null;
   } catch {
     return null;

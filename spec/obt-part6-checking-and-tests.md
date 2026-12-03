@@ -144,16 +144,16 @@ checker should use these codes for its steps, and may add its own words.
 
 | Step | Part 3 clause 8.2 | Passed | Failed, and the check stops | Failed, and the check goes on | Not run |
 | --- | --- | --- | --- | --- | --- |
-| `parse` | 1 | `ok` | `key_binding` (a receipt carries no key binding JWT), `malformed` | - | - |
+| `parse` | 1 | `ok` | `key_binding` (a receipt carries no key binding JWT), `malformed` (also a member name twice in one object, Part 3 OBT-RCP-5.1-09) | - | - |
 | `header` | 2 | `ok` | `bad_header` (`typ`, `alg`, `x5c`, or the header's `iat` not the claims'), `bad_certificate`, `bad_chain` | `unknown_issuer` (the chain does not reach the issuer list) | - |
 | `signature` | 3 | `ok` | `bad_signature`, `iss_not_bound` (`iss` or `iss_reg_id` not the certificate's) | - | - |
 | `timestamp` | 4 | `ok` | `bad_timestamp` | - | `not_run` (none given), `unknown_tsa`, `unsupported_timestamp` (the chain is then checked at the current time) |
 | `revocation` | 4 (10-07) | `ok` | `seal_revoked` | - | `not_run` (an unknown issuer), `not_checked` (no CRL covers the time) |
-| `disclosures` | 5 | `ok` | `bad_disclosure` | - | - |
+| `disclosures` | 5 | `ok` | `bad_disclosure` (also a member name twice in one object, Part 3 OBT-RCP-5.1-09) | - | - |
 | `claims` | 5 | `ok` | `bad_claims` (the first reasons of the receipt rules) | - | `not_run` (no rules given) |
 | `type` | 6 | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 7 | `ok` | `out_of_time` (`nbf`, `exp`) | - | - |
-| `status` | 8 | `ok` | `no_status`, `bad_status_list` | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run`, `unreachable` |
+| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run`, `unreachable` |
 | `binding` | 9 | `ok` | `other_document`, `einvoice_mismatch`, `xml_unreadable`, `gobl_rules_off` | - | `not_run` (no document given), `gobl_unconfirmed` (the envelope names the receipt; its body is not confirmed) |
 
 | Id | Requirement |
@@ -215,6 +215,24 @@ the SHA-256 of its business document in Exclusive XML Canonicalization, as two o
 
 A checker that reads the optional `ref` of a `law` entry conforms to LexPin's own vectors [i.3]: each valid string to
 its parts, each refused string to its error, each printed label to its label.
+
+### 6.5 The Business Key's claims
+
+`business-key-v0/vectors.json` (format `obt-key-claim-vectors/v0`, made by `business-key-v0/make-vectors.mjs` from
+`cases.mjs`, never by hand): the example key's claims, each valid variant, and each broken copy, read as clause 6.1
+reads the receipt's: `refused_by` is the rule of Part 1 that refuses it, or `schema` when the JSON Schema of Part 1
+Annex A.1 refuses it, and then also `rule`, the rule of the text it breaks. Each broken copy breaks one rule only: no
+other rule of the key check fails on it (a copy the schema refuses may fail its own `rule` in the check too). Where a
+copy breaks a member's own row of Part 1 clause 5 and a general rule, `rule` names the row. A copy the schema refuses is
+refused at one member (the same member of every `checked` entry counts as one). `issued_valid` and `issued_invalid` are
+the issuer's own check of its full claims (Part 1 Annex A.1): the example passes it, and each copy there is valid as
+shown but refused as issued, by its `refused_by`. `cases-expected.json` gives each copy's first failure in the rules
+package's check. The key's seal, chain, status and key binding are steps of Part 1 clause 8.2, not vectors here.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-CHK-6.5-01 | A checker's key rules conform when they accept every vector of `valid` and refuse every vector of `invalid` as OBT-CHK-6.1-01 says. An issuer's check of its own claims conforms when it also accepts `issued_valid` and refuses every vector of `issued_invalid` for its `refused_by`. |
+| OBT-CHK-6.5-02 | A new rule of Part 1 that the claims can show comes with at least one broken copy that only it refuses, in the same change. A rule only the issuer can keep (a fact stated only when it holds, 4-03) or only the signed key can show (clause 8.2) has none. |
 
 ## 7 The VAT conformance packs
 
@@ -304,6 +322,7 @@ browser sends the receipt and the document nowhere.
 | The e-invoice canonical form | `packages/obt-checker/src/xmlCanonical.mjs` | `test/xmlCanonical.test.ts` |
 | The receipt rules | `packages/receipt-rules`: the claims check, the law entry's legal reference, the schema, and the receipt in words; bundled for a browser as `packages/obt-checker/rules/receipt-rules.mjs` | its `npm test` (the claim vectors); the bundle: it is today's, and it answers as the package does |
 | The claim vectors | `receipt-v0/make-vectors.mjs`, `check-negatives.mjs` | `make-vectors.mjs --check` |
+| The Business Key's rules and claim vectors | `packages/receipt-rules` (`./key-check`: Part 1's schema and rules); `business-key-v0/make-vectors.mjs`; `business-key-v0/type-metadata.mjs` (its type metadata) | the package's `npm test`; `make-vectors.mjs --check` |
 | The signed vectors | Made by the first issuer's own software (signing, status list, time stamp), which is not part of this repository | `test/vectors.test.ts` |
 | The canonical-form answers | Written by libxml2 (`xmllint`) and xml-crypto, never by the checker, with a script that is not part of this repository | `test/xmlCanonical.test.ts` |
 | The packs and the runner | `packages/obt-vat-conformance` | its `npm test`; the publisher's source test |
@@ -318,3 +337,7 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 30 November 2026 | First text, from what is built: the verdicts and the steps with their codes (clause 5), the three sets of test vectors and the legal reference's (clause 6), the VAT packs, how a case is judged, the signed report and the levels (clause 7), conformance (clause 8). Open: the Business Key's check, Level 2, a level's country packs, an issuer's end-to-end test. |
 | v0 working draft | 2 December 2026 | OBT-CHK-7.1-01 and the executive summary name the second source of expected answers that the packs use: the European Commission's own worked examples (the pack `eu-commission`). A threat row says what a call home would show the issuer, instead of "who checks". |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
+| v0 working draft | 3 December 2026 | Clause 6.5: the Business Key's claim vectors (`business-key-v0/vectors.json`) and OBT-CHK-6.5-01 and -02, as clause 6.1 is for the receipt; Annex A names the key check (`packages/receipt-rules`, `./key-check`) and its vectors. |
+| v0 working draft | 3 December 2026 | Clause 6.5 after the review of the key's machine parts: each broken key copy breaks one rule only (some broke two), `rule` names the member's own row where a copy breaks a row and a general rule, and `cases-expected.json` gives each first failure. OBT-CHK-6.5-02 says which rules have no copy (an issuer's rule, a step of the signed key). |
+| v0 working draft | 3 December 2026 | Clause 6.5 after the second review: a copy the schema refuses is refused at one member; the key vectors carry the issuer's own check (`issued_valid`, `issued_invalid`), and OBT-CHK-6.5-01 says how an issuer conforms on them. |
+| v0 working draft | 3 December 2026 | A member name twice in one object (Part 3 OBT-RCP-5.1-09) is refused at the step that reads it: `parse` (`malformed`), `disclosures` (`bad_disclosure`) or `status` (`bad_status_list`), with three signed vectors (36 signed vectors). Clause 6.5 says a schema refusal at the same member of every `checked` entry counts as one member. |

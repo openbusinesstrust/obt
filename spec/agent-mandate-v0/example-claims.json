@@ -2,10 +2,10 @@
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/mandate/v0",
   "vct#integrity": "sha256-9aQx4bN0m3Lr7tC1vF8kY2wE5jH6gS3aD9zK0uV4iO7=",
-  "iat": 1799573400,
-  "nbf": 1799573400,
+  "iat": 1799577000,
+  "nbf": 1799577000,
   "exp": 1807315200,
-  "adm_nbf": 1799573400,
+  "adm_nbf": 1799577000,
   "adm_exp": 1806537599,
   "cnf": {
     "jwk": {
@@ -18,7 +18,7 @@
   "status": {
     "status_list": {
       "idx": 88,
-      "uri": "https://openbusinesstrust.eu/status/tytle/mandates/1"
+      "uri": "https://openbusinesstrust.eu/status/issuer-example/mandates/1"
     }
   },
   "rev_id": "58201746193377",
@@ -28,7 +28,7 @@
   },
   "subAttrs": [
     {
-      "sub_id": "obt-key:sha256:9c1e04Xk2Lm7Qp3Rv8Tn1Wz5Yb0Hs6Fd4Jg2Ka9Ec7Ub",
+      "sub_id": "obt-key:sha256:09Pl-wLDEQIPrWgk7enqBUDVWjPU_g5Dow5P8a9_-wk",
       "attrs": {
         "country": "PT",
         "legal_form": "sole_trader",
@@ -60,7 +60,7 @@
     "purpose": "Quote, invoice and buy for the business"
   },
   "approval": {
-    "how": "tytle_connected_apps",
-    "time": "2027-01-10T09:30:00Z"
+    "how": "issuer_connected_apps",
+    "time": "2027-01-10T10:30:00Z"
   }
 }

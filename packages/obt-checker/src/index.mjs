@@ -15,6 +15,7 @@
 import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue } from './x509.mjs';
 import { readTimeStamp } from './timestamp.mjs';
 import { readEinvoice } from './xmlCanonical.mjs';
+import { parseIJson } from './iJson.mjs';
 
 
 export const STATUS_WORDS = { 0: 'valid', 1: 'invalid', 2: 'suspended', 3: 'withdrawn', 12: 'replaced' };
@@ -24,6 +25,9 @@ export const STEP_IDS = ['parse', 'header', 'signature', 'timestamp', 'revocatio
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
+/** A JOSE part's text: UTF-8 only (RFC 7493 clause 2.1). Bytes that are not UTF-8 are refused, never replaced, and a
+ * byte order mark is kept, so JSON.parse refuses it too. */
+const joseText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 export function b64urlToBytes(s) {
   if (typeof s !== 'string' || !/^[A-Za-z0-9_-]*$/.test(s)) throw new RangeError('not base64url');
@@ -48,8 +52,9 @@ async function sha256(subtle, bytes) {
 export function decodeJws(jws) {
   const segs = jws.split('.');
   if (segs.length !== 3) throw new RangeError('a JWS has three parts');
-  const header = JSON.parse(dec.decode(b64urlToBytes(segs[0])));
-  const payload = JSON.parse(dec.decode(b64urlToBytes(segs[1])));
+  // OBT-RCP-5.1-09: a JOSE header and a payload are I-JSON; a member name twice is refused, never read.
+  const header = parseIJson(joseText.decode(b64urlToBytes(segs[0])));
+  const payload = parseIJson(joseText.decode(b64urlToBytes(segs[1])));
   if (!isObject(header) || !isObject(payload)) throw new RangeError('the header and the payload are JSON objects');
   return { header, payload, signingInput: enc.encode(`${segs[0]}.${segs[1]}`), signature: b64urlToBytes(segs[2]) };
 }
@@ -174,7 +179,7 @@ async function discloseClaims(subtle, payload, disclosures) {
   for (const d of disclosures) {
     const digest = bytesToB64url(await sha256(subtle, enc.encode(d)));
     if (byDigest.has(digest)) throw new RangeError('a disclosure is given twice');
-    const parts = JSON.parse(dec.decode(b64urlToBytes(d)));
+    const parts = parseIJson(joseText.decode(b64urlToBytes(d)));
     if (!Array.isArray(parts) || (parts.length !== 3 && parts.length !== 2) || typeof parts[0] !== 'string') throw new RangeError('a disclosure is not [salt, name, value] or [salt, value]');
     byDigest.set(digest, parts);
   }
