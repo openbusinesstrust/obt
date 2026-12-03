@@ -95,7 +95,10 @@ export function parseBlocks(text: string): Block[] {
   return blocks;
 }
 
-/** A heading's anchor: its clause number (`clause-5.3`, `annex-a`, `clause-a.1`) where it starts with one, else its words. */
+/**
+ * A heading's anchor: its clause number (`clause-5.3`, `annex-a`, `clause-a.1`) where it starts with one, else its words.
+ * A heading that ends with `{#id}` names its anchor itself (renderBlocks).
+ */
 export function headingIdOf(text: string): string {
   const plain = text.replace(/`/g, '');
   const annex = plain.match(/^Annex ([A-Z])\b/);
@@ -117,7 +120,9 @@ function linkTo(href: string, inner: string): string {
 export function inline(text: string, ctx: RenderContext): string {
   const held: string[] = [];
   const hold = (html: string): string => `\u0000${held.push(html) - 1}\u0001`;
-  const set = text.replace(/\u0000|\u0001/g, '').replace(/(`+)([\s\S]+?)\1|\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, ticks: string | undefined, code: string, label: string, target: string) => {
+  // A backslash escape (`\*`, `\_`, `\|` and the like) is a literal character, held like a code span so that no bold or
+  // italics reads it.
+  const set = text.replace(/\u0000|\u0001/g, '').replace(/\\([*_`|\\[\]])/g, (_m, c: string) => hold(esc(c))).replace(/(`+)([\s\S]+?)\1|\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, ticks: string | undefined, code: string, label: string, target: string) => {
     if (ticks !== undefined) {
       const c = code.replace(/^ (.*) $/, '$1');
       const href = ctx.hrefOfPath(c);
@@ -126,13 +131,14 @@ export function inline(text: string, ctx: RenderContext): string {
     const href = /^(https?:|mailto:|#)/.test(target) ? target : ctx.hrefOfPath(target);
     return hold(href ? linkTo(href, inline(label, ctx)) : inline(label, ctx));
   });
-  let h = esc(set.replace(/\\([*_`|\\[\]])/g, '$1'));
+  let h = esc(set);
   h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/(^|[\s(«"])\*(?!\s)([^*]+?)(?<!\s)\*(?=[\s).,;:»"]|$)/g, '$1<em>$2</em>');
   h = h.replace(REQ_ID_G, (id) => {
     const page = ctx.pageOfRequirement(id);
     if (!page) return id;
-    return `<a class="rid" href="${page === ctx.page ? '' : esc(page)}#${id}">${id}</a>`;
+    // From any page of the site (the spec's, the test sets'): the rule's own page, by its address from the root.
+    return `<a class="rid" href="${page === ctx.page ? '' : `/spec/${esc(page)}`}#${id}">${id}</a>`;
   });
   return h.replace(/\u0000(\d+)\u0001/g, (_m, i: string) => held[Number(i)]);
 }
@@ -158,8 +164,11 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
   for (const b of blocks) {
     if (b.type === 'heading') {
       const level = b.level as number;
-      const text = b.text as string;
-      let id = headingIdOf(text);
+      // An explicit anchor (`## A title {#pt-001}`, as Pandoc writes it): the id is exactly that, and must be unique.
+      const explicit = /^(.*?)\s+\{#([a-z0-9][a-z0-9.-]*)\}$/.exec(b.text as string);
+      const text = explicit ? explicit[1] : b.text as string;
+      let id = explicit ? explicit[2] : headingIdOf(text);
+      if (explicit && used.has(id)) throw new Error(`the anchor #${id} is given twice`);
       for (let n = 2; used.has(id); n += 1) id = `${headingIdOf(text)}-${n}`;
       used.add(id);
       headings.push({ level, text, id });

@@ -1,0 +1,134 @@
+/**
+ * The VAT test sets as pages (openbusinesstrust.eu/tests/): one page per pack of `packages/obt-vat-conformance`, each
+ * case with its tax point, its facts, the expected decision, the law it rests on and the law's own words; and a start
+ * page with every pack and the tested engines. Markdown only: specSite.ts renders it as it renders a part of the spec,
+ * and serves each pack's JSON beside its page.
+ *
+ * Every member of a case is shown. A pack or case member this file does not know is refused, so a new member of the
+ * pack format can never go missing from a page unseen.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const PACKS_DIR = 'packages/obt-vat-conformance/packs';
+const PACKAGE_DIR = 'packages/obt-vat-conformance';
+
+interface Source { quote: string; ref: string }
+interface Case {
+  id: string; title: string; date: string; facts: Record<string, unknown>; expect: Record<string, unknown>;
+  rests_on: string; sources?: Source[];
+}
+interface Pack { pack: string; version: string; title: string; law_read_on: string; cases: Case[] }
+
+const PACK_KEYS = ['pack', 'version', 'title', 'law_read_on', 'cases'];
+const CASE_KEYS = ['id', 'title', 'date', 'facts', 'expect', 'rests_on', 'sources'];
+
+export interface TestPackPage {
+  /** The page's address under /tests/: the pack's name. */
+  slug: string;
+  /** The pack's JSON, served at /tests/<file>. */
+  file: string;
+  json: Buffer;
+  title: string;
+  md: string;
+  cases: Array<{ id: string; title: string }>;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** `2026-12-01` → `1 December 2026` (day first). */
+export function dayOf(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) throw new Error(`not a date: ${iso}`);
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
+}
+
+const code = (s: string): string => `\`${s.replace(/`/g, "'")}\``;
+const oneLine = (s: string): string => s.replace(/\s+/g, ' ').trim();
+/** Free text of a pack on one line, every Markdown sign as a literal (a law's footnote mark `**` stays two stars). */
+const text = (s: string): string => oneLine(s).replace(/([\\`*_[\]|])/g, '\\$1');
+
+/** Each leaf of an object, by its dotted path: `seller.country` = `PT`. A list or `null` is one leaf, as JSON. */
+function membersOf(o: Record<string, unknown>): string {
+  const out: string[] = [];
+  const walk = (v: unknown, at: string): void => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      for (const [k, w] of Object.entries(v as Record<string, unknown>)) walk(w, at ? `${at}.${k}` : k);
+    } else out.push(`${code(at)} = ${code(typeof v === 'string' ? v : JSON.stringify(v))}`);
+  };
+  walk(o, '');
+  return out.join(' · ');
+}
+
+function refuseUnknown(what: string, o: Record<string, unknown>, known: readonly string[]): void {
+  const unknown = Object.keys(o).filter((k) => !known.includes(k));
+  if (unknown.length) throw new Error(`${what} has a member the test pages do not show: ${unknown.join(', ')}. Add it to site/build/testsSite.ts.`);
+}
+
+/** The packs of the tree, in a stable order (by file name), each read and checked for members this file knows. */
+function packsOf(root: string): Array<{ file: string; json: Buffer; pack: Pack }> {
+  const dir = path.join(root, PACKS_DIR);
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
+    const json = fs.readFileSync(path.join(dir, file));
+    const pack = JSON.parse(json.toString('utf8')) as Pack;
+    refuseUnknown(file, pack as unknown as Record<string, unknown>, PACK_KEYS);
+    for (const c of pack.cases) refuseUnknown(`${file}, case ${c.id}`, c as unknown as Record<string, unknown>, CASE_KEYS);
+    return { file, json, pack };
+  });
+}
+
+/** One page per pack, in Markdown, with an anchor on every case id. */
+export function testPackPages(root: string, origin: string, repository: string): TestPackPage[] {
+  return packsOf(root).map(({ file, json, pack }) => {
+    const slug = pack.pack;
+    const lines: string[] = [
+      `# VAT test set: ${pack.pack}, version ${pack.version}`,
+      '',
+      `${text(pack.title)}. ${pack.cases.length} cases; the law as read on ${dayOf(pack.law_read_on)}.`,
+      '',
+      'The expected answers come from the law, never from an engine\'s output: each case names the law it rests on and quotes its words. An engine gets the facts and the tax point only.',
+      '',
+      `- The set as data: [${code(file)}](${origin}/tests/${file})`,
+      `- Run it on your engine: [${code(PACKAGE_DIR)}](${repository}/tree/main/${PACKAGE_DIR}) (its README: the adapter, the fact words, how exact a citation must be)`,
+      `- [Every test set](${origin}/tests/)`,
+      '',
+    ];
+    for (const c of pack.cases) {
+      lines.push(`## ${c.id}: ${text(c.title)} {#${c.id}}`, '');
+      lines.push(`- **Tax point:** ${dayOf(c.date)}`);
+      lines.push(`- **Facts:** ${membersOf(c.facts)}`);
+      lines.push(`- **Expected:** ${membersOf(c.expect)}`);
+      lines.push(`- **Rests on:** ${text(c.rests_on)}`, '');
+      for (const s of c.sources ?? []) lines.push(`> "${text(s.quote)}"`, `> ${code(s.ref)}`, '');
+    }
+    return { slug, file, json, title: `VAT test set: ${pack.pack}`, md: lines.join('\n'), cases: pack.cases.map((c) => ({ id: c.id, title: oneLine(c.title) })) };
+  });
+}
+
+/** The start page: every pack, how to run them, and the tested engines (`site/implementations.json`). */
+export function testsIndexMd(root: string, origin: string, repository: string): string {
+  const packs = packsOf(root);
+  const listing = JSON.parse(fs.readFileSync(path.join(root, 'site/implementations.json'), 'utf8')) as {
+    implementations: Array<{ engine: { id: string; version: string }; level: number; company: { name: string } }>;
+  };
+  const total = packs.reduce((n, p) => n + p.pack.cases.length, 0);
+  return [
+    '# VAT test sets',
+    '',
+    `Public test sets for VAT engines: ${packs.length} sets, ${total} cases. Each case cites the law it comes from and quotes its words. A company runs them on its engine and signs the report; a checked receipt says whether its engine version was tested ([Part 6](${origin}/spec/part-6)).`,
+    '',
+    '| Set | What it tests | Version | Cases | The law as read on |',
+    '| --- | --- | --- | --- | --- |',
+    ...packs.map(({ pack }) => `| [${pack.pack}](${origin}/tests/${pack.pack}) | ${text(pack.title)} | ${pack.version} | ${pack.cases.length} | ${dayOf(pack.law_read_on)} |`),
+    '',
+    '## Run them',
+    '',
+    `The runner and the sets are the package [${code(PACKAGE_DIR)}](${repository}/tree/main/${PACKAGE_DIR}): an engine's developer writes one adapter, and the runner asks it every case. A report gives two counts per set: the decisions that are right, and those right with every citation at the law's own rule.`,
+    '',
+    '## Tested engines',
+    '',
+    ...(listing.implementations.length
+      ? listing.implementations.map((e) => `- ${code(e.engine.id)} ${e.engine.version}: level ${e.level}, ${e.company.name}`)
+      : ['No engine is listed yet. A pull request lists an engine version with its signed report (`site/implementations.json`).']),
+    '',
+  ].join('\n');
+}
