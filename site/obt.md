@@ -96,7 +96,7 @@ const result = await checkReceipt(receipt, {
 | --- | --- | --- | --- |
 | v0 | Now to March 2027 | The business key, the receipt and the Portugal annex. Tytle issues, this page checks. The mandate draft in January 2027 | The first EU agent sale with a key and a receipt |
 | v0.5 | 2027 | The Spain annex, two partner platforms checking keys, the qualified agent mandate | A second company issues or checks under the spec |
-| v1 | When the EU Business Wallet acts set the formats | A neutral home, the Brazil annex, the mapping to ViDA e-invoicing (from 1 July 2030) | - |
+| v1 | When the EU Business Wallet acts set the formats | A neutral home, more EU country annexes, the mapping to ViDA e-invoicing (from 1 July 2030) | - |
 
 ## Open by default
 

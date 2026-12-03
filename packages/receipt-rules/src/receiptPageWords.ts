@@ -1,9 +1,8 @@
 /**
- * The words of the receipt's page (OBT-RCP-7-05: "a page that shows the receipt only"), in English,
- * Portuguese and Spanish. A Brazilian visitor reads the Portuguese words. User-text rules: correct diacritics, no
- * em-dashes, no codes (each code the receipt carries has its words here), currency symbols (the amounts go through
- * host's money formatter, `receiptViewFormat.ts`). The first issuer's tests hold them complete against the receipt's
- * value sets.
+ * The words of the receipt's page (OBT-RCP-7-05: "a page that shows the receipt only"), in English, Portuguese
+ * (pt-PT) and Spanish. User-text rules: correct diacritics, no em-dashes, no codes (each code the receipt carries
+ * has its words here), currency symbols (the amounts go through host's money formatter, `receiptViewFormat.ts`). The
+ * first issuer's tests hold them complete against the receipt's value sets.
  */
 export type PageLang = 'en' | 'pt' | 'es';
 
