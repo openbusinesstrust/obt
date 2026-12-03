@@ -37,6 +37,7 @@ font or style, no long dash).
 | --- | --- |
 | `/`, `/pt/`, `/es/` | The landing page with the checker, in English, Portuguese and Spanish (a switch in the top bar; `hreflang` links between them); its Markdown twin `/obt.md` (English) |
 | `/spec/` | The spec's start page: every part, its version, the machine-readable files |
+| `/tests/`, `/tests/pt` (one per VAT test set) | The VAT test sets of `packages/obt-vat-conformance`: every case with its facts, the expected decision, the law it rests on and the law's own words, an anchor on every case id (`/tests/pt#pt-001`); each page's Markdown twin and the set's JSON (`/tests/pt-2026.1.json`). Built by `build/testsSite.ts`; a pack member it does not show is refused |
 | `/spec/part-3` (one per part, the glossary and the receipt's rulebook) | The part, with a menu of the parts and of its clauses, and an anchor on every rule id (`/spec/part-3#OBT-RCP-5.2-03`) |
 | `/spec/part-3.md` | Its Markdown twin: the part's own text |
 | `/spec/receipt-v0/...` | The spec's machine-readable files, as they are |

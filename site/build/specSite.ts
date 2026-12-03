@@ -13,6 +13,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type RenderContext } from './specMarkdown.js';
+import { PACKS_DIR, testPackPages, testsIndexMd } from './testsSite.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
 export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
@@ -44,6 +45,8 @@ const VCT_FILES: Record<string, string> = { 'vct/receipt/v0': 'spec/receipt-v0/t
  * one. (Written with a group, so that the export's own scan, which refuses those words in any file, passes this one.)
  */
 const PRIVATE_NOTE = /^> \*\*For us (?:only)/m;
+/** Where a test set page's relative links resolve from: the package of the sets. */
+const PACKS_PAGE_DIR = 'packages/obt-vat-conformance';
 
 export interface SiteFile { path: string; bytes: Buffer }
 
@@ -162,6 +165,14 @@ export const SPEC_CSP = `default-src 'none'; style-src 'sha256-${sha256b64(SPEC_
 interface PageIn {
   slug: string; title: string; description: string; body: string; mdPath: string;
   jsonLd: Record<string, unknown> | null; source: string | null; canonical: string | null;
+  /** The VAT test sets' pages have their own menu and their own place in the top bar. */
+  section?: 'spec' | 'tests'; menu?: string;
+}
+
+/** The menu of the test sets' pages: the start page, then each set. */
+function testsMenuHtml(current: string, packs: ReadonlyArray<{ slug: string }>): string {
+  const items = packs.map((p) => `<li><a href="/tests/${p.slug}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.slug)}</a></li>`).join('');
+  return `<ol><li><a href="/tests/"${current === 'index' ? ' aria-current="page"' : ''}>The VAT test sets</a></li>${items}</ol>`;
 }
 
 function menuHtml(current: string, headings: Heading[]): string {
@@ -176,7 +187,8 @@ function menuHtml(current: string, headings: Heading[]): string {
 }
 
 function pageHtml(p: PageIn, headings: Heading[]): string {
-  const menu = menuHtml(p.slug, headings);
+  const tests = p.section === 'tests';
+  const menu = p.menu ?? menuHtml(p.slug, headings);
   const ld = p.jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(p.jsonLd).replace(/</g, '\\u003c')}</script>` : '';
   return `<!doctype html>
 <html lang="en">
@@ -194,13 +206,13 @@ ${p.canonical ? `<link rel="canonical" href="${p.canonical}">\n` : ''}<link rel=
 <body>
 <header class="top"><div class="in">
 <a class="brand" href="/">${BRAND}Open Business Trust</a>
-<nav aria-label="Site"><a href="/#checker">Checker</a><a href="/spec/" aria-current="page">Spec</a><a href="${REPOSITORY}" rel="noopener">GitHub</a><a href="/llms.txt">For agents</a></nav>
-<div class="search" id="search" hidden><input id="q" type="search" placeholder="Search the spec: a rule id or words" aria-label="Search the spec" autocomplete="off" spellcheck="false"><div id="q-out" class="q-out" hidden></div></div>
+<nav aria-label="Site"><a href="/#checker">Checker</a><a href="/spec/"${tests ? '' : ' aria-current="page"'}>Spec</a><a href="/tests/"${tests ? ' aria-current="page"' : ''}>Tests</a><a href="${REPOSITORY}" rel="noopener">GitHub</a><a href="/llms.txt">For agents</a></nav>
+<div class="search" id="search" hidden><input id="q" type="search" placeholder="Search: a rule id, a test case or words" aria-label="Search the spec and the test sets" autocomplete="off" spellcheck="false"><div id="q-out" class="q-out" hidden></div></div>
 </div></header>
 <div class="layout">
-<aside class="side" aria-label="The parts">${menu}</aside>
+<aside class="side" aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</aside>
 <main>
-<details class="menu-small"><summary>The parts and clauses</summary>${menu}</details>
+<details class="menu-small"><summary>${tests ? 'The test sets' : 'The parts and clauses'}</summary>${menu}</details>
 <h1>${p.title}</h1>
 ${p.body}
 <div class="meta">
@@ -247,6 +259,10 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   for (const v of Object.keys(VCT_FILES)) served.add(`/${v}`);
   for (const p of SPEC_PAGES) { served.add(`/spec/${p.slug}`); served.add(`/spec/${p.slug}.md`); }
   served.add('/spec/'); served.add('/spec/index.md'); served.add('/spec/search.json'); served.add('/llms-full.txt'); served.add('/sitemap.xml');
+  // The VAT test sets: a page per set, its Markdown twin and its JSON; their start page.
+  const testPages = testPackPages(root, ORIGIN, REPOSITORY);
+  served.add('/tests/'); served.add('/tests/index.md');
+  for (const t of testPages) { served.add(`/tests/${t.slug}`); served.add(`/tests/${t.slug}.md`); served.add(`/tests/${t.file}`); }
 
   // Where each requirement id is defined.
   const pageOfId = new Map<string, string>();
@@ -323,6 +339,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     '',
     `- [\`llms.txt\`](${ORIGIN}/llms.txt): the index; [\`llms-full.txt\`](${ORIGIN}/llms-full.txt): the whole specification in one file. Every page has its Markdown twin: add \`.md\` to its address.`,
     `- The legal references of Part 10 use LexPin, a standard of its own: ${LEXPIN_REPOSITORY}.`,
+    `- The VAT test sets, a page and the JSON of each: [${ORIGIN}/tests/](${ORIGIN}/tests/).`,
     `- The source of every file: ${REPOSITORY}.`,
     '',
   ].join('\n');
@@ -330,6 +347,30 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const indexDoc = renderDoc(indexMd, indexCtx);
   add('spec/index.html', pageHtml({ slug: 'index', title: esc(plain(indexDoc.title)), description: 'Every part of the Open Business Trust specification, its version, and its machine-readable files.', body: indexDoc.html.replace('<div class="table"><table>', '<div class="table"><table class="parts">'), mdPath: '/spec/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/spec/` }, []));
   add('spec/index.md', indexMd);
+
+  // The VAT test sets: each set's page, its twin and its JSON, then their start page.
+  const testsMenu = (current: string): string => testsMenuHtml(current, testPages);
+  for (const t of testPages) {
+    const ctx: RenderContext = { page: `tests-${t.slug}`, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/${t.slug}.md`) };
+    const doc = renderDoc(t.md, ctx);
+    const description = `The OBT VAT test set ${t.slug}: ${t.cases.length} cases, each with its facts, the expected decision and the law it rests on.`;
+    const jsonLd = {
+      '@context': 'https://schema.org', '@type': 'Dataset', name: plain(doc.title), url: `${ORIGIN}/tests/${t.slug}`, description,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0', isPartOf: { '@type': 'CreativeWork', name: 'Open Business Trust', url: `${ORIGIN}/tests/` },
+      distribution: { '@type': 'DataDownload', contentUrl: `${ORIGIN}/tests/${t.file}`, encodingFormat: 'application/json' },
+    };
+    add(`tests/${t.slug}.html`, pageHtml({ slug: t.slug, title: esc(plain(doc.title)), description, body: doc.html, mdPath: `/tests/${t.slug}.md`, jsonLd, source: `${PACKS_DIR}/${t.file}`, canonical: `${ORIGIN}/tests/${t.slug}`, section: 'tests', menu: testsMenu(t.slug) }, doc.headings));
+    add(`tests/${t.slug}.md`, t.md);
+    add(`tests/${t.file}`, t.json);
+    sitemap.push(`${ORIGIN}/tests/${t.slug}`, `${ORIGIN}/tests/${t.slug}.md`, `${ORIGIN}/tests/${t.file}`);
+    search.push({ t: plain(doc.title), h: `/tests/${t.slug}`, p: 'VAT tests' });
+    for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.slug}` });
+  }
+  const testsMd = testsIndexMd(root, ORIGIN, REPOSITORY);
+  const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`) });
+  add('tests/index.html', pageHtml({ slug: 'index', title: esc(plain(testsDoc.title)), description: 'The OBT VAT test sets: every set, its cases, how to run them, and the tested engines.', body: testsDoc.html, mdPath: '/tests/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/tests/`, section: 'tests', menu: testsMenu('index') }, []));
+  add('tests/index.md', testsMd);
+  sitemap.push(`${ORIGIN}/tests/`, `${ORIGIN}/tests/index.md`);
 
   // The spec's machine-readable files, and the receipt's type at its address.
   for (const f of dataFiles) add(f, fs.readFileSync(path.join(root, f)));
