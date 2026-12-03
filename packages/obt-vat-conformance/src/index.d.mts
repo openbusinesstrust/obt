@@ -27,7 +27,23 @@ export interface CaseFacts {
     national_item?: string; conditions?: Record<string, string | number | boolean>; effective_use_country?: string;
     free_of_charge?: 'for_business'; occasional_transaction?: true; transported_by?: 'supplier' | 'customer';
     /** The event of a call-off stock arrangement (Directive Art. 17a). */
-    call_off_stock?: { event: 'transfer_out' | 'call_off' | 'twelve_months_passed' | 'returned' | 'customer_substituted' | 'condition_ended' };
+    call_off_stock?: {
+      event: 'transfer_out' | 'call_off' | 'twelve_months_passed' | 'returned' | 'customer_substituted' | 'condition_ended';
+      /** On `twelve_months_passed` and `condition_ended` only: the seller holds a VAT number of the State of arrival (Art. 138(2)(c)). */
+      seller_identified_in_arrival_state?: boolean;
+    };
+    /** A chain sale with one transport between two Member States (Art. 36a). */
+    chain?: {
+      transport_by: 'first_supplier' | 'intermediary_operator' | 'last_customer';
+      seller: 'the_party_that_transports' | 'supplier_of_the_party_that_transports' | 'earlier_in_the_chain' | 'later_in_the_chain';
+      /** Art. 36a(2): the intermediary operator gave its supplier the VAT number that the State of departure issued to it (with `transport_by: intermediary_operator` only). */
+      intermediary_operator_gave_departure_state_number?: boolean;
+    };
+    /**
+     * The seller is the middle party of a three-party sale (Arts. 141, 197): the Member State of the VAT number it
+     * bought under, and whether it is registered for VAT in the State of arrival (a State's own law may ask it).
+     */
+    triangular?: { seller_number_issued_by: string; seller_registered_in_arrival_state?: boolean };
     /** A voucher (Art. 30a), its transfer or redemption (Art. 30b), and whether the transfer is in another taxable person's name. */
     voucher?: { kind: 'single_purpose' | 'multi_purpose'; event: 'transfer' | 'redemption'; in_name_of_other?: boolean };
   };

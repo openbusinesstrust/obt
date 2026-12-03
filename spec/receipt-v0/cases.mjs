@@ -31,6 +31,28 @@ const facilitationService2028 = (c) => {
     law: [{ act: DIRECTIVE, article: '46a' }, { act: 'PT-CIVA', article: '18.º n.º 1 c)' }],
   });
 };
+// The call-off of a call-off stock arrangement (Directive Art. 17a(3)): a Portuguese seller's goods, in a stock in
+// Germany since their transfer, taken by the German customer. Category K, the law as the reference engine gives it, the
+// mention AT's table gives M16 (OBT-PT-3-08), delivered to the State of the stock (OBT-RCP-5.3-10). `day` moves the tax
+// point (and the issue a day later) for OBT-RCP-5.5-39.
+const callOffStock = (day) => (c) => {
+  if (day) {
+    const issue = new Date(Date.parse(`${day}T11:22:00Z`) + 86_400_000);
+    // exp: 1 January of the issue's year + 11 (OBT-RCP-5.2-05).
+    Object.assign(c, { iat: issue.getTime() / 1000, nbf: issue.getTime() / 1000, exp: Date.UTC(issue.getUTCFullYear() + 11, 0, 1) / 1000 });
+    Object.assign(c.document, { supply_date: day, issue_date: issue.toISOString().slice(0, 10) });
+  }
+  Object.assign(c.document, { vat: '0.00', gross: '1000.00', deliver_to_country: 'DE' });
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' }, treatment: 'zero_rated_credit', liability: { who: 'supplier' },
+    rate: '0', vat: '0.00', vat_category: 'K', vatex: 'VATEX-EU-IC',
+    law: [{ act: DIRECTIVE, article: '32' }, { act: DIRECTIVE, article: '17a(3)' }, { act: DIRECTIVE, article: '138(1)' },
+      { act: 'PT-RITI', article: '7.º-A n.º 4 a)' }, { act: 'PT-RITI', article: '14.º n.º 1 a)' }, { act: 'PT-CIVA', article: '6.º n.º 1' }, { act: 'PT-CIVA', article: '2.º n.º 1 a)' }],
+    basis: { facts: ['seller_establishment', 'buyer_taxable_status', 'buyer_location', 'supply_location', 'supply_nature', 'supply_condition']
+      .map((kind) => ({ kind, source: kind === 'buyer_taxable_status' ? 'checked' : 'seller_stated' })) },
+    pt: { saft_exemption_code: 'M16', mention: 'Isento artigo 14.º do RITI' },
+  });
+};
 /**
  * OBT-RCP-4-02: the cross-border exemption for small enterprises (Directive Art. 284(2)), on a service on a property in
  * a Member State other than the seller's. No VAT is charged, and that State's invoicing rules govern the document
@@ -171,6 +193,7 @@ export const cases = [
   ['a BT-24 with a space at its end: the XML\'s value has its ends trimmed (OBT-RCP-5.3-18)', (c) => { c.document.einvoices = [{ ...EINVOICE(), specification: 'urn:cen.eu:en16931:2017 ' }]; }],
   ['a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (OBT-RCP-5.5-38)', (c) => { c.decisions[0].place_of_supply.rule = 'facilitation_service'; }],
   ['a facilitation service from 1 July 2028 that does not cite Art. 46a (OBT-RCP-5.5-38)', (c) => { facilitationService2028(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '46a'); }],
+  ['a call-off of a call-off stock on 1 July 2029, after Art. 17a ceased to apply (OBT-RCP-5.5-39)', callOffStock('2029-07-01')],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -223,4 +246,5 @@ export const good = [
     c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a!a-contrario';
   }],
   ['a platform\'s facilitation service to a consumer on 1 July 2028, citing Art. 46a (OBT-RCP-5.5-38)', facilitationService2028],
+  ['the call-off of a call-off stock in Germany: K, Art. 17a(3) with Art. 138(1), M16 (OBT-RCP-5.3-10, OBT-PT-3-08)', callOffStock()],
 ];

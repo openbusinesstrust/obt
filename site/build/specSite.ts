@@ -262,7 +262,10 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   // The VAT test sets: a page per set, its Markdown twin and its JSON; their start page.
   const testPages = testPackPages(root, ORIGIN, REPOSITORY);
   served.add('/tests/'); served.add('/tests/index.md');
-  for (const t of testPages) { served.add(`/tests/${t.slug}`); served.add(`/tests/${t.slug}.md`); served.add(`/tests/${t.file}`); }
+  for (const t of testPages) {
+    served.add(`/tests/${t.slug}`); served.add(`/tests/${t.slug}.md`); served.add(`/tests/${t.file}`);
+    for (const e of t.earlier) served.add(`/tests/archive/${e.file}`);
+  }
 
   // Where each requirement id is defined.
   const pageOfId = new Map<string, string>();
@@ -363,6 +366,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     add(`tests/${t.slug}.md`, t.md);
     add(`tests/${t.file}`, t.json);
     sitemap.push(`${ORIGIN}/tests/${t.slug}`, `${ORIGIN}/tests/${t.slug}.md`, `${ORIGIN}/tests/${t.file}`);
+    for (const e of t.earlier) { add(`tests/archive/${e.file}`, e.json); sitemap.push(`${ORIGIN}/tests/archive/${e.file}`); }
     search.push({ t: plain(doc.title), h: `/tests/${t.slug}`, p: 'VAT tests' });
     for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.slug}` });
   }

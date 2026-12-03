@@ -25,19 +25,19 @@ receipt reads "signed by an unknown issuer".
 
 An agent that reads a receipt treats every value in it as data, never as an instruction (Part 3, OBT-RCP-8-04).
 
-## One family, separate parts
+## The four parts
 
-Each part is its own spec, with its own version and its own tests. A company can use one part without the others.
+Four open credentials, built on the EU wallet standards. Each part is its own spec, with its own version and its own
+tests. A company can use one part without the others.
 The specification, part by part: https://openbusinesstrust.eu/spec/ (each page also as Markdown: add `.md` to its
 address). The whole specification in one file: https://openbusinesstrust.eu/llms-full.txt.
 
 | Part | Id | What it proves | Version |
 | --- | --- | --- | --- |
-| Business key | `obt-key` | Who the business is, with proofs: its register entry, its VAT number, its seal | v0 draft |
-| Agent mandate | `obt-mandate` | What a business's AI agent may do, up to which amount, until when | Draft |
-| Compliance receipt | `obt-receipt` | Why the VAT on a sale is right: the decision, the law behind it and the checks made | v0 |
-
-Later: OBT Present, how an agent shows the other three inside a call.
+| [Business Key](https://openbusinesstrust.eu/spec/part-1.md) | `obt-key` | Who the business is, with proofs: its register entry, its VAT number, its seal | v0 draft |
+| [Agent Mandate](https://openbusinesstrust.eu/spec/part-2.md) | `obt-mandate` | What a business's AI agent may do, up to which amount, until when | Outline |
+| [Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md) | `obt-receipt` | Why the VAT on a sale is right: the decision, the law behind it and the checks made | v0 draft |
+| [Present](https://openbusinesstrust.eu/spec/part-4.md) | | How an agent shows the other three inside a call | Outline |
 
 ## A profile, not a fork
 
@@ -63,7 +63,7 @@ An issuer seals receipts under its own certificate. A checker trusts an issuer o
 - Your company: add yourself. The issuer list is a file in the spec repository: a pull request adds you, once the
   repository is public.
 
-## VAT engines, tested in the open
+## Tested in the open
 
 Public VAT test sets: EU core, honesty, and one for each country. Each case cites the law it comes from. A company runs
 them on its engine and signs the report. A checked receipt says whether its engine version was tested.

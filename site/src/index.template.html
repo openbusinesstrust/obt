@@ -33,27 +33,34 @@ code,pre{font-family:var(--mono);font-size:.88em}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--fg);text-decoration:none;letter-spacing:-.01em}
 .brand svg{color:var(--accent);flex:none}
-.top nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14.5px}
+.top nav{display:flex;gap:4px 24px;flex-wrap:wrap;font-size:14.5px}
+.top nav:not(.langs){margin-left:auto}
 .top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--fg)}
-.langs{display:flex;gap:10px;font-size:13.5px}.langs a{color:var(--muted);text-decoration:none}.langs a[aria-current]{color:var(--fg);font-weight:600}
+.langs{display:flex;gap:10px;font-size:13.5px;margin-left:32px}.langs a{color:var(--muted);text-decoration:none}.langs a[aria-current]{color:var(--fg);font-weight:600}
 /* hero */
-.hero{padding-block:72px 56px}
-.status{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:3px 11px;margin:0 0 22px}
-.status i{width:7px;height:7px;border-radius:50%;background:var(--warn-fg);display:inline-block}
-.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.08;margin:0;max-width:20ch;font-weight:680}
-.lede{font-size:clamp(17px,2.2vw,20px);color:var(--muted);margin:18px 0 28px;max-width:52ch}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid var(--line-strong);background:var(--paper);color:var(--fg)}
+.hero{padding-block:128px 112px}
+.hero h1{font-size:clamp(32px,5.4vw,56px);line-height:1.06;margin:0;max-width:20ch;font-weight:680}
+.lede{font-size:clamp(17px,2.2vw,20px);color:var(--muted);margin:28px 0 40px;max-width:46ch}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid var(--line-strong);background:var(--paper);color:var(--fg)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,textarea:focus-visible,summary:focus-visible,.pillars a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn[disabled]{opacity:.6;cursor:progress}
 .fine{font-size:13.5px;color:var(--muted);margin:0}
-.fine.mt{margin-top:14px}
+.fine.mt{margin-top:20px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* sections */
-section.band{padding-block:56px;border-top:1px solid var(--line)}
-.kicker{font-size:12.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-section.band h2{font-size:clamp(24px,3.2vw,32px);line-height:1.15;margin:0 0 12px;max-width:28ch}
-.intro{color:var(--muted);max-width:62ch;margin:0 0 28px}
+section.band{padding-block:96px}
+section.band h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 14px;max-width:28ch}
+.intro{color:var(--muted);max-width:56ch;margin:0 0 36px}
+/* the four parts */
+.pillars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.pillars a{display:block;color:inherit;text-decoration:none;border-top:1px solid var(--line-strong);padding-top:22px}
+.pillars h3{margin:0 0 10px;font-size:18px}
+.pillars a:hover h3{color:var(--accent)}
+.pillars p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.pillars .state{font-size:13.5px;color:var(--muted)}
+.pillars .state.v0{color:var(--accent);font-weight:600}
 /* checker */
 .checker{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 label.lbl{display:block;font-weight:600;font-size:14.5px;margin:0 0 8px}
@@ -92,25 +99,19 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:12px 13px;border-ra
 .steps .d{color:var(--muted);overflow-wrap:anywhere}
 .json pre{margin:0;padding:14px 20px;max-height:420px;overflow:auto;font-size:12.5px;line-height:1.45}
 {{VIEW_STYLE}}
-/* parts, standards, people */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card h3{margin:0 0 4px;font-size:17px}
-.card .id{font:12.5px var(--mono);color:var(--muted)}
-.card p{margin:10px 0 12px;color:var(--muted);font-size:15px}
-.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--grey-bg);color:var(--grey-fg)}
-.tag.live{background:var(--ok-bg);color:var(--ok-fg)}
-.list{margin:0;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
+/* the tested engines, when one is listed */
+.list{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
 .list li{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:6px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
 .list b{font-weight:600}.list span{color:var(--muted)}
-pre.code{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5;margin:0}
-.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.road .card h3 small{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
-.gate{font-size:14px;margin:0;color:var(--fg)}.gate b{color:var(--muted);font-weight:600}
-footer.site{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--muted);font-size:14px}
-footer.site .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+footer.site{padding-block:64px 72px;color:var(--muted);font-size:14px}
+footer.site .wrap{display:flex;gap:12px 40px;flex-wrap:wrap;justify-content:space-between}
+footer.site p{margin:0}
+footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
+@media (max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
-  .hero{padding-block:44px 36px}.checker{padding:16px}
+  .hero{padding-block:72px 64px}section.band{padding-block:64px}.checker{padding:16px}
+  .pillars{grid-template-columns:minmax(0,1fr);gap:28px}
+  .top nav:not(.langs){order:3;width:100%;margin-left:0}.langs{margin-left:auto}
   .facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:8px}
   .list li{grid-template-columns:minmax(0,1fr);gap:2px}
   .verdict,.facts,.notrun,.steps,.json pre{padding-left:16px;padding-right:16px}.answer details>summary{padding-left:16px;padding-right:16px}
@@ -125,7 +126,7 @@ footer.site .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:spac
       Open Business Trust
     </a>
     <nav aria-label="{{t:nav.aria}}">
-      <a href="#checker">{{t:nav.checker}}</a><a href="{{SPEC_HREF}}">{{t:nav.spec}}</a><a href="#parts">{{t:nav.parts}}</a><a href="#standards">{{t:nav.standards}}</a><a href="#people">{{t:nav.people}}</a><a href="#build">{{t:nav.build}}</a><a href="#roadmap">{{t:nav.roadmap}}</a>
+      <a href="{{SPEC_HREF}}">{{t:nav.spec}}</a><a href="/tests/">{{t:nav.tests}}</a><a href="https://github.com/openbusinesstrust/obt" rel="noopener noreferrer">GitHub</a>
     </nav>
     {{LANG_SWITCH}}
   </div>
@@ -134,20 +135,29 @@ footer.site .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:spac
 <main id="top">
 <section class="hero">
   <div class="wrap">
-    <p class="status"><i aria-hidden="true"></i>{{t:hero.status}}</p>
     <h1>{{t:hero.title}}</h1>
     <p class="lede">{{t:hero.lede}}</p>
     <div class="actions">
-      <a class="btn primary" href="#checker">{{t:hero.check}}</a>
-      <a class="btn" href="{{SPEC_HREF}}">{{t:hero.spec}}</a>
-    </div>
-    <p class="fine">{{t:hero.fine}} <a href="/obt.md">obt.md</a> · <a href="/llms.txt">llms.txt</a></p>{{LANG_NOTE}}
+      <a class="btn primary" href="{{SPEC_HREF}}">{{t:hero.spec}}</a>
+      <a class="btn" href="#checker">{{t:hero.check}}</a>
+    </div>{{LANG_NOTE}}
+  </div>
+</section>
+
+<section class="band" id="parts" aria-labelledby="parts-title">
+  <div class="wrap">
+    <h2 id="parts-title" class="sr">{{t:parts.title}}</h2>
+    <ol class="pillars">
+      <li><a href="/spec/part-1"><h3>{{t:parts.key.title}}</h3><p>{{t:parts.key.text}}</p><span class="state v0">{{t:parts.v0}}</span></a></li>
+      <li><a href="/spec/part-2"><h3>{{t:parts.mandate.title}}</h3><p>{{t:parts.mandate.text}}</p><span class="state">{{t:parts.outline}}</span></a></li>
+      <li><a href="/spec/part-3"><h3>{{t:parts.receipt.title}}</h3><p>{{t:parts.receipt.text}}</p><span class="state v0">{{t:parts.v0}}</span></a></li>
+      <li><a href="/spec/part-4"><h3>{{t:parts.present.title}}</h3><p>{{t:parts.present.text}}</p><span class="state">{{t:parts.outline}}</span></a></li>
+    </ol>
   </div>
 </section>
 
 <section class="band" id="checker" aria-labelledby="checker-title">
   <div class="wrap">
-    <p class="kicker">{{t:checker.kicker}}</p>
     <h2 id="checker-title">{{t:checker.title}}</h2>
     <p class="intro">{{t:checker.intro}}</p>
     <div class="checker">
@@ -181,121 +191,21 @@ footer.site .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:spac
   </div>
 </section>
 
-<section class="band" id="parts" aria-labelledby="parts-title">
+<section class="band" id="tests" aria-labelledby="tests-title">
   <div class="wrap">
-    <p class="kicker">{{t:parts.kicker}}</p>
-    <h2 id="parts-title">{{t:parts.title}}</h2>
-    <p class="intro">{{t:parts.intro}}</p>
-    <div class="grid">
-      <div class="card">
-        <h3>{{t:parts.key.title}}</h3><span class="id">obt-key</span>
-        <p>{{t:parts.key.text}}</p>
-        <span class="tag">{{t:parts.key.tag}}</span>
-      </div>
-      <div class="card">
-        <h3>{{t:parts.mandate.title}}</h3><span class="id">obt-mandate</span>
-        <p>{{t:parts.mandate.text}}</p>
-        <span class="tag">{{t:parts.mandate.tag}}</span>
-      </div>
-      <div class="card">
-        <h3>{{t:parts.receipt.title}}</h3><span class="id">obt-receipt</span>
-        <p>{{t:parts.receipt.text}}</p>
-        <span class="tag live">v0</span> <a href="{{SPEC_HREF}}">{{t:parts.receipt.spec}}</a>
-      </div>
-    </div>
-    <p class="fine mt">{{t:parts.later}}</p>
-  </div>
-</section>
-
-<section class="band" id="standards" aria-labelledby="standards-title">
-  <div class="wrap">
-    <p class="kicker">{{t:std.kicker}}</p>
-    <h2 id="standards-title">{{t:std.title}}</h2>
-    <p class="intro">{{t:std.intro}}</p>
-    <ul class="list">
-      <li><b><a href="https://eur-lex.europa.eu/eli/reg/2024/1183/oj" rel="noopener noreferrer">eIDAS 2</a></b><span>{{t:std.eidas}}</span></li>
-      <li><b><a href="https://www.rfc-editor.org/rfc/rfc9901" rel="noopener noreferrer">SD-JWT</a>{{t:std.and1}}<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/" rel="noopener noreferrer">SD-JWT VC</a></b><span>{{t:std.sdjwt}}</span></li>
-      <li><b>ETSI TS 119 472-1</b><span>{{t:std.etsi}}</span></li>
-      <li><b><a href="https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html" rel="noopener noreferrer">OpenID4VCI</a>{{t:std.and2}}<a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html" rel="noopener noreferrer">OpenID4VP</a></b><span>{{t:std.oid4vc}}</span></li>
-      <li><b><a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html" rel="noopener noreferrer">HAIP</a></b><span>{{t:std.haip}}</span></li>
-      <li><b><a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/" rel="noopener noreferrer">Token Status List</a></b><span>{{t:std.status}}</span></li>
-      <li><b>EN 16931</b><span>{{t:std.en16931}}</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="people" aria-labelledby="people-title">
-  <div class="wrap">
-    <p class="kicker">{{t:people.kicker}}</p>
-    <h2 id="people-title">{{t:people.title}}</h2>
-    <p class="intro">{{t:people.intro}}</p>
-    <ul class="list">
-      <li><b>Tytle</b><span>{{t:people.tytle}}</span></li>
-      <li><b>{{t:people.page.title}}</b><span>{{t:people.page.text}}</span></li>
-      <li><b>{{t:people.you.title}}</b><span>{{t:people.you.text}}</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="band" id="engines" aria-labelledby="engines-title">
-  <div class="wrap">
-    <p class="kicker">{{t:engines.kicker}}</p>
-    <h2 id="engines-title">{{t:engines.title}}</h2>
+    <h2 id="tests-title">{{t:engines.title}}</h2>
     <p class="intro">{{t:engines.intro}}</p>
     {{TESTED_ENGINES}}
-    <p class="fine"><a href="/tests/">{{t:engines.sets}}</a></p>
-  </div>
-</section>
-
-<section class="band" id="build" aria-labelledby="build-title">
-  <div class="wrap">
-    <p class="kicker">{{t:build.kicker}}</p>
-    <h2 id="build-title">{{t:build.title}}</h2>
-    <p class="intro">{{t:build.intro}}</p>
-<pre class="code"><code>import { checkReceipt } from '@openbusinesstrust/checker';
-import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
-
-const result = await checkReceipt(receipt, {
-  trustAnchors,                 // the OBT issuer list
-  checkClaims: checkReceiptClaims,
-  typeMetadata,                 // the file the receipt's type names
-  fetchStatusList: (uri) =&gt; fetch(uri).then((r) =&gt; r.text()),
-  document: invoiceBytes,       // the file in hand, to compare
-});
-// result.verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid'</code></pre>
-  </div>
-</section>
-
-<section class="band" id="roadmap" aria-labelledby="roadmap-title">
-  <div class="wrap">
-    <p class="kicker">{{t:road.kicker}}</p>
-    <h2 id="roadmap-title">{{t:road.title}}</h2>
-    <div class="road">
-      <div class="card"><h3>v0<small>{{t:road.v0.when}}</small></h3><p>{{t:road.v0.text}}</p><p class="gate"><b>{{t:road.gate1}}</b> {{t:road.v0.gate}}</p></div>
-      <div class="card"><h3>v0.5<small>2027</small></h3><p>{{t:road.v05.text}}</p><p class="gate"><b>{{t:road.gate2}}</b> {{t:road.v05.gate}}</p></div>
-      <div class="card"><h3>v1<small>{{t:road.v1.when}}</small></h3><p>{{t:road.v1.text}}</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="governance" aria-labelledby="gov-title">
-  <div class="wrap">
-    <p class="kicker">{{t:gov.kicker}}</p>
-    <h2 id="gov-title">{{t:gov.title}}</h2>
-    <ul class="list">
-      <li><b>{{t:gov.lic.title}}</b><span>{{t:gov.lic.text}}</span></li>
-      <li><b>{{t:gov.changes.title}}</b><span>{{t:gov.changes.text}}</span></li>
-      <li><b>{{t:gov.home.title}}</b><span>{{t:gov.home.text}}</span></li>
-    </ul>
+    <p><a href="/tests/">{{t:engines.sets}}</a></p>
   </div>
 </section>
 </main>
 
 <footer class="site">
   <div class="wrap">
-    <span>{{t:footer.started}} <a href="https://tytle.io" rel="noopener noreferrer">tytle.io</a></span>
-    <span>{{t:footer.agents}} <a href="/obt.md">obt.md</a> · <a href="/llms.txt">llms.txt</a></span>
-    <span>{{t:footer.notEu}}</span>
+    <p>{{t:footer.licence}} {{t:footer.started}} <a href="https://tytle.io" rel="noopener noreferrer">Tytle</a>.</p>
+    <p class="links"><span>{{t:footer.agents}}</span><a href="/obt.md">obt.md</a><a href="/llms.txt">llms.txt</a></p>
+    <p>{{t:footer.notEu}}</p>
   </div>
 </footer>
 

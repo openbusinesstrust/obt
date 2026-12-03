@@ -49,7 +49,8 @@ const FACT_KEYS = {
   // arrives (Arts. 37, 50, 57), where the goods are dispatched from or installed (Arts. 32, 33, 36), where the
   // underlying supply is (Art. 46), where a means of transport is handed over and for how long (Art. 56), where the
   // energy is consumed (Art. 39), the countries a passenger route covers (Art. 48), where a travel agent's bought-in
-  // supplies are performed (Art. 309). art59_point is the letter of Art. 59 first paragraph, or 'none'.
+  // supplies are performed (Art. 309). art59_point is the letter of Art. 59 first paragraph, or 'none'. For the rule
+  // `goods`, arrival_country is also where a dispatch or transport of the goods ends (Arts. 32, 33, 36a, 138).
   supply: [
     'rule', 'property_country', 'performed_country', 'departure_country', 'arrival_country', 'dispatch_country',
     'installation_country', 'underlying_supply_country', 'handover_country', 'hire_days', 'vessel', 'energy_to',
@@ -60,8 +61,26 @@ const FACT_KEYS = {
     // supply), the call-off (17a(3)), twelve months passed (17a(4)), a return (17a(5)), a substituted customer (17a(6)),
     // a condition that ended (17a(7)). voucher { kind, event, in_name_of_other }: a single-purpose or multi-purpose
     // voucher (Art. 30a), its transfer or its redemption (Art. 30b), and whether the transfer is made in the name of
-    // another taxable person (Art. 30b(1) third subparagraph). No pack case states them until an engine reads them.
+    // another taxable person (Art. 30b(1) third subparagraph). No pack case states a voucher until an engine reads it.
+    // call_off_stock also takes seller_identified_in_arrival_state on the two events that end in a transfer of the
+    // seller's own goods (17a(4), (7)): that transfer is exempt only "if it had been made on behalf of another
+    // taxable person" (Art. 138(2)(c)), so the VAT number of Art. 138(1)(b) is the seller's own, of the State of
+    // arrival.
     'call_off_stock', 'voucher',
+    // chain { transport_by, seller, intermediary_operator_gave_departure_state_number }: the same goods sold
+    // successively with one transport between two Member States (Art. 36a). transport_by: who dispatches or
+    // transports them; seller: where this case's seller stands (it is the party that transports, that party's
+    // supplier, or it sells earlier or later in the chain); the third word is Art. 36a(2)'s fact: "the intermediary
+    // operator has communicated to his supplier the VAT identification number issued to him by the Member State from
+    // which the goods are dispatched or transported". For a seller that IS that operator it is the seller's own act;
+    // for a seller that sells TO it, the number is `buyer.vat_number`, so the two must agree. arrival_country says
+    // where the transport ends.
+    // triangular { seller_number_issued_by, seller_registered_in_arrival_state }: the seller is the middle party of
+    // a three-party sale (Arts. 141, 197): the Member State that issued the VAT number it bought under, and whether
+    // it is registered for VAT in the State of arrival. Whether it is ESTABLISHED there (Art. 141(a): "not
+    // established in the Member State concerned") needs no word: `seller.country` and `arrival_country` say it. A
+    // registration is another fact, and a State's own law may ask it (Portugal, RITI Art. 15.º n.º 2 a)).
+    'chain', 'triangular',
     // free_of_charge `for_business`: a service given free for the purposes of the business, which Art. 26(1)(b) does
     // not make a deemed supply (Art. 2(1)(c), "for consideration"). occasional_transaction: an occasional transaction of
     // Art. 12, which Art. 283(1)(a) keeps out of the small-enterprise scheme.
@@ -96,6 +115,22 @@ const FREE_OF_CHARGE = new Set(['for_business']);
 const TRANSPORTED_BY = new Set(['supplier', 'customer']);
 /** The events of a call-off stock arrangement, one for each paragraph of Directive Art. 17a that changes the answer. */
 const CALL_OFF_STOCK_EVENTS = new Set(['transfer_out', 'call_off', 'twelve_months_passed', 'returned', 'customer_substituted', 'condition_ended']);
+const CALL_OFF_STOCK_KEYS = new Set(['event', 'seller_identified_in_arrival_state']);
+/** The two events that end in a transfer of the seller's own goods (Art. 17a(4), (7)), which Art. 138(2)(c) exempts or not. */
+const CALL_OFF_STOCK_DEEMED_TRANSFERS = new Set(['twelve_months_passed', 'condition_ended']);
+/** A chain sale (Art. 36a): who dispatches or transports the goods, and where the case's seller stands in the chain. */
+const CHAIN_TRANSPORT_BY = new Set(['first_supplier', 'intermediary_operator', 'last_customer']);
+const CHAIN_SELLERS = new Set(['the_party_that_transports', 'supplier_of_the_party_that_transports', 'earlier_in_the_chain', 'later_in_the_chain']);
+const CHAIN_KEYS = new Set(['transport_by', 'seller', 'intermediary_operator_gave_departure_state_number']);
+/** A party a chain does not have: the first supplier has no supplier, and nobody sells after the last customer. */
+const CHAIN_NO_SUCH_SELLER = Object.freeze({ first_supplier: 'supplier_of_the_party_that_transports', last_customer: 'later_in_the_chain' });
+/** The middle party of a three-party sale (Arts. 141, 197). */
+const TRIANGULAR_KEYS = new Set(['seller_number_issued_by', 'seller_registered_in_arrival_state']);
+/** The Member State a VAT number names by its prefix (Greece's numbers start with EL); null when it has none. */
+const vatNumberState = (n) => {
+  const prefix = typeof n === 'string' ? /^[A-Za-z]{2}/.exec(n.trim())?.[0].toUpperCase() : undefined;
+  return prefix === undefined ? null : prefix === 'EL' ? 'GR' : prefix;
+};
 /** A voucher's kind (Art. 30a(2), (3)) and what happens to it (Art. 30b). */
 const VOUCHER_KINDS = new Set(['single_purpose', 'multi_purpose']);
 const VOUCHER_EVENTS = new Set(['transfer', 'redemption']);
@@ -163,8 +198,43 @@ export function validatePack(pack) {
     if (sup.occasional_transaction !== undefined && sup.occasional_transaction !== true) bad.push(`${at}: facts.supply.occasional_transaction is true or absent`);
     if (sup.transported_by !== undefined && !TRANSPORTED_BY.has(sup.transported_by)) bad.push(`${at}: facts.supply.transported_by is supplier or customer`);
     const callOff = sup.call_off_stock;
-    if (callOff !== undefined && !(isObj(callOff) && Object.keys(callOff).length === 1 && CALL_OFF_STOCK_EVENTS.has(callOff.event))) {
-      bad.push(`${at}: facts.supply.call_off_stock is { event }: ${[...CALL_OFF_STOCK_EVENTS].join(', ')}`);
+    if (callOff !== undefined) {
+      const identified = isObj(callOff) ? callOff.seller_identified_in_arrival_state : undefined;
+      if (!(isObj(callOff) && Object.keys(callOff).every((k) => CALL_OFF_STOCK_KEYS.has(k)) && CALL_OFF_STOCK_EVENTS.has(callOff.event)
+        && (identified === undefined || typeof identified === 'boolean'))) {
+        bad.push(`${at}: facts.supply.call_off_stock is { event, seller_identified_in_arrival_state: true or false (two events only) }, event: ${[...CALL_OFF_STOCK_EVENTS].join(', ')}`);
+      } else if (CALL_OFF_STOCK_DEEMED_TRANSFERS.has(callOff.event) !== (identified !== undefined)) {
+        bad.push(`${at}: facts.supply.call_off_stock.seller_identified_in_arrival_state is stated on ${[...CALL_OFF_STOCK_DEEMED_TRANSFERS].join(' and ')} (the transfer of Art. 17a(4), (7), exempt or not under Art. 138(2)(c)), and on no other event`);
+      }
+    }
+    const chain = sup.chain;
+    if (chain !== undefined) {
+      const gave = isObj(chain) ? chain.intermediary_operator_gave_departure_state_number : undefined;
+      if (!(isObj(chain) && Object.keys(chain).every((k) => CHAIN_KEYS.has(k)) && CHAIN_TRANSPORT_BY.has(chain.transport_by) && CHAIN_SELLERS.has(chain.seller)
+        && (gave === undefined || typeof gave === 'boolean'))) {
+        bad.push(`${at}: facts.supply.chain is { transport_by: ${[...CHAIN_TRANSPORT_BY].join(', ')}; seller: ${[...CHAIN_SELLERS].join(', ')}; intermediary_operator_gave_departure_state_number: true or false (optional) }`);
+      } else if (CHAIN_NO_SUCH_SELLER[chain.transport_by] === chain.seller) {
+        bad.push(`${at}: facts.supply.chain: with transport_by ${chain.transport_by} no party is the seller ${chain.seller}`);
+      } else if (gave !== undefined && chain.transport_by !== 'intermediary_operator') {
+        // Art. 36a(3): the intermediary operator is "a supplier within the chain other than the first supplier" who
+        // transports the goods. When the first supplier or the last customer transports them, the chain has none.
+        bad.push(`${at}: facts.supply.chain.intermediary_operator_gave_departure_state_number: with transport_by ${chain.transport_by} the chain has no intermediary operator (Art. 36a(3))`);
+      } else if (gave !== undefined && chain.seller === 'supplier_of_the_party_that_transports') {
+        // The seller sells TO the intermediary operator: the number that operator gave it is the buyer's number.
+        const numberOfDepartureState = vatNumberState(buy.vat_number) !== null && vatNumberState(buy.vat_number) === sup.dispatch_country;
+        if (gave !== numberOfDepartureState) {
+          bad.push(`${at}: facts.supply.chain.intermediary_operator_gave_departure_state_number is ${gave}, and the seller sells to that operator: facts.buyer.vat_number must then ${gave ? 'be' : 'not be'} a number of facts.supply.dispatch_country, the State the goods leave (Art. 36a(2))`);
+        }
+      }
+      if (sup.rule !== 'goods') bad.push(`${at}: facts.supply.chain belongs to the rule goods (Art. 36a: the same goods supplied successively)`);
+    }
+    const triangular = sup.triangular;
+    if (triangular !== undefined) {
+      if (!(isObj(triangular) && Object.keys(triangular).every((k) => TRIANGULAR_KEYS.has(k)) && COUNTRY.test(triangular.seller_number_issued_by ?? '')
+        && (triangular.seller_registered_in_arrival_state === undefined || typeof triangular.seller_registered_in_arrival_state === 'boolean'))) {
+        bad.push(`${at}: facts.supply.triangular is { seller_number_issued_by: a Member State, seller_registered_in_arrival_state: true or false (optional) }`);
+      }
+      if (chain === undefined) bad.push(`${at}: facts.supply.triangular needs facts.supply.chain (Art. 141: a three-party sale is a chain with one transport)`);
     }
     const voucher = sup.voucher;
     if (voucher !== undefined && !(isObj(voucher) && Object.keys(voucher).every((k) => VOUCHER_KEYS.has(k)) && VOUCHER_KINDS.has(voucher.kind)
@@ -187,13 +257,20 @@ export function validatePack(pack) {
   return bad;
 }
 
-/** Every pack in `dir` (default: this package's own), each with the SHA-256 of its bytes. */
+/**
+ * Every pack in `dir` (default: this package's own), each with the SHA-256 of its bytes. One file per pack: a pack's
+ * earlier versions are kept in `packs/archive/`, byte for byte, and are not read (a subfolder is no pack). Two files
+ * that state the same pack are refused, so a run never asks one pack twice.
+ */
 export function loadPacks(dir = PACKS_DIR) {
+  const fileOf = new Map();
   return readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const bytes = readFileSync(join(dir, f));
     const pack = JSON.parse(bytes.toString('utf8'));
     const bad = validatePack(pack);
     if (bad.length) throw new Error(`${f}: ${bad.join('; ')}`);
+    if (fileOf.has(pack.pack)) throw new Error(`${f}: the pack ${pack.pack} is also ${fileOf.get(pack.pack)}; an earlier version belongs in archive/`);
+    fileOf.set(pack.pack, f);
     return { ...pack, sha256: createHash('sha256').update(bytes).digest('hex') };
   });
 }

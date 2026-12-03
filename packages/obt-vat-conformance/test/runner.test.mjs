@@ -2,9 +2,34 @@
 // with exactly its expectation passes everything; a broken one is caught member by member.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadPacks, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
 
 const packs = loadPacks();
+
+test('one file per pack: earlier versions are in packs/archive/, not read, and two files of one pack are refused', () => {
+  const names = packs.map((p) => p.pack);
+  assert.equal(new Set(names).size, names.length);
+  const packsDir = fileURLToPath(new URL('../packs/', import.meta.url));
+  // Every archived file is an earlier version of a pack that is read, never the version that is read.
+  for (const f of readdirSync(join(packsDir, 'archive'))) {
+    const old = JSON.parse(readFileSync(join(packsDir, 'archive', f), 'utf8'));
+    const now = packs.find((p) => p.pack === old.pack);
+    assert.ok(now, `${f}: no pack ${old.pack} is read`);
+    assert.notEqual(old.version, now.version, `${f}: the version that is read does not belong in archive/`);
+    assert.equal(f, `${old.pack}-${old.version}.json`);
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'obt-packs-'));
+  const one = packs.find((p) => p.pack === 'honesty');
+  const { sha256: _sha, ...asFile } = one;
+  writeFileSync(join(dir, 'honesty-1.json'), JSON.stringify(asFile));
+  assert.equal(loadPacks(dir).length, 1);
+  writeFileSync(join(dir, 'honesty-2.json'), JSON.stringify({ ...asFile, version: 'next' }));
+  assert.throws(() => loadPacks(dir), /the pack honesty is also honesty-1\.json; an earlier version belongs in archive/);
+});
 const ENGINE = { id: 'oracle', version: '1', data: 'd' };
 const byFacts = new Map(packs.flatMap((p) => p.cases.map((c) => [JSON.stringify([c.facts, c.date]), c.expect])));
 const answerOf = (e) => {
@@ -78,15 +103,76 @@ test('who transports the goods: supplier or customer (the point of Art. 146(1) f
   assert.match(validatePack(p).join(' '), /transported_by is supplier or customer/);
 });
 
+test('a chain sale and a three-party sale are fact words: each closed (Directive Arts. 36a, 141, 197)', () => {
+  const p = structuredClone(packs[0]);
+  const withSupply = (extra) => {
+    const q = structuredClone(p);
+    q.cases[0].facts.supply = { rule: 'goods', dispatch_country: 'PT', arrival_country: 'DE', ...extra };
+    return validatePack(q);
+  };
+  const chain = { transport_by: 'intermediary_operator', seller: 'the_party_that_transports' };
+  for (const transport_by of ['first_supplier', 'intermediary_operator', 'last_customer']) {
+    for (const seller of ['the_party_that_transports', 'supplier_of_the_party_that_transports', 'earlier_in_the_chain', 'later_in_the_chain']) {
+      // The first supplier has no supplier, and nobody sells after the last customer.
+      const noSuchParty = (transport_by === 'first_supplier' && seller === 'supplier_of_the_party_that_transports') || (transport_by === 'last_customer' && seller === 'later_in_the_chain');
+      const problems = withSupply({ chain: { transport_by, seller } });
+      if (noSuchParty) assert.match(problems.join(' '), new RegExp(`with transport_by ${transport_by} no party is the seller ${seller}`));
+      else assert.deepEqual(problems, []);
+    }
+  }
+  for (const gave of [true, false]) assert.deepEqual(withSupply({ chain: { ...chain, intermediary_operator_gave_departure_state_number: gave } }), []);
+  assert.match(withSupply({ chain: { ...chain, intermediary_operator_gave_departure_state_number: 'yes' } }).join(' '), /facts.supply.chain is \{ transport_by/);
+  assert.match(withSupply({ chain: { ...chain, seller_gave_departure_state_number: true } }).join(' '), /facts.supply.chain is \{ transport_by/);
+  assert.match(withSupply({ chain: { transport_by: 'a_carrier', seller: 'the_party_that_transports' } }).join(' '), /facts.supply.chain is \{ transport_by/);
+  assert.match(withSupply({ chain: { transport_by: 'first_supplier' } }).join(' '), /facts.supply.chain is \{ transport_by/);
+  // A chain is of goods.
+  const service = structuredClone(p);
+  service.cases[0].facts.supply = { rule: 'general_service', chain };
+  assert.match(validatePack(service).join(' '), /chain belongs to the rule goods/);
+  // A three-party sale: the Member State of the seller's number, and a chain beside it.
+  assert.deepEqual(withSupply({ chain, triangular: { seller_number_issued_by: 'PT' } }), []);
+  assert.deepEqual(withSupply({ chain, triangular: { seller_number_issued_by: 'PT', seller_registered_in_arrival_state: false } }), []);
+  // Whether the seller is established in the State of arrival is `seller.country` and `arrival_country`: no word.
+  assert.match(withSupply({ chain, triangular: { seller_number_issued_by: 'PT', seller_established_in_arrival_state: false } }).join(' '), /facts.supply.triangular is \{ seller_number_issued_by/);
+  assert.match(withSupply({ triangular: { seller_number_issued_by: 'PT' } }).join(' '), /triangular needs facts.supply.chain/);
+  assert.match(withSupply({ chain, triangular: { seller_number_issued_by: 'Portugal' } }).join(' '), /facts.supply.triangular is \{ seller_number_issued_by/);
+  assert.deepEqual(withSupply({ chain, triangular: { seller_number_issued_by: 'PT', seller_registered_in_arrival_state: true } }), []);
+  assert.match(withSupply({ chain, triangular: { seller_number_issued_by: 'PT', seller_registered_in_arrival_state: 'yes' } }).join(' '), /facts.supply.triangular is \{ seller_number_issued_by/);
+  // Art. 36a(3): no intermediary operator when the first supplier or the last customer transports the goods.
+  for (const transport_by of ['first_supplier', 'last_customer']) {
+    assert.match(withSupply({ chain: { transport_by, seller: 'the_party_that_transports', intermediary_operator_gave_departure_state_number: true } }).join(' '), /the chain has no intermediary operator/);
+  }
+  // A seller that sells TO the intermediary operator: the number the operator gave it is the buyer's number.
+  const sellsToOperator = (gave, vat_number) => {
+    const q = structuredClone(p);
+    q.cases[0].facts.buyer = { ...q.cases[0].facts.buyer, vat_number };
+    q.cases[0].facts.supply = { rule: 'goods', dispatch_country: 'PT', arrival_country: 'DE', chain: { transport_by: 'intermediary_operator', seller: 'supplier_of_the_party_that_transports', intermediary_operator_gave_departure_state_number: gave } };
+    return validatePack(q);
+  };
+  assert.deepEqual(sellsToOperator(true, 'PT509999990'), []);
+  assert.deepEqual(sellsToOperator(false, 'DE123456789'), []);
+  assert.match(sellsToOperator(true, 'DE123456789').join(' '), /vat_number must then be a number of facts.supply.dispatch_country/);
+  assert.match(sellsToOperator(false, 'PT509999990').join(' '), /vat_number must then not be a number of facts.supply.dispatch_country/);
+  assert.match(sellsToOperator(true, undefined).join(' '), /vat_number must then be a number of facts.supply.dispatch_country/);
+});
+
 test('a call-off stock event and a voucher are fact words: each closed (Directive Arts. 17a, 30a, 30b)', () => {
   const p = structuredClone(packs[0]);
   const withSupply = (extra) => { const q = structuredClone(p); Object.assign(q.cases[0].facts.supply, extra); return validatePack(q); };
-  for (const event of ['transfer_out', 'call_off', 'twelve_months_passed', 'returned', 'customer_substituted', 'condition_ended']) {
+  // The two events that end in a transfer of the seller's own goods say if the seller has a VAT number of the State of
+  // arrival (Art. 138(2)(c)); the other four do not take that fact.
+  for (const event of ['transfer_out', 'call_off', 'returned', 'customer_substituted']) {
     assert.deepEqual(withSupply({ call_off_stock: { event } }), []);
+    assert.match(withSupply({ call_off_stock: { event, seller_identified_in_arrival_state: true } }).join(' '), /stated on twelve_months_passed and condition_ended/);
   }
-  assert.match(withSupply({ call_off_stock: { event: 'sold' } }).join(' '), /call_off_stock is \{ event \}/);
-  assert.match(withSupply({ call_off_stock: { event: 'call_off', months: 3 } }).join(' '), /call_off_stock is \{ event \}/);
-  assert.match(withSupply({ call_off_stock: 'call_off' }).join(' '), /call_off_stock is \{ event \}/);
+  for (const event of ['twelve_months_passed', 'condition_ended']) {
+    for (const identified of [true, false]) assert.deepEqual(withSupply({ call_off_stock: { event, seller_identified_in_arrival_state: identified } }), []);
+    assert.match(withSupply({ call_off_stock: { event } }).join(' '), /stated on twelve_months_passed and condition_ended/);
+    assert.match(withSupply({ call_off_stock: { event, seller_identified_in_arrival_state: 'yes' } }).join(' '), /call_off_stock is \{ event, seller_identified_in_arrival_state/);
+  }
+  assert.match(withSupply({ call_off_stock: { event: 'sold' } }).join(' '), /call_off_stock is \{ event, seller_identified_in_arrival_state/);
+  assert.match(withSupply({ call_off_stock: { event: 'call_off', months: 3 } }).join(' '), /call_off_stock is \{ event, seller_identified_in_arrival_state/);
+  assert.match(withSupply({ call_off_stock: 'call_off' }).join(' '), /call_off_stock is \{ event, seller_identified_in_arrival_state/);
   for (const kind of ['single_purpose', 'multi_purpose']) for (const event of ['transfer', 'redemption']) {
     assert.deepEqual(withSupply({ voucher: { kind, event } }), []);
   }
