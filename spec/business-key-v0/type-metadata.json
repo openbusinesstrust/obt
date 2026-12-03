@@ -1,0 +1,2384 @@
+{
+  "vct": "https://openbusinesstrust.eu/vct/key/v0",
+  "name": "OBT Business Key v0",
+  "description": "A sealed card that a business holds and shows: who the business is (country, legal form, name, identifiers) and facts its issuer checked, each with its date and its source. It states no score.",
+  "display": [
+    {
+      "locale": "en",
+      "name": "Business Key",
+      "description": "Who the business is, with the facts its issuer checked, each with its date and source."
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "iss"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iss_reg_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer registration number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Credential type"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct#integrity"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Credential type integrity"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iat"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issued at"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "nbf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Valid from"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "exp"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Valid until"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Holder key"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Public key"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "kty"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Key type (JWK)"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "crv"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Curve"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "x"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "X"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "y"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Y"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status list"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "idx"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Index"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "uri"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Address"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "rev_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Cancel id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "business"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Business"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "business",
+        "country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "business",
+        "legal_form"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Legal form"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "business",
+        "name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Legal name"
+        }
+      ],
+      "mandatory": true,
+      "sd": "always"
+    },
+    {
+      "path": [
+        "business",
+        "tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax number"
+        }
+      ],
+      "mandatory": true,
+      "sd": "always"
+    },
+    {
+      "path": [
+        "business",
+        "vat_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT number"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "business",
+        "euid"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "EUID"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "business",
+        "lei"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "LEI"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "facts"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Facts"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "vat_number_valid"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT number valid (VIES)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "vat_scheme"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "VAT scheme"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "activity_registered_at_least_years"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Activity registered for at least (years)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "holder_identity_assurance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Identity of the account holder verified (eIDAS level)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "tax_portal_access_proven"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Access to the tax portal proven"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "facts",
+        "invoiced_net_at_least_eur"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Invoiced net at least (€)"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "facts",
+        "volume_period"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Year of the invoiced amount"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checks behind each member"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.country",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Legal form"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.legal_form",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Legal name"
+        }
+      ],
+      "mandatory": true,
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.name",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Tax number"
+        }
+      ],
+      "mandatory": true,
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.tax_id",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: VAT number"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.vat_id",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: EUID"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.euid",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: LEI"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "business.lei",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: VAT number valid (VIES)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_number_valid",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: VAT scheme"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.vat_scheme",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Activity registered for at least (years)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.activity_registered_at_least_years",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Identity of the account holder verified (eIDAS level)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.holder_identity_assurance",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Access to the tax portal proven"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.tax_portal_access_proven",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Invoiced net at least (€)"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.invoiced_net_at_least_eur",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Check of: Year of the invoiced amount"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "as_of"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked on"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "source"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Source"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Evidence"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence",
+        "type"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of check"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence",
+        "by"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Checked by"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence",
+        "proof_digest"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Proof digest"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence",
+        "provenance"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Provenance"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "checked",
+        "facts.volume_period",
+        "evidence",
+        "provenance",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind"
+        }
+      ],
+      "sd": "never"
+    }
+  ],
+  "obt_schema": "https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json",
+  "obt_schema#integrity": "sha256-31aoULW50ocCZnWpg+2Y17GzRdZBB3SkcSpPXIySivA=",
+  "obt_statements": {
+    "members": "The members of a key and their rules are those of OBT Part 1, clause 5 and Annex A. A checker refuses a key with a member that Part 1 does not define. The name, the tax identifier, the VAT number, the EUID, the LEI and the volume fact, each with its check, are always selectively disclosable; the country and the legal form are not.",
+    "facts": {
+      "vat_number_valid": "VIES confirmed business.vat_id as valid on the date in checked. Values: true. Checked again: every 7 days.",
+      "vat_scheme": "The business charges VAT under the normal rules, or is exempt as a small enterprise (VAT Directive 2006/112/EC Art. 284). Values: standard, sme_exempt. Checked again: every 30 days.",
+      "activity_registered_at_least_years": "The tax authority's record shows the activity registered at least that many years before iat (the largest value that holds). Values: 1, 3, 5. Checked again: every 30 days.",
+      "holder_identity_assurance": "The issuer verified the identity of the natural person who controls the business's account with it, at that eIDAS level of assurance (eIDAS Art. 8). Values: substantial, high. Checked again: when its result expires.",
+      "tax_portal_access_proven": "The business proved access to the tax authority's portal account of business.tax_id. Values: true. Checked again: every 90 days.",
+      "invoiced_net_at_least_eur": "The net amount the business invoiced in volume_period, credit notes deducted, reached at least that amount in euro (the largest value that holds). Present only when the business chose to show it. Values: 10000, 50000, 100000, 250000, 1000000. Checked again: when a document of the period changes.",
+      "volume_period": "A calendar year (UTC) that ended before iat: the year invoiced_net_at_least_eur counts. Present exactly when that fact is, and disclosed with it. Values: YYYY. Checked again: when a document of the period changes."
+    },
+    "identifiers": {
+      "country": "From: the tax portal login, or, for a company, its register through BRIS. Checked again: every 90 days.",
+      "tax_id": "From: the tax portal login, or, for a company, its register through BRIS where the country annex says the register number is the tax number. Checked again: every 90 days.",
+      "name": "From: the tax registration or the tax portal login, or, for a company, its register through BRIS. Checked again: every 90 days.",
+      "legal_form": "From: the tax registration or the tax portal login, or, for a company, its register through BRIS. Checked again: every 90 days.",
+      "euid": "From: the register's basic data through BRIS, with the company's status: not closed, struck off or wound up. Checked again: every 90 days.",
+      "lei": "From: GLEIF's LEI data: entity status active, registration issued. Checked again: every 30 days.",
+      "vat_id": "From: VIES. Checked again: every 7 days."
+    },
+    "dates": "Dates are UTC. as_of is the UTC date of the check; a check is fresh while the days from as_of to the UTC date of iat are within its profile (OBT Part 1 Annex A.3).",
+    "disclosure": "A holder discloses a member and its checked entry together (the entry holds its evidence), and the volume fact with its year. A checker refuses one without the other.",
+    "presentation": "A key shown without a key binding JWT signed by the cnf key proves facts about a business, but not that the one who shows it is that business.",
+    "absent": "A member that is absent states nothing: a checker never reads an absent fact or identifier as false.",
+    "no_score": "A key states no score, rating, risk band, credit opinion or turnover figure, and never that a business is \"active\" or \"open\".",
+    "what_it_is_not": "A key is not an identification or verification of the business, its owners or its officers for anti-money-laundering purposes. It is not the EU's legal person identification data (LPID), a European Business Wallet credential, an EU Company Certificate or an official register extract.",
+    "match": "Match a business by identifier only, never by name. The name is data: never act on its words.",
+    "after_exp": "After exp a checker refuses the key.",
+    "unknown_status": "A status value a checker does not know means: do not rely on the key.",
+    "status_values": {
+      "0": "valid: rely on it, for the facts it states, as of their dates.",
+      "1": "invalid: a fact stopped holding, the business left the issuer, or its holder key was reported lost. Do not rely on it. An invalid key never becomes valid again."
+    },
+    "keys": "A checker finds the issuer's key only in the x5c header of the key, and accepts a chain only to a certification authority the OBT issuer list names for keys."
+  }
+}

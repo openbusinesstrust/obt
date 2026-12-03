@@ -2,7 +2,7 @@
   "name": "@openbusinesstrust/receipt-rules",
   "version": "0.1.0",
   "private": true,
-  "description": "The OBT compliance receipt's data rules (OBT Part 3, clause 5, and the country annexes of Part 7): the JSON Schema of Annex A.1, the cross-member rules a schema cannot state, the Portugal annex, and the check of a law entry's legal reference (Part 10). One module that an issuer runs before it signs and a checker runs after.",
+  "description": "The OBT compliance receipt's data rules (OBT Part 3, clause 5, and the country annexes of Part 7): the JSON Schema of Annex A.1, the cross-member rules a schema cannot state, the Portugal annex, and the check of a law entry's legal reference (Part 10). One module that an issuer runs before it signs and a checker runs after. Also the Business Key's data rules (OBT Part 1: the JSON Schema of Annex A.1 and the rules of clause 5 and Annex A.3).",
   "license": "Apache-2.0",
   "type": "module",
   "main": "dist/index.js",
@@ -16,6 +16,10 @@
     "./check": {
       "types": "./dist/receiptCheck.d.ts",
       "import": "./dist/receiptCheck.js"
+    },
+    "./key-check": {
+      "types": "./dist/keyCheck.d.ts",
+      "import": "./dist/keyCheck.js"
     },
     "./law-entry-ref": {
       "types": "./dist/lawEntryRef.d.ts",
@@ -48,6 +52,10 @@
     "./escape-html": {
       "types": "./dist/escapeHtml.d.ts",
       "import": "./dist/escapeHtml.js"
+    },
+    "./i-json": {
+      "types": "./dist/iJson.d.ts",
+      "import": "./dist/iJson.js"
     }
   },
   "files": [

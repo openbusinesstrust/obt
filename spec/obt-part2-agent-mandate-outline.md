@@ -49,7 +49,7 @@ From the first notes on the formats:
   dates (`iat`, `nbf`, `exp`) and the mandate's own dates (`adm_nbf`, `adm_exp`);
 - the agent's key (`cnf`): the agent is the subject and the holder;
 - the agent (`agent.app`, `agent.client_id`: the connected app, from its sign-in token);
-- the business it acts for, by its Business Key (`subAttrs[].sub_id`: a digest of the key) and the facts the checker
+- the business it acts for, by its Business Key (`subAttrs[].sub_id`: the key digest of Part 1 clause 6.4) and the facts the checker
   needs from it (country, legal form; the tax id only when shown);
 - the acts (`quote`, `issue_invoice`, `send_invoice`, `buy`, `pay`, `sign`: a closed list);
 - the limits, optional (per document, per month, currency, counterparties); none by default (decided 9 November 2026);

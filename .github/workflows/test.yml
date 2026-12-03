@@ -33,6 +33,8 @@ jobs:
         run: npx tsx ../../site/build/build.ts --check
       - name: The claim vectors are today's
         run: node spec/receipt-v0/make-vectors.mjs --check
+      - name: The Business Key claim vectors are today's
+        run: node spec/business-key-v0/make-vectors.mjs --check
       - name: The whole site builds
         working-directory: packages/receipt-rules
         run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"

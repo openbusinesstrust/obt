@@ -1,10 +1,11 @@
 {
+  "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/key/v0",
-  "vct#integrity": "sha256-3pRk0m2vQ9xL7tB1cF4nY8wE6jH5gS2aD0zK9uV3iO4=",
-  "iat": 1799539200,
-  "nbf": 1799539200,
-  "exp": 1831075200,
+  "vct#integrity": "sha256-qMwUn8ag5XUuRQMw0d1p30JDnBNoF75xuRK+veojzTo=",
+  "iat": 1799575200,
+  "nbf": 1799575200,
+  "exp": 1831111200,
   "cnf": {
     "jwk": {
       "kty": "EC",
@@ -16,10 +17,10 @@
   "status": {
     "status_list": {
       "idx": 4127,
-      "uri": "https://openbusinesstrust.eu/status/tytle/keys/1"
+      "uri": "https://openbusinesstrust.eu/status/issuer-example/keys/1"
     }
   },
-  "rev_id": "73920481165502",
+  "rev_id": "4701725362197956335",
   "business": {
     "country": "PT",
     "legal_form": "sole_trader",
@@ -38,73 +39,92 @@
     "business.country": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:fhpGjU6dMdP5x-wh8ucPx5FK6C1zWeA-54Zlf0t390o"
+      }
     },
     "business.legal_form": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:fhpGjU6dMdP5x-wh8ucPx5FK6C1zWeA-54Zlf0t390o"
+      }
     },
     "business.name": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:fhpGjU6dMdP5x-wh8ucPx5FK6C1zWeA-54Zlf0t390o"
+      }
     },
     "business.tax_id": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:fhpGjU6dMdP5x-wh8ucPx5FK6C1zWeA-54Zlf0t390o"
+      }
     },
     "business.vat_id": {
       "as_of": "2027-01-10",
       "source": "VIES",
-      "evidence": 0
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:YLGO2_EJVdnxVKhwGzuUJg_6rp169MJCGOlVm0k3FVA"
+      }
     },
     "facts.vat_number_valid": {
       "as_of": "2027-01-10",
       "source": "VIES",
-      "evidence": 0
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:YLGO2_EJVdnxVKhwGzuUJg_6rp169MJCGOlVm0k3FVA"
+      }
     },
     "facts.vat_scheme": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-register/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:HdPvDmm2o68TipxzBR5OhtRG06fmI2zVsaSFa6FJMxA"
+      }
     },
     "facts.activity_registered_at_least_years": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-register/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:HdPvDmm2o68TipxzBR5OhtRG06fmI2zVsaSFa6FJMxA"
+      }
     },
     "facts.holder_identity_assurance": {
       "as_of": "2027-01-08",
       "source": "issuer_kyc",
-      "evidence": 2
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/kyc/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:_thh69UsTZkHjlIgI1gJw0opZAidf05P5MH3p6Hzojk"
+      }
     },
     "facts.tax_portal_access_proven": {
       "as_of": "2027-01-10",
       "source": "PT-AT",
-      "evidence": 1
+      "evidence": {
+        "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:fhpGjU6dMdP5x-wh8ucPx5FK6C1zWeA-54Zlf0t390o"
+      }
     }
-  },
-  "evidence": [
-    {
-      "type": "https://openbusinesstrust.eu/evidence/vies/v0",
-      "verifier": "VATPT-000000000",
-      "time": "2027-01-10T09:12:04Z",
-      "proof_digest": "blinded-sha256:W1sxZTU5YjFlNGQ3YzJhOGYwZTZkNGIyYzBhOGU2ZjQ",
-      "reference": "WAPIAAAAW1kFo2x7"
-    },
-    {
-      "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
-      "verifier": "VATPT-000000000",
-      "time": "2027-01-10T09:12:31Z",
-      "proof_digest": "blinded-sha256:Q2hlY2tlZCB0aGUgdGF4IHBvcnRhbCBsb2dpbiBhdCA5"
-    },
-    {
-      "type": "https://openbusinesstrust.eu/evidence/kyc/v0",
-      "verifier": "VATPT-000000000",
-      "time": "2027-01-08T15:40:00Z",
-      "proof_digest": "blinded-sha256:S1lDIGNoZWNrIG9mIHRoZSBwZXJzb24gYmVoaW5kIGl0"
-    }
-  ]
+  }
 }

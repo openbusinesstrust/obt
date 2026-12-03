@@ -1,4 +1,4 @@
-# OBT Part 7, Annex PT: Portugal (for the Compliance Receipt)
+# OBT Part 7, Annex PT: Portugal
 
 **Version:** v0 working draft, 28 November 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
@@ -9,12 +9,14 @@
 - It fixes the keeping period (10 calendar years), the national currency (€), the regions (mainland, Azores,
   Madeira) and the withholding codes.
 - It names what the `pt` blocks of a receipt hold, and nothing else.
+- For a Business Key (Part 1), it names the national source of a Portuguese business's facts, and says that a
+  company's register number is its tax number.
 
 ## 1 Scope
 
-This annex applies when the governing State (Part 3 clause 3.1, Directive Art. 219a) is Portugal: in version 0, a
-seller established in Portugal that issues through certified invoicing software. In version 0 `seller.country` = `PT`
-selects it.
+Clauses 1 to 5 and Annexes A to D apply to a receipt whose governing State (Part 3 clause 3.1, Directive Art. 219a) is
+Portugal: in version 0, a seller established in Portugal that issues through certified invoicing software, selected by
+`seller.country` = `PT`. Clause 6 applies to a Business Key (Part 1) whose `business.country` is `PT`.
 
 | Id | Requirement |
 | --- | --- |
@@ -96,6 +98,13 @@ The buyer withholds IRS on many services of an individual seller (CIRS Art. 101.
 | A cancellation for a formal error, then a new document (OC 25120/2026, point 6) | invalid; the new receipt names the old document in `preceding` |
 | The stored PDF copy is made again after a change of AT's QR code (allowed once) | replaced |
 | A credit note in the seller's favour: the buyer's knowledge of the correction is needed first (CIVA Art. 78.º n.º 5) | the check `buyer_acknowledged_correction` is reserved for a later version |
+
+## 6 The Business Key in Portugal
+
+| Id | Requirement |
+| --- | --- |
+| OBT-PT-6-01 | The national source code of a key's facts (Part 1 Annex A.2) is `PT-AT`, the Autoridade Tributária e Aduaneira: its portal login and its registration of the taxpayer. No other Portuguese code is a key's source in version 0. |
+| OBT-PT-6-02 | A company's register number is its NIPC, which is also its tax number: the EUID is `PTIRNMJ`, a full stop and the NIPC (Regulamento do Registo Comercial Art. 8.º n.º 8, as Portaria n.º 80/2019 worded it). So the register's data through BRIS may back a Portuguese company's `business.tax_id` (Part 1 OBT-KEY-5.5-04). |
 
 ## Annex A (normative): Portuguese act codes
 
@@ -215,3 +224,5 @@ the codes cited by a name, and the worked examples. Annex A of this part gives t
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
 | v0 working draft | 2 December 2026 | Annex A: the act code `PT-RENUNCIA` (`pt:renuncia`), the regime of the option to tax a property that Decreto-Lei n.º 21/2007 approves in its annex. The decree-law and the regime are two acts (LexPin LEXPIN-5-07), and `PT-DL-21-2007` stays the decree-law. A receipt can now cite the regime's artigo 6.º n.º 2 (AT's code M42) with no doubt about which artigo 6.º it names. `pt-annex-v0.json` lists the code (`national_acts`). |
 | v0 working draft | 2 December 2026 | Clause 3: the Portuguese half of Part 3's table for call-off stock and vouchers (RITI Art. 7.º-A n.º 4 a) with Art. 14.º n.º 1 a); CIVA Art. 7.º n.º 13 and n.º 14, Art. 16.º n.º 13 to n.º 15), as a description with no rule id; the expired multi-purpose voucher, a supply of services of Portuguese law alone (CIVA Art. 7.º n.º 15 b); the rate is AT's reading, Ofício-Circulado n.º 30208/2019); the end of the call-off stock regime (RITI Art. 7.º n.º 4), not in version 0. OBT-PT-3-02: a regional rate cites CIVA Art. 18.º n.º 3 and not the act that fixes it. Annex B: an M45 document is outside version 0 (Part 3 OBT-RCP-4-02). No rule, list or member changes. |
+| v0 working draft | 3 December 2026 | Clause 6: the Business Key in Portugal. OBT-PT-6-01 names `PT-AT` as the national source of a key's facts (it was only an example in Part 1 Annex A.2); OBT-PT-6-02 says a company's register number is its NIPC and tax number, so BRIS may back its `tax_id`. |
+| v0 working draft | 3 December 2026 | The title and clause 1 cover the Business Key too: clauses 1 to 5 and the annexes apply to a receipt whose governing State is Portugal, clause 6 to a key whose `business.country` is `PT`. OBT-PT-6-02 writes the EUID as `PTIRNMJ`, a full stop and the NIPC. |

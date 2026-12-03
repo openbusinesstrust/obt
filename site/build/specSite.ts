@@ -39,7 +39,7 @@ export const SPEC_PAGES = [
 /** The landing page's own files (its Portuguese and Spanish pages in their folders), served as they are. */
 const SITE_ROOT_FILES = ['index.html', 'pt/index.html', 'es/index.html', 'obt.md', 'llms.txt', 'robots.txt', 'issuers.json', 'implementations.json', 'time-stamp-authorities.json'];
 /** The receipt's type, at the address its `vct` names (Part 3, OBT-RCP-5.2-03). */
-const VCT_FILES: Record<string, string> = { 'vct/receipt/v0': 'spec/receipt-v0/type-metadata.json' };
+const VCT_FILES: Record<string, string> = { 'vct/receipt/v0': 'spec/receipt-v0/type-metadata.json', 'vct/key/v0': 'spec/business-key-v0/type-metadata.json' };
 /**
  * The note the export drops at the top of a part; a tree that still holds one is this repository's, not the public
  * one. (Written with a group, so that the export's own scan, which refuses those words in any file, passes this one.)
