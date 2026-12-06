@@ -4,25 +4,28 @@
 > standards (eIDAS 2, SD-JWT VC, OpenID4VCI and OpenID4VP, HAIP, ETSI TS 119 472-1). Free to use, free to check.
 > v0 working draft.
 
-Every page of this site has a Markdown twin: add `.md` to its address. Every file here is in the public repository,
+Every part of the spec has a Markdown twin (add `.md` to its page's address), and the landing page's is /obt.md. Every source file here is in the public repository (the built pages are made from them),
 https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test vectors Apache 2.0.
 
 ## Docs
 - [Open Business Trust](https://openbusinesstrust.eu/obt.md): the parts, the standards, the checker, the roadmap, how it is run
-- [Check a receipt](https://openbusinesstrust.eu/obt.md#check-a-receipt): the nine steps of Part 3, clause 8.2 and the four answers
+- [Check a receipt](https://openbusinesstrust.eu/obt.md#check-a-receipt): the steps of Part 3, clause 8.2 and the four answers
+- [One sale, start to end](https://openbusinesstrust.eu/obt.md#one-sale-start-to-end): one sale in steps, with AI agents and with none; what a cancelled and a changed invoice show
 - [The specification](https://openbusinesstrust.eu/spec/index.md): every part, its version, and its machine-readable files
 
 ## Specification
 - [Part 0: Overview and principles](https://openbusinesstrust.eu/spec/part-0.md): the law map, the family of parts, the principles every part keeps
 - [Part 1: Business Key](https://openbusinesstrust.eu/spec/part-1.md): who a business is, with dated facts and their proof
-- [Part 2: Agent Mandate (outline)](https://openbusinesstrust.eu/spec/part-2.md): what a business's AI agent may do, up to which amount, until when
-- [Part 3: Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md): why the VAT on one invoice is right, sealed by its issuer; the check in nine steps
-- [Part 4: Present (outline)](https://openbusinesstrust.eu/spec/part-4.md): how an agent shows the other credentials inside an HTTP call
+- [Part 2: Agent Permit](https://openbusinesstrust.eu/spec/part-2.md): how an AI agent acts for a business while its limits stay private, and what an agent outside the business's software shows
+- [Part 3: Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md): the VAT decision on one invoice and the law behind it, sealed by its issuer; its check, step by step
+- [Part 4: Present (working minimum)](https://openbusinesstrust.eu/spec/part-4.md): how a business's software, or an outside agent, shows the Business Key inside an HTTP, MCP or A2A call, and where a deal step and a session's payment reference travel
 - [Part 6: Checking and tests](https://openbusinesstrust.eu/spec/part-6.md): each step of the check, its error codes, the test vectors and the VAT test sets
-- [Part 7: Portugal annex](https://openbusinesstrust.eu/spec/part-7-pt.md): the receipt's country rules for a Portuguese invoice
+- [Part 7: Portugal annex](https://openbusinesstrust.eu/spec/part-7-pt.md): the country rules for a Portuguese invoice's receipt and a Portuguese business's key
 - [Part 8: Privacy and security](https://openbusinesstrust.eu/spec/part-8.md): the threats, the security and privacy requirements
-- [Part 9: Governance](https://openbusinesstrust.eu/spec/part-9.md): licences, no patents, contributions, versions, who may claim conformance
+- [Part 9: Governance](https://openbusinesstrust.eu/spec/part-9.md): licences, the patent commitment, contributions, versions, who may claim conformance
 - [Part 10: Legal references](https://openbusinesstrust.eu/spec/part-10.md): how a receipt names a place in the law (a LexPin profile)
+- [Part 11: Signed Terms](https://openbusinesstrust.eu/spec/part-11.md): one signed object for each step of a deal, from a price to a redlined contract, and the agreement an invoice names
+- [Part 12: Track Record (outline)](https://openbusinesstrust.eu/spec/part-12.md): counted facts about a business's sales, from its sealed receipts and signed deal steps; never a rating
 - [Glossary](https://openbusinesstrust.eu/spec/glossary.md): every term, with its source
 - [EU rulebook: Compliance Receipt](https://openbusinesstrust.eu/spec/rulebook-receipt.md): the receipt in the EU attestation rulebook template
 
@@ -31,6 +34,17 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Compliance Receipt JSON Schema](https://openbusinesstrust.eu/spec/receipt-v0/receipt-v0.schema.json): Part 3, Annex A.1
 - [Claim test vectors](https://openbusinesstrust.eu/spec/receipt-v0/vectors.json): valid receipts and broken copies, each with the rule it breaks
 - [Portugal annex data](https://openbusinesstrust.eu/spec/receipt-v0/pt-annex-v0.json): the machine-readable twin of Part 7
+- [Business Key type metadata](https://openbusinesstrust.eu/vct/key/v0): the file at the address a key's `vct` names
+- [Business Key JSON Schema](https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json): Part 1, Annex A.1
+- [Business Key claim test vectors](https://openbusinesstrust.eu/spec/business-key-v0/vectors.json): valid keys and broken copies, each with the rule it breaks
+- [Agent Permit type metadata](https://openbusinesstrust.eu/vct/permit/v0): the file at the address a permit's `vct` names
+- [Agent Permit JSON Schema](https://openbusinesstrust.eu/spec/agent-permit-v0/permit-v0.schema.json): Part 2, Annex A.1
+- [Example mandate](https://openbusinesstrust.eu/spec/agent-permit-v0/example-mandate.json): Part 2 Annex C.10, a buyer's private mandate in the words of Annex C, with its 18 cases and their answers (example-mandate-cases.json)
+- [Deal step JSON Schema](https://openbusinesstrust.eu/spec/signed-terms-v0/deal-step-v0.schema.json): Part 11, Annex E.1
+- [Part note JSON Schema](https://openbusinesstrust.eu/spec/signed-terms-v0/part-note-v0.schema.json): Part 11, Annex E.1 (the parts of a delivery, clause 8.8)
+- [Parts file JSON Schema](https://openbusinesstrust.eu/spec/signed-terms-v0/parts-file-v0.schema.json): Part 11, Annex E.1 (clause 8.8)
+- [Deal step examples](https://openbusinesstrust.eu/spec/signed-terms-v0/examples.json): the eight deals of Part 11 Annex A, each step with its signing input, step digest and field form
+- [Present example](https://openbusinesstrust.eu/spec/present-v0/example.json): Part 4 Annex A, one call of each binding (HTTP, MCP, A2A), each with its call base, its call digest and its KB-JWT
 - [OBT issuer list](https://openbusinesstrust.eu/issuers.json): the issuers a checker trusts; empty in v0
 
 ## VAT test sets

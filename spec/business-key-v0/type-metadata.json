@@ -2344,7 +2344,7 @@
       "sd": "never"
     }
   ],
-  "obt_schema": "https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json",
+  "obt_schema": "https://openbusinesstrust.eu/vct/key/v0.schema.json",
   "obt_schema#integrity": "sha256-31aoULW50ocCZnWpg+2Y17GzRdZBB3SkcSpPXIySivA=",
   "obt_statements": {
     "members": "The members of a key and their rules are those of OBT Part 1, clause 5 and Annex A. A checker refuses a key with a member that Part 1 does not define. The name, the tax identifier, the VAT number, the EUID, the LEI and the volume fact, each with its check, are always selectively disclosable; the country and the legal form are not.",
@@ -2368,7 +2368,7 @@
     },
     "dates": "Dates are UTC. as_of is the UTC date of the check; a check is fresh while the days from as_of to the UTC date of iat are within its profile (OBT Part 1 Annex A.3).",
     "disclosure": "A holder discloses a member and its checked entry together (the entry holds its evidence), and the volume fact with its year. A checker refuses one without the other.",
-    "presentation": "A key shown without a key binding JWT signed by the cnf key proves facts about a business, but not that the one who shows it is that business.",
+    "presentation": "A key shown without a key binding JWT signed by the cnf key proves facts about a business, but not that the one who shows it holds its holder key (the business, or software the business lets hold it).",
     "absent": "A member that is absent states nothing: a checker never reads an absent fact or identifier as false.",
     "no_score": "A key states no score, rating, risk band, credit opinion or turnover figure, and never that a business is \"active\" or \"open\".",
     "what_it_is_not": "A key is not an identification or verification of the business, its owners or its officers for anti-money-laundering purposes. It is not the EU's legal person identification data (LPID), a European Business Wallet credential, an EU Company Certificate or an official register extract.",

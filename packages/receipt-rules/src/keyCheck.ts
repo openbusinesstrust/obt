@@ -16,21 +16,17 @@
  * year is a UTC calendar year. A rule reads a member only in its form (5.1-05): a country that is not an ISO code is
  * refused by the schema alone, and a source 5.5-04 refuses is not paired with its evidence kind.
  */
-import { Ajv2020 } from 'ajv/dist/2020.js';
+// The schema's data (its country list); its compile is its own module, which a browser build swaps for the schema
+// compiled ahead of time (keySchemaValidator.ts).
 import schema from './data/business-key-v0.schema.json' with { type: 'json' };
-import { AJV_OPTIONS, type SchemaValidator } from './receiptSchemaValidator.js';
+import { keySchemaValidator } from './keySchemaValidator.js';
+
+export { keySchemaValidator };
 
 export interface KeyCheckResult { ok: boolean; failures: string[] }
 export interface KeyCheckOptions {
   /** The issuer's check of its full claims (every disclosure in place): the M members must be there. */
   issued?: boolean;
-}
-
-let compiled: SchemaValidator | null = null;
-/** The schema of Part 1 Annex A.1, compiled once. */
-export function keySchemaValidator(): SchemaValidator {
-  compiled ??= new Ajv2020({ ...AJV_OPTIONS }).compile(schema) as SchemaValidator;
-  return compiled;
 }
 
 const DAY = 86_400;
@@ -61,6 +57,10 @@ export const BRIS_COUNTRIES: ReadonlySet<string> = new Set([
 export const KEY_NATIONAL_SOURCES: Readonly<Record<string, readonly string[]>> = { PT: ['PT-AT'] };
 /** Part 7 OBT-PT-6-02: the countries whose company register number is the company's tax number, so BRIS backs `tax_id`. */
 export const KEY_REGISTER_NUMBER_IS_TAX_ID: ReadonlySet<string> = new Set(['PT']);
+/** Part 7 OBT-PT-6-02: the register's EUID code of those countries; a company's EUID is it, a full stop and its tax number. */
+export const KEY_REGISTER_EUID_CODE: Readonly<Record<string, string>> = { PT: 'PTIRNMJ' };
+/** Part 7 OBT-PT-6-03: the countries where a key states `company` only from the company's register (BRIS), never from the tax authority. */
+export const KEY_COMPANY_FORM_FROM_REGISTER: ReadonlySet<string> = new Set(['PT']);
 
 /** A path of `checked`: a member of `business` or `facts`. */
 type Path = `business.${string}` | `facts.${string}`;
@@ -225,6 +225,17 @@ function keyRules(claims: Obj, options: KeyCheckOptions, inForm: (pointer: strin
       fail('OBT-KEY-5.3-06', `the EUID is of ${String(business.euid).slice(0, 2)}, business.country is ${country}`);
     }
   }
+  // Part 7 OBT-PT-6-02 (and each later annex that says so): where the register number is the tax number, a company's
+  // EUID is the register's code, a full stop and that number: its own `tax_id` when the key shows it.
+  const euidCode = country ? KEY_REGISTER_EUID_CODE[country] : undefined;
+  // An EUID of another State's register is 5.3-06's.
+  if (has('euid') && inForm('/business/euid') && company && euidCode && KEY_REGISTER_NUMBER_IS_TAX_ID.has(country as string)
+    && String(business.euid).startsWith(country as string)) {
+    const euid = String(business.euid);
+    const number = typeof business.tax_id === 'string' && business.tax_id.startsWith(country as string) ? business.tax_id.slice(2) : null;
+    if (!new RegExp(`^${euidCode}\\.\\d{9}$`).test(euid)) fail('OBT-PT-6-02', `the EUID ${euid} is not ${euidCode}, a full stop and a nine-digit NIPC`);
+    else if (number !== null && euid !== `${euidCode}.${number}`) fail('OBT-PT-6-02', `the EUID ${euid} does not name the company's own NIPC (${number})`);
+  }
   // 5.3-07: the LEI's check digits.
   if (has('lei') && !leiCheckDigitsRight(String(business.lei))) fail('OBT-KEY-5.3-07', `the LEI ${business.lei} fails its check digits (ISO 7064 MOD 97-10)`);
 
@@ -276,6 +287,12 @@ function keyRules(claims: Obj, options: KeyCheckOptions, inForm: (pointer: strin
       // A national code read with no country in its form is the country's rule alone (5.1-05).
       if (!fits && !(national && country === undefined)) {
         fail('OBT-KEY-5.5-04', `${p}: source ${source} is not one its profile names for this business (${profile.sources.join(', ')})`);
+      }
+      // Part 7 OBT-PT-6-03: the first digit of a tax number does not tell a company from an association, so `company`
+      // comes from the register only (a source 5.5-04 refuses is that rule's alone).
+      if (fits && p === 'business.legal_form' && legalForm === 'company' && sourceClass !== 'BRIS'
+        && country !== undefined && KEY_COMPANY_FORM_FROM_REGISTER.has(country)) {
+        fail('OBT-PT-6-03', `${p}: a company's form in ${country} comes from its register (BRIS), not ${source}`);
       }
     }
     // 5.5-05: an evidence kind its profile keeps, for this business, and one its source gives (Annex A.2). A source

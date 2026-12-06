@@ -360,7 +360,7 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
     if (cats.has('O') && (claims.seller?.vat_id_on_document || claims.buyer?.vat_id_on_document)) fail('OBT-RCP-5.5-10', 'O allows no VAT identifier on the document (BR-O-02)');
   }
   // 5.5-17: every decision names the governing State's own law too, by a national act code of its annex - a receipt
-  // with only EU articles states no national basis (decided 28 November 2026: strict rules for the national reference).
+  // with only EU articles states no national basis (strict rules for the national reference).
   if (annex) {
     for (const [i, d] of decisions.entries()) {
       if (!(d.law ?? []).some((l) => has(annex.national_acts, l.act))) {
@@ -394,7 +394,8 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
   }
   // 5.5-37: a law entry's optional legal reference is the same provision in its other spelling, and names its edition
   // (OBT Part 10, OBT-REF-7-02 to 7-06). It reads no text, so every checker runs it; whether the place exists in that
-  // edition (7-07) needs the law on disk (lawEntryRefPlace.ts). In version 0 only Portugal's annex gives a national form.
+  // edition (7-07) needs the law on disk, which this package does not carry. In version 0 only Portugal's annex gives a
+  // national form.
   for (const [i, d] of decisions.entries()) {
     for (const [j, l] of (d.law ?? []).entries()) {
       if (typeof l.ref !== 'string') continue;
@@ -443,8 +444,8 @@ const RATED_CATEGORIES: ReadonlySet<string> = new Set(['S', 'L', 'M']);
 const VAT_DIRECTIVE_ELI = 'http://data.europa.eu/eli/dir/2006/112/oj';
 /**
  * OBT-RCP-5.5-36: the points of Directive Annex III, the only supplies a State's reduced rates may cover (Art. 98(1)
- * and (2)), in the Annex's order, as in force since Directive (EU) 2022/542 (point 14 deleted). annexIIIPoints.drift
- * reads them from the Directive's text on disk.
+ * and (2)), in the Annex's order, as in force since Directive (EU) 2022/542 (point 14 deleted), as the Directive's text
+ * lists them.
  */
 export const ANNEX_III_POINTS: readonly string[] = Object.freeze([
   '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '10a', '10b', '10c', '11', '11a', '12', '12a', '13',
@@ -464,7 +465,7 @@ export function isReducedRateBasis(article: string): boolean {
 }
 
 /**
- * OBT-RCP-5.5-19 to 5.5-22 (decision F10, 28 November 2026): what each decision was made
+ * OBT-RCP-5.5-19 to 5.5-22: what each decision was made
  * from. Run last, so a receipt broken in an older way keeps its first reason. Every shape is read defensively: these
  * rules also run on claims the schema refused (a member of the wrong type never throws).
  */
@@ -535,7 +536,11 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
   if (!pt.kind || !has(kinds, pt.kind)) fail('OBT-PT-2-02', `pt.kind ${pt.kind} is not FT, FR, FS, NC or ND`);
   else if (!kinds[pt.kind].includes(doc.type as string)) fail('OBT-PT-2-02', `pt.kind ${pt.kind} does not fit document.type ${doc.type}`);
   if (Boolean(pt.kind && annex.simplified_kinds.includes(pt.kind)) !== (doc.simplified === true)) fail('OBT-PT-2-03', 'document.simplified is true exactly for an FS');
-  for (const [m, re] of Object.entries(annex.patterns)) if (pt[m] === undefined || !new RegExp(re).test(String(pt[m]))) fail('OBT-PT-2-04', `pt.${m} is missing or malformed`);
+  // One rule per stamp (OBT-GOV-7-02: an id names one rule). A stamp the annex gives no pattern for is malformed.
+  const malformed = (m: string): boolean => pt[m] === undefined || annex.patterns[m] === undefined || !new RegExp(annex.patterns[m]).test(String(pt[m]));
+  if (malformed('atcud')) fail('OBT-PT-2-04', 'pt.atcud is missing or malformed');
+  if (malformed('hash_chars')) fail('OBT-PT-2-06', 'pt.hash_chars is missing or malformed');
+  if (malformed('certified_program')) fail('OBT-PT-2-07', 'pt.certified_program is missing or malformed');
   for (const [i, r] of (Array.isArray(claims.report) ? claims.report : []).entries()) {
     if (r.to !== annex.report_authority) fail('OBT-PT-2-05', `report ${i}: to must be ${annex.report_authority}`);
   }

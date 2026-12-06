@@ -1,35 +1,12 @@
 {
-  "_constructed": "Example claims only: not signed, not issued.",
-  "buyer": {
-    "country": "DE",
-    "is_business": true,
-    "tax_id": "DE123456788"
-  },
+  "_constructed": "Example claims only: not signed, not issued. The `document.gobl` member of a receipt (OBT Part 3 OBT-RCP-5.3-11) over the GOBL envelope beside it, which GOBL's own library made. Its tax numbers pass their check digits because GOBL refuses any other: PT599999993 is the test number of the Portuguese tax authority's own web-service manual; DE123456788 is the German sample number many format checkers print. The supplier's agent names its Agent Permit by the permit's reference number (OBT Part 2 OBT-PMT-5.6-03: `obt-p-` and 6 to 58 base64url characters), an example code.",
   "document": {
-    "currency": "EUR",
     "gobl": {
       "dig": {
         "alg": "sha256",
-        "val": "8bb1101df86addb52b51f5bc55b9adc6f6e81df68d1718a2bdb2d48a12371148"
+        "val": "1e121785735bf4ce7764ae92f9b39b39d3915a85d5d85236d7d528e30919c13d"
       },
-      "uuid": "01a1f0a1-f24b-7704-9063-86aebba26247"
-    },
-    "gross": "1000.00",
-    "issued": "2027-01-14T10:00:12Z",
-    "kind": "FT",
-    "net": "1000.00",
-    "number": "FT 2027/118",
-    "vat": "0.00"
-  },
-  "iat": 1799920920,
-  "iss": "https://tytle.io",
-  "mandate": {
-    "reference_number": "obt-m-7Q4K2M",
-    "sha256": "9b8a7a1d21fd8addf5e5d31be55ac7a5390c3df622d43bf358837236da51b518"
-  },
-  "seller": {
-    "key": "obt-key:sha256:6d5679ad32f23aee90d44b056b2841e88c358f0d56d911c665bf765674c86415",
-    "tax_id": "PT123456789"
-  },
-  "vct": "https://openbusinesstrust.eu/vct/receipt/v0"
+      "uuid": "01a23d56-2fa9-728a-9908-50c820084ad1"
+    }
+  }
 }

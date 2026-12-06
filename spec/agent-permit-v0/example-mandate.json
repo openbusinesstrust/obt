@@ -1,0 +1,147 @@
+{
+  "note": "An example, not real. A mandate has no format to keep to (Part 2 Annex C): this file is one way to write the words of Annex C down, so that a script can run them (check-example-mandate.mjs).",
+  "of": "the buyer of Part 11 Annex A, a company in Germany",
+  "rules": [
+    {
+      "id": "kinds",
+      "kind": "one_of",
+      "over": "kind",
+      "values": [
+        "request",
+        "offer",
+        "order",
+        "accept",
+        "decline",
+        "confirm"
+      ]
+    },
+    {
+      "id": "currency",
+      "kind": "one_of",
+      "over": "currency",
+      "values": [
+        "EUR"
+      ]
+    },
+    {
+      "id": "law",
+      "kind": "one_of",
+      "over": "governing_law",
+      "values": [
+        "PT",
+        "DE"
+      ]
+    },
+    {
+      "id": "means",
+      "kind": "one_of",
+      "over": "payment_methods",
+      "values": [
+        {
+          "means": "card"
+        },
+        {
+          "means": "bank_transfer"
+        },
+        {
+          "means": "token",
+          "asset": "eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+        }
+      ]
+    },
+    {
+      "id": "clean-text",
+      "kind": "equals",
+      "over": "terms_form",
+      "value": "obt-text-1",
+      "else": "ask"
+    },
+    {
+      "id": "price",
+      "when": "amount",
+      "kind": "at_most",
+      "over": "amount",
+      "value": "1100.00"
+    },
+    {
+      "id": "days",
+      "when": "amount",
+      "kind": "at_least",
+      "over": "payment_days",
+      "value": 14
+    },
+    {
+      "id": "target",
+      "when": "amount",
+      "kind": "target",
+      "over": "amount",
+      "value": "1000.00",
+      "limit": "price",
+      "quotes_at_least": 2
+    },
+    {
+      "id": "dates",
+      "kind": "time_window",
+      "not_before": 1798761600,
+      "not_after": 1830297599
+    },
+    {
+      "id": "unit",
+      "when": "session",
+      "kind": "one_of",
+      "over": "unit",
+      "values": [
+        "MIN"
+      ]
+    },
+    {
+      "id": "unit-price",
+      "when": "session",
+      "kind": "at_most",
+      "over": "unit_price",
+      "value": "0.150000"
+    },
+    {
+      "id": "sellers",
+      "when": "session",
+      "kind": "one_of",
+      "over": "other_business",
+      "values": [
+        "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg"
+      ],
+      "else": "ask"
+    },
+    {
+      "id": "terms",
+      "when": "session",
+      "kind": "one_of",
+      "over": "terms.digest",
+      "values": [
+        "sha256:DVUNO_O7E18TgDrxiKV7yhGVSnz8ZOIO72DPKAvVDdE"
+      ],
+      "else": "ask"
+    },
+    {
+      "id": "session-cap",
+      "when": "session",
+      "kind": "at_most",
+      "over": "cap",
+      "value": "30.00",
+      "else": "ask"
+    },
+    {
+      "id": "month",
+      "when": "session",
+      "kind": "budget",
+      "over": "cap",
+      "period": "calendar month, UTC",
+      "value": "50.00",
+      "else": "ask"
+    }
+  ],
+  "approvers": [
+    "the owner's account",
+    "a second account, for when the owner is away"
+  ],
+  "when_no_one_answers": "decline"
+}

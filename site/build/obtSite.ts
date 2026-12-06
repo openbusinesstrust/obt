@@ -41,12 +41,13 @@ export interface EngineListingEntry {
   level: 1;
   company: string;
   run_at: string;
-  packs: Array<{ pack: string; version: string; cases: number; passed: number }>;
+  packs: Array<{ pack: string; version: string; cases: number; passed: number; current?: boolean }>;
 }
 interface EngineWords {
   tested: (level: number, company: string, day: string) => string;
   passes: (pack: string, version: string) => string;
   part: (pack: string, version: string, passed: number, cases: number) => string;
+  earlier: string;
   pack: Record<string, string>;
 }
 const { bundleForBrowser } = await load<{
@@ -120,7 +121,8 @@ export function testedEnginesHtml(listing: readonly EngineListingEntry[], lang: 
   const items = listing.map((e) => {
     const packs = e.packs.map((p) => {
       const name = w.pack[p.pack] ?? p.pack;
-      return p.passed === p.cases ? w.passes(name, p.version) : w.part(name, p.version, p.passed, p.cases);
+      const said = p.passed === p.cases ? w.passes(name, p.version) : w.part(name, p.version, p.passed, p.cases);
+      return p.current === false ? `${said} ${w.earlier}` : said;
     }).join(' · ');
     return `<li><b>${escHtml(`${e.engine.id} ${e.engine.version}`)}</b><span>${escHtml(`${w.tested(e.level, e.company, day(e.run_at))}: ${packs}`)}</span></li>`;
   });
@@ -132,11 +134,17 @@ export function testedEnginesHtml(listing: readonly EngineListingEntry[], lang: 
  * SHA-256, company signature, engine and Level 1 packs), with the problems and every report file it read.
  */
 export async function checkedEngineListing(): Promise<{ listing: EngineListingEntry[]; problems: string[]; read: string[] }> {
-  const { checkImplementations } = await load<{
+  const { checkImplementations, repeatedJsonMember } = await load<{
     checkImplementations: (list: unknown, read: (href: string) => string) => Promise<{ ok: boolean; problems: string[]; listing: EngineListingEntry[] }>;
+    repeatedJsonMember: (text: string) => string | null;
   }>(CONFORMANCE_FILE);
   const read: string[] = [];
-  const checked = await checkImplementations(JSON.parse(fs.readFileSync(IMPLEMENTATIONS_FILE, 'utf8')) as unknown, (href) => {
+  // A member named twice is refused, as every OBT reader of JSON refuses it (Part 3 OBT-RCP-5.1-09): JSON.parse alone
+  // keeps the last one without a sound.
+  const text = fs.readFileSync(IMPLEMENTATIONS_FILE, 'utf8');
+  const twice = repeatedJsonMember(text);
+  if (twice !== null) return { listing: [], problems: [`implementations.json names a member twice: ${twice}`], read };
+  const checked = await checkImplementations(JSON.parse(text) as unknown, (href) => {
     const p = path.resolve(SITE_DIR, href);
     if (!p.startsWith(REPORTS_DIR + path.sep)) throw new Error('outside reports/');
     read.push(p);

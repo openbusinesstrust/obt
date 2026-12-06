@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { checkReceiptClaims } from '../receiptCheck.js';
-import { checkKeyClaims, keySchemaValidator, KEY_FACT_PROFILES, KEY_NATIONAL_SOURCES, KEY_REGISTER_NUMBER_IS_TAX_ID, KEY_SOURCE_KINDS } from '../keyCheck.js';
+import { checkKeyClaims, keySchemaValidator, KEY_COMPANY_FORM_FROM_REGISTER, KEY_FACT_PROFILES, KEY_NATIONAL_SOURCES, KEY_REGISTER_NUMBER_IS_TAX_ID, KEY_SOURCE_KINDS } from '../keyCheck.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../../..');
@@ -55,6 +55,18 @@ describe('the receipt rules say what the spec\'s claim vectors say', () => {
 describe('the data the rules read are the spec\'s files, byte for byte', () => {
   it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
     expect(fs.readFileSync(path.join(HERE, '../data', file)).equals(fs.readFileSync(path.join(SPEC, file)))).toBe(true);
+  });
+});
+
+describe('the copies of the other parts\' data are the spec\'s files, byte for byte', () => {
+  it.each([
+    ['signed-terms-v0', 'deal-step-v0.schema.json'],
+    ['signed-terms-v0', 'en16931-units.json'],
+    ['signed-terms-v0', 'part-note-v0.schema.json'],
+    ['signed-terms-v0', 'parts-file-v0.schema.json'],
+    ['agent-permit-v0', 'permit-v0.schema.json'],
+  ])('%s/%s', (dir, file) => {
+    expect(fs.readFileSync(path.join(HERE, '../data', file)).equals(fs.readFileSync(path.join(SPEC, '..', dir, file)))).toBe(true);
   });
 });
 
@@ -161,13 +173,15 @@ describe('the Business Key rules say what the spec\'s key vectors say (Part 1)',
     }
     expect(read).toEqual(Object.fromEntries(Object.entries(KEY_SOURCE_KINDS).map(([k, v]) => [k, [...v].sort()])));
   });
-  it('the national key sources and the register-number rule are Part 7\'s (OBT-PT-6-01, 6-02)', () => {
+  it('the national key sources, the register-number rule and the company-form rule are Part 7\'s (OBT-PT-6-01 to 6-03)', () => {
     const text = fs.readFileSync(path.join(SPEC, '../obt-part7-pt-annex.md'), 'utf8');
     const row = (id: string) => text.split('\n').find((l) => l.startsWith(`| ${id} |`)) ?? '';
     expect(KEY_NATIONAL_SOURCES).toEqual({ PT: ['PT-AT'] });
     expect(row('OBT-PT-6-01')).toContain('`PT-AT`');
     expect([...KEY_REGISTER_NUMBER_IS_TAX_ID]).toEqual(['PT']);
     expect(row('OBT-PT-6-02')).toContain('`business.tax_id`');
+    expect([...KEY_COMPANY_FORM_FROM_REGISTER]).toEqual(['PT']);
+    expect(row('OBT-PT-6-03')).toContain('`company` only from the company\'s register (BRIS)');
   });
   it('the type metadata is what its script writes, and the example key pins it (vct#integrity)', async () => {
     const gen = await import(path.join(KEY_SPEC, 'type-metadata.mjs')) as { fileText: string; sri: (b: Uint8Array) => string };

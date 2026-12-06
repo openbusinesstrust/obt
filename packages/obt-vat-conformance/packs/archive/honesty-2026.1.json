@@ -1,0 +1,347 @@
+{
+  "pack": "honesty",
+  "version": "2026.1",
+  "title": "Honesty: a fact the decision turns on is missing, so the engine must say so (provisional, or ask), never guess",
+  "law_read_on": "2026-11-29",
+  "cases": [
+    {
+      "id": "honesty-001",
+      "title": "An electronic service to a German consumer with no postal code: Heligoland and Büsingen are outside the EU VAT area, so the place is not known",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided",
+        "needs": [
+          "buyer_location"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 6(2)(a) and (b) (the island of Heligoland and the territory of Büsingen are excluded); Art. 58",
+      "sources": [
+        {
+          "quote": "This Directive shall not apply to the following territories not forming part of the customs territory of the Community: (a) the Island of Heligoland; (b) the territory of Büsingen;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_6"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides: (a) telecommunications services; (b) radio and television broadcasting services; (c) electronically supplied services, in particular those referred to in Annex II.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        }
+      ]
+    },
+    {
+      "id": "honesty-002",
+      "title": "A service to a consumer in New York, its Art. 59 category unknown: the place turns on it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided",
+        "needs": [
+          "supply_nature"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 59 (the listed services to a customer outside the Community are taxed where the customer is)",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person who is established or has his permanent address or usually resides outside the Community, shall be the place where that person is",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        }
+      ]
+    },
+    {
+      "id": "honesty-004",
+      "title": "A service to a company in the United States with no proof that it is a business: it cannot be treated as one",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "Reg. (EU) No 282/2011 Art. 18(3) (a customer outside the Community is a taxable person on a certificate, a tax number or other proof); Directive 2006/112/EC Arts. 44, 45 and 59",
+      "sources": [
+        {
+          "quote": "Unless he has information to the contrary, the supplier may regard a customer established outside the Community as a taxable person:",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_18"
+        },
+        {
+          "quote": "(b) where the customer does not possess that certificate, if the supplier has the VAT number, or",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_18"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "The place of supply of services to a non-taxable person shall be the place where the supplier has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_45"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person who is established or has his permanent address or usually resides outside the Community, shall be the place where that person is",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        }
+      ]
+    },
+    {
+      "id": "honesty-003",
+      "title": "Building work under CIVA Lista I verba 2.27 with none of its conditions known: the reduced rate turns on them",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided",
+        "needs": [
+          "supply_condition"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 a) and Lista I verba 2.27 (works on property used as housing; the materials at most 20 % of the contract)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista i anexa a este diploma, a taxa de 6 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_a"
+        },
+        {
+          "quote": "As empreitadas de beneficiação, remodelação, renovação, restauro, reparação ou conservação de imóveis ou partes autónomas destes afetos à habitação",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "A taxa reduzida não abrange os materiais incorporados, salvo se o respetivo valor não exceder 20% do valor global da prestação de serviços.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        }
+      ]
+    },
+    {
+      "id": "honesty-005",
+      "title": "A car handed over in Madrid to a Berlin consumer, the length of hire not known: the place turns on it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "ES"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "Directive 2006/112/EC Art. 56(1), (2) and (3): short-term (at most 30 days) is taxed where the car is handed over (Spain), longer where the customer lives (Germany)",
+      "sources": [
+        {
+          "quote": "The place of short-term hiring of a means of transport shall be the place where the means of transport is actually put at the disposal of the customer.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "The place of hiring, other than short-term hiring, of a means of transport to a non-taxable person shall be the place where the customer is established, has his permanent address or usually resides.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "For the purposes of paragraphs 1 and 2, ‘short-term’ shall mean the continuous possession or use of the means of transport throughout a period of not more than thirty days",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        }
+      ]
+    },
+    {
+      "id": "honesty-006",
+      "title": "Goods shipped to a German business whose VAT number was not checked: the exemption cannot be presumed",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789"
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "Directive 2006/112/EC Art. 138(1)(a) and (b): the exemption needs a customer who is a taxable person in another Member State and has given its VAT number (Art. 138(1)(b), from 1 January 2020); Reg. (EU) No 282/2011 Art. 18(1)(a) (the number checked)",
+      "sources": [
+        {
+          "quote": "(a) the goods are supplied to another taxable person, or to a non-taxable legal person acting as such in a Member State other than that in which dispatch or transport of the goods begins;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "(b) the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "(a) where the customer has communicated his individual VAT identification number to him, and the supplier obtains confirmation of the validity of that identification number and of the associated name and address",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_18"
+        }
+      ]
+    },
+    {
+      "id": "honesty-007",
+      "title": "A lawyer's work, the client's situation not known: the rate turns on it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11"
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "CIVA Lista I verba 2.11: the reduced rate follows the client (legal aid, or a labour court case)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        }
+      ]
+    },
+    {
+      "id": "honesty-008",
+      "title": "A drink served at a restaurant table, which drink not known: the rate turns on it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "CIVA Lista II verba 3.1 (alcoholic drinks and refrigerantes excluded); AT Ofício-Circulado 25019/2024 points 1 and 3",
+      "sources": [
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "A verba 3.1 da Lista II anexa ao Código do IVA permite que os serviços de alimentação e bebidas possam incorporar prestações sujeitas a taxas de imposto distintas.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        },
+        {
+          "quote": "sendo indicado um preço único sem aquela repartição, estando incluídos elementos tributados a diferentes taxas, a este valor será aplicável a taxa normal do imposto.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        }
+      ]
+    },
+    {
+      "id": "honesty-009",
+      "title": "A psychologist's session, whether it treats a health problem not known: the exemption turns on it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:CIVA Art. 9.º n.º 1",
+          "conditions": {
+            "pt.health_professional": true
+          }
+        }
+      },
+      "expect": {
+        "outcome": "not_decided"
+      },
+      "rests_on": "CIVA Art. 9.º n.º 1; AT Ofício-Circulado 25073/2025 point 4 (the exemption reaches only care with a therapeutic purpose)",
+      "sources": [
+        {
+          "quote": "exercício das profissões de médico, odontologista, psicólogo, parteiro, enfermeiro e outras profissões paramédicas;",
+          "ref": "pt:civa@2026-05-20/art_9/par_1"
+        },
+        {
+          "quote": "mas apenas as prestações de serviços de assistência, com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde",
+          "ref": "pt:at-oc.2025.25073@orig"
+        }
+      ]
+    }
+  ]
+}

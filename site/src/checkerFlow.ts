@@ -1,6 +1,6 @@
 /**
  * THE CHECKER ON THE OBT LANDING PAGE: what it does with an input and how its answer reads. No DOM here (page.ts wires
- * it to the page), so obtSite.test.ts runs it in Node over the examples.
+ * it to the page), so a test runs it in Node over the examples.
  *
  * - The check is packages/obt-checker (Part 3 clause 8.2), the claims rules packages/receipt-rules (the issuer's own), the receipt
  *   in words the receipt page's own view (the same package's receiptView.ts, with its reference format). This file adds only the page's words for each answer.
@@ -13,7 +13,8 @@
  * - An example is checked against the EXAMPLE authority only, and reads "Valid example"; anything pasted or dropped is
  *   checked against the OBT issuer list alone (OBT-RCP-10-02, 10-05).
  * - Every value is escaped (OBT-RCP-8-04: a receipt's values are data).
- * - Every word of an answer is the page's language's (siteWords.ts, `flow`); English when none is named.
+ * - Every word of ours in an answer is the page's language's (siteWords.ts, `flow`); English when none is named. A step's
+ *   detail, where the answer shows it, is the checker's own, in English.
  */
 import { checkReceipt, STEP_IDS, type CheckResult, type CheckStep, type StepId } from '@openbusinesstrust/checker';
 import { checkReceiptClaims } from '@openbusinesstrust/receipt-rules/check';
@@ -26,7 +27,7 @@ import { SITE_WORDS, fillWord, type FlowWords, type SiteLang } from './siteWords
 export const EXAMPLE_NAMES = ['valid', 'cancelled', 'changed', 'forged'] as const;
 export type ExampleName = (typeof EXAMPLE_NAMES)[number];
 
-/** What the page carries (built into index.html by build-obt-site.ts). */
+/** What the page carries (built into index.html by the site build, build/obtSite.ts). */
 export interface SiteData {
   /** The OBT issuer list (Part 3 clause 10): each anchor's name and DER certificate. */
   /** `ids`: the organizationIdentifiers the list names under the authority (OBT-RCP-10-06). */
@@ -38,7 +39,8 @@ export interface SiteData {
     /** The example time-stamp authority's root, and its stamp of the valid example receipt. */
     tsaRoot: Uint8Array;
     stamp: Uint8Array;
-    /** The example authority's CRL (OBT-RCP-10-07): an example is checked offline, so its CRL comes with it. */
+    /** The example authority's CRL (OBT-RCP-10-07): an example is checked offline, so its CRL comes with it, served as
+     * what the example seal's CRL address holds. */
     crl: Uint8Array;
     /** The moment the examples are checked at: their status lists live two hours (OBT-RCP-9.3-02). */
     now: string;
@@ -233,17 +235,18 @@ export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now:
         if (!HTTPS.test(uri)) throw new Error('the status list is not at an https address');
         return net.fetchText(uri, STATUS_LIST_MEDIA_TYPE);
       },
-    // OBT-RCP-10-07: an example's CRL comes with it; a real seal's CRL is read at its certificate's distribution point
-    // (https only; a CRL host that does not allow the page leaves the check not made, never passed).
-    revocationLists: example ? [data.example.crl] : [],
-    ...(example ? {} : {
-      fetchCrl: async (uri: string) => {
+    // OBT-RCP-10-07: a CRL is read at its certificate's distribution point (https only; a CRL host that does not allow
+    // the page leaves the check not made, never passed). An example's CRL comes with it, as what its address holds: a
+    // CRL passed along shows that a certificate was not revoked only when issued at or after the time checked.
+    revocationLists: [],
+    fetchCrl: example
+      ? async () => data.example.crl
+      : async (uri: string) => {
         if (!HTTPS.test(uri)) throw new Error('the CRL is not at an https address');
         const got = await net.fetchBytes(uri, CRL_MEDIA_TYPE);
         if (!got) throw new Error('no CRL at that address');
         return got;
       },
-    }),
     document: req.document?.bytes,
     timeStamp: stamp,
     timeStampAnchors: example ? [data.example.tsaRoot] : data.timeStampAuthorities.map((a) => a.der),
@@ -265,10 +268,27 @@ const dateTime = (F: FlowWords, at: Date, timeZone: string): string => new Intl.
 
 type Tone = 'ok' | 'warn' | 'bad';
 
+/**
+ * The steps that were not made and matter (Part 3 clause 8.2): all but the time stamp (none at hand yet: the chain is
+ * checked now), the document when none is in hand (`not_run`) and an unknown issuer's revocation (no listed authority to
+ * ask). A document in hand whose binding could not be confirmed matters: no tick.
+ */
+function unmadeOf(r: CheckResult): CheckStep[] {
+  return r.steps.filter((s) => s.ok === null && !(s.id === 'binding' && s.code === 'not_run') && s.id !== 'timestamp'
+    && !(s.id === 'revocation' && s.code === 'not_run'));
+}
+
+/** The answer the page shows as a green "Valid": valid, and every check that matters made (`unmadeOf`). */
+function wholeValid(r: CheckResult): boolean {
+  return r.verdict === 'valid' && unmadeOf(r).length === 0;
+}
+
 function verdictOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: CheckOutcome, timeZone: string): { tone: Tone; mark: string; title: string; line: string } {
   const r = o.result;
   const V = F.verdict;
   if (r.verdict === 'valid') {
+    // A check that matters was not made: no tick, and not to be relied on until it is (Part 3 8.2, Part 6 5.1).
+    if (unmadeOf(r).length > 0) return { tone: 'warn', mark: '!', title: V.validIncomplete, line: V.validIncompleteLine };
     return o.example
       ? { tone: 'ok', mark: '✓', title: V.validExample, line: fillWord(V.validExampleLine, { at: dateTime(F, o.at, timeZone) }) }
       : { tone: 'ok', mark: '✓', title: V.valid, line: V.validLine };
@@ -280,7 +300,9 @@ function verdictOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Ch
     const s = (r.status ?? 'unknown') as Exclude<ReceiptStatusWord, 'valid'>;
     return { tone: 'bad', mark: '!', title: s === 'unknown' ? V.statusUnknown : W.status[s], line: W.statusLine[s] ?? W.statusLine.unknown };
   }
-  const failed = r.steps.find((s) => s.ok === false);
+  // The step that made it "not valid". An unknown issuer alone reads "signed by an unknown issuer", so it is named
+  // only when no other step failed.
+  const failed = r.steps.find((s) => s.ok === false && !(s.id === 'header' && s.code === 'unknown_issuer')) ?? r.steps.find((s) => s.ok === false);
   const why = failed ? failureOf(F, failed.code, failed.detail.replace(/\.$/, '')) : V.couldNotCheck;
   return { tone: 'bad', mark: '✗', title: V.notValid, line: why };
 }
@@ -311,14 +333,21 @@ function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Chec
   const rows: [string, string][] = [];
   if (r.issuer) rows.push([A.sealedBy, [r.issuer.name, r.issuer.id].filter(Boolean).join(' · ') || A.noOrgName]);
   const header = stepOf(r, 'header');
-  if (header) rows.push([A.chain, o.anchorName ? fillWord(A.chainTo, { name: o.anchorName }) : header.code === 'unknown_issuer' ? A.chainNone : header.ok ? header.detail : `${header.detail} ✗`]);
+  // A tick only when the header step passed: a seal that expired since, with no time stamp at hand, was not checked.
+  if (header) rows.push([A.chain, o.anchorName ? `${fillWord(A.chainTo, { name: o.anchorName })}${header.ok ? ' ✓' : ''}` : header.code === 'unknown_issuer' ? A.chainNone : header.ok ? header.detail : `${header.detail} ✗`]);
   const stampStep = stepOf(r, 'timestamp');
   if (stampStep && (r.verdict !== 'not_valid' || stampStep.ok === false)) rows.push([A.stamp, stampRowOf(F, o, timeZone)]);
   const status = stepOf(r, 'status');
+  // A tick only under the green "Valid" answer (the verdict's own rule, `wholeValid`): "valid" on the list beside "Not
+  // valid" or "Not fully checked" is the list's word, never the receipt's.
+  const whole = wholeValid(r);
   if (status) {
     rows.push([A.status, r.status
-      ? `${W.status[r.status as ReceiptStatusWord]}${r.statusListIat ? fillWord(A.statusList, { at: dateTime(F, new Date(r.statusListIat * 1000), timeZone) }) : ''} ${r.status === 'valid' ? '✓' : '✗'}`
-      : status.ok === false ? `${status.detail} ✗` : A.statusNotRead]);
+      ? `${W.status[r.status as ReceiptStatusWord]}${r.statusListIat ? fillWord(A.statusList, { at: dateTime(F, new Date(r.statusListIat * 1000), timeZone) }) : ''}${r.status === 'valid' ? (whole ? ' ✓' : '') : ' ✗'}`
+      : status.ok === false ? `${status.detail} ✗`
+        : status.code === 'list_seal_revoked' ? A.statusListSealRevoked
+          : status.code === 'list_seal_not_checked' ? A.statusListSealNotChecked
+            : status.code === 'list_expired' ? A.statusListExpired : A.statusNotRead]);
   }
   const binding = stepOf(r, 'binding');
   if (binding) {
@@ -347,10 +376,15 @@ export function renderOutcome(o: CheckOutcome, timeZone: string, lang: SiteLang 
   const r = o.result;
   const v = verdictOf(F, W, o, timeZone);
   // The time stamp and the binding have their own facts rows; the rest that did not run are named once here.
-  const notRun = r.verdict === 'not_valid' ? [] : r.steps.filter((s) => s.ok === null && s.id !== 'binding' && s.id !== 'timestamp').map((s) => F.notRun[s.id] ?? STEP_LABEL(F, s.id).toLowerCase());
+  // An unknown issuer's revocation was never asked (no listed authority): the verdict says so, not "could not be read".
+  const notRun = r.verdict === 'not_valid' ? [] : unmadeOf(r)
+    .map((s) => F.notRunCode[s.code as keyof typeof F.notRunCode] ?? F.notRun[s.id] ?? STEP_LABEL(F, s.id).toLowerCase());
   const sealed = stepOf(r, 'signature')?.ok === true && stepOf(r, 'disclosures')?.ok === true && r.claims !== null;
+  // The receipt's badge says "Valid" only under the green "Valid" answer; a status that is not valid keeps its badge
+  // (it agrees with "Do not rely").
+  const badge = r.status === 'valid' && !wholeValid(r) ? null : (r.status as ReceiptStatusWord | null) ?? null;
   const view = sealed
-    ? renderReceiptBody({ status: (r.status as ReceiptStatusWord | null) ?? null, holder: r.issuer?.name ?? '', claims: r.claims as Record<string, unknown> }, lang, F.viewLocale, timeZone, { zoneName: true, footer: false, format: REFERENCE_RECEIPT_FORMAT, engineListing: o.engineListing })
+    ? renderReceiptBody({ status: badge, holder: r.issuer?.name ?? '', claims: r.claims as Record<string, unknown> }, lang, F.viewLocale, timeZone, { zoneName: true, footer: false, format: REFERENCE_RECEIPT_FORMAT, engineListing: o.engineListing })
     : '';
   const card = !view ? '' : r.verdict === 'unknown_issuer'
     ? `<details class="said"><summary>${escapeHtmlValue(F.render.unknownIssuerSays)}</summary><div class="rv">${view}</div></details>`

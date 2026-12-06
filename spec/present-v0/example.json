@@ -1,46 +1,186 @@
 {
-  "request": {
-    "method": "POST",
-    "target": "https://api.receiver.example/vat/v1/decide",
-    "headers": {
-      "Content-Type": "application/json",
-      "Content-Digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
-      "OBT-Present": "<base64url of obt_present below>",
-      "Signature-Input": "obt=(\"@method\" \"@target-uri\" \"content-digest\" \"obt-present\");created=1799920800;nonce=\"b2c9f1e0\";keyid=\"urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs\";tag=\"obt-present-v0\"",
-      "Signature": "obt=:MEUCIQDk2v8Xr1Lq9Tn4Wz7Yb0Hs6Fd4Jg2Ka9Ec7UbQp3RvAIgM5n8Kt1Wq4Zx7Yc0Hs3Fd6Jg9Ka2Ec5Ub8Qp1Rv4=:"
+  "description": "OBT Part 4 Annex A (informative): one call for each binding, made by make-example.mjs, which computes each call base and call digest by the rules of Part 4 clause 4. The bytes digested are the lines of call_base, each ended by one LF. The signatures are placeholders: no key signs anything here. All names are examples, not real.",
+  "placeholders": [
+    {
+      "name": "the Business Key of business-key-v0/example-claims.json, as the caller shows it",
+      "value": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~",
+      "how": "the presentation before its KB-JWT (RFC 9901 clause 4.3): the issuer-signed JWT and the disclosures, each ended by ~"
     },
-    "body": {
-      "seller": {
-        "country": "PT"
+    {
+      "name": "the Agent Permit of the business's outside agent, as the agent shows it",
+      "value": "<the JWT of the Agent Permit, signed with the holder key>~<the disclosures it shows>~",
+      "how": "the presentation before its KB-JWT, as KEY"
+    },
+    {
+      "name": "a deal step the A2A message carries",
+      "value": "<the request R1 of Part 11 Annex A.2, signed with the outside agent's permit, in its compact form>",
+      "how": "a deal step in its compact form (Part 11 clause 6.1)"
+    },
+    {
+      "name": "the receiver's nonce of the HTTP call",
+      "value": "9WFBdpevU80zR1CYdIE-Eg",
+      "how": "128 bits (OBT-PRS-4.3-01): the first 16 bytes of the SHA-256 of the UTF-8 bytes of \"OBT Part 4 example: the nonce of the HTTP call\", in base64url"
+    },
+    {
+      "name": "the receiver's nonce of the MCP call",
+      "value": "iK59lvjOK1Rs0hK2017e-g",
+      "how": "128 bits (OBT-PRS-4.3-01): the first 16 bytes of the SHA-256 of the UTF-8 bytes of \"OBT Part 4 example: the nonce of the MCP call\", in base64url"
+    },
+    {
+      "name": "the receiver's nonce of the A2A call",
+      "value": "-JelyRn3l4Jmu7E6NdjmNA",
+      "how": "128 bits (OBT-PRS-4.3-01): the first 16 bytes of the SHA-256 of the UTF-8 bytes of \"OBT Part 4 example: the nonce of the A2A call\", in base64url"
+    }
+  ],
+  "http": {
+    "receiver_id": "https://api.receiver.example",
+    "request": {
+      "method": "POST",
+      "target_uri": "https://api.receiver.example/vat/v1/decide",
+      "fields": {
+        "Content-Type": "application/json",
+        "Content-Digest": "sha-256=:FIYxPj2JYDECe9rH7OTq1Y2OK5/HeN67DF2sLSz9yhk=:",
+        "OBT-Key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idF9jYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifQ.<the ES256 signature of the cnf key over the two parts before it>"
       },
-      "buyer": {
-        "country": "DE",
-        "is_business": true,
-        "tax_id": "DE123456788"
+      "content": "{\"seller\":{\"country\":\"PT\"},\"buyer\":{\"country\":\"DE\",\"is_business\":true,\"tax_id\":\"DE123456789\"},\"lines\":[{\"category\":\"consulting\",\"net\":\"1000.00\"}]}"
+    },
+    "call_base": [
+      "obt-call-1",
+      "http",
+      "POST",
+      "/vat/v1/decide",
+      "FIYxPj2JYDECe9rH7OTq1Y2OK5_HeN67DF2sLSz9yhk",
+      "",
+      "",
+      ""
+    ],
+    "obt_call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w",
+    "kb_jwt": {
+      "on": "key",
+      "header": {
+        "typ": "kb+jwt",
+        "alg": "ES256"
       },
-      "lines": [
-        {
-          "category": "consulting",
-          "net": "1000.00"
-        }
-      ]
+      "payload": {
+        "iat": 1799920800,
+        "aud": "https://api.receiver.example",
+        "nonce": "9WFBdpevU80zR1CYdIE-Eg",
+        "sd_hash": "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA",
+        "obt_call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w"
+      },
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idF9jYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifQ.<the ES256 signature of the cnf key over the two parts before it>"
     }
   },
-  "obt_present": {
-    "v": "0",
-    "key": "<the Business Key of business-key-v0/example-claims.json: issuer-signed JWT>~",
-    "mandate": "<the Agent Mandate of agent-mandate-v0/example-claims.json: issuer-signed JWT>~<disclosure: subAttrs[0].attrs.tax_id>~<KB-JWT>"
-  },
-  "kb_jwt": {
-    "header": {
-      "typ": "kb+jwt",
-      "alg": "ES256"
+  "mcp": {
+    "receiver_id": "https://mcp.receiver.example/mcp",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "decide_vat",
+        "arguments": {
+          "seller": {
+            "country": "PT"
+          },
+          "buyer": {
+            "country": "DE",
+            "is_business": true,
+            "tax_id": "DE123456789"
+          },
+          "lines": [
+            {
+              "category": "consulting",
+              "net": "1000.00"
+            }
+          ]
+        },
+        "_meta": {
+          "eu.openbusinesstrust/present": {
+            "key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnRfY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn0.<the ES256 signature of the cnf key over the two parts before it>"
+          }
+        }
+      }
     },
-    "payload": {
-      "iat": 1799920800,
-      "aud": "https://api.receiver.example",
-      "nonce": "b2c9f1e0",
-      "sd_hash": "Dy-RYwZfaaoC3inJbLslgPvMp09bH-clYP_3qbRqtW4"
+    "call_base": [
+      "obt-call-1",
+      "mcp",
+      "tools/call",
+      "{\"arguments\":{\"buyer\":{\"country\":\"DE\",\"is_business\":true,\"tax_id\":\"DE123456789\"},\"lines\":[{\"category\":\"consulting\",\"net\":\"1000.00\"}],\"seller\":{\"country\":\"PT\"}},\"name\":\"decide_vat\"}",
+      ""
+    ],
+    "obt_call": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU",
+    "kb_jwt": {
+      "on": "key",
+      "header": {
+        "typ": "kb+jwt",
+        "alg": "ES256"
+      },
+      "payload": {
+        "iat": 1799920800,
+        "aud": "https://mcp.receiver.example/mcp",
+        "nonce": "iK59lvjOK1Rs0hK2017e-g",
+        "sd_hash": "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA",
+        "obt_call": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU"
+      },
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnRfY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn0.<the ES256 signature of the cnf key over the two parts before it>"
+    }
+  },
+  "a2a": {
+    "receiver_id": "https://agents.receiver.example/a2a/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "SendMessage",
+      "params": {
+        "tenant": "sales",
+        "message": {
+          "messageId": "msg-0001",
+          "role": "ROLE_USER",
+          "parts": [
+            {
+              "text": "Our request for a quote: the deal step attached."
+            }
+          ],
+          "extensions": [
+            "https://openbusinesstrust.eu/a2a/present/v0"
+          ],
+          "metadata": {
+            "https://openbusinesstrust.eu/a2a/present/v0": {
+              "present": {
+                "key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~",
+                "permit": "<the JWT of the Agent Permit, signed with the holder key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnRfY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn0.<the ES256 signature of the cnf key over the two parts before it>"
+              },
+              "steps": [
+                "<the request R1 of Part 11 Annex A.2, signed with the outside agent's permit, in its compact form>"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "call_base": [
+      "obt-call-1",
+      "a2a",
+      "message",
+      "{\"message\":{\"extensions\":[\"https://openbusinesstrust.eu/a2a/present/v0\"],\"messageId\":\"msg-0001\",\"metadata\":{\"https://openbusinesstrust.eu/a2a/present/v0\":{\"steps\":[\"<the request R1 of Part 11 Annex A.2, signed with the outside agent's permit, in its compact form>\"]}},\"parts\":[{\"text\":\"Our request for a quote: the deal step attached.\"}],\"role\":\"ROLE_USER\"},\"tenant\":\"sales\"}",
+      "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA"
+    ],
+    "obt_call": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I",
+    "kb_jwt": {
+      "on": "permit",
+      "header": {
+        "typ": "kb+jwt",
+        "alg": "ES256"
+      },
+      "payload": {
+        "iat": 1799920800,
+        "aud": "https://agents.receiver.example/a2a/v1",
+        "nonce": "-JelyRn3l4Jmu7E6NdjmNA",
+        "sd_hash": "KsTUYURJtA_d2-0Cy9PxVHHu9b2CR4vsG8-hHX-p9MA",
+        "obt_call": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I"
+      },
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnRfY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn0.<the ES256 signature of the cnf key over the two parts before it>"
     }
   }
 }

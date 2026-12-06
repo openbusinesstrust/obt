@@ -21,8 +21,8 @@ The site gives the same address in https://openbusinesstrust.eu/.well-known/secu
   (`packages/obt-vat-conformance`).
 - The site openbusinesstrust.eu and its checker page.
 
-A credential that a company issued, or that company's systems: report it to that issuer. The editors of OBT run no
-issuer.
+A credential that a company issued, or that company's systems: report it to that issuer, the editors' own company
+included when it issues credentials. This repository holds no issuer's code.
 
 ## What happens next
 

@@ -2,7 +2,7 @@
   "name": "@openbusinesstrust/checker",
   "version": "0.1.0",
   "private": true,
-  "description": "The OBT compliance receipt checker (Part 3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. Dependency-free ESM for browsers and Node.",
+  "description": "The OBT compliance receipt checker (Part 3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. And the Business Key checker (Part 1 clause 8.2). Dependency-free ESM for browsers and Node.",
   "type": "module",
   "main": "src/index.mjs",
   "types": "src/index.d.mts",
@@ -15,6 +15,10 @@
       "import": "./rules/receipt-rules.mjs",
       "types": "./rules/receipt-rules.d.mts"
     },
+    "./key-rules": {
+      "import": "./rules/key-rules.mjs",
+      "types": "./rules/key-rules.d.mts"
+    },
     "./host": {
       "import": "./src/host.mjs",
       "types": "./src/host.d.mts"
@@ -26,6 +30,34 @@
     "./xml": {
       "import": "./src/xmlCanonical.mjs",
       "types": "./src/xmlCanonical.d.mts"
+    },
+    "./approval": {
+      "import": "./src/approval.mjs",
+      "types": "./src/approval.d.mts"
+    },
+    "./step": {
+      "import": "./src/step.mjs",
+      "types": "./src/step.d.mts"
+    },
+    "./step-rules": {
+      "import": "./rules/step-rules.mjs",
+      "types": "./rules/step-rules.d.mts"
+    },
+    "./permit": {
+      "import": "./src/permit.mjs",
+      "types": "./src/permit.d.mts"
+    },
+    "./part": {
+      "import": "./src/part.mjs",
+      "types": "./src/part.d.mts"
+    },
+    "./part-rules": {
+      "import": "./rules/part-rules.mjs",
+      "types": "./rules/part-rules.d.mts"
+    },
+    "./permit-rules": {
+      "import": "./rules/permit-rules.mjs",
+      "types": "./rules/permit-rules.d.mts"
     }
   },
   "files": [

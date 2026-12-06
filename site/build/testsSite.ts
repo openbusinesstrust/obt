@@ -79,7 +79,8 @@ function refuseUnknown(what: string, o: Record<string, unknown>, known: readonly
  */
 function packsOf(root: string): Array<{ file: string; json: Buffer; pack: Pack }> {
   const dir = path.join(root, PACKS_DIR);
-  const packs = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((file) => {
+  // A file with a twin of the same name in archive/ is an earlier version kept at its first address: not shown.
+  const packs = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !fs.existsSync(path.join(dir, 'archive', f))).sort().map((file) => {
     const json = fs.readFileSync(path.join(dir, file));
     const pack = JSON.parse(json.toString('utf8')) as Pack;
     refuseUnknown(file, pack as unknown as Record<string, unknown>, PACK_KEYS);
@@ -124,7 +125,7 @@ export function testPackPages(root: string, origin: string, repository: string):
       '',
       `${text(pack.title)}. ${pack.cases.length} cases; the law as read on ${dayOf(pack.law_read_on)}.`,
       '',
-      'The expected answers come from the law, never from an engine\'s output: each case names the law it rests on and quotes its words. An engine gets the facts and the tax point only.',
+      'The expected answers come from the law, or from the European Commission\'s own worked examples of it, never from an engine\'s output: each case names what it rests on and quotes its words. An engine gets the facts and the tax point only.',
       '',
       `- The set as data: [${code(file)}](${origin}/tests/${file})`,
       ...(earlier.length ? [`- Earlier versions: ${earlier.map((e) => `[${code(e.file)}](${origin}/tests/archive/${e.file}) (${e.cases} case${e.cases === 1 ? '' : 's'})`).join(', ')}`] : []),
@@ -144,12 +145,22 @@ export function testPackPages(root: string, origin: string, repository: string):
   });
 }
 
-/** The start page: every pack, how to run them, and the tested engines (`site/implementations.json`). */
-export function testsIndexMd(root: string, origin: string, repository: string): string {
+/** One tested engine as the checked list gives it (obtSite.ts `checkedEngineListing`, OBT-CHK-7.4-01). */
+export interface TestedEngine {
+  engine: { id: string; version: string };
+  level: number;
+  company: string;
+  run_at: string;
+  packs: ReadonlyArray<{ pack: string; version: string; cases: number; passed: number; current?: boolean }>;
+}
+
+/**
+ * The start page: every pack, how to run them, and the tested engines. `engines` is the CHECKED list of
+ * `site/implementations.json` (never the file read as it is): each pack with its version, and an entry on an earlier
+ * version of a pack says so (OBT-CHK-7.4-01).
+ */
+export function testsIndexMd(root: string, origin: string, repository: string, engines: readonly TestedEngine[]): string {
   const packs = packsOf(root);
-  const listing = JSON.parse(fs.readFileSync(path.join(root, 'site/implementations.json'), 'utf8')) as {
-    implementations: Array<{ engine: { id: string; version: string }; level: number; company: { name: string } }>;
-  };
   const total = packs.reduce((n, p) => n + p.pack.cases.length, 0);
   return [
     '# VAT test sets',
@@ -166,8 +177,9 @@ export function testsIndexMd(root: string, origin: string, repository: string): 
     '',
     '## Tested engines',
     '',
-    ...(listing.implementations.length
-      ? listing.implementations.map((e) => `- ${code(e.engine.id)} ${e.engine.version}: level ${e.level}, ${e.company.name}`)
+    ...(engines.length
+      ? engines.map((e) => `- ${code(e.engine.id)} ${e.engine.version}: level ${e.level}, ${e.company}, run ${e.run_at.slice(0, 10)}: ${e.packs
+        .map((p) => `${p.pack} ${p.version}, ${p.passed} of ${p.cases} passed${p.current === false ? ' (an earlier version of the set)' : ''}`).join('; ')}`)
       : ['No engine is listed yet. A pull request lists an engine version with its signed report (`site/implementations.json`).']),
     '',
   ].join('\n');

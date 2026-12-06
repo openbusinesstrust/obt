@@ -5,7 +5,7 @@ import { duplicateMemberName } from '../iJson.js';
 describe('duplicateMemberName (RFC 7493 clause 2.3)', () => {
   it.each([
     ['{"a":1,"a":2}', 'a'],
-    ['{"business":{"tax_id":"PT123456789","tax_id":"PT509999999"}}', 'tax_id'],
+    ['{"business":{"tax_id":"PT123456780","tax_id":"PT500000001"}}', 'tax_id'],
     ['{"x":[{"k":1},{"k":2,"k":3}]}', 'k'],
     ['{"typ":"dc+sd-jwt","t\\u0079p":"x"}', 'typ'],
     [' { "a" : 1 , "a" :2 } ', 'a'],

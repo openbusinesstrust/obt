@@ -1,0 +1,1403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbusinesstrust.eu/spec/signed-terms-v0/deal-step-v0.schema.json",
+  "title": "OBT deal step v0: the payload of a step",
+  "description": "Normative (OBT Part 11, Annex E.1). Validates the payload of a deal step: the JSON object of the JWS payload (RFC 7515), after base64url decoding. It states the members, their forms (clause 5.3), which kind takes which member (clause 5.4) and the conditions between members that a schema can state. Patterns are ECMA-262 regular expressions with the u flag: $ matches only at the end of the string. The rules a schema cannot state are listed in Annex E.1 and are a checker's own.",
+  "type": "object",
+  "required": [
+    "kind",
+    "from",
+    "iat"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "standing",
+        "request",
+        "quote",
+        "offer",
+        "order",
+        "accept",
+        "decline",
+        "sealed",
+        "deliver",
+        "confirm"
+      ]
+    },
+    "deal": {
+      "$ref": "#/$defs/random128"
+    },
+    "answers": {
+      "$ref": "#/$defs/sha256Digest"
+    },
+    "from": {
+      "$ref": "#/$defs/keyDigest"
+    },
+    "to": {
+      "$ref": "#/$defs/keyDigest"
+    },
+    "permit": {
+      "$ref": "#/$defs/permitDigest"
+    },
+    "terms": {
+      "type": "object",
+      "required": [
+        "digest",
+        "media_type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "media_type": {
+          "$ref": "#/$defs/mediaType"
+        }
+      }
+    },
+    "terms_form": {
+      "const": "obt-text-1"
+    },
+    "terms_uri": {
+      "$ref": "#/$defs/termsUri"
+    },
+    "terms_name": {
+      "$ref": "#/$defs/label"
+    },
+    "terms_version": {
+      "$ref": "#/$defs/label"
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "status_list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status_list": {
+          "type": "object",
+          "required": [
+            "idx",
+            "uri"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "idx": {
+              "$ref": "#/$defs/index"
+            },
+            "uri": {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          }
+        }
+      }
+    },
+    "amount": {
+      "$ref": "#/$defs/money"
+    },
+    "currency": {
+      "$ref": "#/$defs/currency"
+    },
+    "unit_price": {
+      "$ref": "#/$defs/decimal6"
+    },
+    "unit": {
+      "$ref": "#/$defs/unit"
+    },
+    "quantity": {
+      "$ref": "#/$defs/positiveDecimal6"
+    },
+    "cap": {
+      "$ref": "#/$defs/money"
+    },
+    "payer": {
+      "$ref": "#/$defs/keyDigest"
+    },
+    "payment_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    },
+    "payment_methods": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "means"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "means": {
+            "enum": [
+              "card",
+              "bank_transfer",
+              "direct_debit",
+              "token"
+            ]
+          },
+          "asset": {
+            "$ref": "#/$defs/caip19"
+          },
+          "pay_to": {
+            "description": "OBT-TRM-5.3-20: the account on which the seller takes a token price: a CAIP-10 account id on the chain of `asset`, any hexadecimal address in lower case after its 0x.",
+            "$ref": "#/$defs/caip10"
+          }
+        },
+        "if": {
+          "properties": {
+            "means": {
+              "const": "token"
+            }
+          },
+          "required": [
+            "means"
+          ]
+        },
+        "then": {
+          "required": [
+            "asset",
+            "pay_to"
+          ]
+        },
+        "else": {
+          "properties": {
+            "asset": false,
+            "pay_to": false
+          }
+        }
+      }
+    },
+    "governing_law": {
+      "$ref": "#/$defs/country"
+    },
+    "negotiable": {
+      "const": false
+    },
+    "deliver_by": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "until": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "iat": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "seal": {
+      "$ref": "#/$defs/sha256Digest"
+    },
+    "sealed_until": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "salt": {
+      "$ref": "#/$defs/random128"
+    },
+    "ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "settles": {
+      "description": "OBT-TRM-5.3-31: how a session's payments reach the seller (12-09): a list of 1 to 3 distinct words in the order of Annex E.2. A standing step lists the ones its seller takes; a session order names exactly one.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "each_unit",
+          "before",
+          "after"
+        ]
+      }
+    },
+    "rail_ref": {
+      "description": "OBT-TRM-5.3-32: the payment rail's own identifier of the channel or authorisation that carries the session's payments (12-13).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "period_start": {
+      "description": "OBT-TRM-5.3-33: the start of the period a session's statement covers, included (12-10).",
+      "$ref": "#/$defs/numericDate"
+    },
+    "period_end": {
+      "description": "OBT-TRM-5.3-33: the end of the period a session's statement covers, excluded (12-10).",
+      "$ref": "#/$defs/numericDate"
+    },
+    "total": {
+      "description": "OBT-TRM-5.3-34: money: the sum of the amounts of the deal's statements so far, this one included (12-10).",
+      "$ref": "#/$defs/money"
+    },
+    "parts": {
+      "description": "OBT-TRM-5.3-35: the part digests of the part notes of the subcontractors the seller names (8.8-01), in the order of the bytes of their strings, none twice (5.1-07).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/partDigest"
+      }
+    },
+    "commitment": false
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "standing"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "from",
+          "terms",
+          "terms_uri",
+          "until",
+          "iat"
+        ],
+        "properties": {
+          "deal": false,
+          "answers": false,
+          "to": false,
+          "amount": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "deliver_by": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "request"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "from",
+          "to",
+          "iat"
+        ],
+        "properties": {
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "amount": false,
+          "currency": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "seal": false,
+          "salt": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "quote"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "from",
+          "to",
+          "terms",
+          "until",
+          "iat"
+        ],
+        "properties": {
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "seal": false,
+          "sealed_until": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "offer"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "from",
+          "to",
+          "terms",
+          "until",
+          "iat"
+        ],
+        "properties": {
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "negotiable": false,
+          "seal": false,
+          "sealed_until": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "order"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "from",
+          "to",
+          "terms",
+          "until",
+          "iat"
+        ],
+        "properties": {
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "negotiable": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "accept"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "answers",
+          "from",
+          "to",
+          "iat"
+        ],
+        "properties": {
+          "terms": false,
+          "terms_form": false,
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "amount": false,
+          "currency": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "until": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "ref": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "decline"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "answers",
+          "from",
+          "to",
+          "iat"
+        ],
+        "properties": {
+          "terms": false,
+          "terms_form": false,
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "amount": false,
+          "currency": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "until": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "ref": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "sealed"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "answers",
+          "from",
+          "to",
+          "seal",
+          "iat"
+        ],
+        "properties": {
+          "terms": false,
+          "terms_form": false,
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "amount": false,
+          "currency": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "until": false,
+          "sealed_until": false,
+          "salt": false,
+          "ref": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "deliver"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "answers",
+          "from",
+          "to",
+          "iat"
+        ],
+        "properties": {
+          "terms": false,
+          "terms_form": false,
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "until": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "ref": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "confirm"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "deal",
+          "answers",
+          "from",
+          "to",
+          "iat"
+        ],
+        "properties": {
+          "terms": false,
+          "terms_form": false,
+          "terms_uri": false,
+          "terms_name": false,
+          "terms_version": false,
+          "status": false,
+          "amount": false,
+          "currency": false,
+          "unit_price": false,
+          "unit": false,
+          "quantity": false,
+          "cap": false,
+          "payer": false,
+          "payment_days": false,
+          "payment_methods": false,
+          "governing_law": false,
+          "negotiable": false,
+          "until": false,
+          "seal": false,
+          "sealed_until": false,
+          "salt": false,
+          "ref": false,
+          "deliver_by": false,
+          "settles": false,
+          "rail_ref": false,
+          "period_start": false,
+          "period_end": false,
+          "total": false,
+          "parts": false
+        }
+      }
+    },
+    {
+      "$comment": "A request: for more time (with answers), opening a sealed round (with sealed_until), or a first request (neither).",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "request"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "answers"
+              ]
+            },
+            "then": {
+              "required": [
+                "until"
+              ],
+              "properties": {
+                "terms": false,
+                "terms_form": false,
+                "ref": false,
+                "sealed_until": false
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "sealed_until"
+              ]
+            },
+            "then": {
+              "required": [
+                "until"
+              ]
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "answers"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "sealed_until"
+                    ]
+                  }
+                ]
+              }
+            },
+            "then": {
+              "properties": {
+                "until": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "An order: a total (amount alone), a purchase by quantity (unit_price, unit, quantity, amount) or a session (unit_price, unit, cap, payer, settles with one entry, and rail_ref when it has one).",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "order"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "unit_price"
+              ]
+            },
+            "then": {
+              "oneOf": [
+                {
+                  "required": [
+                    "quantity",
+                    "amount"
+                  ],
+                  "properties": {
+                    "cap": false,
+                    "payer": false,
+                    "settles": false,
+                    "rail_ref": false
+                  }
+                },
+                {
+                  "required": [
+                    "cap",
+                    "payer",
+                    "settles"
+                  ],
+                  "properties": {
+                    "quantity": false,
+                    "amount": false,
+                    "settles": {
+                      "maxItems": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "else": {
+              "properties": {
+                "quantity": false,
+                "cap": false,
+                "payer": false,
+                "settles": false,
+                "rail_ref": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "A standing step names one price form at most: a unit price with its unit, or none.",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "standing"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "amount": false
+        }
+      }
+    },
+    {
+      "$comment": "currency is present exactly when a price member is.",
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "amount"
+            ]
+          },
+          {
+            "required": [
+              "unit_price"
+            ]
+          },
+          {
+            "required": [
+              "cap"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "currency"
+        ]
+      },
+      "else": {
+        "properties": {
+          "currency": false
+        }
+      }
+    },
+    {
+      "$comment": "unit is present exactly when unit_price is.",
+      "dependentRequired": {
+        "unit_price": [
+          "unit"
+        ],
+        "unit": [
+          "unit_price"
+        ],
+        "quantity": [
+          "unit_price"
+        ],
+        "cap": [
+          "unit_price",
+          "payer"
+        ],
+        "payer": [
+          "cap"
+        ],
+        "terms_form": [
+          "terms"
+        ],
+        "ref": [
+          "terms"
+        ]
+      }
+    },
+    {
+      "$comment": "payment_days only with a price.",
+      "if": {
+        "required": [
+          "payment_days"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "amount"
+            ]
+          },
+          {
+            "required": [
+              "unit_price"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "$comment": "obt-text-1 names a plain text.",
+      "if": {
+        "required": [
+          "terms_form"
+        ]
+      },
+      "then": {
+        "properties": {
+          "terms": {
+            "properties": {
+              "media_type": {
+                "enum": [
+                  "text/plain",
+                  "text/markdown"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "A deliver that states a session's period carries all of its members and no parts; any other deliver carries none of them, and may carry parts (5.4 C9).",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "deliver"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "if": {
+          "anyOf": [
+            {
+              "required": [
+                "period_start"
+              ]
+            },
+            {
+              "required": [
+                "period_end"
+              ]
+            },
+            {
+              "required": [
+                "quantity"
+              ]
+            },
+            {
+              "required": [
+                "unit"
+              ]
+            },
+            {
+              "required": [
+                "unit_price"
+              ]
+            },
+            {
+              "required": [
+                "currency"
+              ]
+            },
+            {
+              "required": [
+                "amount"
+              ]
+            },
+            {
+              "required": [
+                "total"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "required": [
+            "period_start",
+            "period_end",
+            "quantity",
+            "unit",
+            "unit_price",
+            "currency",
+            "amount",
+            "total"
+          ],
+          "properties": {
+            "parts": false
+          }
+        },
+        "else": {
+          "properties": {
+            "period_start": false,
+            "period_end": false,
+            "quantity": false,
+            "unit": false,
+            "unit_price": false,
+            "currency": false,
+            "amount": false,
+            "total": false
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "random128": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+    },
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "keyDigest": {
+      "type": "string",
+      "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "permitDigest": {
+      "type": "string",
+      "pattern": "^obt-permit:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "partDigest": {
+      "type": "string",
+      "pattern": "^obt-part:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "mediaType": {
+      "type": "string",
+      "maxLength": 127,
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@-]*)*$"
+    },
+    "termsUri": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@-]*)*$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 31,
+      "pattern": "^(?! )(?!.* $)(?:[^\\p{Cc}\\p{Cf}\\p{Co}\\p{Cs}\\p{Cn}\\p{Zl}\\p{Zp}\\p{Zs}\\p{Default_Ignorable_Code_Point}]| )+$"
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "money": {
+      "type": "string",
+      "pattern": "^(0\\.00|0\\.(0[1-9]|[1-9][0-9])|[1-9][0-9]{0,14}\\.[0-9]{2})$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "decimal6": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,12})\\.[0-9]{6}$"
+    },
+    "positiveDecimal6": {
+      "type": "string",
+      "pattern": "^(?!0\\.000000$)(0|[1-9][0-9]{0,12})\\.[0-9]{6}$"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,3}$"
+    },
+    "caip19": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}/[-a-z0-9]{3,8}:[-.%a-zA-Z0-9]{1,128}(/[-.%a-zA-Z0-9]{1,78})?$",
+      "not": {
+        "pattern": "[:/]0(X|x[0-9a-f]*[^0-9a-f/])"
+      }
+    },
+    "caip10": {
+      "type": "string",
+      "maxLength": 170,
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}:[-.%a-zA-Z0-9]{1,128}$",
+      "not": {
+        "pattern": "[:/]0(X|x[0-9a-f]*[^0-9a-f/])"
+      },
+      "if": {
+        "pattern": "^eip155:"
+      },
+      "then": {
+        "pattern": "^eip155:[0-9]{1,32}:0x[0-9a-f]{40}$"
+      }
+    },
+    "country": {
+      "enum": [
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AI",
+        "AL",
+        "AM",
+        "AO",
+        "AQ",
+        "AR",
+        "AS",
+        "AT",
+        "AU",
+        "AW",
+        "AX",
+        "AZ",
+        "BA",
+        "BB",
+        "BD",
+        "BE",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BJ",
+        "BL",
+        "BM",
+        "BN",
+        "BO",
+        "BQ",
+        "BR",
+        "BS",
+        "BT",
+        "BV",
+        "BW",
+        "BY",
+        "BZ",
+        "CA",
+        "CC",
+        "CD",
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "CK",
+        "CL",
+        "CM",
+        "CN",
+        "CO",
+        "CR",
+        "CU",
+        "CV",
+        "CW",
+        "CX",
+        "CY",
+        "CZ",
+        "DE",
+        "DJ",
+        "DK",
+        "DM",
+        "DO",
+        "DZ",
+        "EC",
+        "EE",
+        "EG",
+        "EH",
+        "ER",
+        "ES",
+        "ET",
+        "FI",
+        "FJ",
+        "FK",
+        "FM",
+        "FO",
+        "FR",
+        "GA",
+        "GB",
+        "GD",
+        "GE",
+        "GF",
+        "GG",
+        "GH",
+        "GI",
+        "GL",
+        "GM",
+        "GN",
+        "GP",
+        "GQ",
+        "GR",
+        "GS",
+        "GT",
+        "GU",
+        "GW",
+        "GY",
+        "HK",
+        "HM",
+        "HN",
+        "HR",
+        "HT",
+        "HU",
+        "ID",
+        "IE",
+        "IL",
+        "IM",
+        "IN",
+        "IO",
+        "IQ",
+        "IR",
+        "IS",
+        "IT",
+        "JE",
+        "JM",
+        "JO",
+        "JP",
+        "KE",
+        "KG",
+        "KH",
+        "KI",
+        "KM",
+        "KN",
+        "KP",
+        "KR",
+        "KW",
+        "KY",
+        "KZ",
+        "LA",
+        "LB",
+        "LC",
+        "LI",
+        "LK",
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LY",
+        "MA",
+        "MC",
+        "MD",
+        "ME",
+        "MF",
+        "MG",
+        "MH",
+        "MK",
+        "ML",
+        "MM",
+        "MN",
+        "MO",
+        "MP",
+        "MQ",
+        "MR",
+        "MS",
+        "MT",
+        "MU",
+        "MV",
+        "MW",
+        "MX",
+        "MY",
+        "MZ",
+        "NA",
+        "NC",
+        "NE",
+        "NF",
+        "NG",
+        "NI",
+        "NL",
+        "NO",
+        "NP",
+        "NR",
+        "NU",
+        "NZ",
+        "OM",
+        "PA",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        "PK",
+        "PL",
+        "PM",
+        "PN",
+        "PR",
+        "PS",
+        "PT",
+        "PW",
+        "PY",
+        "QA",
+        "RE",
+        "RO",
+        "RS",
+        "RU",
+        "RW",
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SG",
+        "SH",
+        "SI",
+        "SJ",
+        "SK",
+        "SL",
+        "SM",
+        "SN",
+        "SO",
+        "SR",
+        "SS",
+        "ST",
+        "SV",
+        "SX",
+        "SY",
+        "SZ",
+        "TC",
+        "TD",
+        "TF",
+        "TG",
+        "TH",
+        "TJ",
+        "TK",
+        "TL",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TW",
+        "TZ",
+        "UA",
+        "UG",
+        "UM",
+        "US",
+        "UY",
+        "UZ",
+        "VA",
+        "VC",
+        "VE",
+        "VG",
+        "VI",
+        "VN",
+        "VU",
+        "WF",
+        "WS",
+        "YE",
+        "YT",
+        "ZA",
+        "ZM",
+        "ZW"
+      ]
+    },
+    "numericDate": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 253402300799
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^[!-~]([ -~]{0,62}[!-~])?$"
+    }
+  }
+}

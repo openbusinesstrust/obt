@@ -2,7 +2,7 @@
   "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/key/v0",
-  "vct#integrity": "sha256-qMwUn8ag5XUuRQMw0d1p30JDnBNoF75xuRK+veojzTo=",
+  "vct#integrity": "sha256-qX6XccI0480hxYYQkTEA752jfkmhHFZkYEzz3+seL6A=",
   "iat": 1799575200,
   "nbf": 1799575200,
   "exp": 1831111200,
@@ -24,9 +24,9 @@
   "business": {
     "country": "PT",
     "legal_form": "sole_trader",
-    "name": "Marta Costa",
-    "tax_id": "PT123456789",
-    "vat_id": "PT123456789"
+    "name": "Marta Costa (not real)",
+    "tax_id": "PT123456780",
+    "vat_id": "PT123456780"
   },
   "facts": {
     "vat_number_valid": true,

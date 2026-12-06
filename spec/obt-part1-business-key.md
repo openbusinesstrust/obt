@@ -1,18 +1,18 @@
 # OBT Part 1: Business Key
 
-**Version:** v0 working draft, 28 November 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
 The text is licensed under CC BY 4.0, the code and schemas under Apache 2.0 (Part 9). The editors' company seeks no
-patent on what this document describes (decision of 28 November 2026). Part 9 gives the royalty-free promise of every
+patent on what this document describes. Part 9 gives the royalty-free promise of every
 contributor (Regulation (EU) No 1025/2012, Annex II).
 
 ## Foreword
 
 This document is Part 1 of the Open Business Trust (OBT) family: Part 0 overview, Part 1 Business Key, Part 2 Agent
-Mandate, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
-annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references. It follows the skeleton of ETSI technical specifications so
+Permit, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
+annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references, Part 11 signed terms, Part 12 track record. It follows the skeleton of ETSI technical specifications so
 that it can be taken up as it stands.
 
 ## Modal verbs terminology
@@ -28,10 +28,13 @@ expression of provisions). "must" and "must not" are not used except in direct c
 - It states who the business is (country, legal form, name, identifiers) and facts such as "VAT number valid". Each
   fact has its date and its source.
 - It never states a score, a rating, a risk band or a turnover figure.
-- The business's own key is bound into it. So only the business can show it as its own.
+- A key the business holds is bound into it: its own, or one in software it lets hold the key (the software its agent
+  works in). So only that holder can show it, and what it signs with that key is the business's own act. What its
+  software may sign for it, the business sets in a private mandate that is never shown (Part 2).
 - Anyone can check it for free, without asking the issuer. Only the status list, the revocation list of the
   certification authority and, once, the type metadata need the network.
-- The issuer cancels it when a fact stops holding, or when the business leaves.
+- The issuer cancels it when a fact stops holding or is not checked again in time, when the business reports its own key
+  lost, or when the business leaves.
 - A sole trader is a person. Their name and tax numbers are hidden until they choose to show them.
 - It is not the EU's legal person identification data and not a qualified attestation. It carries the EU's business
   identifiers, so a checker can match it with them (clause 4.5).
@@ -41,8 +44,8 @@ expression of provisions). "must" and "must not" are not used except in direct c
 An AI agent that deals with a business needs two answers before it buys, sells or pays: is this business real, and is
 it the business it says? Today the agent reads a website, or asks each national register and VIES on its own. A
 Business Key gives the answer as signed data: facts an issuer checked, each with its date and its source, held by the
-business and shown with the business's own key. The Agent Mandate (Part 2) hangs from it: an agent acts for the
-business whose Business Key its mandate names. The Compliance Receipt (Part 3) states what was decided on one
+business and shown with the business's own key. The Agent Permit (Part 2) hangs from it: an agent outside the
+business's software acts for the business whose Business Key its permit names. The Compliance Receipt (Part 3) states what was decided on one
 document; the Business Key states who the business is.
 
 ## 1 Scope
@@ -55,7 +58,8 @@ Version 0 covers a key that an issuer issues to a business that is its own custo
 business is a natural person who carries on an economic activity in their own name (a sole trader) or a legal person.
 Version 0 does not cover:
 
-- who may sign or act for the business (the Agent Mandate, Part 2, and a qualified profile, clause 10.4);
+- who may sign or act for the business (the private mandate and the Agent Permit, Part 2, and a qualified profile,
+  clause 10.4);
 - a key about a business that is not the issuer's customer, or a key made from a register the issuer may not reuse
   (Annex D.3);
 - the business's owners, beneficial owners or officers (clause 4.3).
@@ -82,7 +86,7 @@ The rules of a country (its legal forms, its national identifiers, its registers
 ### 2.2 Informative references
 
 - [i.1] Regulation (EU) 2016/679 (GDPR).
-- [i.2] OBT Parts 0, 2 to 9; the OBT glossary (A2).
+- [i.2] OBT Parts 0, 2 to 9; the OBT glossary.
 - [i.3] Proposal for a Regulation on European Business Wallets, COM(2025) 838 final, procedure 2025/0358(COD): the
   Council's general approach of 9 June 2026, the Parliament's mandate of 7 October 2026, trilogues since October
   2026; not law on 28 November 2026.
@@ -106,7 +110,8 @@ The rules of a country (its legal forms, its national identifiers, its registers
 - **business:** a natural person who carries on an economic activity in their own name, or a legal person. The holder
   of a Business Key.
 - **sole trader:** a business that is a natural person.
-- **holder key:** the key pair the business holds. Its public key is in `cnf`.
+- **holder key:** the key pair that holds the key: the business's own, or one in software the business lets hold it
+  (an agent's app). Its public key is in `cnf`.
 - **fact:** one statement about the business, with one value, that the issuer checked.
 - **fact profile:** the rule for one fact: its values, its sources, how fresh its check is at issuance, how often the
   issuer checks it again, when it stops holding, and the evidence the issuer keeps (Annex A.3).
@@ -128,7 +133,8 @@ The rules of a country (its legal forms, its national identifiers, its registers
 ### 4.1 Actors
 
 - **Issuer:** checks the business, signs the key, keeps its status, checks the facts again while the key is valid.
-- **Business (holder):** holds the key and its holder key, and shows the key with a key binding.
+- **Business (holder):** holds the key and its holder key, itself or through software it lets hold them (an agent's
+  app), and shows the key with a key binding.
 - **Checker:** an agent, a seller, a buyer, a bank or a platform that checks a key before it deals with the business.
 - **Directory (optional):** answers a lookup by exact identifier for a business that chose to be listed (Part 5).
 - **Issuer list (Part 5):** names, per fact, the issuers that may state it.
@@ -177,7 +183,7 @@ issuer verified the person who controls the account, never who that person is).
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-4-04 | Each identifier shall be in its canonical form: a tax identifier and a VAT number with their country prefix (Greece writes `EL`, as VIES does; a Northern Ireland VAT number `XI`), upper case, with no spaces or separators (as Part 3 OBT-RCP-5.4-05); an EUID as BRIS writes it (the register's code, a full stop, the registration number: for example `PTIRNMJ.509999999`); an LEI as its 20 characters, upper case. |
+| OBT-KEY-4-04 | Each identifier shall be in its canonical form: a tax identifier and a VAT number with their country prefix (Greece writes `EL`, as VIES does; a Northern Ireland VAT number `XI`), upper case, with no spaces or separators (as Part 3 OBT-RCP-5.4-05); an EUID as BRIS writes it (the register's code, a full stop, the registration number: for example `PTIRNMJ.500000001`); an LEI as its 20 characters, upper case. |
 | OBT-KEY-4-05 | A key shall state only an identifier the issuer checked. Each one has its entry in `checked` (clause 5.5). |
 | OBT-KEY-4-06 | A key shall never carry an identifier that only the issuer uses (a customer number, an account id, a pseudonym): it would link every presentation to the issuer's records. |
 
@@ -203,7 +209,7 @@ it adds signed evidence that a national register issues. A Business Key sits bes
 
 A Business Key is an electronic attestation of attributes (eIDAS Art. 3(44)), not a qualified one, in the EU wallet
 format. It
-adds what those two do not state: the VAT status, the age of the activity, the checks behind each fact and their dates,
+adds what the identification data and the Company Certificate do not state: the VAT status, the age of the activity, the checks behind each fact and their dates,
 and the same card for a sole trader as for a company.
 
 | Id | Requirement |
@@ -234,13 +240,13 @@ and the same card for a sole trader as for a company.
 | `exp` | M | OBT-KEY-5.2-04 | After `iat` and at most 366 days after it, and not after the end of the seal certificate's validity (clause 8.2 checks the last against the certificate). |
 | `cnf` | M | OBT-KEY-5.2-05 | `jwk`: the holder key's public key [16], EC P-256 [5], with exactly the members `kty`, `crv`, `x` and `y`. |
 | `status` | M | OBT-KEY-5.2-06 | `status_list` only (Part 3 clause 9.1), into a list of keys (clause 9). |
-| `rev_id` | M | OBT-KEY-5.2-07 | As Part 3 OBT-RCP-5.2-07: a decimal string with no leading zero, of at least 63 random bits and at most 64 bits, never derived from the status index. |
+| `rev_id` | M | OBT-KEY-5.2-07 | As Part 3 OBT-RCP-5.2-07 (a decimal string of at least 63 random bits, never derived from the status index), and also: no leading zero, and at most 64 bits. |
 
 ### 5.3 `business`
 
 | Member | Presence | Id | Requirement |
 | --- | --- | --- | --- |
-| `country` | M | OBT-KEY-5.3-01 | ISO 3166-1 alpha-2 (Annex A.1 holds the list): the State whose national tax identifier the key states, where the business has its registered office or, for a sole trader, its principal place of business. `business.tax_id` carries its prefix (4-04: Greece is `GR` here and `EL` in its identifiers). |
+| `country` | M | OBT-KEY-5.3-01 | ISO 3166-1 alpha-2 (Annex A.1 holds the list): the State whose national tax identifier the key states: the State where the business is registered for tax (a company: where its register holds it; a sole trader: where its activity is registered). `business.tax_id` carries its prefix (4-04: Greece is `GR` here and `EL` in its identifiers). |
 | `legal_form` | M | OBT-KEY-5.3-02 | `sole_trader`, `company` (a legal person entered in a business register) or `other_legal_person` (a legal person in no business register: an association, a foundation, a public body). The national legal form is in the country block (clause 5.7). **[open]**: a partnership without legal personality has no form in version 0, so an issuer issues it no key yet; it comes with its EUID (from 31 July 2028, clause 4.4). |
 | `name` | M | OBT-KEY-5.3-03 | The legal name: a company's as in its register; a sole trader's full name as in their tax registration. Unicode NFC, 1 to 200 code points, with at least one letter or digit (General Category L or N); no space at either end (the spaces Annex A.1's pattern lists); no code point of General Category Cc, Cf, Co, Cs, Zl or Zp, no Default_Ignorable_Code_Point (variation selectors, the Hangul fillers and the combining grapheme joiner among them) and no noncharacter, except U+200C and U+200D (the joiners some scripts write names with), each between two characters that are not joiners (Unicode 15.1 or a later version). The pattern of Annex A.1 states the part of this rule that a portable pattern can; a checker checks the rest. It is the only text member: a checker shall show it as data and never act on it. [SEC] |
 | `tax_id` | M | OBT-KEY-5.3-04 | The national tax identifier (clause 4.4). |
@@ -322,7 +328,7 @@ An object in each entry of `checked`: the record of the check behind that member
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-6.1-01 | A key shall be an SD-JWT VC [3] in the compact form of RFC 9901 [2]. As stored and as issued it carries no KB-JWT. Shown by the business itself, it carries one (8.1; in an OpenID4VP presentation always, HAIP 1.0 clause 6.1.1.1). Carried by an agent with its Agent Mandate (Part 4), or served by a directory (10-04), it carries none: the agent proves itself by its mandate. |
+| OBT-KEY-6.1-01 | A key shall be an SD-JWT VC [3] in the compact form of RFC 9901 [2]. As stored and as issued it carries no KB-JWT. Shown by its holder, it carries one (8.1; in an OpenID4VP presentation always, HAIP 1.0 clause 6.1.1.1). Carried by an outside agent with its Agent Permit (Part 2), it carries none (Part 4 OBT-PRS-4.1-02); published beside a standing deal step (Part 11 OBT-TRM-7-05), it carries none; served by a directory (10-04), it may carry none: the agent proves itself by its permit, and a published or served key proves only its facts (8.1). Handed on in a parts file beside a part note (Part 11 OBT-TRM-8.8-08), it carries none: the part note, signed with the holder key, names it by digest. |
 | OBT-KEY-6.1-02 | Part 3 OBT-RCP-6.1-02 to -04 and clause 6.2 apply. |
 
 ### 6.2 Selective disclosure
@@ -350,31 +356,34 @@ states nothing; that the key states no score; that it is not an AML identificati
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-6.4-01 | A key is named by its digest: `obt-key:sha256:` and the base64url of SHA-256 over the ASCII of its issuer-signed JWT (the compact form's part before the first `~`), 43 characters. It is one for every presentation of the key, whatever is disclosed. An Agent Mandate names the key of the business it acts for by it (Part 2). |
+| OBT-KEY-6.4-01 | A key is named by its digest: `obt-key:sha256:` and the base64url of SHA-256 over the ASCII of its issuer-signed JWT's signing input (its header and payload, the part before the second `.`), 43 characters. It is one for every presentation of the key, whatever is disclosed, and for either valid form of its signature (an ECDSA signature `(r, s)` is also valid as `(r, n - s)`, so a digest over the signature would give one key two names). An Agent Permit names the key of the business it acts for by it (Part 2). |
 
 ## 7 Issuance
 
 | Id | Requirement |
 | --- | --- |
 | OBT-KEY-7-01 | The issuer shall issue a key only to its own customer, after it checked each stated member as its fact profile requires. |
-| OBT-KEY-7-02 | The business shall prove possession of the holder key at issuance, by a proof over the issuer's fresh nonce [17]. The issuer shall put that key in `cnf`. |
-| OBT-KEY-7-03 | While a key is valid, the issuer shall check each fact again at least as often as its profile says. |
-| OBT-KEY-7-04 | When a fact stops holding (its profile says when), when the business stops being the issuer's customer, or when the business reports its holder key lost, the issuer shall set the key's status to invalid within one day. It may then issue a new key with the facts that still hold. |
-| OBT-KEY-7-05 | A change that makes a fact stronger (a VAT registration, a new band) needs no cancellation: the issuer may issue a new key, and the old one stays valid until it ends. |
+| OBT-KEY-7-02 | The holder shall prove possession of the holder key at issuance, by a proof over the issuer's fresh nonce [17]. The issuer shall make each nonce for the one business that asked for it, and shall accept a proof over it only in an ask for that business: a proof seen by another party cannot bind the holder key to another business. The issuer shall put that key in `cnf`. Software that holds a holder key shall sign a proof only over a nonce it fetched itself from the issuer it asks: a proof over a nonce another party handed it could bind the holder key in that party's ask. |
+| OBT-KEY-7-03 | While a key is valid, the issuer shall check each fact again at least as often as its profile says. Where the profile gives that interval in days, a fact with no check within it, counted from its newest check, stops holding (7-04), unless its profile names a longer time (Annex A.3). A try with no answer is not a check: "service unavailable", a page the issuer could not read, a login the portal refused. |
+| OBT-KEY-7-04 | When a fact stops holding (its profile says when), when the business stops being the issuer's customer, or when the business reports its holder key lost or asks the issuer to cancel the key, the issuer shall set the key's status to invalid within one day of the check, the report or the request that shows it. A fact whose change only the next check can see stops holding at that check (7-03 says how often it comes). An issuer may treat a request to cancel as a report that the holder key is lost (7-07). It may then issue a new key with the facts that still hold. |
+| OBT-KEY-7-05 | A change that makes a fact stronger (a VAT registration, a new band) needs no cancellation: the issuer may issue a new key, and the old one stays valid until it ends. A holder key holds one valid key at a time (7-07), so the new key needs a new holder key. |
 | OBT-KEY-7-06 | Each key shall get a fresh status index (Part 3 clause 9.4). |
-| OBT-KEY-7-07 | An issuer shall not have two valid keys with the same holder key. A business may hold several keys at once: from several issuers, or one per holder key. |
-| OBT-KEY-7-08 | Part 3 OBT-RCP-7-08 (issuance into an EU wallet) and -09 (data kept apart, eIDAS Art. 45h) apply. [PRIV] |
-| OBT-KEY-7-09 | The issuer shall keep each check's record and its blinding for as long as it keeps the key's status. [PRIV] |
+| OBT-KEY-7-07 | An issuer shall not have two valid keys with the same holder key. A business may hold several keys at once: from several issuers, or one per holder key. A holder key whose key the business cancelled as lost (7-04) shall not be bound again, for that business or any other, while the issuer keeps the record of that cancel: whoever holds the holder key now may not act for the business. The issuer keeps that record at least as long as it keeps the business's records. |
+| OBT-KEY-7-08 | Part 3 OBT-RCP-7-08 (issuance into an EU wallet) and -09 (data kept apart, eIDAS Art. 45h) apply. An issuer that also gives keys to a business's own software (an agent's app) by other means still offers the EU wallet (7-08). [PRIV] |
+| OBT-KEY-7-09 | The issuer shall keep each check's record and its blinding, and the date and outcome of each check again (7-03), at least while the key is valid. After that it keeps them until it erases the business's data; the key's status is kept even then (9-01). [PRIV] |
 
 ## 8 Presentation and checking
 
 ### 8.1 Presentation
 
-A business shows its key with a KB-JWT signed by its holder key, whose `aud` names the checker, whose `nonce` is the
+The holder shows the key with a KB-JWT signed by its holder key, whose `aud` names the checker, whose `nonce` is the
 checker's, and whose `sd_hash` covers what it shows. It drops the disclosures the checker does not need. In a machine
-call the key travels in OBT Present (Part 4), carried by the agent with its mandate. It discloses each member with its
-`checked` entry (6.2-04). A key without a KB-JWT proves facts about a business, but not that the one who shows it is
-that business: an agent proves itself by its mandate.
+call the key travels in OBT Present (Part 4): signed over the call with its holder key by the business's software, or
+carried by an outside agent with its Agent Permit. It discloses each member with its `checked` entry (6.2-04). A KB-JWT
+proves that the one who shows the key holds its holder key: the business, or software the business let hold it. What
+that holder signs is the business's act; what an agent may agree for it is set in the business's private mandate,
+which its software checks before it signs (Part 2). A key without a KB-JWT proves facts about a business, but not who
+shows it.
 
 ### 8.2 The check
 
@@ -383,10 +392,10 @@ A checker shall take these steps, and shall rely on the key only when all pass:
 | Id | Requirement |
 | --- | --- |
 | OBT-KEY-8-01 | Parse the compact form, with its KB-JWT when the business shows it (6.1-01). Then Part 3 clause 8.2 steps 2, 3, 5 and 6 apply to the issuer-signed JWT, with "receipt" read as "key": the header (clause 6.1) and the chain from `x5c` to a certification authority the OBT issuer list names for keys, validated at the time of the check, revocation included (clause 10.1); the signature, and `iss` bound by the certificate when present; each disclosure's digest, then the claims against Annex A.1, clause 5 and Annex A.3; `vct` and `vct#integrity` against the type metadata (clause 6.3). Refused: a disclosure of a path that 6.2-01 does not name; a member of 6.2-01 in the payload in clear; `_sd` counts other than those of 6.2-02; a member name twice in one object (Part 3 OBT-RCP-5.1-09). |
-| OBT-KEY-8-02 | The status is valid (clause 9): Part 3 clause 8.2 step 8 (the status list token's signature, `sub`, `iat` and `exp`, then the key's bit), OBT-RCP-8-01 (a checker never asks the issuer about one key) and OBT-RCP-8-02 (a chain to an authority the issuer list does not name for this issuer is "signed by an unknown issuer") apply. A value other than 0 means "do not rely". |
+| OBT-KEY-8-02 | The status is valid (clause 9): Part 3 clause 8.2 step 8 (the status list token's signature, `sub`, `iat` and `exp`, its signer's revocation at the time of the check (OBT-RCP-9.3-04), then the key's bit; a list signed by a revoked certificate gives no status, so the key is "do not rely"), OBT-RCP-8-01 (a checker never asks the issuer about one key) and OBT-RCP-8-02 (a chain to an authority the issuer list does not name for this issuer is "signed by an unknown issuer") apply. A value other than 0 means "do not rely". |
 | OBT-KEY-8-03 | `nbf` is not after now and `exp` is after now. |
-| OBT-KEY-8-04 | When the key carries a KB-JWT: it is signed by the `cnf` key, its `aud` is the checker, its `nonce` is the checker's own, its `iat` is within 300 seconds of now, and its `sd_hash` is right. A key with no KB-JWT proves its facts, never who handed it (8.1); in an OpenID4VP presentation a checker refuses a key with no KB-JWT (HAIP 1.0 clause 6.1.1.1). |
-| OBT-KEY-8-05 | For each fact the checker relies on: the issuer is on the issuer list for that fact (Part 5), and its `as_of` meets the checker's own policy. |
+| OBT-KEY-8-04 | When the key carries a KB-JWT: it is signed by the `cnf` key, its `aud` is the checker, its `nonce` is the checker's own, made fresh for this one presentation and accepted once only, its `iat` is within 300 seconds of now, and its `sd_hash` is right. A key with no KB-JWT proves its facts, never who handed it (8.1); in an OpenID4VP presentation a checker refuses a key with no KB-JWT (HAIP 1.0 clause 6.1.1.1). |
+| OBT-KEY-8-05 | For each fact the checker relies on: the issuer is on the issuer list for that fact (10-01), and its `as_of` meets the checker's own policy. |
 | OBT-KEY-8-06 | A checker shall match a business by identifier only, never by name. A missing key, fact or identifier means "not stated", never "false" or "fake". |
 | OBT-KEY-8-07 | `exp` is not after the end of the seal certificate's validity (5.2-04); `iss_reg_id`, when present, is the certificate's `organizationIdentifier`; and every `by` of the evidence is the certificate's organization: equal to `iss_reg_id`, or, when it is absent, to the certificate's `organizationIdentifier` (5.6-02). |
 
@@ -394,8 +403,9 @@ A checker shall take these steps, and shall rely on the key only when all pass:
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-9-01 | Keys shall have their own status lists, apart from receipts. Each key has one bit: 0 valid, 1 invalid. An invalid key never becomes valid again. |
-| OBT-KEY-9-02 | Part 3 clauses 9.3 (the status list token, with `bits` = 1), 9.4 (indexes), 9.5 (hosting) and 9.6 (when an issuer stops) apply. |
+| OBT-KEY-9-01 | Keys shall have their own status lists, apart from receipts. Each key has one bit: 0 valid, 1 invalid (cancelled, 7-04). An invalid key never becomes valid again. A key that only reached its `exp` keeps 0: its `exp` ends it for every checker (8-03). |
+| OBT-KEY-9-02 | Part 3 clauses 9.3 (the status list token, with `bits` = 1), 9.4 (indexes) and 9.5 (hosting) apply. On the OBT host an issuer's key lists live under its folder's `keys/` (`https://openbusinesstrust.eu/status/<issuer>/keys/...`), and its receipt lists elsewhere in the folder. |
+| OBT-KEY-9-03 | When an issuer stops, Part 3 clause 9.6 applies with one change: a key's facts are no longer checked again, so a checker treats a key of a stopped issuer as "do not rely" once its shortest "again" interval (Annex A.3, or the issuer's shorter one) has passed since the last list. Until then it is "valid as of the last list", and the checker says so. **[open]**: no checker accepts the OBT standby key yet (Part 3 clause 9.6), so today a key of a stopped issuer gets "do not rely" once its last list expires: its status is not read (Part 6 `list_expired`). A key whose seal has expired by then is not valid before that, at the chain (8-01: a key is checked at the current time). |
 
 ## 10 Trust anchors
 
@@ -403,8 +413,9 @@ A checker shall take these steps, and shall rely on the key only when all pass:
 
 Part 3 clause 10 applies, with "receipt" read as "key" (10-02: the certification authorities the OBT issuer list names
 for keys): the issuer's seal certificate, found through `x5c` only. A key has no time stamp, so the chain is validated
-at the time of the check, revocation included (OBT-RCP-10-04 and 10-07 at that time). A key is refused once its seal
-certificate has expired or was revoked; its `exp` is never later than the certificate's end (5.2-04). A seal
+at the time of the check, revocation included (OBT-RCP-10-04 and 10-07 at that time). A checker that can fetch reads the
+authority's own CRL as well as any the holder passes, so the holder cannot hide a revocation behind an older CRL. A key
+is refused once its seal certificate has expired or was revoked; its `exp` is never later than the certificate's end (5.2-04). A seal
 certificate that is not qualified carries its `organizationIdentifier` in the VAT form, as `iss_reg_id` is then
 (Part 3 OBT-RCP-5.2-02), so 8-07 can compare the two.
 
@@ -412,7 +423,7 @@ certificate that is not qualified carries its `organizationIdentifier` in the VA
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-10-01 | The issuer list (Part 5) shall name, for each fact profile, the issuers that may state that fact. A checker shall rely on a fact only from an issuer listed for it. |
+| OBT-KEY-10-01 | The issuer list (Part 5) shall name, for each fact profile, the issuers that may state that fact. A checker shall rely on a fact only from an issuer listed for it. **[open]**: Part 5 is not published yet, and version 0's list (`issuers.json`, Part 3 OBT-RCP-10-02) names the credentials an entry is listed for, not the facts. Until Part 5 gives the list per fact, an entry listed for keys covers every fact of Annex A.3. |
 | OBT-KEY-10-02 | An issuer joins the list for a fact by a self-assessment against its profile. OBT samples the keys it publishes. A third-party audit comes with qualified status. |
 
 ### 10.3 The directory
@@ -434,19 +445,19 @@ the qualified seal a requirement (version 0 allows it, 5.6-02) and name the auth
 | Threat | Control |
 | --- | --- |
 | A look-alike business ("Beispiel GmbH" and "Beispiel GmbH & Co") | Match by identifier only (8-06); the directory never answers by name (10-03) |
-| An agent claims to act for a business and shows its key | The key alone does not say who acts; the KB-JWT proves the holder key, and Part 2 proves an agent's mandate |
-| A stolen holder key | The business reports it; the key is cancelled within one day (7-04) |
-| A fact that went stale | Each fact has its date; the issuer checks again at the profile's interval and cancels when it stops holding (7-03, 7-04) |
+| An agent claims to act for a business and shows its key | The key alone does not say who acts. With a KB-JWT, the one who shows it holds the holder key: the business, or software it lets hold the key, and what it signs is the business's act. An agent outside that software holds no such key: it shows an Agent Permit (Part 2) |
+| A stolen holder key | The business reports it; the key is cancelled within one day (7-04), and that holder key is not bound again while the issuer keeps the record of that cancel (7-07). The business also ends the access of the software that held it: a new key needs the business's own ask (7-02) |
+| A fact that went stale | Each fact has its date; the issuer checks again at the profile's interval and cancels when it stops holding or is not checked again in time (7-03, 7-04) |
 | Words in the name that instruct an AI agent | The name is the only text; it is shown as data and never acted on (5.3-03) |
-| A replayed presentation | The checker's nonce and audience in the KB-JWT (8-04) |
-| Scraping the directory | Exact lookup only, no list, a rate limit per caller (10-03) |
+| A replayed presentation | The checker's nonce, fresh for each presentation and accepted once, and its audience in the KB-JWT (8-04) |
+| Scraping the directory | Exact lookup only, never a list (10-03) |
 
 ## 12 Privacy considerations [PRIV]
 
 - A sole trader is a person. Their name, tax identifier and VAT number are always disclosable (6.2-01), and they are
   listed in a directory only when they turn it on (10-04).
 - One key links its presentations (its holder key, its signature, its `rev_id`). A business that needs unlinkable
-  presentations holds several keys, one per holder key (7-07), or shows a zero-knowledge proof (Part 8).
+  presentations holds several keys, one per holder key (7-07). A zero-knowledge proof is not part of v0 (Part 8, T10).
 - The issuer is never asked about one key: the status list is fetched whole, and no evidence names an address to fetch
   (5.6-01).
 - A volume fact is a yes over a threshold, never a figure, and only when the business chose to show it.
@@ -466,7 +477,8 @@ Annex A.1. A member the holder did not disclose is absent, so the members of OBT
 `business.name` and `business.tax_id` included; the issuer's own check of its full claims, before the seal, asks for
 those two, and for `business.vat_id` with the VIES fact (5.3-03 to 5.3-05). Its patterns are read as 5.1-04 says, and a
 rule reads a member only in its form (5.1-05). The rules that a schema cannot state (5.1-04, 5.1-05, 5.2-03, 5.2-04,
-5.2-07, 5.3-01, 5.3-03, 5.3-05 to 5.3-07, 5.4-07, 5.5-01, 5.5-02, 5.5-04, 5.5-05, 5.6-02) are a checker's own. The test
+5.2-07, 5.3-01, 5.3-03, 5.3-05 to 5.3-07, 5.4-07, 5.5-01, 5.5-02, 5.5-04, 5.5-05, 5.6-02), and a country annex's rules for
+keys (Portugal: Part 7 OBT-PT-6-01 to 6-04), are a checker's own. The test
 cases are `business-key-v0/vectors.json`: the example, its valid variants, broken copies, each refused by one rule only,
 which it names, and the issuer's own check (made from `cases.mjs` by `make-vectors.mjs`; Part 6 clause 6.5). A checker
 conforms when it accepts every valid vector and refuses every broken one for its rule.
@@ -493,36 +505,39 @@ The evidence kinds each source gives (5.5-05):
 ### A.3 Fact profiles (version 0)
 
 Freshness is the most days from `as_of` to the day of `iat` (5.5-02, UTC). "Again" is how often the issuer checks again
-while the key is valid. "Stops holding" says when the issuer cancels the key (7-04). "For a company" limits a source
-or an evidence kind to a company (5.5-04, 5.5-05).
+while the key is valid. "Stops holding" says when the issuer cancels the key (7-04). A fact also stops holding when it
+is not checked again in time (7-03). "For a company" limits a source or an evidence kind to a company (5.5-04, 5.5-05).
 
 | Fact or identifier | Source | Freshness | Again | Stops holding when | Evidence kept |
 | --- | --- | --- | --- | --- | --- |
-| `business.country` | The tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) | 90 days | Every 90 days | The portal refuses the business's access, or the register no longer holds the business | `tax-portal-login` or, for a company, `business-register` |
-| `business.tax_id` | The tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) where the country annex says the register number is the tax number | 90 days | Every 90 days | The portal refuses the business's access, or the register no longer holds the business | `tax-portal-login` or, for a company, `business-register` |
-| `business.name`, `business.legal_form` | The tax registration or the tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) | 90 days | Every 90 days | The registered name or form changes | `tax-register`, `tax-portal-login` or, for a company, `business-register` |
+| `business.country` | The tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) | 90 days | Every 90 days | Source `BRIS`: the register no longer holds the company. Source `national`: 7-03 (no login the portal accepted within 90 days), or the business ends the issuer's access to that portal account | `tax-portal-login` or, for a company, `business-register` |
+| `business.tax_id` | The tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) where the country annex says the register number is the tax number | 90 days | Every 90 days | Source `BRIS`: the register no longer holds the company. Source `national`: 7-03 (no login the portal accepted within 90 days), or the business ends the issuer's access to that portal account | `tax-portal-login` or, for a company, `business-register` |
+| `business.name`, `business.legal_form` | The tax registration or the tax portal login (`national`), or, for a company, its register through BRIS (`BRIS`) | 90 days | Every 90 days | The registered name or form changes (for a sole trader, the activity ends) | `tax-register`, `tax-portal-login` or, for a company, `business-register` |
 | `business.euid` | The register's basic data through BRIS (`BRIS`), with the company's status: not closed, struck off or wound up | 90 days | Every 90 days | The register no longer holds the company, or its status becomes closed, struck off or wound up | `business-register` |
 | `business.lei` | GLEIF's LEI data (`GLEIF`): entity status active, registration issued | 30 days | Every 30 days | The LEI is retired, annulled or merged | `lei` |
-| `facts.vat_number_valid` (with `business.vat_id`) | VIES (`VIES`) | 1 day | Every 7 days | VIES answers "invalid" twice, at least 24 hours apart. "Service unavailable" is no answer | `vies` (the consultation number stays with the issuer, 5.6-01) |
+| `facts.vat_number_valid` (with `business.vat_id`) | VIES (`VIES`) | 1 day | Every 7 days | VIES answers "invalid" twice, at least 24 hours apart, or gives no "valid" answer for 30 days. "Service unavailable" is no answer | `vies` (the consultation number stays with the issuer, 5.6-01) |
 | `facts.vat_scheme` | The tax authority's registration, read with the business's consent (`national`) | 30 days | Every 30 days | The scheme changes | `tax-register` |
-| `facts.activity_registered_at_least_years` | The tax authority's start date of activity (`national`) | 30 days | Every 30 days | The issuer learns that the activity ended | `tax-register` |
+| `facts.activity_registered_at_least_years` | The tax authority's start date of activity (`national`) | 30 days | Every 30 days | A read of the tax authority's record shows that the activity ended, or a later start date that makes the band smaller | `tax-register` |
 | `facts.holder_identity_assurance` | A KYC provider (`issuer_kyc`), or an EU wallet's PID (`eudi_wallet_pid`) | 365 days | When its result expires | The result is withdrawn or expires | `kyc` |
-| `facts.tax_portal_access_proven` | The tax portal login (`national`) | 90 days | Every 90 days | The portal refuses the business's access | `tax-portal-login` |
-| `facts.invoiced_net_at_least_eur` (with `facts.volume_period`) | The issuer's ledger (`issuer_ledger`): the documents the issuer issued for the business and those the business imported from its tax authority's records, credit notes deducted | When the period closes | When a document of the period changes | A credit note takes the sum below the stated value | `ledger` |
+| `facts.tax_portal_access_proven` | The tax portal login (`national`) | 90 days | Every 90 days | 7-03 (no login to the portal account of `business.tax_id` that the portal accepted within 90 days), or the business ends the issuer's access to that account | `tax-portal-login` |
+| `facts.invoiced_net_at_least_eur` (with `facts.volume_period`) | The issuer's ledger (`issuer_ledger`): the documents the issuer issued for the business and those its tax authority's records list for it, credit notes deducted, once those records of the period were read whole | When the period closes | When a document of the period changes | A credit note takes the sum below the stated value | `ledger` |
+
+NOTE: A login the portal refused is no answer. The issuer cannot always tell a business that withdrew its access from a
+fault on its own side (a lock its own retries caused, a page it could not read).
 
 ## Annex B (informative): example
 
 `business-key-v0/example-claims.json`: a Portuguese sole trader's key (made up: the name, numbers and issuer are
 fictitious), issued by a Portuguese issuer after a VIES
 check, a tax portal login, a read of the tax registration and a KYC check. It shows the claims after disclosure processing, with every disclosure
-shown; on the wire the members of 6.2-01 are digests and travel as disclosures. The Agent Mandate example
-(`agent-mandate-v0/example-claims.json`, an early draft) names this key, and the Present example
-(`present-v0/example.json`) carries both in one call.
+shown; on the wire the members of 6.2-01 are digests and travel as disclosures. The Agent Permit example
+(`agent-permit-v0/example-claims.json`, an early draft) names this key, and the Present example
+(`present-v0/example.json`) carries the key in one call, signed with its holder key.
 
 ## Annex C (normative): conformance statement
 
 An issuer states, per version: the clauses it meets; the facts it states and, for each, its source and its "again"
-interval if shorter than Annex A.3's; whether it issues into EU wallets (7-08); and where its status lists are hosted.
+interval if shorter than Annex A.3's; the EU wallets it issues into and how (7-08); and where its status lists are hosted.
 A checker states which steps of clause 8.2 it takes and its freshness policy per fact (8-05).
 
 ## Annex D (informative): mapping to EU law and standards
@@ -562,12 +577,27 @@ the German, Dutch, Belgian, Italian and Spanish registers forbid or limit a para
 
 | Version | Date | Change |
 | --- | --- | --- |
-| v0 working draft | 30 November 2026 | 5.1-02 is no longer open: Part 0 principle C2 now says a checker refuses an unknown member, and a new member comes with a new version of the type. |
+| v0 working draft | 28 November 2026 | First normative text, from an outline of the formats and of a register of businesses. Against that outline: `activity_open` was never stated and the activity fact is a band (1, 3, 5 years); `identity` became the fact `holder_identity_assurance`; evidence carries a blinded digest, never a proof address; the agent keys a business allows moved to Part 2; `eu_id` split into `euid` and a reserved `eu_business_id`; facts are stated only when they hold (4-03). |
 | v0 working draft | 28 November 2026 | After research on the EU's business identity: the EUID's reference and scope (companies now, partnerships from 31 July 2028, never sole traders) and its check through BRIS's free data; the Business Wallet proposal's identifier, issuers and state; clause 4.5 rewritten (no central EU register; LPID, the EU Company Certificate, the Business Wallet, beneficial owners); OBT-KEY-4-09 (the key's identifiers are the LPID's optional ones); the reserved sources `eu_company_certificate` and `eu_business_wallet`; Annex D.2 as a table. Annex B moved to `business-key-v0/example-claims.json` (one copy), with an early Agent Mandate example and a Present example beside it |
-| v0 working draft | 28 November 2026 | First normative text, from the first notes on the formats and on a register of businesses. Against the shape: `activity_open` was never stated and the activity fact is a band (1, 3, 5 years); `identity` became the fact `holder_identity_assurance`; evidence carries a blinded digest, never a proof address; the agent keys a business allows moved to Part 2; `eu_id` split into `euid` and a reserved `eu_business_id`; facts are stated only when they hold (4-03). |
+| v0 working draft | 30 November 2026 | 5.1-02 is no longer open: Part 0 principle C2 now says a checker refuses an unknown member, and a new member comes with a new version of the type. |
 | v0 working draft | 2 December 2026 | The executive summary names every list a check reads over the network, as Part 3 does (was "offline. Only the status list needs the network"). Clause 12 and OBT-KEY-5.6-01 say what a fetch would show the issuer (which key is checked, and by whom), instead of "who checks". |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
 | v0 working draft | 3 December 2026 | Annex A.1 is no longer open: the JSON Schema (`business-key-v0/business-key-v0.schema.json`), the type metadata (`type-metadata.json`, served at the `vct` address; 5.2-02 now names clause 6.3, not 6.4) and the test vectors (`vectors.json`, from `cases.mjs`: the example, 5 valid variants, 32 broken copies). New rules for what the schema cannot say: 5.5-04 (each `source` is one its fact profile names; a national code is of `business.country`), 5.5-05 (each `evidence` index names an entry of a kind its profile keeps), 5.6-03 (a `provenance` is `stated` in version 0: a `tee_attested` one gives an address per check, which 5.6-01 forbids). 5.3-06: an EUID only for a company. 5.2-07 reads Part 3's rule as it is (63 random bits, not 64). 5.6-02 says who the verifier is when a qualified seal leaves `iss_reg_id` out (the seal certificate's `organizationIdentifier`). Annex A.3 names `business.country` in the row of `business.tax_id`: the country follows the tax number (5.3-01), so it has the same check. The example's evidence digests have the 43 characters of a SHA-256 in base64url, and the VAT scheme and the activity rest on a read of the tax registration (`tax-register`), as Annex A.3 asks, not on the portal login. |
-| v0 working draft | 3 December 2026 | After a critical review before the schema's publication. The evidence of a check now sits in the `checked` entry of its member (5.5, 5.6), so a hidden member hides its check (it was a top-level array that stayed visible: a hidden LEI or volume fact left its trace), and it holds no time and no source reference (5.6-01: a VIES consultation number names the VAT number; an exact time picks the check out of a log); `verifier` is `by`, in any EN 319 412-1 form (5.6-02 could need an `NTR` one); new 5.6-04 (the blinded digest). New 5.1-04 (UTC; real dates; dates before 10000; the patterns' `$`) and 6.2-04 (a member and its entry are disclosed together). Clause 8.2 took Part 3's step 1, which refuses a KB-JWT, and lacked the digests, the claim rules and the type metadata: 8-01 is rewritten, and 8-07 checks `exp` and `by` against the seal certificate. Tightened: the country is an ISO code (the list is in the schema), the name refuses invisible and direction-changing characters and edge spaces, `cnf.jwk` has exactly four members, `rev_id` at most 64 bits, an EUID only of its own State's register, a national source only of the annex's list, BRIS and the business register only for a company. Loosened: a tax identifier of 16 characters after its prefix (an Italian codice fiscale), an EUID as its register writes it, and a name from the tax registration (Annex A.3 contradicted itself). 4-03 and 5.4-08 no longer repeat the rows of 5.4; 9-02 says `bits` = 1; 5.7-01 no longer takes Part 3 5.10-02 (a block comes with a new version); 4.3 and 5.4-04 agree; 5.3-02 says a partnership without legal personality gets no key yet. The type metadata marks the M members mandatory, those a holder may hide included. The vectors: 10 valid variants and 65 broken copies, each refused by one rule only (the example's issue time is now after its checks, the company's EUID is the Portuguese register's `PTIRNMJ` form). |
-| v0 working draft | 3 December 2026 | After a second review of the key's machine parts. Clause 8.2 again checks the seal certificate's chain at the time of the check, revocation included, to an authority listed for keys (8-01, 10.1: a key has no time stamp), and refuses a 6.2-01 member in clear, other `_sd` counts and a duplicate member name; 8-07 compares `iss_reg_id` with the certificate. 6.1-01, 8.1 and 8-04 say when a key carries a KB-JWT (shown by the business itself) and when not (carried by an agent with its mandate, or served by a directory). New: 5.1-05 (a rule reads a member only in its form); 6.2-02's fixed digest counts (7, 4, 9), so a count shows nothing hidden; 5.6-04's own blinding per key, so digests do not link keys; a VAT number's prefix is one VIES knows (5.3-05); an issued key with the VIES fact has the VAT number; the name refuses every code point of General Category Cc, Cf, Co, Cs, Zl and Zp and the noncharacters, but allows U+200C and U+200D, and its pattern names its spaces and no surrogate range (.NET and Java read those differently); an EUID and BRIS only for a State whose registers BRIS connects, BRIS for `tax_id` only where Part 7 says the register number is the tax number (OBT-PT-6-02), and each source with the evidence kinds it gives (A.2). A.3 names each source's code and splits the country from the tax number. 5.1-04 names Python's `\Z`. The vectors: 12 valid, 78 broken (each refused by one rule, a schema refusal at one member), and 3 for the issuer's own check. |
-| v0 working draft | 3 December 2026 | After a third review. 5.2-02: once a key is issued under it, its type metadata file never changes (a change comes with a new `vct`), as Part 3 says for receipts. 5.1-05 is now kept by the check too: a member out of its form is read by no other rule (a lower-case tax identifier, LEI or EUID, a legal form in another case, a fraction of a second). The name also refuses every Default_Ignorable_Code_Point (variation selectors, the Hangul fillers, the combining grapheme joiner), the joiners U+200C and U+200D at either end, and a name with no letter or digit; a joiner sits only between two characters that are not joiners. New 6.4: the key digest (`obt-key:sha256:` and SHA-256 of the issuer-signed JWT), by which an Agent Mandate names a key. 8-02 takes Part 3's status step 8 and OBT-RCP-8-01 and 8-02; 8-04 reads "when the key carries a KB-JWT", and in OpenID4VP a key without one is refused; 10.1 says a seal certificate that is not qualified carries the VAT form, so 8-07 can compare it with `iss_reg_id`. Clause 12 says what keys of one business still share. That BRIS connects the State is 5.5-04's alone (5.3-06 no longer repeats it). 5.4-02 names the VAT Directive in full; A.3's EUID row reads plainly; 2.1 names RFC 7493; the text no longer points at internal documents (the research report, the registry plan, its decisions, a build step), and says where it names a country. The vectors: 13 valid, 92 broken (14 new: a VAT number with a prefix VIES does not know, a lower-case tax identifier, LEI, EUID and issuer number, a legal form in another case, a fraction of a second, an `iat` past the largest exact JSON integer, no `nbf`, a lone joiner, a Hangul filler, the combining grapheme joiner, a joiner at the end, two joiners side by side), 3 issued. |
+| v0 working draft | 3 December 2026 | The evidence of a check now sits in the `checked` entry of its member (5.5, 5.6), so a hidden member hides its check (it was a top-level array that stayed visible: a hidden LEI or volume fact left its trace), and it holds no time and no source reference (5.6-01: a VIES consultation number names the VAT number; an exact time picks the check out of a log); `verifier` is `by`, in any EN 319 412-1 form (5.6-02 could need an `NTR` one); new 5.6-04 (the blinded digest). New 5.1-04 (UTC; real dates; dates before 10000; the patterns' `$`) and 6.2-04 (a member and its entry are disclosed together). Clause 8.2 took Part 3's step 1, which refuses a KB-JWT, and lacked the digests, the claim rules and the type metadata: 8-01 is rewritten, and 8-07 checks `exp` and `by` against the seal certificate. Tightened: the country is an ISO code (the list is in the schema), the name refuses invisible and direction-changing characters and edge spaces, `cnf.jwk` has exactly four members, `rev_id` at most 64 bits, an EUID only of its own State's register, a national source only of the annex's list, BRIS and the business register only for a company. Loosened: a tax identifier of 16 characters after its prefix (an Italian codice fiscale), an EUID as its register writes it, and a name from the tax registration (Annex A.3 contradicted itself). 4-03 and 5.4-08 no longer repeat the rows of 5.4; 9-02 says `bits` = 1; 5.7-01 no longer takes Part 3 5.10-02 (a block comes with a new version); 4.3 and 5.4-04 agree; 5.3-02 says a partnership without legal personality gets no key yet. The type metadata marks the M members mandatory, those a holder may hide included. The vectors: 10 valid variants and 65 broken copies, each refused by one rule only (the example's issue time is now after its checks, the company's EUID is the Portuguese register's `PTIRNMJ` form). |
+| v0 working draft | 3 December 2026 | Clause 8.2 again checks the seal certificate's chain at the time of the check, revocation included, to an authority listed for keys (8-01, 10.1: a key has no time stamp), and refuses a 6.2-01 member in clear, other `_sd` counts and a duplicate member name; 8-07 compares `iss_reg_id` with the certificate. 6.1-01, 8.1 and 8-04 say when a key carries a KB-JWT (shown by the business itself) and when not (carried by an agent with its mandate, or served by a directory). New: 5.1-05 (a rule reads a member only in its form); 6.2-02's fixed digest counts (7, 4, 9), so a count shows nothing hidden; 5.6-04's own blinding per key, so digests do not link keys; a VAT number's prefix is one VIES knows (5.3-05); an issued key with the VIES fact has the VAT number; the name refuses every code point of General Category Cc, Cf, Co, Cs, Zl and Zp and the noncharacters, but allows U+200C and U+200D, and its pattern names its spaces and no surrogate range (.NET and Java read those differently); an EUID and BRIS only for a State whose registers BRIS connects, BRIS for `tax_id` only where Part 7 says the register number is the tax number (OBT-PT-6-02), and each source with the evidence kinds it gives (A.2). A.3 names each source's code and splits the country from the tax number. 5.1-04 names Python's `\Z`. The vectors: 12 valid, 78 broken (each refused by one rule, a schema refusal at one member), and 3 for the issuer's own check. |
+| v0 working draft | 3 December 2026 | 5.2-02: once a key is issued under it, its type metadata file never changes (a change comes with a new `vct`), as Part 3 says for receipts. 5.1-05 is now kept by the check too: a member out of its form is read by no other rule (a lower-case tax identifier, LEI or EUID, a legal form in another case, a fraction of a second). The name also refuses every Default_Ignorable_Code_Point (variation selectors, the Hangul fillers, the combining grapheme joiner), the joiners U+200C and U+200D at either end, and a name with no letter or digit; a joiner sits only between two characters that are not joiners. New 6.4: the key digest (`obt-key:sha256:` and SHA-256 of the issuer-signed JWT), by which an Agent Mandate names a key. 8-02 takes Part 3's status step 8 and OBT-RCP-8-01 and 8-02; 8-04 reads "when the key carries a KB-JWT", and in OpenID4VP a key without one is refused; 10.1 says a seal certificate that is not qualified carries the VAT form, so 8-07 can compare it with `iss_reg_id`. Clause 12 says what keys of one business still share. That BRIS connects the State is checked under 5.5-04 (5.3-06 still names it, as the condition for an `euid`). 5.4-02 names the VAT Directive in full; A.3's EUID row reads plainly; 2.1 names RFC 7493; the text no longer points at internal documents (the research report, the registry plan, its decisions, a build step), and says where it names a country. The vectors: 13 valid, 92 broken (14 new: a VAT number with a prefix VIES does not know, a lower-case tax identifier, LEI, EUID and issuer number, a legal form in another case, a fraction of a second, an `iat` past the largest exact JSON integer, no `nbf`, a lone joiner, a Hangul filler, the combining grapheme joiner, a joiner at the end, two joiners side by side), 3 issued. |
+| v0 working draft | 3 December 2026 | 7-03: a fact stops holding when it is not checked again in time, counted from its newest check, unless its profile names a longer time; a try with no answer, a refused portal login included, is not a check, since a refusal can come from the issuer's own side. Annex A.3: the portal facts stop holding 90 days after the newest accepted login, not at a refused one, and a BRIS source keeps its own event; a sole trader's form ends with its activity; the activity band also stops at a later start date that makes the band smaller; VIES also stops after 30 days with no "valid" answer. A.3's intro and a NOTE after its table say so. 7-09 keeps the date and outcome of each check again. The executive summary and the stale-fact row of clause 11 follow. |
+| v0 working draft | 3 December 2026 | 7-07: a holder key reported lost is never bound again, for any business. 7-08: an issuer that gives keys to a business's own software still offers the EU wallet; Annex C asks which wallets and how. 7-09: the check records are kept at least while the key is valid, then until the business's data is erased. 8-04: the checker's nonce is made for one presentation and accepted once. 9-01: bit 1 is a cancel; a key that only reached its `exp` keeps 0. 9-02: key lists live under the folder's `keys/` on the OBT host; 9.6 moves to 9-03, where a key of a stopped issuer is not relied on once its shortest "again" interval has passed. 5.2-07 names the two rules it adds to Part 3's. Clause 11 and the summary follow. The History is in date order. |
+| v0 working draft | 3 December 2026 | Who holds the key: the holder key is the business's own or one in software the business lets hold it (an agent's app); a KB-JWT proves who holds it, never authority, which an agent's mandate gives (the summary, the definition in clause 3, the roles, 6.1-01, 8.1, clause 11). 7-04: the key turns invalid within a day of the check, report or request that shows the change, and a request to cancel may count as a lost holder key. 7-07: a holder key whose key was cancelled as lost is not bound again while the issuer keeps that record. 10-01: **[open]** until Part 5 gives the issuer list per fact (an entry listed for keys covers every fact meanwhile); 8-05 points there. Small fixes: what 4.5's comparison is with, and a History row on 5.3-06. |
+| v0 working draft | 3 December 2026 | 7-02: the holder proves possession (not "the business"), and each nonce is made for the one business that asked, a proof over it accepted only in that business's ask. |
+| v0 working draft | 3 December 2026 | 8-02: the status list's signer is checked for revocation (Part 3 OBT-RCP-9.3-04); a list signed by a revoked certificate gives no status, and the key is "do not rely". 10.1: a checker that can fetch reads the authority's own CRL too. Clause 11: a lost holder key is not bound again while the issuer keeps the record (it said "never", which 7-07 does not promise), and the business ends the software's access. 9-03 is **[open]** until checkers accept the standby key. Annex A.1 names the country annex's key rules among a checker's own. The vectors: 13 valid, 93 broken (the 93rd: a Portuguese company's form from the tax authority, Part 7 OBT-PT-6-03). |
+| v0 working draft | 3 December 2026 | Annex A.3's portal rows also stop when the business ends the issuer's access to the portal account (it said "only" 7-03); 5.3-01: `country` is where the business is registered for tax; 7-02: software signs a proof only over a nonce it fetched itself; 7-05: a stronger key needs a new holder key; example tax numbers fail their check digit (`PT500000001`, `PT123456780`) and the example person is marked not real. |
+| v0 working draft | 3 December 2026 | 9-03: a key of a stopped issuer gets "do not rely" once its last list expires, as the reference checker answers (it said "not valid"); a key's status list is checked as Part 3 9.3-02 and 9.3-03 now say (the pin, the identifier, the key's `iss` among the list certificate's origins). |
+| v0 working draft | 3 December 2026 | OBT-KEY-9-03: a key of a stopped issuer whose seal has expired is not valid at the chain (a key is checked at the current time), not "do not rely"; the clause no longer says otherwise. |
+| v0 working draft | 3 December 2026 | The agent model (Part 2): what the holder signs with the holder key is the business's act, within the business's private mandate, which is never shown; an agent outside the business's software shows an Agent Permit (6.1-01, 6.4-01, 8.1, the summary, clause 4, clause 12). |
+| v0 working draft | 3 December 2026 | Annex A: the yearly sales count the documents the tax authority's records list for the business (not only those imported), once those records of the period were read whole. |
+| v0 working draft | 4 December 2026 | OBT-KEY-6.4-01: the key digest is the SHA-256 of the issuer JWT's signing input (its header and payload), no longer of the whole JWT, so a signature in its second valid form names the same key; the digest of every key changes. |
+| v0 working draft | 4 December 2026 | OBT-KEY-6.1-01: a key published beside a standing deal step (Part 11 OBT-TRM-7-05) carries no KB-JWT, and proves only its facts. |
+| v0 working draft | 4 December 2026 | OBT-KEY-6.1-01: a key carried beside an Agent Permit carries no KB-JWT (Part 4 OBT-PRS-4.1-02); a key served by a directory or published beside a standing step may carry none. |
+| v0 working draft | 5 December 2026 | 6.1-01: a key handed on in a parts file beside a part note (Part 11 clause 8.8) carries no KB-JWT; the note names it by digest. A key published beside a standing step carries none, as Part 11 OBT-TRM-6.4-03 says. |
+| v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |

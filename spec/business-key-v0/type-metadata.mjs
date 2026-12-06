@@ -23,7 +23,7 @@ const schema = JSON.parse(schemaBytes.toString('utf8'));
 
 export const VCT = 'https://openbusinesstrust.eu/vct/key/v0';
 /** Where the schema is served: the spec's own file (a folder under the vct address cannot sit beside its file). */
-export const SCHEMA_URL = 'https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json';
+export const SCHEMA_URL = 'https://openbusinesstrust.eu/vct/key/v0.schema.json';
 export const sri = (bytes) => `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
 
 // OBT-KEY-6.2-01, and 5.5-03: the entry of a disclosable member is disclosable too.
@@ -128,7 +128,7 @@ const S = {
   identifiers: IDENTIFIERS,
   dates: 'Dates are UTC. as_of is the UTC date of the check; a check is fresh while the days from as_of to the UTC date of iat are within its profile (OBT Part 1 Annex A.3).',
   disclosure: 'A holder discloses a member and its checked entry together (the entry holds its evidence), and the volume fact with its year. A checker refuses one without the other.',
-  presentation: 'A key shown without a key binding JWT signed by the cnf key proves facts about a business, but not that the one who shows it is that business.',
+  presentation: 'A key shown without a key binding JWT signed by the cnf key proves facts about a business, but not that the one who shows it holds its holder key (the business, or software the business lets hold it).',
   absent: 'A member that is absent states nothing: a checker never reads an absent fact or identifier as false.',
   no_score: 'A key states no score, rating, risk band, credit opinion or turnover figure, and never that a business is "active" or "open".',
   what_it_is_not: 'A key is not an identification or verification of the business, its owners or its officers for anti-money-laundering purposes. It is not the EU\'s legal person identification data (LPID), a European Business Wallet credential, an EU Company Certificate or an official register extract.',

@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSpecSite } from './specSite.js';
+import { checkedEngineListing, TREE_ROOT } from './obtSite.js';
+import { LEXPIN_LINKS_LIVE, NO_LEGAL_REF_LINKS, legalRefLinksOf } from './legalRefLinks.js';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(name);
@@ -26,7 +28,16 @@ if (fs.existsSync(dest) && fs.readdirSync(dest).length) {
   console.error(`refused: ${dest} is not empty`);
   process.exit(2);
 }
-const files = buildSpecSite({ root: arg('--root'), day: arg('--day') ?? new Date().toISOString().slice(0, 10) });
+// The tested engines as the checked list gives them: a list that does not hold builds no site (OBT-CHK-7.4-01).
+const engines = await checkedEngineListing();
+if (engines.problems.length) {
+  console.error(`refused: site/implementations.json does not hold: ${engines.problems.join('; ')}`);
+  process.exit(2);
+}
+// A LexPin links to its check on the LexPin site only while the switch is on (legalRefLinks.ts). LexPin is the copy
+// the rules package installs, as for every package the site loads (obtSite.ts).
+const legalRefHref = LEXPIN_LINKS_LIVE ? await legalRefLinksOf(TREE_ROOT) : NO_LEGAL_REF_LINKS;
+const files = buildSpecSite({ root: arg('--root'), day: arg('--day') ?? new Date().toISOString().slice(0, 10), engines: engines.listing, legalRefHref });
 for (const f of files) {
   const p = path.join(dest, f.path);
   fs.mkdirSync(path.dirname(p), { recursive: true });

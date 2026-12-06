@@ -27,7 +27,7 @@ const entry = (as_of, source, evidence) => ({ as_of, source, evidence: { ...evid
 // writes it (PTIRNMJ and the NIPC, Regulamento do Registo Comercial Art. 8.º n.º 8), and an LEI with right check digits.
 const LEI = '9845000EXAMPLE0KEY61';
 const company = (c) => {
-  Object.assign(c.business, { legal_form: 'company', name: 'Exemplo Comércio, Lda.', tax_id: 'PT509999999', vat_id: 'PT509999999', euid: 'PTIRNMJ.509999999', lei: LEI });
+  Object.assign(c.business, { legal_form: 'company', name: 'Exemplo Comércio, Lda.', tax_id: 'PT500000001', vat_id: 'PT500000001', euid: 'PTIRNMJ.500000001', lei: LEI });
   for (const k of ['business.legal_form', 'business.name', 'business.euid']) c.checked[k] = entry('2027-01-10', 'BRIS', REGISTER);
   c.checked['business.lei'] = entry('2027-01-09', 'GLEIF', LEI_CHECK);
   delete c.facts.holder_identity_assurance;
@@ -78,20 +78,20 @@ export const cases = [
   ['a legal form the spec does not list (OBT-KEY-5.3-02)', (c) => { c.business.legal_form = 'ltd'; }],
   ['a name with a control character (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta\u0007Costa'; }],
   ['a name that turns the reading direction (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta ‮Costa'; }],
-  ['a name that ends in a space (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa '; }],
-  ['a name that ends in an ideographic space (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa\u3000'; }],
+  ['a name that ends in a space (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa (not real) '; }],
+  ['a name that ends in an ideographic space (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa (not real)\u3000'; }],
   ['a name with the Arabic letter mark, which turns the reading direction (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta\u061cCosta'; }],
   ['a name of 201 characters (OBT-KEY-5.3-03)', (c) => { c.business.name = `Marta ${'a'.repeat(195)}`; }],
-  ['a tax identifier with spaces (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'PT 123 456 789'; }],
-  ['a tax identifier with a line feed at its end (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'PT123456789\n'; }],
+  ['a tax identifier with spaces (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'PT 123 456 780'; }],
+  ['a tax identifier with a line feed at its end (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'PT123456780\n'; }],
   ['a Greek VAT number written GR, not EL (OBT-KEY-4-04)', (c) => { c.business.vat_id = 'GR999999999'; }],
   ['a VAT number with a prefix VIES does not know (OBT-KEY-4-04)', (c) => { c.business.vat_id = 'US123456789'; }],
-  ['a tax identifier in lower case (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'pt123456789'; }],
+  ['a tax identifier in lower case (OBT-KEY-4-04)', (c) => { c.business.tax_id = 'pt123456780'; }],
   ['an LEI in lower case (OBT-KEY-4-04)', (c) => { company(c); c.business.lei = LEI.toLowerCase(); }],
-  ['an EUID with its country in lower case (OBT-KEY-4-04)', (c) => { company(c); c.business.euid = 'ptIRNMJ.509999999'; }],
+  ['an EUID with its country in lower case (OBT-KEY-4-04)', (c) => { company(c); c.business.euid = 'ptIRNMJ.500000001'; }],
   ['a legal form in another case, with an EUID (OBT-KEY-5.3-02)', (c) => { company(c); c.business.legal_form = 'Company'; }],
   ['an issue time with a fraction of a second (OBT-KEY-5.1-01)', (c) => { c.iat += 0.5; }],
-  ['an EUID with spaces (OBT-KEY-4-04)', (c) => { company(c); c.business.euid = 'PTIRNMJ 509999999'; }],
+  ['an EUID with spaces (OBT-KEY-4-04)', (c) => { company(c); c.business.euid = 'PTIRNMJ 500000001'; }],
   ['a customer number of the issuer (OBT-KEY-4-06)', (c) => { c.business.customer_number = 'C-0042'; }],
   ['a fact stated as false (OBT-KEY-5.4-01)', (c) => { c.facts.vat_number_valid = false; }],
   ['a VAT scheme the spec does not list (OBT-KEY-5.4-02)', (c) => { c.facts.vat_scheme = 'reduced'; }],
@@ -117,17 +117,19 @@ export const cases = [
   ['exp not after iat (OBT-KEY-5.2-04)', (c) => { c.exp = c.iat; }],
   ['a cancel id of more than 64 bits (OBT-KEY-5.2-07)', (c) => { c.rev_id = '99999999999999999999'; }],
   // `business`.
-  ['a tax identifier of another country (OBT-KEY-5.3-01)', (c) => { c.business.tax_id = 'ES12345678Z'; }],
+  ['a tax identifier of another country (OBT-KEY-5.3-01)', (c) => { c.business.tax_id = 'ESB12345678'; }],
   ['a name not in Unicode NFC (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa Gonçalves'; }],
   ['a name that is one zero-width joiner (OBT-KEY-5.3-03)', (c) => { c.business.name = '\u200d'; }],
   ['a name that is a Hangul filler, which shows nothing (OBT-KEY-5.3-03)', (c) => { c.business.name = '\u3164'; }],
   ['a name with the combining grapheme joiner, which shows nothing (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Mar\u034fta Costa'; }],
-  ['a name that ends in a zero-width non-joiner (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa\u200c'; }],
+  ['a name that ends in a zero-width non-joiner (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa (not real)\u200c'; }],
   ['a name with two joiners side by side (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta\u200c\u200dCosta'; }],
-  ['a name with an invisible tag character, a way to hide words an AI agent reads (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa\u{e0041}\u{e0042}'; }],
+  ['a name with an invisible tag character, a way to hide words an AI agent reads (OBT-KEY-5.3-03)', (c) => { c.business.name = 'Marta Costa (not real)\u{e0041}\u{e0042}'; }],
   ['a VAT number without the fact that VIES confirmed it (OBT-KEY-5.3-05)', (c) => { delete c.facts.vat_number_valid; delete c.checked['facts.vat_number_valid']; }],
-  ['an EUID for a sole trader (OBT-KEY-5.3-06)', (c) => { c.business.euid = 'PTIRNMJ.123456789'; c.checked['business.euid'] = entry('2027-01-10', 'BRIS', REGISTER); }],
+  ['an EUID for a sole trader (OBT-KEY-5.3-06)', (c) => { c.business.euid = 'PTIRNMJ.123456780'; c.checked['business.euid'] = entry('2027-01-10', 'BRIS', REGISTER); }],
   ['an EUID of another country\'s register (OBT-KEY-5.3-06)', (c) => { company(c); c.business.euid = 'DEK1101R.HRB123456'; }],
+  ['a Portuguese company\'s EUID that names another NIPC than its own (OBT-PT-6-02)', (c) => { company(c); c.business.euid = 'PTIRNMJ.500000002'; }],
+  ['a Portuguese company\'s EUID in another form than PTIRNMJ and its NIPC (OBT-PT-6-02)', (c) => { company(c); c.business.euid = 'PTIRNMJ.5000000011'; }],
   ['an LEI with wrong check digits (OBT-KEY-5.3-07)', (c) => { company(c); c.business.lei = '9845000EXAMPLE0KEY62'; }],
   // `facts`.
   ['a volume fact without its year (OBT-KEY-5.4-07)', (c) => { volume(c); hide(c, 'facts.volume_period'); }],
@@ -143,6 +145,11 @@ export const cases = [
   ['a check dated after the day of iat (OBT-KEY-5.5-02)', (c) => { c.checked['facts.vat_scheme'].as_of = '2027-01-11'; }],
   ['a volume counted before its year closed (OBT-KEY-5.5-02)', (c) => { volume(c); for (const k of ['facts.invoiced_net_at_least_eur', 'facts.volume_period']) c.checked[k].as_of = '2026-12-30'; }],
   ['a VAT number confirmed by the tax authority, not VIES (OBT-KEY-5.5-04)', (c) => { c.checked['facts.vat_number_valid'].source = 'PT-AT'; }],
+  ['a Portuguese company whose form comes from the tax authority, not its register (Part 7 OBT-PT-6-03)', (c) => {
+    const fromTheTaxPortal = structuredClone(c.checked['business.legal_form']);
+    company(c);
+    c.checked['business.legal_form'] = fromTheTaxPortal;
+  }],
   ['a national source of another country (OBT-KEY-5.5-04)', (c) => { c.checked['facts.vat_scheme'].source = 'ES-AEAT'; }],
   ['a national source its country annex does not define (OBT-KEY-5.5-04)', (c) => { c.checked['facts.vat_scheme'].source = 'PT-FOO'; }],
   ['a sole trader\'s name from BRIS (OBT-KEY-5.5-04)', (c) => { c.checked['business.name'].source = 'BRIS'; }],
@@ -152,7 +159,7 @@ export const cases = [
   ['a sole trader\'s name backed by a business register (OBT-KEY-5.5-05)', (c) => { c.checked['business.name'].evidence = { ...REGISTER }; }],
   ['a company\'s tax number from BRIS with a portal login\'s evidence (OBT-KEY-5.5-05)', (c) => { company(c); c.checked['business.tax_id'] = entry('2027-01-10', 'BRIS', c.checked['business.tax_id'].evidence); }],
   // `evidence`.
-  ['a check made by someone other than the issuer (OBT-KEY-5.6-02)', (c) => { c.checked['facts.vat_scheme'].evidence.by = 'VATPT-999999990'; }],
+  ['a check made by someone other than the issuer (OBT-KEY-5.6-02)', (c) => { c.checked['facts.vat_scheme'].evidence.by = 'VATPT-999999991'; }],
   ['two checkers in a key without iss_reg_id (OBT-KEY-5.6-02)', (c) => { delete c.iss_reg_id; c.checked['facts.vat_scheme'].evidence.by = 'VATES-B12345678'; }],
   ['a checker named in a form ETSI EN 319 412-1 does not have (OBT-KEY-5.6-02)', (c) => { delete c.iss_reg_id; for (const e of Object.values(c.checked)) e.evidence.by = 'PT000000000'; }],
 ];
@@ -175,7 +182,7 @@ export const good = [
     c.checked['facts.tax_portal_access_proven'].as_of = '2026-10-12';
     c.checked['facts.holder_identity_assurance'].as_of = '2026-01-10';
   }],
-  ['a qualified seal with no iss_reg_id: one checker, named in the seal\'s own form (OBT-KEY-5.6-02)', (c) => { delete c.iss_reg_id; for (const e of Object.values(c.checked)) e.evidence.by = 'NTRPT-509999999'; }],
+  ['a qualified seal with no iss_reg_id: one checker, named in the seal\'s own form (OBT-KEY-5.6-02)', (c) => { delete c.iss_reg_id; for (const e of Object.values(c.checked)) e.evidence.by = 'NTRPT-500000001'; }],
 ];
 
 // The issuer's own check of its full claims (checkKeyClaims with { issued: true }): each copy is valid as shown, and

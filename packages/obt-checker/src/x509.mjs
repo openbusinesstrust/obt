@@ -189,10 +189,38 @@ export function parseCertificate(der) {
 const CRL_EXTENSIONS_READ = new Set(['2.5.29.20', '2.5.29.35']);
 
 /**
+ * An issuing distribution point (RFC 5280 5.2.5): the scope of a CRL. Read: the distribution point's full name (its
+ * URIs), onlyContainsUserCerts and onlyContainsCACerts. `unsupported`: a scope this reader does not apply (some reasons
+ * only, an indirect CRL, attribute certificates, a name relative to the issuer, an empty extension), so the CRL is not
+ * used (RFC 5280 6.3.3 b).
+ */
+function issuingDistributionPointOf(bytes, node) {
+  const out = { uris: null, onlyUser: false, onlyCa: false, unsupported: false };
+  if (node.tag !== 0x30) return { ...out, unsupported: true };
+  const parts = children(bytes, node);
+  if (parts.length === 0) out.unsupported = true;
+  for (const p of parts) {
+    if (p.tag === 0xa0) {
+      const names = children(bytes, p);
+      const full = names.length === 1 && names[0].tag === 0xa0 ? names[0] : null;
+      if (!full) { out.unsupported = true; continue; }
+      out.uris = children(bytes, full).filter((gn) => gn.tag === 0x86).map((gn) => text(bytes, gn));
+    } else if (p.tag === 0x81) out.onlyUser = bytes[p.start] !== 0;
+    else if (p.tag === 0x82) out.onlyCa = bytes[p.start] !== 0;
+    else if ((p.tag === 0x84 || p.tag === 0x85) && bytes[p.start] === 0) continue;
+    else out.unsupported = true;
+  }
+  return out;
+}
+
+/**
  * A DER CRL (RFC 5280 5): its signed bytes, its issuer, when it was issued (thisUpdate) and when the next is due
  * (nextUpdate, or null), and each revoked serial with its revocation date and, for a key compromise, the invalidity date
- * (the day the key is known to have been unsafe, RFC 5280 5.3.2). `unknownCritical`: a critical extension this reader
- * does not apply (an issuing distribution point, a delta CRL, an indirect entry) - the CRL is then not used.
+ * (the day the key is known to have been unsafe, RFC 5280 5.3.2). `idp`: its issuing distribution point, or null.
+ * `unknownCritical`: a critical extension this reader does not apply (a delta CRL, an indirect entry, an issuing
+ * distribution point of a scope it does not apply) - the CRL is then not used. `expiredCertsSince`: its
+ * expiredCertsOnCRL extension (ITU-T X.509, 2.5.29.60), or null: the CRL keeps the entries of certificates that expired
+ * at or after that time.
  */
 export function parseCrl(der) {
   const bytes = der instanceof Uint8Array ? der : new Uint8Array(der);
@@ -236,7 +264,15 @@ export function parseCrl(der) {
     i += 1;
   }
   const ext = t.slice(i).find((n) => n.tag === 0xa0);
-  if (ext) readExtensions(children(bytes, ext)[0], (id) => CRL_EXTENSIONS_READ.has(id));
+  let idp = null;
+  let expiredCertsSince = null;
+  if (ext) {
+    readExtensions(children(bytes, ext)[0], (id, inner) => {
+      if (id === '2.5.29.28') { idp = issuingDistributionPointOf(bytes, inner); return !idp.unsupported; }
+      if (id === '2.5.29.60' && inner.tag === 0x18) { expiredCertsSince = timeOf(bytes, inner); return true; }
+      return CRL_EXTENSIONS_READ.has(id);
+    });
+  }
   return {
     der: bytes,
     tbs: bytes.subarray(tbs.at, tbs.next),
@@ -244,7 +280,7 @@ export function parseCrl(der) {
     innerSignatureAlgorithm: oidOf(bytes, children(bytes, sigAlgInner)[0]),
     signature: bytes.subarray(sigVal.start + 1, sigVal.end),
     issuerRaw: bytes.subarray(issuer.at, issuer.next),
-    thisUpdate, nextUpdate, revoked, unknownCritical,
+    thisUpdate, nextUpdate, revoked, unknownCritical, idp, expiredCertsSince,
   };
 }
 

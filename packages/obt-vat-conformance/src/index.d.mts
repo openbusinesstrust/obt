@@ -10,6 +10,8 @@ export interface CaseFacts {
   seller: {
     country: string; region?: string; oss_registered?: boolean; union_threshold_exceeded?: boolean; small_enterprise_exempt?: boolean;
     small_enterprise_exempt_in?: string[]; union_turnover_within_limit?: boolean; tbe_supplies_within_limit?: boolean;
+    /** The seller declares its distance sales of imported goods under the import scheme (Arts. 369l to 369x). */
+    ioss_registered?: boolean;
   };
   buyer: {
     country: string; postal_code?: string; taxable_person: boolean; vat_number?: string; vat_number_valid?: boolean;
@@ -44,6 +46,20 @@ export interface CaseFacts {
      * bought under, and whether it is registered for VAT in the State of arrival (a State's own law may ask it).
      */
     triangular?: { seller_number_issued_by: string; seller_registered_in_arrival_state?: boolean };
+    /**
+     * Goods sent from outside the Community (Arts. 32, 33(b) and (c), 369l): the Member State of importation, who the
+     * importer is, the consignment's intrinsic value in euro (a number), and whether the goods are subject to excise duty.
+     */
+    imported_into?: string; importer?: 'supplier' | 'customer'; consignment_intrinsic_value_eur?: number; excise_goods?: boolean;
+    /**
+     * A platform deemed to be the supplier (Art. 14a): the paragraph, which of the two deemed supplies the case is, and,
+     * on the platform's own sale under Art. 14a(2) only, that the underlying seller is not established in the Community.
+     */
+    deemed_supplier?: {
+      limb: 'imported_consignment' | 'supply_within_community';
+      sale: 'platform_to_customer' | 'seller_to_platform';
+      underlying_seller_established_in_community?: false;
+    };
     /** A voucher (Art. 30a), its transfer or redemption (Art. 30b), and whether the transfer is in another taxable person's name. */
     voucher?: { kind: 'single_purpose' | 'multi_purpose'; event: 'transfer' | 'redemption'; in_name_of_other?: boolean };
   };
@@ -68,7 +84,9 @@ export interface CaseExpectation {
   national_law?: Array<{ act: string; article: string }>;
 }
 
-export interface ConformanceCase { id: string; title: string; date: string; facts: CaseFacts; expect: CaseExpectation; rests_on: string }
+/** The law's exact words a case rests on, and the place where they stand as a legal reference (OBT Part 10). */
+export interface CaseSource { quote: string; ref: string }
+export interface ConformanceCase { id: string; title: string; date: string; facts: CaseFacts; expect: CaseExpectation; rests_on: string; sources?: CaseSource[] }
 export interface Pack { pack: string; version: string; title: string; law_read_on: string; cases: ConformanceCase[]; sha256?: string }
 
 /** What an adapter answers for one case: the decision in Part 3's words (OBT Part 3), the fact kinds it still needs. */
@@ -106,7 +124,28 @@ export interface ConformanceReport {
 }
 
 export declare function validatePack(pack: unknown): string[];
+/** One pack file, checked: an earlier version in `packs/archive/`, or a pack of your own. */
+export declare function loadPack(file: string): Pack;
 export declare function loadPacks(dir?: string): Pack[];
+/** The pack files of `dir` that are run: each `.json` file with no file of the same name in `dir/archive/`. */
+export declare function livePackFiles(dir?: string): string[];
+/** The name of the first member a JSON text writes twice in one object; null when it writes none twice. */
+export declare function repeatedJsonMember(text: string): string | null;
+/** Every earlier published version of these packs, pinned in the code: `<pack>@<version>` to the SHA-256 of its file. */
+export declare const EARLIER_VERSIONS: Readonly<Record<string, string>>;
+/** `<pack>@<version>` when `bytes` are the exact bytes of an earlier published version's file; null when not. */
+export declare function earlierVersionOf(bytes: Uint8Array, earlier?: Readonly<Record<string, string>>): string | null;
+/**
+ * One published version of a pack: the SHA-256 of its file, the ids of its cases, if it is the version that is run, and
+ * the day its law was read (the version did not exist before that day).
+ */
+export interface PublishedPack { sha256: string; ids: readonly string[]; live?: boolean; law_read_on?: string }
+/** `<pack>@<version>` to its published version: the versions that are run, and the earlier ones the code pins (`EARLIER_VERSIONS`). */
+export declare function publishedPacks(dir?: string, earlier?: Readonly<Record<string, string>>): Map<string, PublishedPack>;
+/** `publishedPacks`, as `<pack>@<version>` to the SHA-256 of its file. */
+export declare function publishedPackHashes(dir?: string, earlier?: Readonly<Record<string, string>>): Map<string, string>;
+/** What stops a report from being the record of whole runs of published packs; an empty list when nothing does. */
+export declare function reportCoverageProblems(report: unknown, published?: ReadonlyMap<string, PublishedPack>): string[];
 export declare function compareAnswer(expect: CaseExpectation, answer: unknown): Array<{ member: string; expected: unknown; actual: unknown }>;
 export declare function runConformance(adapter: Adapter, opts?: { packs?: Pack[]; now?: () => Date }): Promise<ConformanceReport>;
 export declare const REQUEST_FORMAT: 'obt-vat-conformance-request/v0';
@@ -141,8 +180,11 @@ export declare function verifyReport(jws: string, publicJwk: PublicJwk): Promise
 export declare function meetsLevelPacks(report: ConformanceReport): boolean;
 export interface ListingEntry {
   engine: { id: string; version: string; data: string }; level: 1; company: string; run_at: string;
-  packs: Array<{ pack: string; version: string; cases: number; passed: number }>;
+  /** `current`: the pack's version is the one that is run today (false: the report is of an earlier version). */
+  packs: Array<{ pack: string; version: string; cases: number; passed: number; current: boolean }>;
 }
+/** Level 1 is the company's own signed statement: the list holds it to the published packs; it runs no engine. */
 export declare function checkImplementations(
-  list: unknown, readReport: (href: string) => string | Promise<string>,
+  list: unknown, readReport: (href: string) => string | Promise<string>, published?: ReadonlyMap<string, PublishedPack>,
+  options?: { now?: () => Date },
 ): Promise<{ ok: boolean; problems: string[]; listing: ListingEntry[] }>;

@@ -69,13 +69,15 @@ export interface ReceiptPageWords {
   notFound: string;
   unreadable: string;
   notFoundTitle: string;
-  /** The engine that decided, and whether its version was tested against the OBT VAT test sets (engineConformance.ts). */
+  /** The engine that decided, and whether its version was tested against the OBT VAT test sets (Part 6 clause 7). */
   engine: {
     name: (id: string, version: string) => string;
     tested: (level: number, company: string, day: string) => string;
     notTested: string;
     passes: (pack: string, version: string) => string;
     part: (pack: string, version: string, passed: number, cases: number) => string;
+    /** Added after a pack's result when its version is an earlier one than the version run today. */
+    earlier: string;
     /** A pack's name by its id; an id not here is shown as it is. */
     pack: Record<string, string>;
   };
@@ -160,20 +162,21 @@ const en: ReceiptPageWords = {
     notTested: 'Not tested against the OBT VAT test sets for this version',
     passes: (pack, version) => `${pack} ${version} passes`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} of ${cases}`,
+    earlier: '(an earlier version)',
     pack: { 'eu-core': 'EU core', honesty: 'Honesty', pt: 'Portugal' },
   },
 };
 
 const pt: ReceiptPageWords = {
   htmlLang: 'pt-PT',
-  title: 'Recibo de conformidade IVA',
+  title: 'Comprovativo OBT',
   status: { valid: 'Válido', invalid: 'Anulado', suspended: 'Em revisão', withdrawn: 'Retirado', replaced: 'Substituído', unknown: 'Desconhecido' },
   statusLine: {
-    invalid: 'O documento foi anulado. Não confie neste recibo.',
-    suspended: 'Este recibo está em revisão. Não confie nele por agora.',
-    withdrawn: 'Este recibo foi retirado: a sua declaração de IVA estava errada. O documento mantém-se até uma nota de crédito ou de débito o corrigir.',
-    replaced: 'Existe um recibo mais recente para este documento.',
-    unknown: 'Não é possível ler o estado deste recibo. Não confie nele.',
+    invalid: 'O documento foi anulado. Não confie neste comprovativo.',
+    suspended: 'Este comprovativo está em revisão. Não confie nele por agora.',
+    withdrawn: 'Este comprovativo foi retirado: a sua declaração de IVA estava errada. O documento mantém-se até uma nota de crédito ou de débito o corrigir.',
+    replaced: 'Existe um comprovativo mais recente para este documento.',
+    unknown: 'Não é possível ler o estado deste comprovativo. Não confie nele.',
   },
   sealedBy: (issuer, time) => `Selado por ${issuer} · ${time}`,
   label: { document: 'Documento', seller: 'Vendedor', buyer: 'Comprador', decision: 'Decisão de IVA', withholding: 'Retenção na fonte', taxAuthority: 'Autoridade tributária', promise: 'Compromisso', law: 'Lei' },
@@ -230,33 +233,34 @@ const pt: ReceiptPageWords = {
   aContrario: '(a contrario)',
   art: 'art.',
   euAct: { dir: 'Diretiva', reg: 'Regulamento', reg_impl: 'Regulamento de Execução', dec: 'Decisão', dec_impl: 'Decisão de Execução' },
-  receiptOnly: 'Esta página mostra apenas o recibo. O próprio documento é o registo legal.',
-  download: 'Descarregar o ficheiro do recibo',
+  receiptOnly: 'Esta página mostra apenas o comprovativo. O próprio documento é o registo legal.',
+  download: 'Descarregar o ficheiro do comprovativo',
   downloadStamp: 'Descarregar o selo temporal',
-  notReady: 'O recibo deste documento ainda não está pronto. Aparece aqui sozinho: esta página volta a verificar a cada minuto.',
-  notFound: 'Nenhum recibo tem este endereço. Confirme o endereço no seu documento.',
-  unreadable: 'Não é possível ler este recibo agora. Esta página volta a verificar a cada minuto.',
-  notFoundTitle: 'Nenhum recibo aqui',
+  notReady: 'O comprovativo deste documento ainda não está pronto. Aparece aqui sozinho: esta página volta a verificar a cada minuto.',
+  notFound: 'Nenhum comprovativo tem este endereço. Confirme o endereço no seu documento.',
+  unreadable: 'Não é possível ler este comprovativo agora. Esta página volta a verificar a cada minuto.',
+  notFoundTitle: 'Nenhum comprovativo aqui',
   engine: {
     name: (id, version) => `Motor ${id} ${version}`,
     tested: (level, company, day) => `Conjuntos de testes de IVA OBT, nível ${level} (testado por ${company}, ${day})`,
     notTested: 'Não testado com os conjuntos de testes de IVA OBT nesta versão',
     passes: (pack, version) => `${pack} ${version}: aprovado`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} de ${cases}`,
+    earlier: '(uma versão anterior)',
     pack: { 'eu-core': 'Núcleo UE', honesty: 'Honestidade', pt: 'Portugal' },
   },
 };
 
 const es: ReceiptPageWords = {
   htmlLang: 'es',
-  title: 'Recibo de conformidad del IVA',
+  title: 'Comprobante de conformidad del IVA',
   status: { valid: 'Válido', invalid: 'Anulado', suspended: 'En revisión', withdrawn: 'Retirado', replaced: 'Sustituido', unknown: 'Desconocido' },
   statusLine: {
-    invalid: 'El documento se anuló. No confíe en este recibo.',
-    suspended: 'Este recibo está en revisión. No confíe en él por ahora.',
-    withdrawn: 'Este recibo se retiró: su declaración de IVA era errónea. El documento sigue vigente hasta que una nota de crédito o de débito lo corrija.',
-    replaced: 'Existe un recibo más reciente para este documento.',
-    unknown: 'No se puede leer el estado de este recibo. No confíe en él.',
+    invalid: 'El documento se anuló. No confíe en este comprobante.',
+    suspended: 'Este comprobante está en revisión. No confíe en él por ahora.',
+    withdrawn: 'Este comprobante se retiró: su declaración de IVA era errónea. El documento sigue vigente hasta que una nota de crédito o de débito lo corrija.',
+    replaced: 'Existe un comprobante más reciente para este documento.',
+    unknown: 'No se puede leer el estado de este comprobante. No confíe en él.',
   },
   sealedBy: (issuer, time) => `Sellado por ${issuer} · ${time}`,
   label: { document: 'Documento', seller: 'Vendedor', buyer: 'Comprador', decision: 'Decisión de IVA', withholding: 'Retención', taxAuthority: 'Autoridad tributaria', promise: 'Compromiso', law: 'Ley' },
@@ -313,19 +317,20 @@ const es: ReceiptPageWords = {
   aContrario: '(a contrario)',
   art: 'art.',
   euAct: { dir: 'Directiva', reg: 'Reglamento', reg_impl: 'Reglamento de Ejecución', dec: 'Decisión', dec_impl: 'Decisión de Ejecución' },
-  receiptOnly: 'Esta página muestra solo el recibo. El propio documento es el registro legal.',
-  download: 'Descargar el archivo del recibo',
+  receiptOnly: 'Esta página muestra solo el comprobante. El propio documento es el registro legal.',
+  download: 'Descargar el archivo del comprobante',
   downloadStamp: 'Descargar el sello de tiempo',
-  notReady: 'El recibo de este documento aún no está listo. Aparecerá aquí solo: esta página vuelve a comprobarlo cada minuto.',
-  notFound: 'Ningún recibo tiene esta dirección. Compruebe la dirección en su documento.',
-  unreadable: 'No se puede leer este recibo ahora. Esta página vuelve a comprobarlo cada minuto.',
-  notFoundTitle: 'Ningún recibo aquí',
+  notReady: 'El comprobante de este documento aún no está listo. Aparecerá aquí solo: esta página vuelve a comprobarlo cada minuto.',
+  notFound: 'Ningún comprobante tiene esta dirección. Compruebe la dirección en su documento.',
+  unreadable: 'No se puede leer este comprobante ahora. Esta página vuelve a comprobarlo cada minuto.',
+  notFoundTitle: 'Ningún comprobante aquí',
   engine: {
     name: (id, version) => `Motor ${id} ${version}`,
     tested: (level, company, day) => `Conjuntos de pruebas de IVA OBT, nivel ${level} (probado por ${company}, ${day})`,
     notTested: 'No probado con los conjuntos de pruebas de IVA OBT en esta versión',
     passes: (pack, version) => `${pack} ${version}: superado`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} de ${cases}`,
+    earlier: '(una versión anterior)',
     pack: { 'eu-core': 'Núcleo UE', honesty: 'Honestidad', pt: 'Portugal' },
   },
 };

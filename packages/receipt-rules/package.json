@@ -21,6 +21,18 @@
       "types": "./dist/keyCheck.d.ts",
       "import": "./dist/keyCheck.js"
     },
+    "./step-check": {
+      "types": "./dist/stepCheck.d.ts",
+      "import": "./dist/stepCheck.js"
+    },
+    "./permit-check": {
+      "types": "./dist/permitCheck.d.ts",
+      "import": "./dist/permitCheck.js"
+    },
+    "./part-check": {
+      "types": "./dist/partCheck.d.ts",
+      "import": "./dist/partCheck.js"
+    },
     "./law-entry-ref": {
       "types": "./dist/lawEntryRef.d.ts",
       "import": "./dist/lawEntryRef.js"
@@ -70,7 +82,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.1.0",
+    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.2.0",
     "ajv": "^8.18.0"
   },
   "devDependencies": {

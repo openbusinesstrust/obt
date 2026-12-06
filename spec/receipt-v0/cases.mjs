@@ -77,10 +77,11 @@ export const cases = [
   ['the ETSI status members CIR 2026/1731 made void (EAA-5.2.10.1-04 to -12)', (c) => { Object.assign(c.status, { type: 'TokenStatusList', purpose: 'revocation', index: 731044, uri: c.status.status_list.uri }); }],
   ['a credit note with no preceding document', (c) => { c.document.type = '381'; }],
   ['both a supply date and a supply period', (c) => { c.document.supply_period = { start: '2027-01-01', end: '2027-01-13' }; }],
+  ['a supply period that ends before it starts', (c) => { delete c.document.supply_date; c.document.supply_period = { start: '2027-01-13', end: '2027-01-01' }; }],
   ['no file hash and no GOBL digest', (c) => { delete c.document.file_sha256; delete c.document.gobl; }],
   ['a B2B buyer with no business proof', (c) => { delete c.buyer.business_proof; }],
   ['a consumer with a business proof', (c) => { c.buyer.is_business = false; }],
-  ['a check made by another party (v0: the issuer only)', (c) => { c.checks[0].by = 'VATDE-123456788'; }],
+  ['a check made by another party (v0: the issuer only)', (c) => { c.checks[0].by = 'VATDE-123456789'; }],
   ['a VIES check that is unavailable but names a name-and-address result', (c) => { c.checks[0].result = { number: 'unavailable', name_address: 'not_returned' }; }],
   ['an attested check without its code location', (c) => { c.checks[0].provenance = { kind: 'tee_attested', tee: 'aws-nitro', measurement: 'ab'.repeat(48), measurements_url: 'https://issuer.example/pcr0', attestation_url: 'https://issuer.example/att/1' }; }],
   ['an engine with a plain SHA-256 of the inputs', (c) => { c.decisions[0].engine.inputs_commitment = 'sha256:' + 'a'.repeat(64); }],
@@ -95,9 +96,9 @@ export const cases = [
   ['the status URL over plain HTTP', (c) => { c.status.status_list.uri = 'http://openbusinesstrust.eu/status/x/1'; }],
   ['a consolidation id that is not a CELEX consolidation number', (c) => { c.decisions[0].law[0].consolidation = '2006/112/2025-04-14'; }],
   ['a withholding that applies with no amount', (c) => { c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', by: 'customer' }; }],
-  ['a tax id in lower case (the canonical form is upper case)', (c) => { c.buyer.tax_id = 'de123456788'; }],
-  ['a tax id with a space', (c) => { c.seller.tax_id = 'PT 123456789'; }],
-  ['a tax id with dots', (c) => { c.seller.tax_id = 'PT123.456.789'; }],
+  ['a tax id in lower case (the canonical form is upper case)', (c) => { c.buyer.tax_id = 'de123456789'; }],
+  ['a tax id with a space', (c) => { c.seller.tax_id = 'PT 123456780'; }],
+  ['a tax id with dots', (c) => { c.seller.tax_id = 'PT123.456.780'; }],
   ['a document number with a Cyrillic letter that looks Latin', (c) => { c.document.number = 'FT 2027/11\u0412'; }],
   ['a document number with an accented letter', (c) => { c.document.number = 'FT Série/118'; }],
   ['a document number with two spaces', (c) => { c.document.number = 'FT  2027/118'; }],
@@ -141,6 +142,12 @@ export const cases = [
   ['pt.kind that does not fit the document type (an NC as 380)', (c) => { c.pt.kind = 'NC'; }],
   ['an FS without the simplified flag', (c) => { c.pt.kind = 'FS'; }],
   ['a malformed ATCUD', (c) => { c.pt.atcud = 'abc-118'; }],
+  ['signature characters that are not four base64 characters', (c) => { c.pt.hash_chars = 'Xk3'; }],
+  ['a certified program number that is not 1 to 6 digits', (c) => { c.pt.certified_program = '0000/AT'; }],
+  ['a member the Portuguese block does not have', (c) => { c.pt.series = 'FT 2027'; }],
+  ['a report to another authority than AT', (c) => { c.report[0].to = 'ES-AEAT'; }],
+  ['a member a decision\'s Portuguese block does not have', (c) => { c.decisions[0].pt.note = 'x'; }],
+  ['a member the withholding\'s Portuguese block does not have', (c) => { c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_a', note: 'x' } }; }],
   ['a place in Portugal with no region, on a receipt Germany governs (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service' }); }],
   ['an OSS sale into Portugal by a German seller, with no Portuguese article (OBT-RCP-5.5-18)', (c) => { germanyOssIntoPortugal(c, []); }],
   ['an OSS sale into Portugal by a German seller, its Portuguese article in the wrong form (OBT-RCP-4-04)', (c) => { germanyOssIntoPortugal(c, [{ act: 'PT-CIVA', article: 'Artigo 18.º, n.º 1, alínea c)' }]); }],
@@ -170,6 +177,7 @@ export const cases = [
   ['an AT code that is not in the table', (c) => { c.decisions[0].pt.saft_exemption_code = 'M08'; }],
   ['M16 (intra-EU goods) on a reverse-charged service', (c) => { c.decisions[0].pt.saft_exemption_code = 'M16'; }],
   ['M13 (second-hand goods) with the VATEX of travel agents', (c) => { Object.assign(c.buyer, { is_business: false, vat_id_on_document: false }); delete c.buyer.business_proof; delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-D', pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' } }); }],
+  ['a French exemption reason between parties who are not both French (a German seller: no Portuguese rule applies)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'general_service' }); c.decisions[0].vatex = 'VATEX-FR-AE'; }],
   ['the mention of another code', (c) => { c.decisions[0].pt.mention = 'Isento artigo 14.º do RITI'; }],
   ['M35 on an invoice before 1 July 2026', (c) => { c.document.issue_date = '2026-06-30'; c.document.supply_date = '2026-06-30'; c.exp = Date.UTC(2037, 0, 1) / 1000; c.decisions[0].pt = { saft_exemption_code: 'M35', mention: 'IVA - autoliquidação' }; }],
   ['a withholding at 23 % that names the 11.5 % basis', (c) => { c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_c' } }; }],
@@ -179,8 +187,7 @@ export const cases = [
   ['a legal reference to another act than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-03)', (c) => { c.decisions[0].law[0].ref = 'eu:reg-impl.2011.282@2025-04-14/art_44'; }],
   ['a legal reference without the a contrario reading of its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-05)', (c) => { c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a'; }],
   ['a legal reference that does not parse, never repaired (OBT-RCP-5.5-37, LexPin LEXPIN-4-03)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/article_44'; }],
-  // The review choices F1 and F2 (decided 30 November 2026): the reports are a list, each with its regime; the e-invoices
-  // are a list, each with its syntax and BT-24.
+  // The reports are a list, each with its regime; the e-invoices are a list, each with its syntax and BT-24.
   ['the report as one object, not a list (OBT-RCP-5.8-05)', (c) => { c.report = c.report[0]; }],
   ['a report with no regime (OBT-RCP-5.8-06)', (c) => { delete c.report[0].regime; }],
   ['a report regime the governing State\'s annex does not list (OBT-RCP-5.8-06)', (c) => { c.report[0].regime = 'PT-SAFT'; }],
@@ -194,6 +201,18 @@ export const cases = [
   ['a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (OBT-RCP-5.5-38)', (c) => { c.decisions[0].place_of_supply.rule = 'facilitation_service'; }],
   ['a facilitation service from 1 July 2028 that does not cite Art. 46a (OBT-RCP-5.5-38)', (c) => { facilitationService2028(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '46a'); }],
   ['a call-off of a call-off stock on 1 July 2029, after Art. 17a ceased to apply (OBT-RCP-5.5-39)', callOffStock('2029-07-01')],
+  // OBT-CHK-6.1-02: each rule has a broken copy that only it refuses. These nine copies break one rule each where the
+  // copies above also break a second one.
+  ['E with neither a VATEX code nor a mention, on a receipt Germany governs (only BR-E-10)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'general_service' }); Object.assign(c.decisions[0], { vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' } }); delete c.decisions[0].vatex; }],
+  ['an intra-Community supply of goods with no deliver-to country, its AT code and region given (only BR-IC-12)', (c) => { Object.assign(c.decisions[0], { vat_category: 'K', vatex: 'VATEX-EU-IC', treatment: 'zero_rated_credit', liability: { who: 'none' }, place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods_transport_intra_eu' } }); c.decisions[0].pt = { saft_exemption_code: 'M16', mention: 'Isento artigo 14.º do RITI' }; }],
+  ['an e-invoice with two exemption reasons in E, each AT code with its own mention (only BR-E-01)', (c) => { c.document.einvoices = [EINVOICE()]; c.document.line_count = 2; const e = (n, code, mention, l) => { const d = { ...c.decisions[0], lines: [[l, l]], net: n, vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' }, pt: { saft_exemption_code: code, mention } }; delete d.vatex; return d; }; c.decisions = [e('500.00', 'M07', 'Isento artigo 9.º do CIVA', 1), e('500.00', 'M04', 'Isento artigo 13.º do CIVA', 2)]; }],
+  ['a list-item rate that cites the Directive point but not its item (only OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23()); c.decisions[0].basis.rate = 'national_list_item'; c.decisions[0].law.push({ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(3)' }); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
+  ['M16 (intra-EU goods) on a reverse-charged service, with its own mention (only OBT-PT-3-06)', (c) => { c.decisions[0].pt = { saft_exemption_code: 'M16', mention: 'Isento artigo 14.º do RITI' }; }],
+  ['a VATEX code on a standard-rated line, its amounts right (only PEPPOL-EN16931-P0104 for S)', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); c.decisions[0].vatex = 'VATEX-EU-AE'; }],
+  ['a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)', (c) => { c.document.type = '381'; c.pt.kind = 'NC'; }],
+  ['a VIES check that is unavailable but names a name-and-address result, the buyer\'s status not resting on it', (c) => { c.checks[0].result = { number: 'unavailable', name_address: 'not_returned' }; c.decisions[0].basis.facts.find((f) => f.kind === 'buyer_taxable_status').source = 'seller_stated'; }],
+  ['E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)', (c) => { Object.assign(c.decisions[0], { vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' } }); c.decisions[0].pt = { saft_exemption_code: 'M07', mention: 'Isento artigo 9.º do CIVA' }; }],
+  ['type 384 on a receipt Germany governs (only Peppol P0112)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'general_service' }); c.document.type = '384'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; }],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -202,11 +221,11 @@ export const cases = [
  * receipt carries no Portuguese block, no report and no Portuguese article; Portugal's place rule still applies.
  */
 function germanyGoverns(c, place) {
-  Object.assign(c.seller, { country: 'DE', tax_id: 'DE123456788' });
-  Object.assign(c.buyer, { country: 'PT', tax_id: 'PT123456789' });
+  Object.assign(c.seller, { country: 'DE', tax_id: 'DE123456789' });
+  Object.assign(c.buyer, { country: 'PT', tax_id: 'PT123456780' });
   delete c.pt; delete c.report; delete c.decisions[0].pt;
-  c.iss_reg_id = 'VATDE-123456788';
-  for (const ch of c.checks) ch.by = 'VATDE-123456788';
+  c.iss_reg_id = 'VATDE-123456789';
+  for (const ch of c.checks) ch.by = 'VATDE-123456789';
   c.decisions[0].place_of_supply = place;
   c.decisions[0].law = c.decisions[0].law.filter((l) => !l.act.startsWith('PT-'));
 }

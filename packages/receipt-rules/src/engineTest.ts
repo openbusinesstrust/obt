@@ -12,7 +12,8 @@ export interface EngineListingEntry {
   level: 1;
   company: string;
   run_at: string;
-  packs: Array<{ pack: string; version: string; cases: number; passed: number }>;
+  /** `current`: false when the pack's version is an earlier one than the version run today (Part 6 OBT-CHK-7.4-01). */
+  packs: Array<{ pack: string; version: string; cases: number; passed: number; current?: boolean }>;
 }
 export type EngineTest = { tested: true; entry: EngineListingEntry } | { tested: false };
 

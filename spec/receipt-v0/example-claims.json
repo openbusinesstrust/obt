@@ -2,7 +2,7 @@
   "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
-  "vct#integrity": "sha256-7RJ2WKGW/mLrdvnLoHwg3RKZlUnDilk4xGRNIC6xC7A=",
+  "vct#integrity": "sha256-hyViJOIk43PDPre4a5Ey3ZnZbqsJcAR3uchefehEJ0E=",
   "jti": "5QK2V8M3XJ7TFA9W4N6PB1HDQ7",
   "iat": 1799920920,
   "nbf": 1799920920,
@@ -41,14 +41,14 @@
   "seller": {
     "country": "PT",
     "vat_id_on_document": true,
-    "tax_id": "PT123456789"
+    "tax_id": "PT123456780"
   },
   "buyer": {
     "country": "DE",
     "is_business": true,
     "business_proof": "vies_number_valid",
     "vat_id_on_document": true,
-    "tax_id": "DE123456788"
+    "tax_id": "DE123456789"
   },
   "made_by": {
     "kind": "connected_app",
@@ -162,7 +162,7 @@
   "pt": {
     "atcud": "ABCD1234-118",
     "hash_chars": "Xk3p",
-    "certified_program": "3071",
+    "certified_program": "0000",
     "kind": "FT"
   }
 }

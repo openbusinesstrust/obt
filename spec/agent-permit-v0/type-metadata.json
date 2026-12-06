@@ -1,0 +1,572 @@
+{
+  "vct": "https://openbusinesstrust.eu/vct/permit/v0",
+  "name": "OBT Agent Permit v0",
+  "description": "A statement that one outside agent may act for one business, for these acts, until this date. It holds no amount, and it is not a qualified power to represent.",
+  "display": [
+    {
+      "locale": "en",
+      "name": "Agent Permit",
+      "description": "This agent may act for this business, for these acts, until this date."
+    }
+  ],
+  "claims": [
+    {
+      "path": [
+        "iss"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iss_reg_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issuer registration number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Credential type"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "vct#integrity"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Credential type integrity"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "iat"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Issued at"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "nbf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Valid from"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "exp"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Valid until"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "adm_nbf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "May act from"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "adm_exp"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "May act until"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Agent key"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Public key"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "kty"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Key type (JWK)"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "crv"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Curve"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "x"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "X"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "cnf",
+        "jwk",
+        "y"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Y"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Status list"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "idx"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Index"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "status",
+        "status_list",
+        "uri"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Address"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "rev_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Cancel id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "agent"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Agent"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "agent",
+        "app"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "App"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "agent",
+        "client_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Client id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "The business"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs",
+        null,
+        "sub_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Business Key digest"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs",
+        null,
+        "attrs"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Facts of the business"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs",
+        null,
+        "attrs",
+        "country"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs",
+        null,
+        "attrs",
+        "legal_form"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Legal form"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "subAttrs",
+        null,
+        "attrs",
+        "tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax number"
+        }
+      ],
+      "sd": "always"
+    },
+    {
+      "path": [
+        "acts"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Acts"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "ts12"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Mandate words (TS12)"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "ts12",
+        "start_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Start date"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "ts12",
+        "end_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "End date"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "ts12",
+        "reference_number"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Reference number"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "ts12",
+        "purpose"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Purpose"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "approval"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Approval"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "approval",
+        "how"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "How it was approved"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "approval",
+        "time"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Approved at"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    }
+  ],
+  "obt_schema": "https://openbusinesstrust.eu/vct/permit/v0.schema.json",
+  "obt_schema#integrity": "sha256-lDZSiiCMsFhK+Sr0WeC8Auk2FrPykLaeVekgEl3Zias=",
+  "obt_statements": {
+    "members": "The members of a permit and their rules are those of OBT Part 2, clause 5 and Annex A. A checker refuses a permit with a member that Part 2 does not define.",
+    "acts": {
+      "standing": "Sign a standing step",
+      "request": "Sign a request",
+      "quote": "Sign a quote",
+      "offer": "Sign an offer",
+      "order": "Sign an order",
+      "accept": "Sign an accept",
+      "decline": "Sign a decline",
+      "sealed": "Sign a sealed step",
+      "issue_invoice": "Issue an invoice, a credit note or a debit note for the business. Its receipt names the app that made it",
+      "send_invoice": "Send an issued document to its buyer",
+      "pay": "Start a payment for the business (AP2, x402 or another rail): the payment service learns which business pays, never how much the agent may pay",
+      "sign": "Sign, with the permit's key, for the business, a document that no other act covers.",
+      "deliver": "Sign a deliver step: the business delivered what an agreement names",
+      "confirm": "Sign a confirm step: the business received what a deliver step states"
+    },
+    "no_amount": "A permit holds no amount, price, limit, budget or count of deals, and a checker never reads one. How much an agent may spend is the business's own, in its private mandate.",
+    "mandate": "The mandate is private: the business keeps it, and no OBT document carries a mandate, a part of one, or a limit from one.",
+    "dates": "The agent may act from adm_nbf to adm_exp. The permit is valid as a credential from nbf to exp.",
+    "what_it_is_not": "A permit is not a qualified attestation of a power to represent (eIDAS Annex VI), and is never issued, presented or relied on as one.",
+    "purpose": "ts12.purpose is text for people: a checker shows it as data and never acts on its words.",
+    "presentation": "In a call, the agent shows the permit with a key binding JWT signed by its cnf key, for the receiver, with the receiver's nonce (OBT Part 4). A deal step signed with the cnf key names the permit by its digest.",
+    "unknown_status": "A status value a checker does not know means: do not rely on the permit.",
+    "status_values": {
+      "0": "valid: the business has not cancelled the permit. Its dates still apply.",
+      "1": "invalid: the business cancelled the permit. Do not rely on it. An invalid permit never becomes valid again."
+    }
+  }
+}

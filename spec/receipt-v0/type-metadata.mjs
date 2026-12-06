@@ -20,7 +20,7 @@ const schema = JSON.parse(schemaBytes.toString('utf8'));
 const annexes = { pt: JSON.parse(readFileSync(join(here, 'pt-annex-v0.json'), 'utf8')) };
 
 export const VCT = 'https://openbusinesstrust.eu/vct/receipt/v0';
-export const SCHEMA_URL = 'https://openbusinesstrust.eu/vct/receipt/v0/schema.json';
+export const SCHEMA_URL = 'https://openbusinesstrust.eu/vct/receipt/v0.schema.json';
 export const sri = (bytes) => `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
 
 // Clause 6.3-01.

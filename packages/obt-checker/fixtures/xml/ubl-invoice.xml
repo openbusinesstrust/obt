@@ -9,7 +9,7 @@
   <cbc:IssueDate>2027-01-14</cbc:IssueDate>
   <cbc:Note languageID='pt' xml:lang="pt">Serviços &amp; apoio &#x41;&#65; &apos;x&apos; &lt;b&gt; <![CDATA[<cdata> & more]]></cbc:Note>
   <cbc:Note/>
-  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="9946" >509178944</cbc:EndpointID></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="9946" >500000001</cbc:EndpointID></cac:Party></cac:AccountingSupplierParty>
   <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="H87" listID="x	y&#9;z&#xA;w">2</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount></cac:InvoiceLine>
 </Invoice>
 <!-- after -->

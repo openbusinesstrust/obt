@@ -2093,7 +2093,7 @@
       "sd": "never"
     }
   ],
-  "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0/schema.json",
+  "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0.schema.json",
   "obt_schema#integrity": "sha256-TdcGub3ONyarEB6FbCJ6IIl/qT47OnGCgMtFBJu13g8=",
   "obt_statements": {
     "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",

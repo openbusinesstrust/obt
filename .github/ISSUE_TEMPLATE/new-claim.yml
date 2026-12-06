@@ -6,7 +6,7 @@ body:
     id: credential
     attributes:
       label: Which credential
-      description: Business Key, Agent Mandate, Compliance Receipt, or a country annex.
+      description: Business Key, Agent Permit, Compliance Receipt, or a country annex.
     validations:
       required: true
   - type: textarea

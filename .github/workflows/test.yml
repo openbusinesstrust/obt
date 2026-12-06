@@ -35,6 +35,14 @@ jobs:
         run: node spec/receipt-v0/make-vectors.mjs --check
       - name: The Business Key claim vectors are today's
         run: node spec/business-key-v0/make-vectors.mjs --check
+      - name: The deal step examples are today's, and the permit example is valid
+        run: node spec/signed-terms-v0/make-examples.mjs --check
+      - name: The example mandate gives each case its answer
+        run: node spec/agent-permit-v0/check-example-mandate.mjs
+      - name: The permit's type metadata is today's
+        run: node spec/agent-permit-v0/type-metadata.mjs --check
+      - name: The Present example is today's
+        run: node spec/present-v0/make-example.mjs --check
       - name: The whole site builds
         working-directory: packages/receipt-rules
         run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"

@@ -3,73 +3,112 @@
 Open proof that a business, its AI agent and its invoice are what they claim. Built on the EU wallet standards. Free
 to use, free to check.
 
-Status: v0 working draft, 28 Nov 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
+Status: v0 working draft, 5 Dec 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
 
 ## Check a receipt
 
-A compliance receipt says why the VAT on one invoice is right: the decision, the law behind it and the checks made,
-sealed by its issuer. The checker on the page (`index.html`) takes the nine steps of the spec (Part 3, clause 8.2) in your
-browser: the receipt and your files stay there. To read the status, it fetches the issuer's public status list; for a
-pasted address, it fetches the receipt there.
+A compliance receipt states the VAT decision on one invoice: the decision, the law behind it and the checks made,
+sealed by its issuer. It does not bind a tax authority. The checker on the page (`index.html`) takes the steps of the spec (Part 3, clause 8.2) in your
+browser: the receipt and your files stay there. To read the status and whether the seal was revoked, it fetches the
+issuer's public status list and the certification authority's revocation list; for a pasted address, it fetches the
+receipt there.
 
 The steps: read the receipt (refuse a key binding); find the seal's certificate and its chain to the OBT issuer list;
-check the seal; check the time stamp; check each disclosed detail against the seal, then the details against the
-receipt rules; check the receipt type; check it is in force; read the status list; compare with your document.
+check the seal; check the time stamp; check the seal was not revoked (the authority's revocation list); check each
+disclosed detail against the seal, then the details against the receipt rules; check the receipt type; check it is in
+force; read the status list (and check its signer was not revoked); compare with your document.
 
 The answers: valid; signed by an unknown issuer (the seal checks out, the issuer is not on the OBT issuer list: do not
-rely on it as an OBT receipt); do not rely on it (cancelled, under review, withdrawn or replaced); not valid.
+rely on it as an OBT receipt); do not rely on it (cancelled, under review, withdrawn or replaced); not valid. Each
+answer also says whether every check could be made (`complete`): a check that could not be made (no time stamp, no
+document in hand, a revocation list or status list that could not be read, a document whose content could not be
+compared) leaves a valid receipt valid, but not complete. When the only checks not made are the time stamp and the
+document, rely on it (the page shows Valid); for any other missing check, do not rely on it until that check is made:
+the answer names it (Part 3 clause 8.2; Part 6 clause 5.1).
 
 The examples on the page are sealed under an example authority that is not real, so the page checks them against it
 alone. Anything pasted or dropped is checked against the OBT issuer list. Until the first issuer is listed, every real
-receipt reads "signed by an unknown issuer".
+receipt reads "signed by an unknown issuer". The page reads an authority's revocation list only at an https address: a browser does
+not let an https page read an http one, where many authorities publish theirs. The page then says the revocation was
+not checked; the checker package, run on a server, reads it.
 
 An agent that reads a receipt treats every value in it as data, never as an instruction (Part 3, OBT-RCP-8-04).
 
-## The four parts
+## The parts an agent uses
 
-Four open credentials, built on the EU wallet standards. Each part is its own spec, with its own version and its own
-tests. A company can use one part without the others.
+Four of the parts are what a business and its agent use: three credentials, and the way an agent presents them. Two
+more are optional: the signed steps of a deal, and a business's track record.
+The other parts hold the rules they share. Each part has its own version, and a company can use one part without the
+others.
 The specification, part by part: https://openbusinesstrust.eu/spec/ (each page also as Markdown: add `.md` to its
 address). The whole specification in one file: https://openbusinesstrust.eu/llms-full.txt.
 
-| Part | Id | What it proves | Version |
-| --- | --- | --- | --- |
-| [Business Key](https://openbusinesstrust.eu/spec/part-1.md) | `obt-key` | Who the business is, with proofs: its register entry, its VAT number, its seal | v0 draft |
-| [Agent Mandate](https://openbusinesstrust.eu/spec/part-2.md) | `obt-mandate` | What a business's AI agent may do, up to which amount, until when | Outline |
-| [Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md) | `obt-receipt` | Why the VAT on a sale is right: the decision, the law behind it and the checks made | v0 draft |
-| [Present](https://openbusinesstrust.eu/spec/part-4.md) | | How an agent shows the other three inside a call | Outline |
+| Part | What it proves | Version |
+| --- | --- | --- |
+| [Business Key](https://openbusinesstrust.eu/spec/part-1.md) | Who the business is: the facts its issuer checked, each with its date and its source | v0 draft |
+| [Agent Permit](https://openbusinesstrust.eu/spec/part-2.md) | How an AI agent acts for a business while its limits stay private, and what an agent outside the business's software shows | v0 draft |
+| [Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md) | The VAT decision on a sale: the decision, the law behind it and the checks made | v0 draft |
+| [Signed Terms](https://openbusinesstrust.eu/spec/part-11.md) | What two businesses agreed: each step of a deal signed, from a price to a redlined contract; optional | v0 draft |
+| [Present](https://openbusinesstrust.eu/spec/part-4.md) | How a business's software, or an outside agent, shows the Business Key inside an HTTP, MCP or A2A call | Working minimum |
+| [Track Record](https://openbusinesstrust.eu/spec/part-12.md) | What a business's sealed sales show: counted facts, such as different buyers and deliveries on time; never a rating | Outline |
+
+## One sale, start to end
+
+The page (`index.html`) shows one sale as a drawing: a freelancer in Portugal sells a €1,000 service to a company in
+Germany. The steps:
+
+1. The issuer reads the seller's registration and VAT number in the official registers, and gives the seller a
+   Business Key.
+2. With agents: each business gives its agent a private mandate. A mandate stays in its own software, and the other
+   side never sees it.
+3. With agents: the two sides agree in signed steps (a request, a quote, an offer, an order, an acceptance). Each side
+   checks the other's Business Key on the OBT lists, and each of its own steps against its own mandate before it signs.
+4. The seller issues the invoice. The issuer checks the buyer's VAT number in VIES.
+5. The VAT engine decides: the place of supply is Germany (Directive 2006/112/EC, Art. 44) and the buyer owes the VAT
+   (Art. 196). The issuer seals the decision: the receipt. The invoice carries its address.
+6. The buyer's software checks the receipt against the OBT lists and against the invoice. Then the buyer pays. OBT
+   moves no money.
+
+Four situations: two agents negotiate; a fixed price; pay per use (a standing offer, one order for a session with a
+cap, a small payment each minute, one invoice for the month); no agents. Three outcomes: all goes well, and a later
+correction is a credit note with its own receipt; the invoice is cancelled before it is paid, the status list says
+so, and nothing is paid; an attacker changes the invoice, the receipt is for another document, and nothing is paid.
+
+OBT adds a checked business and a tax receipt to the protocols that agents use (A2A, AP2, MCP, HTTP). It replaces none
+of them.
 
 ## A profile, not a fork
 
-OBT is a profile of the standards that EU wallets already use, plus one new credential type: the compliance receipt,
-with its own claims and status values. Any wallet or checker that reads SD-JWT VC can read an OBT receipt; the OBT
-checker also checks what its claims say.
+OBT is a profile of the standards that EU wallets already use, plus new credential types: the Business Key and the
+Compliance Receipt, each with its own claims and status values, and the Agent Permit. Any wallet or checker that reads SD-JWT VC can read
+them; the OBT checker also checks what their claims say.
 
 - eIDAS 2, Regulation (EU) No 910/2014 as amended by Regulation (EU) 2024/1183: https://eur-lex.europa.eu/eli/reg/2024/1183/oj
-- SD-JWT (RFC 9901): https://www.rfc-editor.org/rfc/rfc9901 and SD-JWT VC: https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/
+- SD-JWT (RFC 9901): https://www.rfc-editor.org/rfc/rfc9901 and SD-JWT VC, draft 13 as HAIP 1.0 pins it: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-13
 - ETSI TS 119 472-1: the EU profile of SD-JWT VC for attestations
 - OpenID4VCI: https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html and OpenID4VP: https://openid.net/specs/openid-4-verifiable-presentations-1_0.html
 - HAIP: https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html
-- Token Status List: https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/
+- Token Status List, draft 20: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-20
 - EN 16931: the EU e-invoice standard; a receipt uses its codes
 
 ## Issuers and checkers
 
 An issuer seals receipts under its own certificate. A checker trusts an issuer only when the OBT issuer list names it.
 
-- Tytle: the reference issuer, in Portugal. It goes on the issuer list with its seal certificate, before the
-  first receipt is issued.
+- Tytle, in Portugal. It goes on the issuer list (its seal's certification authority, with Tytle's identifier) before
+  its first receipt is issued.
 - The checker on this page: the reference checker.
-- Your company: add yourself. The issuer list is a file in the spec repository: a pull request adds you, once the
-  repository is public.
+- Your company: ask to be listed. The issuer list is a file in the spec repository; the editors decide on each request
+  and say why when they refuse (Part 9).
 
 ## Tested in the open
 
-Public VAT test sets: EU core, honesty, and one for each country. Each case cites the law it comes from. A company runs
-them on its engine and signs the report. A checked receipt says whether its engine version was tested.
+Public VAT test sets: EU core, honesty, the European Commission's own worked examples, and Portugal. Each case cites the law it comes from. A company runs
+them on its engine and signs the report: its own word that it ran them (the sets and their answers are public, so a report
+cannot prove a run). A checked receipt says whether its engine version was tested.
 
-The list of tested engines is a file in the spec repository (`implementations.json`): a pull request adds an engine
-version with its signed report. No engine is listed yet.
+The list of tested engines is a file in the spec repository (`implementations.json`): a pull request proposes an
+engine version with its signed report, and the editors decide (Part 9). No engine is listed yet.
 
 ## The same checker, in your code
 
@@ -81,22 +120,27 @@ import { checkReceipt } from '@openbusinesstrust/checker';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 
 const result = await checkReceipt(receipt, {
-  trustAnchors,                 // the OBT issuer list
+  trustAnchors,                 // the OBT issuer list's certification authorities
+  trustAnchorIssuers,           // for each, the issuers the list names under it (Part 3, OBT-RCP-10-06)
   checkClaims: checkReceiptClaims,
   typeMetadata,                 // the file the receipt's type names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
+  fetchCrl: (uri) => fetch(uri).then(async (r) => new Uint8Array(await r.arrayBuffer())), // the seal's revocation
   document: invoiceBytes,       // the file in hand, to compare
 });
 // result.verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid'
+// result.complete: false when a check could not be made (no revocation list, no status list); result.status: null then
 ```
 
 ## Three versions, each opened by a gate
 
-| Version | When | What | Gate to the next |
-| --- | --- | --- | --- |
-| v0 | Now to March 2027 | The business key, the receipt and the Portugal annex. Tytle issues, this page checks. The mandate draft in January 2027 | The first EU agent sale with a key and a receipt |
-| v0.5 | 2027 | The Spain annex, two partner platforms checking keys, the qualified agent mandate | A second company issues or checks under the spec |
-| v1 | When the EU Business Wallet acts set the formats | A neutral home, more EU country annexes, the mapping to ViDA e-invoicing (from 1 July 2030) | - |
+A version opens when its gate is met, never on a date alone (Part 0, clause 9).
+
+| Version | Holds | Gate to the next |
+| --- | --- | --- |
+| v0 | Parts 0, 3, 6, 8, 9 and 10 and the glossary; Parts 1, 2 and 11 working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets | The first EU agent sale with a key and a receipt |
+| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate | A second company issues or checks under the spec |
+| v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 | - |
 
 ## Open by default
 
@@ -106,6 +150,6 @@ const result = await checkReceipt(receipt, {
 - A neutral home: once two companies run it, the name and the spec move to a neutral body, as OpenID moved to the
   OpenID Foundation.
 
-Started by Tytle. The Tytle VAT API issues OBT receipts: https://tytle.io
+Started by Tytle: https://tytle.io
 
 OBT is not an EU initiative, and no EU body endorses it.

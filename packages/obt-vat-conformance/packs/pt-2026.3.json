@@ -1,0 +1,1969 @@
+{
+  "pack": "pt",
+  "version": "2026.3",
+  "title": "Portugal: the regional rates, CIVA Lista I verbas 2.11, 2.14 and 2.27, Lista II verba 3.1 and Art. 9.º n.º 1 with their conditions, the small-enterprise exemption, also for a seller of another Member State (CIVA Art. 53.º n.º 2), call-off stock (RITI Arts. 7.º and 7.º-A), the three-party sale (RITI Art. 15.º n.º 2), the use-and-enjoyment rule for a short hire of a means of transport (CIVA Art. 6.º n.º 12 b))",
+  "law_read_on": "2026-12-03",
+  "cases": [
+    {
+      "id": "pt-001",
+      "title": "A service to a Lisbon consumer: the mainland standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_default"
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 c) (23 %)",
+      "sources": [
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-002",
+      "title": "A seller in Madeira, a Funchal consumer: the Madeira standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "madeira"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "madeira"
+        },
+        "vat_category": "S",
+        "rate": "22"
+      },
+      "rests_on": "Lei n.º 14-A/2012 art. 2.º (22 % in Madeira); CIVA Art. 6.º n.º 16",
+      "sources": [
+        {
+          "quote": "b) 5 %, 12 % e 22 %, relativamente às operações",
+          "ref": "pt:lei.2012.14-a@orig"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-003",
+      "title": "A seller in the Azores, a Ponta Delgada consumer: the Azores standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "azores"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9500-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "azores"
+        },
+        "vat_category": "S",
+        "rate": "16"
+      },
+      "rests_on": "DLR n.º 15-A/2021/A (16 % in the Azores); CIVA Art. 6.º n.º 16",
+      "sources": [
+        {
+          "quote": "As taxas nacionais do imposto sobre o valor acrescentado são reduzidas em 30 %, aplicando-se o arredondamento para a unidade superior ou inferior",
+          "ref": "pt-20:dlr.2021.15-a@2021-06-28"
+        },
+        {
+          "quote": "É, assim, fixada em 16% a taxa normal a aplicar às operações que",
+          "ref": "pt:at-oc.2021.30237@orig"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-004",
+      "title": "A mainland seller, a consumer in the Azores: a service to a consumer is taxed where the seller is, so the mainland rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9500-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "23"
+      },
+      "rests_on": "CIVA Art. 6.º n.º 6 b) and n.º 16 (the place-of-supply rules apply between the regions)",
+      "sources": [
+        {
+          "quote": "Uma pessoa que não seja sujeito passivo, quando o prestador tenha no território nacional a sede da sua actividade, um estabelecimento estável ou, na sua falta, o domicílio, a partir do qual os serviços são prestados.",
+          "ref": "pt:civa@2026-05-20/art_6/par_6/pnt_b"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-005",
+      "title": "Renovation works on a home, the materials at most 20 % of the contract: the reduced rate on the whole",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "at_most_20_percent",
+            "pt.line": "whole_contract"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.27"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(10)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 a) and Lista I verba 2.27; Directive 2006/112/EC Art. 98(1) and Annex III point (10), renovation and repairing of housing and private dwellings: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista i anexa a este diploma, a taxa de 6 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_a"
+        },
+        {
+          "quote": "As empreitadas de beneficiação, remodelação, renovação, restauro, reparação ou conservação de imóveis ou partes autónomas destes afetos à habitação",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "renovation and alteration, including demolition and reconstruction, and repairing of housing and private dwellings",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_10"
+        }
+      ]
+    },
+    {
+      "id": "pt-006",
+      "title": "The same works, the materials above 20 %, invoiced at one global price: verba 2.27 does not apply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "whole_contract"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.27, last sentence; AT Ofício-Circulado 30135/2012 point 8 (a global price: verba 2.27 does not apply)",
+      "sources": [
+        {
+          "quote": "A taxa reduzida não abrange os materiais incorporados, salvo se o respetivo valor não exceder 20% do valor global da prestação de serviços.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-007",
+      "title": "The same works, the materials above 20 %, this line bills only the labour (the materials on their own line): the reduced rate on the labour",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "labour_only"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.27"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(10)"
+        ]
+      },
+      "rests_on": "AT Ofício-Circulado 30135/2012 point 8 (the labour and the materials invoiced apart: the reduced rate on the labour); Directive 2006/112/EC Art. 98(1) and Annex III point (10), renovation and repairing of housing and private dwellings: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        },
+        {
+          "quote": "renovation and alteration, including demolition and reconstruction, and repairing of housing and private dwellings",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_10"
+        }
+      ]
+    },
+    {
+      "id": "pt-008",
+      "title": "The same works, the materials above 20 %, this line bills the materials: the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "materials_only"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.27, last sentence; AT Ofício-Circulado 30135/2012 point 8 (the materials at the standard rate)",
+      "sources": [
+        {
+          "quote": "A taxa reduzida não abrange os materiais incorporados, salvo se o respetivo valor não exceder 20% do valor global da prestação de serviços.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-009",
+      "title": "A seller under the small-enterprise exemption: no VAT, no right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "small_enterprise_exempt": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "scheme": "sme"
+      },
+      "rests_on": "CIVA Art. 53.º; Directive 2006/112/EC Arts. 282 to 292",
+      "sources": [
+        {
+          "quote": "Beneficiam da isenção do imposto os sujeitos passivos com sede ou domicílio em território nacional que, não praticando operações de exportação ou atividades conexas, não tenham atingido, no ano civil anterior, um volume de negócios anual em território nacional superior a 15 000 (euro).",
+          "ref": "pt:civa@2026-05-20/art_53/par_1"
+        },
+        {
+          "quote": "The exemptions provided for in this Section shall apply to the supply of goods and services by small enterprises.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_282"
+        },
+        {
+          "quote": "Member States may exempt the supply of goods and services made within their territory by taxable persons who are established in that territory and whose Member State annual turnover, attributable to such supplies, does not exceed the threshold fixed by those Member States for the application of this exemption.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        }
+      ]
+    },
+    {
+      "id": "pt-010",
+      "title": "A lawyer's work for a person who has legal aid: the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "legal_aid"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.11"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(27)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 a) and Lista I verba 2.11 (\"a pessoas que beneficiem de assistência judiciária\"); Directive 2006/112/EC Art. 98(1) and Annex III point (27), legal services under a work contract or the legal aid scheme: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista i anexa a este diploma, a taxa de 6 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_a"
+        },
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "legal services supplied to people under a work contract and unemployed people in labour court proceedings, and legal services supplied under the legal aid scheme, as defined by Member States",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_27"
+        }
+      ]
+    },
+    {
+      "id": "pt-011",
+      "title": "A lawyer's work for a worker in a labour court case: the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "unemployed_or_worker_labour_case"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.11"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(27)"
+        ]
+      },
+      "rests_on": "CIVA Lista I verba 2.11 (\"a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral\"); Directive 2006/112/EC Art. 98(1) and Annex III point (27), legal services under a work contract or the legal aid scheme: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "legal services supplied to people under a work contract and unemployed people in labour court proceedings, and legal services supplied under the legal aid scheme, as defined by Member States",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_27"
+        }
+      ]
+    },
+    {
+      "id": "pt-012",
+      "title": "A lawyer's work for an unemployed person in a divorce case: not a labour case, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "other"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.11; AT Ofício-Circulado 30122/2011 point 8 (no longer reduced: unemployed persons in proceedings that are not labour proceedings)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "Deixam, assim, de ser tributados à taxa reduzida os serviços prestados pelos referidos profissionais a reformados, a desempregados em processos judiciais que não sejam de natureza laboral",
+          "ref": "pt:at-oc.2011.30122@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-013",
+      "title": "A meal served at a restaurant table: the intermediate rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "food_or_other_drink"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "13",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista II verba 3.1"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(12a)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 b) and Lista II verba 3.1, as Lei n.º 82/2023 worded it (\"com exclusão das bebidas alcoólicas e refrigerantes\"); Directive 2006/112/EC Art. 98(1) and Annex III point (12a), restaurant and catering services, drinks excludable: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista ii anexa a este diploma, a taxa de 13 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_b"
+        },
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "A verba 3.1 da lista II anexa ao Código do IVA passa a ter a seguinte redação: «3.1 — Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.»",
+          "ref": "pt:lei.2023.82@orig"
+        },
+        {
+          "quote": "restaurant and catering services, it being possible to exclude the supply of (alcoholic and/or non-alcoholic) beverages",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_12a"
+        }
+      ]
+    },
+    {
+      "id": "pt-014",
+      "title": "A beer served at a restaurant table, on its own line: the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "alcoholic_drink"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista II verba 3.1 (alcoholic drinks excluded); AT Ofício-Circulado 25019/2024 point 1",
+      "sources": [
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "A verba 3.1 da Lista II anexa ao Código do IVA permite que os serviços de alimentação e bebidas possam incorporar prestações sujeitas a taxas de imposto distintas.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-015",
+      "title": "A cola served at a restaurant table: a refrigerante, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "refrigerante"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista II verba 3.1 (refrigerantes excluded); AT Ofício-Circulado 25018/2024 part C point 1 (a refrigerante is the drink of Portaria n.º 703/96)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "«Bebida refrigerante ou refrigerante» o líquido constituído por água contendo em solução, emulsão ou suspensão qualquer dos ingredientes previstos e enumerados no n.º 2 do n.º 2.º da Portaria n.º 703/96",
+          "ref": "pt:at-oc.2024.25018@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-016",
+      "title": "A set menu at one price that includes wine, the wine not shown apart: the standard rate on the whole price",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "single_price_with_alcohol_or_refrigerante_unsplit"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "AT Ofício-Circulado 25019/2024 point 3 (\"sendo indicado um preço único sem aquela repartição ... a este valor será aplicável a taxa normal do imposto\")",
+      "sources": [
+        {
+          "quote": "sendo indicado um preço único sem aquela repartição, estando incluídos elementos tributados a diferentes taxas, a este valor será aplicável a taxa normal do imposto.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-017",
+      "title": "A taxi ride within Lisbon for a Lisbon consumer: the whole route is in Portugal, the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "passenger_transport",
+          "route_countries": [
+            "PT"
+          ],
+          "national_item": "PT:Lista I verba 2.14",
+          "conditions": {
+            "pt.passenger_service": "plain_carriage",
+            "pt.route": "one_area"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland",
+          "rule": "passenger_transport"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "48",
+          "Annex III(5)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.14"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 48 (where the transport takes place, proportionate to the distances covered: all of it in Portugal); CIVA Art. 6.º n.º 8 b) (\"pela distância percorrida no território nacional\"), a route only on the mainland, so Art. 14.º n.º 1 r) does not reach it; CIVA Lista I verba 2.14 (\"Transporte de passageiros, incluindo aluguer de veículos com condutor\"), mere carriage (AT ficha doutrinária 12637/2017 point 7); Directive 2006/112/EC Art. 98(1) and Annex III point (5), transport of passengers: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "The place of supply of passenger transport shall be the place where the transport takes place, proportionate to the distances covered.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_48"
+        },
+        {
+          "quote": "Prestações de serviços de transporte de passageiros, pela distância percorrida no território nacional;",
+          "ref": "pt:civa@2026-05-20/art_6/par_8/pnt_b"
+        },
+        {
+          "quote": "Transporte de passageiros, incluindo aluguer de veículos com condutor.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.14"
+        },
+        {
+          "quote": "Exclui-se, pois, do âmbito de aplicação desta verba todas as prestações de serviços complexas em que o serviço de transporte seja apenas um dos elementos necessários à prossecução da finalidade dessa prestação de serviços",
+          "ref": "pt:at-fd.2017.12637@orig"
+        },
+        {
+          "quote": "transport of passengers and the transport of goods accompanying them",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_5"
+        }
+      ]
+    },
+    {
+      "id": "pt-018",
+      "title": "A psychologist's therapy session for a Lisbon consumer: exempt, with no right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:CIVA Art. 9.º n.º 1",
+          "conditions": {
+            "pt.health_professional": true,
+            "pt.therapeutic_purpose": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "exempt_no_credit",
+        "vat_category": "E",
+        "liability": {
+          "who": "supplier"
+        },
+        "eu_articles": [
+          "132(1)(c)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "9.º n.º 1"
+          }
+        ]
+      },
+      "rests_on": "CIVA Art. 9.º n.º 1 (\"no exercício das profissões de médico, odontologista, psicólogo, parteiro, enfermeiro e outras profissões paramédicas\"); Directive 2006/112/EC Art. 132(1)(c); AT Ofício-Circulado 25073/2025 point 4",
+      "sources": [
+        {
+          "quote": "exercício das profissões de médico, odontologista, psicólogo, parteiro, enfermeiro e outras profissões paramédicas;",
+          "ref": "pt:civa@2026-05-20/art_9/par_1"
+        },
+        {
+          "quote": "(c) the provision of medical care in the exercise of the medical and paramedical professions as defined by the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_132"
+        },
+        {
+          "quote": "mas apenas as prestações de serviços de assistência, com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde",
+          "ref": "pt:at-oc.2025.25073@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-019",
+      "title": "A doctor's purely aesthetic treatment, no therapeutic purpose: not exempt, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:CIVA Art. 9.º n.º 1",
+          "conditions": {
+            "pt.health_professional": true,
+            "pt.therapeutic_purpose": false
+          }
+        }
+      },
+      "expect": {
+        "treatment": "taxable",
+        "vat_category": "S",
+        "rate": "23"
+      },
+      "rests_on": "AT Ofício-Circulado 25073/2025 point 4 (only care \"com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde\"); CIVA Art. 18.º n.º 1 c)",
+      "sources": [
+        {
+          "quote": "mas apenas as prestações de serviços de assistência, com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde",
+          "ref": "pt:at-oc.2025.25073@orig"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-024",
+      "title": "Goods sent from Lisbon to a stock in Germany that one known German business may take from (call-off stock): the move is no supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "transfer_out"
+          }
+        }
+      },
+      "expect": {
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "eu_articles": [
+          "17a(1)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º-A n.º 1"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(1), under the conditions of Art. 17a(2) (the German business and its German VAT number are known when the transport begins); RITI Art. 7.º-A n.º 1, which sets Art. 7.º n.º 1 (a transfer is a supply) aside for these goods. No supply, so no invoice",
+      "sources": [
+        {
+          "quote": "The transfer by a taxable person of goods forming part of his business assets to another Member State under call-off stock arrangements shall not be treated as a supply of goods for consideration.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "the taxable person to whom the goods are intended to be supplied is identified for VAT purposes in the Member State to which the goods are dispatched or transported and both his identity and the VAT identification number assigned to him by that Member State are known to the taxable person referred to in point (b) at the time when the dispatch or transport begins;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "O disposto no n.º 1 do artigo anterior não tem aplicação em relação aos bens submetidos ao regime de vendas à consignação em transferências intracomunitárias de bens previsto no presente artigo.",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_1"
+        },
+        {
+          "quote": "Considera-se transmissão de bens efetuada a título oneroso, para além das previstas no artigo 3.º do Código do IVA, a transferência de bens móveis corpóreos expedidos ou transportados pelo sujeito passivo ou por sua conta, com destino a outro Estado-Membro, para as necessidades da sua empresa.",
+          "ref": "pt:riti@2025-03-24/art_7/par_1"
+        },
+        {
+          "quote": "O sujeito passivo destinatário da transmissão de bens esteja registado para efeitos do imposto sobre o valor acrescentado no Estado-Membro de chegada dos bens e a sua identidade e respetivo número de identificação sejam conhecidos do sujeito passivo referido na alínea anterior, no momento em que se inicia a expedição ou transporte;",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_2/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-025",
+      "title": "The German business takes goods from that stock within twelve months: an intra-Community supply from Portugal, exempt with the right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "call_off"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "rate": "0",
+        "eu_articles": [
+          "17a(3)",
+          "138(1)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º-A n.º 4 a)"
+          },
+          {
+            "act": "PT-RITI",
+            "article": "14.º n.º 1 a)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(3)(a) (at that moment the seller makes a supply under Art. 138(1) in the Member State the goods left) and Art. 138(1); RITI Art. 7.º-A n.º 4 a) and Art. 14.º n.º 1 a)",
+      "sources": [
+        {
+          "quote": "the following rules shall apply at the time of the transfer of the right to dispose of the goods as owner to the taxable person referred to in point (c) of paragraph 2, provided that the transfer occurs within the deadline referred to in paragraph 4:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "a supply of goods in accordance with Article 138(1) shall be deemed to be made by the taxable person that dispatched",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "Member States shall exempt the supply of goods dispatched or transported to a destination outside their respective territory but within the Community, by or on behalf of the vendor or the person acquiring the goods, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Quando estejam reunidas as condições previstas no n.º 2 e a transferência do poder de dispor dos bens como proprietário para o sujeito passivo referido na alínea c) desse número ou na alínea a) do número anterior ocorra dentro do prazo de um ano, no momento dessa transferência considera-se que:",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_4"
+        },
+        {
+          "quote": "É efetuada uma transmissão de bens nos termos do n.º 1 do artigo 14.º pelo sujeito passivo que procedeu à expedição ou transporte dos bens, por si ou por sua conta;",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_4/pnt_a"
+        },
+        {
+          "quote": "As transmissões de bens, efetuadas por um dos sujeitos passivos referidos na alínea a) do n.º 1 do artigo 2.º, expedidos ou transportados pelo vendedor, pelo adquirente ou por conta destes, a partir do território nacional para outro Estado-Membro com destino ao adquirente, quando este seja uma pessoa singular ou coletiva registada, para efeitos do imposto sobre o valor acrescentado, em outro Estado-Membro, que tenha utilizado e comunicado ao vendedor o respetivo número de identificação para efetuar a aquisição e aí se encontre abrangido por um regime de tributação das aquisições intracomunitárias de bens;",
+          "ref": "pt:riti@2025-03-24/art_14/par_1/pnt_a"
+        }
+      ]
+    },
+    {
+      "id": "pt-026",
+      "title": "Goods of that stock come back to Portugal within twelve months, unsold, and the seller records the return: no transfer and no supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "returned"
+          }
+        }
+      },
+      "expect": {
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "eu_articles": [
+          "17a(5)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º-A n.º 3 b)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(5); RITI Art. 7.º-A n.º 3 b). No supply, so no invoice",
+      "sources": [
+        {
+          "quote": "No transfer within the meaning of Article 17 shall be deemed to take place where the following conditions are met: (a) the right to dispose of the goods has not been transferred, and those goods are returned to the Member State from which they were dispatched or transported within the time limit referred to in paragraph 4; and (b) the taxable person who dispatched or transported the goods records their return in the register provided for in Article 243(3).",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "Quando não venha a verificar-se a transferência do poder de dispor dos bens como proprietário, desde que os bens sejam reexpedidos para o território nacional dentro do prazo de um ano após a chegada dos bens ao Estado-Membro de destino e o sujeito passivo referido na alínea b) do número anterior proceda ao registo da respetiva reexpedição para território nacional nos termos do artigo 31.º",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_3/pnt_b"
+        }
+      ]
+    },
+    {
+      "id": "pt-027",
+      "title": "Another German business takes the place of the first within twelve months, and the seller records it: no transfer and no supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "customer_substituted"
+          }
+        }
+      },
+      "expect": {
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "eu_articles": [
+          "17a(6)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º-A n.º 3 a)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(6); RITI Art. 7.º-A n.º 3 a). The buyer of this case is the business that takes the place. No supply, so no invoice",
+      "sources": [
+        {
+          "quote": "Where, within the period referred to in paragraph 4, the taxable person referred to in point (c) of paragraph 2 is substituted by another taxable person, no transfer within the meaning of Article 17 shall be deemed to take place at the time of the substitution, provided that:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "Quando o sujeito passivo referido na alínea c) do número anterior for substituído por outro sujeito passivo, desde que estejam reunidas as demais condições previstas nesse número e a substituição seja inscrita no registo previsto no artigo 31.º;",
+          "ref": "pt:riti@2025-03-24/art_7-a/par_3/pnt_a"
+        }
+      ]
+    },
+    {
+      "id": "pt-028",
+      "title": "Twelve months pass and the goods are still in the German stock; the seller has a German VAT number: a transfer of its own goods, exempt with the right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "twelve_months_passed",
+            "seller_identified_in_arrival_state": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "rate": "0",
+        "eu_articles": [
+          "17a(4)",
+          "138(2)(c)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º n.º 4 a)"
+          },
+          {
+            "act": "PT-RITI",
+            "article": "14.º n.º 1 c)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(4) (a transfer within the meaning of Art. 17 on the day after the twelve months end) and Art. 17(1); RITI Art. 7.º n.º 4 a) with n.º 1. The transfer is exempt as an intra-Community supply would be, because the seller holds a VAT number of Germany, the State of arrival: Art. 138(2)(c) with Art. 138(1)(b); RITI Art. 14.º n.º 1 c) with a)",
+      "sources": [
+        {
+          "quote": "If, within 12 months after the arrival of the goods in the Member State to which they were dispatched or transported, the goods have not been supplied to the taxable person for whom they were intended, referred to in point (c) of paragraph 2 and paragraph 6, and none of the circumstances laid down in paragraph 7 have occurred, a transfer within the meaning of Article 17 shall be deemed to take place on the day following the expiry of the 12-month period.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "The transfer by a taxable person of goods forming part of his business assets to another Member State shall be treated as a supply of goods for consideration.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17"
+        },
+        {
+          "quote": "the supply of goods, consisting in a transfer to another Member State, which would have been entitled to exemption under paragraph 1 and points (a) and (b) if it had been made on behalf of another taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Não obstante o disposto no artigo 7.º-A, considera-se que os bens são transferidos para outro Estado-Membro, nos termos do n.º 1, quando se verifique qualquer das seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_7/par_4"
+        },
+        {
+          "quote": "O termo do prazo de um ano após a chegada dos bens ao Estado-Membro de destino sem que os bens tenham sido transmitidos para o sujeito passivo referido na alínea c) do n.º 2 ou na alínea a) do n.º 3 do artigo 7.º-A;",
+          "ref": "pt:riti@2025-03-24/art_7/par_4/pnt_a"
+        },
+        {
+          "quote": "Considera-se transmissão de bens efetuada a título oneroso, para além das previstas no artigo 3.º do Código do IVA, a transferência de bens móveis corpóreos expedidos ou transportados pelo sujeito passivo ou por sua conta, com destino a outro Estado-Membro, para as necessidades da sua empresa.",
+          "ref": "pt:riti@2025-03-24/art_7/par_1"
+        },
+        {
+          "quote": "As transmissões de bens referidas no n.º 1 do artigo 7.º que beneficiariam da isenção prevista na alínea a) deste artigo se fossem efetuadas para outro sujeito passivo;",
+          "ref": "pt:riti@2025-03-24/art_14/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-029",
+      "title": "The same twelve months, and the seller has no German VAT number: the transfer is taxed in Portugal at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "twelve_months_passed",
+            "seller_identified_in_arrival_state": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "eu_articles": [
+          "17a(4)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º n.º 4 a)"
+          },
+          {
+            "act": "PT-CIVA",
+            "article": "18.º n.º 1 c)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(4) and Art. 17(1); RITI Art. 7.º n.º 4 a) with n.º 1. The seller holds no VAT number of Germany, the State of arrival, so the exemption of a transfer (Art. 138(2)(c) with Art. 138(1)(b); RITI Art. 14.º n.º 1 c) with a)) is not met: the transfer is taxed in Portugal, where the transport began (Art. 32; CIVA Art. 6.º n.º 1), at the standard rate (CIVA Art. 18.º n.º 1 c))",
+      "sources": [
+        {
+          "quote": "If, within 12 months after the arrival of the goods in the Member State to which they were dispatched or transported, the goods have not been supplied to the taxable person for whom they were intended, referred to in point (c) of paragraph 2 and paragraph 6, and none of the circumstances laid down in paragraph 7 have occurred, a transfer within the meaning of Article 17 shall be deemed to take place on the day following the expiry of the 12-month period.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "The transfer by a taxable person of goods forming part of his business assets to another Member State shall be treated as a supply of goods for consideration.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17"
+        },
+        {
+          "quote": "the supply of goods, consisting in a transfer to another Member State, which would have been entitled to exemption under paragraph 1 and points (a) and (b) if it had been made on behalf of another taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Não obstante o disposto no artigo 7.º-A, considera-se que os bens são transferidos para outro Estado-Membro, nos termos do n.º 1, quando se verifique qualquer das seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_7/par_4"
+        },
+        {
+          "quote": "O termo do prazo de um ano após a chegada dos bens ao Estado-Membro de destino sem que os bens tenham sido transmitidos para o sujeito passivo referido na alínea c) do n.º 2 ou na alínea a) do n.º 3 do artigo 7.º-A;",
+          "ref": "pt:riti@2025-03-24/art_7/par_4/pnt_a"
+        },
+        {
+          "quote": "As transmissões de bens referidas no n.º 1 do artigo 7.º que beneficiariam da isenção prevista na alínea a) deste artigo se fossem efetuadas para outro sujeito passivo;",
+          "ref": "pt:riti@2025-03-24/art_14/par_1/pnt_c"
+        },
+        {
+          "quote": "São tributáveis as transmissões de bens que estejam situados no território nacional no momento em que se inicia o transporte ou expedição para o adquirente ou, no caso de não haver expedição ou transporte, no momento em que são postos à disposição do adquirente.",
+          "ref": "pt:civa@2026-05-20/art_6/par_1"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-030",
+      "title": "A condition of the arrangement stops being met within twelve months; the seller has a German VAT number: a transfer of its own goods, exempt with the right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "condition_ended",
+            "seller_identified_in_arrival_state": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "rate": "0",
+        "eu_articles": [
+          "17a(7)",
+          "138(2)(c)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º n.º 4 b)"
+          },
+          {
+            "act": "PT-RITI",
+            "article": "14.º n.º 1 c)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(7) (a transfer under Art. 17 at the time the condition is no longer met) and Art. 17(1); RITI Art. 7.º n.º 4 b) with n.º 1. The transfer is exempt as an intra-Community supply would be, because the seller holds a VAT number of Germany, the State of arrival: Art. 138(2)(c) with Art. 138(1)(b); RITI Art. 14.º n.º 1 c) with a)",
+      "sources": [
+        {
+          "quote": "Where, within the time limit referred to in paragraph 4, any of the conditions set out in paragraphs 2 and 6 ceases to be fulfilled, a transfer of goods according to Article 17 shall be deemed to take place at the time that the relevant condition is no longer fulfilled.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "The transfer by a taxable person of goods forming part of his business assets to another Member State shall be treated as a supply of goods for consideration.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17"
+        },
+        {
+          "quote": "the supply of goods, consisting in a transfer to another Member State, which would have been entitled to exemption under paragraph 1 and points (a) and (b) if it had been made on behalf of another taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Não obstante o disposto no artigo 7.º-A, considera-se que os bens são transferidos para outro Estado-Membro, nos termos do n.º 1, quando se verifique qualquer das seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_7/par_4"
+        },
+        {
+          "quote": "Se deixe de verificar qualquer das demais condições previstas nos n. os 1 a 3 do artigo 7.º-A, no momento em que a condição deixar de estar preenchida.",
+          "ref": "pt:riti@2025-03-24/art_7/par_4/pnt_b"
+        },
+        {
+          "quote": "Considera-se transmissão de bens efetuada a título oneroso, para além das previstas no artigo 3.º do Código do IVA, a transferência de bens móveis corpóreos expedidos ou transportados pelo sujeito passivo ou por sua conta, com destino a outro Estado-Membro, para as necessidades da sua empresa.",
+          "ref": "pt:riti@2025-03-24/art_7/par_1"
+        },
+        {
+          "quote": "As transmissões de bens referidas no n.º 1 do artigo 7.º que beneficiariam da isenção prevista na alínea a) deste artigo se fossem efetuadas para outro sujeito passivo;",
+          "ref": "pt:riti@2025-03-24/art_14/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-031",
+      "title": "The same condition, and the seller has no German VAT number: the transfer is taxed in Portugal at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "DE",
+          "call_off_stock": {
+            "event": "condition_ended",
+            "seller_identified_in_arrival_state": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "eu_articles": [
+          "17a(7)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "7.º n.º 4 b)"
+          },
+          {
+            "act": "PT-CIVA",
+            "article": "18.º n.º 1 c)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 17a(7) and Art. 17(1); RITI Art. 7.º n.º 4 b) with n.º 1. The seller holds no VAT number of Germany, the State of arrival, so the exemption of a transfer (Art. 138(2)(c) with Art. 138(1)(b); RITI Art. 14.º n.º 1 c) with a)) is not met: the transfer is taxed in Portugal, where the transport began (Art. 32; CIVA Art. 6.º n.º 1), at the standard rate (CIVA Art. 18.º n.º 1 c))",
+      "sources": [
+        {
+          "quote": "Where, within the time limit referred to in paragraph 4, any of the conditions set out in paragraphs 2 and 6 ceases to be fulfilled, a transfer of goods according to Article 17 shall be deemed to take place at the time that the relevant condition is no longer fulfilled.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17a"
+        },
+        {
+          "quote": "The transfer by a taxable person of goods forming part of his business assets to another Member State shall be treated as a supply of goods for consideration.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_17"
+        },
+        {
+          "quote": "the supply of goods, consisting in a transfer to another Member State, which would have been entitled to exemption under paragraph 1 and points (a) and (b) if it had been made on behalf of another taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Não obstante o disposto no artigo 7.º-A, considera-se que os bens são transferidos para outro Estado-Membro, nos termos do n.º 1, quando se verifique qualquer das seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_7/par_4"
+        },
+        {
+          "quote": "Se deixe de verificar qualquer das demais condições previstas nos n. os 1 a 3 do artigo 7.º-A, no momento em que a condição deixar de estar preenchida.",
+          "ref": "pt:riti@2025-03-24/art_7/par_4/pnt_b"
+        },
+        {
+          "quote": "As transmissões de bens referidas no n.º 1 do artigo 7.º que beneficiariam da isenção prevista na alínea a) deste artigo se fossem efetuadas para outro sujeito passivo;",
+          "ref": "pt:riti@2025-03-24/art_14/par_1/pnt_c"
+        },
+        {
+          "quote": "São tributáveis as transmissões de bens que estejam situados no território nacional no momento em que se inicia o transporte ou expedição para o adquirente ou, no caso de não haver expedição ou transporte, no momento em que são postos à disposição do adquirente.",
+          "ref": "pt:civa@2026-05-20/art_6/par_1"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-032",
+      "title": "A Spanish trader buys goods in France and sells them to a Lisbon business; the goods go straight from France to Portugal, and the trader is not registered in Portugal: the buyer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "PT",
+          "chain": {
+            "transport_by": "intermediary_operator",
+            "seller": "the_party_that_transports",
+            "intermediary_operator_gave_departure_state_number": false
+          },
+          "triangular": {
+            "seller_number_issued_by": "ES",
+            "seller_registered_in_arrival_state": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_197"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "141",
+          "197"
+        ],
+        "national_law": [
+          {
+            "act": "PT-RITI",
+            "article": "24.º n.º 5"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Arts. 141 and 197 (the three-party simplification), with Art. 36a(1): the trader transports the goods and bought them under its Spanish number, so the sale made to it has the transport and its own sale follows in Portugal. RITI Art. 15.º n.º 2 (the five conditions; a) asks that the trader is not registered for VAT in Portugal) and Art. 24.º n.º 5 (the buyer, registered in Portugal, meets the obligations)",
+      "sources": [
+        {
+          "quote": "Where the same goods are supplied successively and those goods are dispatched or transported from one Member State to another Member State directly from the first supplier to the last customer in the chain, the dispatch or transport shall be ascribed only to the supply made to the intermediary operator.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36a"
+        },
+        {
+          "quote": "(a) the acquisition of goods is made by a taxable person who is not established in the Member State concerned but is identified for VAT purposes in another Member State;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(c) the goods thus acquired by the taxable person referred to in point (a) are directly dispatched or transported, from a Member State other than that in which he is identified for VAT purposes, to the person for whom he is to carry out the subsequent supply;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(d) the person to whom the subsequent supply is to be made is another taxable person, or a non-taxable legal person, who is identified for VAT purposes in the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "VAT shall be payable by the person to whom the goods are supplied when the following conditions are met: (a) the taxable transaction is a supply of goods carried out in accordance with the conditions laid down in Article 141;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_197"
+        },
+        {
+          "quote": "Estão ainda isentas do imposto as aquisições intracomunitárias de bens cujo lugar de chegada da expedição ou transporte se situe no território nacional, quando se verifiquem, simultaneamente, as seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_15/par_2"
+        },
+        {
+          "quote": "Sejam efetuadas por um sujeito passivo não residente, sem estabelecimento estável no território nacional e que não se encontre registado para efeitos do imposto sobre o valor acrescentado em Portugal;",
+          "ref": "pt:riti@2025-03-24/art_15/par_2/pnt_a"
+        },
+        {
+          "quote": "As obrigações decorrentes da sujeição a imposto das transmissões de bens subsequentes à aquisição intracomunitária isenta nas condições previstas no n.º 2 do artigo 15.º devem ser cumpridas pelo adquirente dos bens, sujeito passivo registado no território nacional para efeitos de imposto sobre o valor acrescentado.",
+          "ref": "pt:riti@2025-03-24/art_24/par_5"
+        }
+      ]
+    },
+    {
+      "id": "pt-033",
+      "title": "The same sale, and the Spanish trader is registered for VAT in Portugal: Portugal refuses the simplification, and the buyer accounts for the VAT as the customer of a seller not established in Portugal",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "PT",
+          "chain": {
+            "transport_by": "intermediary_operator",
+            "seller": "the_party_that_transports",
+            "intermediary_operator_gave_departure_state_number": false
+          },
+          "triangular": {
+            "seller_number_issued_by": "ES",
+            "seller_registered_in_arrival_state": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_194"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "194"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "2.º n.º 1 g)"
+          }
+        ]
+      },
+      "rests_on": "RITI Art. 15.º n.º 2 a): the simplification needs a trader that is not registered for VAT in Portugal, so Art. 24.º n.º 5 does not apply. The sale is a sale of goods that are in Portugal (Directive 2006/112/EC Art. 31; CIVA Art. 6.º n.º 1) by a seller not established there. The case states no tax representative of the seller in Portugal, so the buyer is liable: CIVA Art. 2.º n.º 1 g), Portugal's use of Directive Art. 194 (as the tax administration reads it in Ofício-Circulado n.º 30235/2021, points 20 and 24)",
+      "sources": [
+        {
+          "quote": "Estão ainda isentas do imposto as aquisições intracomunitárias de bens cujo lugar de chegada da expedição ou transporte se situe no território nacional, quando se verifiquem, simultaneamente, as seguintes condições:",
+          "ref": "pt:riti@2025-03-24/art_15/par_2"
+        },
+        {
+          "quote": "Sejam efetuadas por um sujeito passivo não residente, sem estabelecimento estável no território nacional e que não se encontre registado para efeitos do imposto sobre o valor acrescentado em Portugal;",
+          "ref": "pt:riti@2025-03-24/art_15/par_2/pnt_a"
+        },
+        {
+          "quote": "Where goods are not dispatched or transported, the place of supply shall be deemed to be the place where the goods are located at the time when the supply takes place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_31"
+        },
+        {
+          "quote": "São tributáveis as transmissões de bens que estejam situados no território nacional no momento em que se inicia o transporte ou expedição para o adquirente ou, no caso de não haver expedição ou transporte, no momento em que são postos à disposição do adquirente.",
+          "ref": "pt:civa@2026-05-20/art_6/par_1"
+        },
+        {
+          "quote": "Where the taxable supply of goods or services is carried out by a taxable person who is not established in the Member State in which the VAT is due, Member States may provide that the person liable for payment of VAT is the person to whom the goods or services are supplied.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_194"
+        },
+        {
+          "quote": "As pessoas singulares ou colectivas referidas na alínea a), que sejam adquirentes em transmissões de bens ou prestações de serviços efectuadas no território nacional por sujeitos passivos que aqui não tenham sede, estabelecimento estável ou domicílio nem disponham de representante nos termos do artigo 30.º;",
+          "ref": "pt:civa@2026-05-20/art_2/par_1/pnt_g"
+        }
+      ]
+    },
+    {
+      "id": "pt-034",
+      "title": "A car hired for 10 days, handed over in Morocco, to a Lisbon consumer who uses it in Portugal: taxed in Portugal, where it is used",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "MA",
+          "hire_days": 10,
+          "effective_use_country": "PT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "eu_articles": [
+          "59a(b)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "6.º n.º 12 b)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 56(1) places a short-term hire where the car is handed over, here outside the Community; Art. 59a(b) lets a Member State place it in its territory when it is effectively used there. Portugal does so: CIVA Art. 6.º n.º 12 b) (a short-term hire to a person who is not a taxable person, handed over outside the Community and used in Portugal), which overrides Art. 6.º n.º 7 f); the standard rate, CIVA Art. 18.º n.º 1 c)",
+      "sources": [
+        {
+          "quote": "The place of short-term hiring of a means of transport shall be the place where the means of transport is actually put at the disposal of the customer.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "Member States may, with regard to services the place of supply of which is governed by Articles 44 and 45, Article 54(1), second subparagraph, and Articles 56, 58 and 59:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59a"
+        },
+        {
+          "quote": "(b) consider the place of supply of any or all of those services, if situated outside the Community, as being situated within their territory if the effective use and enjoyment of the services takes place within their territory.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59a"
+        },
+        {
+          "quote": "Locação de curta duração de um meio de transporte, quando o lugar da colocação à disposição do destinatário se situe fora do território nacional.",
+          "ref": "pt:civa@2026-05-20/art_6/par_7/pnt_f"
+        },
+        {
+          "quote": "Locação de curta duração de um meio de transporte, efectuada a pessoa que não seja um sujeito passivo, quando a respectiva colocação à disposição do destinatário tenha ocorrido fora da Comunidade e a utilização ou exploração efectivas do meio de transporte ocorram no território nacional;",
+          "ref": "pt:civa@2026-05-20/art_6/par_12/pnt_b"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-035",
+      "title": "A car hired for 10 days, handed over in Madrid, to a consumer who lives in the United States and uses it in Portugal: taxed in Spain, where it is handed over",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "ES",
+          "hire_days": 10,
+          "effective_use_country": "PT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "56(1)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "6.º n.º 7 f)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 56(1): a short-term hire is made where the car is handed over, in Spain. The use in Portugal moves nothing: CIVA Art. 6.º n.º 12 b) needs a car handed over outside the Community, and Madrid is inside it (the customer's residence outside the Community does not count for a short-term hire). So Portugal does not tax it: CIVA Art. 6.º n.º 7 f). The seller has no establishment in Spain, so it may declare the Spanish VAT in the Union scheme (Art. 369b(c))",
+      "sources": [
+        {
+          "quote": "The place of short-term hiring of a means of transport shall be the place where the means of transport is actually put at the disposal of the customer.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "Locação de curta duração de um meio de transporte, quando o lugar da colocação à disposição do destinatário se situe fora do território nacional.",
+          "ref": "pt:civa@2026-05-20/art_6/par_7/pnt_f"
+        },
+        {
+          "quote": "Locação de curta duração de um meio de transporte, efectuada a pessoa que não seja um sujeito passivo, quando a respectiva colocação à disposição do destinatário tenha ocorrido fora da Comunidade e a utilização ou exploração efectivas do meio de transporte ocorram no território nacional;",
+          "ref": "pt:civa@2026-05-20/art_6/par_12/pnt_b"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "pt-036",
+      "title": "A French small enterprise, under the cross-border small-enterprise scheme in Portugal, sells an online service to a Lisbon consumer: exempt in Portugal",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "oss_registered": true,
+          "union_threshold_exceeded": true,
+          "small_enterprise_exempt_in": [
+            "PT"
+          ],
+          "union_turnover_within_limit": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "exempt_no_credit",
+        "scheme": "sme_cross_border",
+        "eu_articles": [
+          "58",
+          "284(2)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "53.º n.º 2"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 58: an electronic service for a consumer is supplied where the consumer lives, in Portugal (the seller is over the threshold of Art. 59c). Art. 284(2), in the wording of Council Directive (EU) 2020/285: a Member State that has the small-enterprise exemption also grants it to a seller established in another Member State. Portugal does so: CIVA Art. 53.º n.º 2, with three more conditions, a) a Union annual turnover of no more than EUR 100 000, b) the prior notification, to the State where the seller is established, that it wants the exemption in Portugal, c) an identification number with the suffix EX from that State. The case states them with `small_enterprise_exempt_in: [\"PT\"]` and `union_turnover_within_limit`. No right to deduct (Art. 289; CIVA Art. 53.º n.º 3)",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        },
+        {
+          "quote": "Member States that have put in place the exemption under paragraph 1 shall also grant that exemption to the supplies of goods and services in their own territory made by taxable persons established in another Member State, provided that the following conditions are fulfilled:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        },
+        {
+          "quote": "(a) the Union annual turnover of that taxable person does not exceed EUR 100 000;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        },
+        {
+          "quote": "Taxable persons exempt from VAT shall not be entitled to deduct VAT in accordance with Articles 167 to 171 and Articles 173 to 177, and may not show the VAT on their invoices.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_289"
+        },
+        {
+          "quote": "A isenção prevista no número anterior é igualmente aplicável a sujeitos passivos com sede ou domicílio em outros",
+          "ref": "pt:civa@2026-05-20/art_53/par_2"
+        },
+        {
+          "quote": "O volume de negócios anual na União Europeia desse sujeito passivo não exceda 100 000",
+          "ref": "pt:civa@2026-05-20/art_53/par_2/pnt_a"
+        },
+        {
+          "quote": "O sujeito passivo tenha notificado previamente o Estado-Membro onde está estabelecido de que pretende beneficiar da isenção no território nacional, de acordo com procedimento equivalente ao previsto no artigo 58.º-A;",
+          "ref": "pt:civa@2026-05-20/art_53/par_2/pnt_b"
+        },
+        {
+          "quote": "O sujeito passivo, no Estado-Membro onde está estabelecido, tenha obtido para a aplicação do regime de isenção, um número individual de identificação com o sufixo",
+          "ref": "pt:civa@2026-05-20/art_53/par_2/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-037",
+      "title": "The same seller, whose cross-border registration names Germany only, sells the same service to a Lisbon consumer: taxed in Portugal at the standard rate, through the Union One Stop Shop",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "oss_registered": true,
+          "union_threshold_exceeded": true,
+          "small_enterprise_exempt_in": [
+            "DE"
+          ],
+          "union_turnover_within_limit": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "58"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "18.º n.º 1 c)"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 58: the service is supplied in Portugal. The exemption of a Member State where the seller is not established needs a prior notification for that State (Art. 284(3)(a); CIVA Art. 53.º n.º 2 b): \"de que pretende beneficiar da isenção no território nacional\"). This seller's registration names Germany only, so it gives nothing in Portugal: the sale is taxed there at the standard rate, CIVA Art. 18.º n.º 1 c), and the seller, not established in Portugal, declares it in the Union scheme (Art. 369b(c))",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        },
+        {
+          "quote": "Member States that have put in place the exemption under paragraph 1 shall also grant that exemption to the supplies of goods and services in their own territory made by taxable persons established in another Member State, provided that the following conditions are fulfilled:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        },
+        {
+          "quote": "in order for a taxable person to avail itself of the exemption in a Member State in which that taxable person is not established, the taxable person shall:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        },
+        {
+          "quote": "(a) give prior notification to the Member State of establishment; and",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        },
+        {
+          "quote": "A isenção prevista no número anterior é igualmente aplicável a sujeitos passivos com sede ou domicílio em outros",
+          "ref": "pt:civa@2026-05-20/art_53/par_2"
+        },
+        {
+          "quote": "O sujeito passivo tenha notificado previamente o Estado-Membro onde está estabelecido de que pretende beneficiar da isenção no território nacional, de acordo com procedimento equivalente ao previsto no artigo 58.º-A;",
+          "ref": "pt:civa@2026-05-20/art_53/par_2/pnt_b"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
-// THE OBT HOST'S UPLOAD CHECK (OBT-RCP-9.5-02): "The OBT host shall accept an upload to an issuer's folder, with no
-// password, when the token is signed by a key registered for that folder, its `sub` equals the URI it is uploaded to,
-// its `iat` is newer than the copy it replaces, and its `exp` is in the future. It shall never change a token."
+// THE OBT HOST'S UPLOAD CHECK (OBT-RCP-9.5-02): the OBT host accepts an upload to an issuer's folder, with no password,
+// when the token is signed by a key registered for that folder, whose certificate names the folder's issuer, whose
+// chain reaches the OBT issuer list under that issuer's pin and whose certificate is not revoked now, its `sub` equals
+// the URI it is uploaded to, its `iat` is newer than the copy it replaces, and its `exp` is in the future. It never
+// changes a token.
 //
 // A pure function: the host's HTTP layer reads the body and the stored copy, calls acceptStatusListUpload, stores the
 // body exactly as it came when the answer says "stored", and answers the HTTP status the answer names. No storage, no
@@ -16,21 +18,27 @@
 // token before its upload could store such a copy first and make the issuer's own copy "not newer" (409).
 //
 // Beyond 9.5-02 it refuses, before a checker would, what Part 3 clause 9.3 forbids: a token that is not statuslist+jwt with x5c,
-// ES256, `ttl`, 4 bits per entry; `exp` more than two hours after `iat` (9.3-02); a list that does not inflate or is
+// ES256, `ttl`, the list's bits per entry (1 for a Business Key list, under `<folder>/keys/`: Part 1 OBT-KEY-9-01 and
+// 9-02; 4 for a receipt list, anywhere else); `exp` more than two hours after `iat` (9.3-02); a list that does not inflate or is
 // larger than the checker reads; a signing certificate not valid now. The OBT standby key (9.6) is not accepted yet,
 // as the checker does not accept it.
 //
 // A replay of the stored token is "unchanged" (idempotent), never an error; another token with an `iat` that is not
 // newer is refused (409), so a stale copy can never replace a fresh one.
 
-import { decodeJws, verifyEs256, inflate, bytesToB64url, b64urlToBytes } from './index.mjs';
-import { parseCertificate } from './x509.mjs';
+import { decodeJws, verifyEs256, inflate, bytesToB64url, b64urlToBytes, checkSignerNow } from './index.mjs';
+import { parseCertificate, nameValue } from './x509.mjs';
 
 export const OBT_STATUS_BASE = 'https://openbusinesstrust.eu/status/';
 /** A status list token is a few kilobytes; a body larger than this is refused before it is read. */
 export const MAX_TOKEN_CHARS = 512 * 1024;
+// A registered key is not enough: the signer's certificate must name the folder's issuer (its organizationIdentifier,
+// so a stolen key certified under another identity cannot write here), its chain must reach the OBT issuer list under
+// that issuer's pin, and its certificate must not be revoked now (Part 3 OBT-RCP-9.5-02). Removing a revoked key from
+// the registry is the host operator's act (9.5-03); this check refuses the key whether or not it is still listed. When
+// no CRL can be read the upload waits (503): never stored unchecked.
 const COMPACT_JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
-/** An issuer's folder: the same shape as obt_status_lists.issuer. */
+/** An issuer's folder: lower-case letters, digits and hyphens, at most 63, starting with a letter or digit. */
 const FOLDER = /^[a-z0-9][a-z0-9-]{0,62}$/;
 /** A path segment under a folder: unreserved characters only, never "." or "..". */
 const SEGMENT = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/;
@@ -42,6 +50,11 @@ const CLOCK_SKEW_S = 300;
 export async function spkiSha256(certificateDer, subtle = globalThis.crypto.subtle) {
   const cert = parseCertificate(certificateDer);
   return bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', cert.spki)));
+}
+
+/** Bits per entry of the list at an upload address: 1 for a Business Key list (`<folder>/keys/...`), else 4 (a receipt list). */
+export function listBitsOf(uri, base = OBT_STATUS_BASE) {
+  return typeof uri === 'string' && uri.startsWith(base) && uri.slice(base.length).split('/')[1] === 'keys' ? 1 : 4;
 }
 
 /** The folder of an upload address under `base`, or null when the address is not one the host serves. */
@@ -59,12 +72,18 @@ export function folderOf(uri, base = OBT_STATUS_BASE) {
  *   body: the request body, as text, exactly as it came.
  *   registry: [{ folder, keys: [base64url SHA-256 of an SPKI] }] - the keys registered for each folder.
  *   current: the copy stored at `uri` now ({ token, iat }), or null.
+ *   trustAnchors, trustAnchorIssuers: the OBT issuer list, as a checker takes it (required).
+ *   revocationLists, fetchCrl: CRLs the host holds, and how it fetches an authority's own.
  *   now: a Date. base: the host's status base. subtle: WebCrypto.
  * Answers { ok: true, outcome: 'stored' | 'unchanged', token, iat, exp }
- *      or { ok: false, status: 400 | 403 | 409 | 413 | 422, code, detail }.
+ *      or { ok: false, status: 400 | 403 | 409 | 413 | 422 | 500 | 503, code, detail }.
  */
-export async function acceptStatusListUpload({ uri, body, registry, current = null, now, base = OBT_STATUS_BASE, subtle = globalThis.crypto.subtle }) {
+export async function acceptStatusListUpload({
+  uri, body, registry, current = null, now, base = OBT_STATUS_BASE, subtle = globalThis.crypto.subtle,
+  trustAnchors, trustAnchorIssuers, revocationLists, fetchCrl,
+}) {
   const refuse = (status, code, detail) => ({ ok: false, status, code, detail });
+  if (!Array.isArray(trustAnchors) || trustAnchors.length === 0) return refuse(500, 'no_issuer_list', 'the host was given no OBT issuer list');
   if (typeof body !== 'string') return refuse(400, 'malformed', 'the body is not text');
   if (body.length > MAX_TOKEN_CHARS) return refuse(413, 'too_large', `the token is larger than ${MAX_TOKEN_CHARS} characters`);
   // "It shall never change a token": a body that is not exactly one compact JWS (a space, a line end) is refused,
@@ -77,6 +96,7 @@ export async function acceptStatusListUpload({ uri, body, registry, current = nu
   if (!folder) return refuse(400, 'bad_uri', 'the address is not an issuer folder of this host');
   const entry = (registry ?? []).find((r) => r.folder === folder);
   if (!entry || !Array.isArray(entry.keys) || entry.keys.length === 0) return refuse(403, 'unknown_folder', `no key is registered for the folder ${folder}`);
+  if (typeof entry.issuer !== 'string' || entry.issuer === '') return refuse(500, 'no_folder_issuer', `the registry names no issuer for the folder ${folder}`);
 
   let jws;
   try { jws = decodeJws(body); } catch (err) { return refuse(400, 'malformed', `the token cannot be read: ${err.message}`); }
@@ -90,7 +110,15 @@ export async function acceptStatusListUpload({ uri, body, registry, current = nu
   }
   const key = bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', leaf.spki)));
   if (!entry.keys.includes(key)) return refuse(403, 'key_not_registered', `the token is signed by a key not registered for the folder ${folder}`);
+  const named = nameValue(leaf.subject, 'organizationIdentifier');
+  if (named !== entry.issuer) return refuse(403, 'other_issuer', `the signing certificate names ${named ?? 'no organizationIdentifier'}, not the folder's issuer ${entry.issuer}`);
   if (now < leaf.notBefore || now > leaf.notAfter) return refuse(422, 'certificate_not_valid', 'the signing certificate is not valid now');
+  const signer = await checkSignerNow(h.x5c, { trustAnchors, trustAnchorIssuers, revocationLists, fetchCrl, now, subtle });
+  if (!signer.ok) {
+    if (signer.code === 'revoked') return refuse(403, 'key_revoked', `the signing certificate was revoked: ${signer.detail}`);
+    if (signer.code === 'not_checked') return refuse(503, 'revocation_not_checked', `whether the signing certificate was revoked could not be read: try again (${signer.detail})`);
+    return refuse(403, 'not_listed', `the signer's chain does not reach the OBT issuer list under this issuer: ${signer.detail}`);
+  }
   let verified = false;
   try { verified = await verifyEs256(subtle, leaf, jws); } catch { verified = false; }
   if (!verified) return refuse(403, 'bad_signature', 'the token\'s signature does not verify');
@@ -105,8 +133,11 @@ export async function acceptStatusListUpload({ uri, body, registry, current = nu
   if (p.iat > t + CLOCK_SKEW_S) return refuse(422, 'iat_in_future', 'the token is dated in the future');
   if (p.exp - p.iat > MAX_LIFETIME_S || p.exp <= p.iat) return refuse(422, 'exp_too_far', 'exp is not within two hours after iat (OBT-RCP-9.3-02)');
   const list = p.status_list;
-  if (list === null || typeof list !== 'object' || list.bits !== 4 || typeof list.lst !== 'string') {
-    return refuse(422, 'bad_list', 'the status list is not 4 bits per entry (OBT-RCP-9.3-01)');
+  const bits = listBitsOf(uri, base);
+  if (list === null || typeof list !== 'object' || list.bits !== bits || typeof list.lst !== 'string') {
+    return refuse(422, 'bad_list', bits === 1
+      ? 'a Business Key list (under keys/) is 1 bit per entry (OBT-KEY-9-01)'
+      : 'the status list is not 4 bits per entry (OBT-RCP-9.3-01)');
   }
   try {
     const raw = await inflate(b64urlToBytes(list.lst));

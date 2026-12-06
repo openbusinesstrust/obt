@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbusinesstrust.eu/spec/signed-terms-v0/parts-file-v0.schema.json",
+  "title": "OBT parts file v0",
+  "description": "Normative (OBT Part 11, Annex E.1; a working minimum, 8.8-08). Validates a parts file: the part notes a deliver names, each with the presentation of the subcontractor's Business Key that its shown names. A checker also holds that no part digest is in it twice, which a schema cannot state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "parts"
+  ],
+  "properties": {
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note",
+          "key"
+        ],
+        "properties": {
+          "note": {
+            "description": "A part note in its compact form (8.8-05).",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+          },
+          "key": {
+            "description": "A presentation of a Business Key in the form of RFC 9901 with no key binding: the issuer-signed JWT, then each disclosure, each followed by ~.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+~([A-Za-z0-9_-]+~)*$"
+          }
+        }
+      }
+    }
+  }
+}

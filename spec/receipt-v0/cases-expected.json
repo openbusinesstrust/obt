@@ -1,5 +1,5 @@
 {
-  "$comment": "For each broken copy in cases.mjs, the first failure the receipt check must give (the reason it is refused). check-negatives.mjs and the server test compare with it; a new case adds its line here.",
+  "$comment": "For each broken copy in cases.mjs, the first failure the receipt check must give (the reason it is refused). check-negatives.mjs and an issuer's own tests compare with it; a new case adds its line here.",
   "first_failure": {
     "exp is iat + 10 years, not 1 January of year + 11": "OBT-RCP-5.2-05: exp 2115280920, want 2145916800 (1 January 2038)",
     "nbf differs from iat": "OBT-RCP-5.2-04: nbf must equal iat",
@@ -13,10 +13,11 @@
     "the ETSI status members CIR 2026/1731 made void (EAA-5.2.10.1-04 to -12)": "schema: /status must NOT have additional properties",
     "a credit note with no preceding document": "schema: /document must have required property 'preceding'",
     "both a supply date and a supply period": "schema: /document must NOT be valid",
+    "a supply period that ends before it starts": "OBT-RCP-5.3-07: supply_period ends before it starts",
     "no file hash and no GOBL digest": "schema: /document must have required property 'file_sha256'",
     "a B2B buyer with no business proof": "schema: /buyer must have required property 'business_proof'",
     "a consumer with a business proof": "schema: /buyer must NOT be valid",
-    "a check made by another party (v0: the issuer only)": "OBT-RCP-5.7-05: check buyer_vat_number by VATDE-123456788, not the issuer",
+    "a check made by another party (v0: the issuer only)": "OBT-RCP-5.7-05: check buyer_vat_number by VATDE-123456789, not the issuer",
     "a VIES check that is unavailable but names a name-and-address result": "schema: /checks/0/result must NOT be valid",
     "an attested check without its code location": "schema: /checks/0/provenance must NOT have additional properties",
     "an engine with a plain SHA-256 of the inputs": "schema: /decisions/0/engine/inputs_commitment must match pattern \"^hmac-sha256:[A-Za-z0-9_-]{43}$\"",
@@ -71,6 +72,13 @@
     "pt.kind that does not fit the document type (an NC as 380)": "OBT-PT-2-02: pt.kind NC does not fit document.type 380",
     "an FS without the simplified flag": "OBT-PT-2-03: document.simplified is true exactly for an FS",
     "a malformed ATCUD": "OBT-PT-2-04: pt.atcud is missing or malformed",
+    "signature characters that are not four base64 characters": "OBT-PT-2-06: pt.hash_chars is missing or malformed",
+    "a certified program number that is not 1 to 6 digits": "OBT-PT-2-07: pt.certified_program is missing or malformed",
+    "a member the Portuguese block does not have": "OBT-PT-2-01: pt.series is not a member of the Portuguese block",
+    "a report to another authority than AT": "OBT-PT-2-05: report 0: to must be PT-AT",
+    "a member a decision's Portuguese block does not have": "OBT-PT-3-01: decision 0: pt.note is not a member",
+    "a member the withholding's Portuguese block does not have": "OBT-PT-4-01: withholding.pt.note is not a member",
+    "a French exemption reason between parties who are not both French (a German seller: no Portuguese rule applies)": "OBT-RCP-5.5-09: decision 0: VATEX-FR-AE needs a French seller and a French buyer",
     "a place in Portugal with no region, on a receipt Germany governs (OBT-RCP-4-04)": "OBT-PT-3-02: decision 0: a Portuguese place needs its region (mainland, azores, madeira)",
     "an OSS sale into Portugal by a German seller, with no Portuguese article (OBT-RCP-5.5-18)": "OBT-RCP-5.5-18: decision 0: the VAT is PT's, so it names an article of PT law (a national act code of its annex)",
     "an OSS sale into Portugal by a German seller, its Portuguese article in the wrong form (OBT-RCP-4-04)": "OBT-PT-3-10: decision 0: PT-CIVA \"Artigo 18.º, n.º 1, alínea c)\" is not in the annex's form (e.g. \"18.º n.º 1 c)\")",
@@ -123,7 +131,17 @@
     "a facilitation service placed under Art. 46a before 1 July 2028, the day it applies from (OBT-RCP-5.5-38)": "OBT-RCP-5.5-38: decision 0: facilitation_service is for a tax point from 2028-07-01 (Directive Art. 46a); this one is 2027-01-13",
     "a facilitation service from 1 July 2028 that does not cite Art. 46a (OBT-RCP-5.5-38)": "OBT-RCP-5.5-38: decision 0: facilitation_service cites Directive Art. 46a in law",
     "a call-off of a call-off stock on 1 July 2029, after Art. 17a ceased to apply (OBT-RCP-5.5-39)": "OBT-RCP-5.5-39: decision 0: Directive Art. 17a(3) (call-off stock) ceases to apply on 2029-06-30; this tax point is 2029-07-01",
-    "a chargeable date that is no calendar date: 31 February (OBT-RCP-5.1-07, 5.3-15)": "OBT-RCP-5.1-07: 2027-02-31 is not a calendar date"
+    "a chargeable date that is no calendar date: 31 February (OBT-RCP-5.1-07, 5.3-15)": "OBT-RCP-5.1-07: 2027-02-31 is not a calendar date",
+    "E with neither a VATEX code nor a mention, on a receipt Germany governs (only BR-E-10)": "OBT-RCP-5.5-07: decision 0 (E) has neither vatex nor de.mention",
+    "an intra-Community supply of goods with no deliver-to country, its AT code and region given (only BR-IC-12)": "OBT-RCP-5.3-10: a K decision needs document.deliver_to_country",
+    "an e-invoice with two exemption reasons in E, each AT code with its own mention (only BR-E-01)": "OBT-RCP-5.5-10: category E has 2 different reasons (EN 16931 allows one: BR-E-01)",
+    "a list-item rate that cites the Directive point but not its item (only OBT-PT-3-11)": "OBT-PT-3-11: decision 0: a rate from one of CIVA's lists cites its item in law (e.g. \"Lista I verba 2.27\")",
+    "M16 (intra-EU goods) on a reverse-charged service, with its own mention (only OBT-PT-3-06)": "OBT-PT-3-06: decision 0: M16 goes with K, not AE",
+    "a VATEX code on a standard-rated line, its amounts right (only PEPPOL-EN16931-P0104 for S)": "schema: /decisions/0 must NOT be valid",
+    "a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)": "schema: /document must have required property 'preceding'",
+    "a VIES check that is unavailable but names a name-and-address result, the buyer's status not resting on it": "schema: /checks/0/result must NOT be valid",
+    "E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)": "schema: /decisions/0/vat_category must be equal to constant",
+    "type 384 on a receipt Germany governs (only Peppol P0112)": "schema: /document/type must be equal to one of the allowed values"
   },
   "$comment_schema_rule": "For each broken copy the JSON Schema refuses, the rule of the text it breaks: the most exact one, else OBT-RCP-5.1-01 (the claims validate against Annex A.1). make-vectors.mjs writes it as the vector's `rule`, so a checker that names rules, not schema paths, is held to the same rule.",
   "schema_rule": {
@@ -180,6 +198,11 @@
     "the e-invoice hash as the old single member einvoice_sha256 (OBT-RCP-5.3-11)": "OBT-RCP-5.1-02",
     "an e-invoice syntax EN 16931-3 does not bind (OBT-RCP-5.3-18)": "OBT-RCP-5.3-18",
     "an e-invoice entry with no BT-24 (OBT-RCP-5.3-18)": "OBT-RCP-5.3-18",
-    "a BT-24 with a space at its end: the XML's value has its ends trimmed (OBT-RCP-5.3-18)": "OBT-RCP-5.3-18"
+    "a BT-24 with a space at its end: the XML's value has its ends trimmed (OBT-RCP-5.3-18)": "OBT-RCP-5.3-18",
+    "a VATEX code on a standard-rated line, its amounts right (only PEPPOL-EN16931-P0104 for S)": "OBT-RCP-5.5-12",
+    "a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)": "OBT-RCP-5.3-14",
+    "a VIES check that is unavailable but names a name-and-address result, the buyer's status not resting on it": "OBT-RCP-5.7-13",
+    "E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)": "OBT-RCP-5.5-12",
+    "type 384 on a receipt Germany governs (only Peppol P0112)": "OBT-RCP-5.3-01"
   }
 }

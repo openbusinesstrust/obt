@@ -9,8 +9,9 @@
  */
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import schema from './data/receipt-v0.schema.json' with { type: 'json' };
+import { AJV_OPTIONS } from './ajvOptions.js';
 
-export const AJV_OPTIONS = { allErrors: true, strict: false, unicodeRegExp: true } as const;
+export { AJV_OPTIONS };
 
 /** A compiled schema: true when the input passes; its errors otherwise. */
 export type SchemaValidator = ((input: unknown) => boolean) & { errors?: ErrorObject[] | null };

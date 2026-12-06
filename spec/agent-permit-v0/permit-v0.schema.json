@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbusinesstrust.eu/spec/agent-permit-v0/permit-v0.schema.json",
+  "title": "OBT Agent Permit v0: the claims after disclosure processing",
+  "description": "Normative (OBT Part 2, Annex A.1). Validates the claims a checker holds after it has verified the permit's signature and replaced each disclosed digest by its member (RFC 9901 clause 7.1). subAttrs[0].attrs.tax_id is selectively disclosable (OBT-PMT-6.2-01), so it is optional here, though a permit always has it when issued. A permit holds no amount, price or limit: every object refuses a member this schema does not define. Patterns are ECMA-262 regular expressions with the u flag: $ matches only at the end of the string. The rules a schema cannot state are listed in Annex A.1 and are a checker's own.",
+  "type": "object",
+  "required": [
+    "vct",
+    "vct#integrity",
+    "iat",
+    "nbf",
+    "exp",
+    "adm_nbf",
+    "adm_exp",
+    "cnf",
+    "status",
+    "rev_id",
+    "agent",
+    "subAttrs",
+    "acts",
+    "ts12",
+    "approval"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "iss": {
+      "$ref": "#/$defs/origin"
+    },
+    "iss_reg_id": {
+      "$ref": "#/$defs/issuerId"
+    },
+    "vct": {
+      "const": "https://openbusinesstrust.eu/vct/permit/v0"
+    },
+    "vct#integrity": {
+      "$ref": "#/$defs/sri"
+    },
+    "iat": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "nbf": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "exp": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "adm_nbf": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "adm_exp": {
+      "$ref": "#/$defs/numericDate"
+    },
+    "cnf": {
+      "type": "object",
+      "required": [
+        "jwk"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "jwk": {
+          "type": "object",
+          "required": [
+            "kty",
+            "crv",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kty": {
+              "const": "EC"
+            },
+            "crv": {
+              "const": "P-256"
+            },
+            "x": {
+              "$ref": "#/$defs/b64url256"
+            },
+            "y": {
+              "$ref": "#/$defs/b64url256"
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "status_list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status_list": {
+          "type": "object",
+          "required": [
+            "idx",
+            "uri"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "idx": {
+              "$ref": "#/$defs/index"
+            },
+            "uri": {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          }
+        }
+      }
+    },
+    "rev_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+    },
+    "agent": {
+      "type": "object",
+      "required": [
+        "app",
+        "client_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{3,64}$"
+        },
+        "client_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]{1,255}$"
+        }
+      }
+    },
+    "subAttrs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "sub_id",
+          "attrs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sub_id": {
+            "type": "string",
+            "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          },
+          "attrs": {
+            "type": "object",
+            "required": [
+              "country",
+              "legal_form"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "$ref": "#/$defs/isoCountry"
+              },
+              "legal_form": {
+                "enum": [
+                  "sole_trader",
+                  "company",
+                  "other_legal_person"
+                ]
+              },
+              "tax_id": {
+                "$ref": "#/$defs/taxId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "acts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "standing",
+          "request",
+          "quote",
+          "offer",
+          "order",
+          "accept",
+          "decline",
+          "sealed",
+          "issue_invoice",
+          "send_invoice",
+          "pay",
+          "sign",
+          "deliver",
+          "confirm"
+        ]
+      }
+    },
+    "ts12": {
+      "type": "object",
+      "required": [
+        "start_date",
+        "end_date",
+        "reference_number",
+        "purpose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "$ref": "#/$defs/date"
+        },
+        "end_date": {
+          "$ref": "#/$defs/date"
+        },
+        "reference_number": {
+          "type": "string",
+          "pattern": "^obt-p-[A-Za-z0-9_-]{6,58}$"
+        },
+        "purpose": {
+          "type": "string",
+          "pattern": "^[\\p{L}\\p{N}]([\\p{L}\\p{N} .,;:()/'+-]{0,118}[\\p{L}\\p{N}.)])?$"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "how",
+        "time"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "how": {
+          "enum": [
+            "issuer_connected_apps",
+            "holder_key"
+          ]
+        },
+        "time": {
+          "$ref": "#/$defs/utcTime"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "A permit the business signed with its holder key names no issuer (OBT-PMT-5.2-01).",
+      "if": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "how": {
+                "const": "holder_key"
+              }
+            },
+            "required": [
+              "how"
+            ]
+          }
+        },
+        "required": [
+          "approval"
+        ]
+      },
+      "then": {
+        "properties": {
+          "iss": false,
+          "iss_reg_id": false
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "origin": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$"
+    },
+    "issuerId": {
+      "type": "string",
+      "pattern": "^VAT[A-Z]{2}-[0-9A-Z+*]{2,15}$"
+    },
+    "sri": {
+      "type": "string",
+      "pattern": "^sha256-[A-Za-z0-9+/]{43}=$"
+    },
+    "numericDate": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 253402300799
+    },
+    "b64url256": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "httpsUrl": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@-]*)*$"
+    },
+    "isoCountry": {
+      "enum": [
+        "AD",
+        "AE",
+        "AF",
+        "AG",
+        "AI",
+        "AL",
+        "AM",
+        "AO",
+        "AQ",
+        "AR",
+        "AS",
+        "AT",
+        "AU",
+        "AW",
+        "AX",
+        "AZ",
+        "BA",
+        "BB",
+        "BD",
+        "BE",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BJ",
+        "BL",
+        "BM",
+        "BN",
+        "BO",
+        "BQ",
+        "BR",
+        "BS",
+        "BT",
+        "BV",
+        "BW",
+        "BY",
+        "BZ",
+        "CA",
+        "CC",
+        "CD",
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "CK",
+        "CL",
+        "CM",
+        "CN",
+        "CO",
+        "CR",
+        "CU",
+        "CV",
+        "CW",
+        "CX",
+        "CY",
+        "CZ",
+        "DE",
+        "DJ",
+        "DK",
+        "DM",
+        "DO",
+        "DZ",
+        "EC",
+        "EE",
+        "EG",
+        "EH",
+        "ER",
+        "ES",
+        "ET",
+        "FI",
+        "FJ",
+        "FK",
+        "FM",
+        "FO",
+        "FR",
+        "GA",
+        "GB",
+        "GD",
+        "GE",
+        "GF",
+        "GG",
+        "GH",
+        "GI",
+        "GL",
+        "GM",
+        "GN",
+        "GP",
+        "GQ",
+        "GR",
+        "GS",
+        "GT",
+        "GU",
+        "GW",
+        "GY",
+        "HK",
+        "HM",
+        "HN",
+        "HR",
+        "HT",
+        "HU",
+        "ID",
+        "IE",
+        "IL",
+        "IM",
+        "IN",
+        "IO",
+        "IQ",
+        "IR",
+        "IS",
+        "IT",
+        "JE",
+        "JM",
+        "JO",
+        "JP",
+        "KE",
+        "KG",
+        "KH",
+        "KI",
+        "KM",
+        "KN",
+        "KP",
+        "KR",
+        "KW",
+        "KY",
+        "KZ",
+        "LA",
+        "LB",
+        "LC",
+        "LI",
+        "LK",
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LY",
+        "MA",
+        "MC",
+        "MD",
+        "ME",
+        "MF",
+        "MG",
+        "MH",
+        "MK",
+        "ML",
+        "MM",
+        "MN",
+        "MO",
+        "MP",
+        "MQ",
+        "MR",
+        "MS",
+        "MT",
+        "MU",
+        "MV",
+        "MW",
+        "MX",
+        "MY",
+        "MZ",
+        "NA",
+        "NC",
+        "NE",
+        "NF",
+        "NG",
+        "NI",
+        "NL",
+        "NO",
+        "NP",
+        "NR",
+        "NU",
+        "NZ",
+        "OM",
+        "PA",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        "PK",
+        "PL",
+        "PM",
+        "PN",
+        "PR",
+        "PS",
+        "PT",
+        "PW",
+        "PY",
+        "QA",
+        "RE",
+        "RO",
+        "RS",
+        "RU",
+        "RW",
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SG",
+        "SH",
+        "SI",
+        "SJ",
+        "SK",
+        "SL",
+        "SM",
+        "SN",
+        "SO",
+        "SR",
+        "SS",
+        "ST",
+        "SV",
+        "SX",
+        "SY",
+        "SZ",
+        "TC",
+        "TD",
+        "TF",
+        "TG",
+        "TH",
+        "TJ",
+        "TK",
+        "TL",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TW",
+        "TZ",
+        "UA",
+        "UG",
+        "UM",
+        "US",
+        "UY",
+        "UZ",
+        "VA",
+        "VC",
+        "VE",
+        "VG",
+        "VI",
+        "VN",
+        "VU",
+        "WF",
+        "WS",
+        "YE",
+        "YT",
+        "ZA",
+        "ZM",
+        "ZW"
+      ]
+    },
+    "taxId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[0-9A-Z+*]{2,18}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "utcTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+    }
+  }
+}

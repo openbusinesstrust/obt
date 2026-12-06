@@ -165,7 +165,7 @@ The `category` attribute is not used (section 2.1).
   issuer under an example root). **[open]**: inline both here when the rulebook is filed.
 * Human-readable: the header is `{"typ": "dc+sd-jwt", "alg": "ES256", "x5c": [<example seal certificate>]}`. The
   payload is the claim set above with the two tax ids replaced by digests. The SD-JWT carries two disclosures:
-  `["<salt>", "tax_id", "PT123456789"]` for the seller and `["<salt>", "tax_id", "DE123456788"]` for the buyer. The
+  `["<salt>", "tax_id", "PT123456780"]` for the seller and `["<salt>", "tax_id", "DE123456789"]` for the buyer. The
   receipt says that invoice FT 2027/118 of 14 January 2027, €1,000.00 to a German business, is reverse charged
   (category AE, VATEX-EU-AE, Directive 2006/112/EC Arts. 44 and 196), that the buyer's VAT number was valid in VIES,
   and that the Portuguese Tax Authority accepted its report.

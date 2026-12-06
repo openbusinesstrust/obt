@@ -1,7 +1,7 @@
 /**
  * AN OPTIONAL LEGAL REFERENCE BESIDE A RECEIPT'S `law` ENTRY: THE CHECK THAT READS NO TEXT.
  *
- * The legal reference string is its own part of the OBT specification, optional at first (decided 30 November 2026): an
+ * The legal reference string is its own part of the OBT specification, optional at first: an
  * engine may give the string beside each law entry, and if it gives one, it must pass the check. The part is OBT Part 10
  * (`spec/obt-part10-legal-references.md`); this file is its clause 7, rules OBT-REF-7-02 to
  * 7-06. The receipt's `law` entry keeps its frozen form (`act`, `article`, and `reading` / `consolidation` where they
@@ -20,13 +20,11 @@
  *
  * NO TEXT, NO REGISTER, NO ENGINE. A public checker runs these rules in a browser and holds no law on disk, so this
  * file imports only the grammar of the string and the derivation of the official ids. It writes a place by the
- * specification's own forms, and a test holds those forms equal to what the issuer's renderers write (the receipt's
- * `directiveArticleOf` and `directiveRateArticleOf`, the VAT engine's `renderNationalArticle`) for every provision
- * the engine can cite: `__tests__/lawEntryRef.test.ts`. The same test bundles this file for a browser and fails when
- * it reaches a file outside its short list.
+ * specification's own forms; the first issuer's own tests hold those forms equal to what its renderers write for
+ * every provision its engine can cite, and bundle this file for a browser.
  *
- * Whether the place EXISTS in the text of the edition (OBT-REF-7-07) needs the register and the law on disk:
- * `lawEntryRefPlace.ts`.
+ * Whether the place EXISTS in the text of the edition (OBT-REF-7-07) needs the register and the law on disk: that check
+ * is not in this package.
  */
 import { celexOf, eliOf } from '@lexpin-standard/lexpin/eu-official-ids';
 import { legalRefWork, parseLegalRef, type LegalRefSegment } from '@lexpin-standard/lexpin';
@@ -79,8 +77,12 @@ export function euArticleOfPath(path: readonly LegalRefSegment[]): string | null
 export function lawEntryRefProblem(entry: LawEntryWithRef, ref: string, national: NationalLawRefForm): string | null {
   // 7-02
   const parsed = parseLegalRef(ref);
+  // LexPin 0.2.0 refuses a reference with no edition when it parses it (`edition_needed`); 0.1.0, the public tag the
+  // public OBT tree installs, lets one through. Both checks stay, with the same words, until that tag moves (the
+  // error is read as a string: 0.1.0's list of errors has no `edition_needed`).
+  if (!parsed.ok && String(parsed.error) === 'edition_needed') return `the reference "${ref}" names no edition`;
   if (!parsed.ok) return `the reference "${ref}" does not parse (${parsed.error} at "${parsed.at}")`;
-  if (parsed.ref.edition === undefined) return `the reference "${ref}" names no edition`;
+  if (!parsed.ref.edition) return `the reference "${ref}" names no edition`;
   const work = legalRefWork(parsed.ref);
 
   // 7-03, then the written form of 7-04

@@ -13,7 +13,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type RenderContext } from './specMarkdown.js';
-import { PACKS_DIR, testPackPages, testsIndexMd } from './testsSite.js';
+import { PACKS_DIR, testPackPages, testsIndexMd, type TestedEngine } from './testsSite.js';
+import type { LegalRefHref } from './legalRefLinks.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
 export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
@@ -24,14 +25,16 @@ const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 export const SPEC_PAGES = [
   { slug: 'part-0', file: 'spec/obt-part0-overview.md', menu: 'Part 0 · Overview and principles' },
   { slug: 'part-1', file: 'spec/obt-part1-business-key.md', menu: 'Part 1 · Business Key' },
-  { slug: 'part-2', file: 'spec/obt-part2-agent-mandate-outline.md', menu: 'Part 2 · Agent Mandate (outline)' },
+  { slug: 'part-2', file: 'spec/obt-part2-agent-permit.md', menu: 'Part 2 · Agent Permit' },
   { slug: 'part-3', file: 'spec/obt-part3-compliance-receipt.md', menu: 'Part 3 · Compliance Receipt' },
-  { slug: 'part-4', file: 'spec/obt-part4-present-outline.md', menu: 'Part 4 · Present (outline)' },
+  { slug: 'part-4', file: 'spec/obt-part4-present-outline.md', menu: 'Part 4 · Present (minimum)' },
   { slug: 'part-6', file: 'spec/obt-part6-checking-and-tests.md', menu: 'Part 6 · Checking and tests' },
   { slug: 'part-7-pt', file: 'spec/obt-part7-pt-annex.md', menu: 'Part 7 · Portugal annex' },
   { slug: 'part-8', file: 'spec/obt-part8-privacy-and-security.md', menu: 'Part 8 · Privacy and security' },
   { slug: 'part-9', file: 'spec/obt-part9-governance.md', menu: 'Part 9 · Governance' },
   { slug: 'part-10', file: 'spec/obt-part10-legal-references.md', menu: 'Part 10 · Legal references' },
+  { slug: 'part-11', file: 'spec/obt-part11-signed-terms.md', menu: 'Part 11 · Signed Terms' },
+  { slug: 'part-12', file: 'spec/obt-part12-track-record-outline.md', menu: 'Part 12 · Track Record (outline)' },
   { slug: 'glossary', file: 'spec/obt-glossary.md', menu: 'Glossary' },
   { slug: 'rulebook-receipt', file: 'spec/rulebooks/obt-receipt-rulebook-v0.md', menu: 'EU rulebook · Compliance Receipt' },
 ] as const;
@@ -39,11 +42,20 @@ export const SPEC_PAGES = [
 /** The landing page's own files (its Portuguese and Spanish pages in their folders), served as they are. */
 const SITE_ROOT_FILES = ['index.html', 'pt/index.html', 'es/index.html', 'obt.md', 'llms.txt', 'robots.txt', 'issuers.json', 'implementations.json', 'time-stamp-authorities.json'];
 /** The receipt's type, at the address its `vct` names (Part 3, OBT-RCP-5.2-03). */
-const VCT_FILES: Record<string, string> = { 'vct/receipt/v0': 'spec/receipt-v0/type-metadata.json', 'vct/key/v0': 'spec/business-key-v0/type-metadata.json' };
-/**
- * The note the export drops at the top of a part; a tree that still holds one is this repository's, not the public
- * one. (Written with a group, so that the export's own scan, which refuses those words in any file, passes this one.)
- */
+const VCT_FILES: Record<string, string> = {
+  'vct/receipt/v0': 'spec/receipt-v0/type-metadata.json',
+  // The schema the receipt type's `obt_schema` names, beside the type (a file and a folder cannot share one address).
+  'vct/receipt/v0.schema.json': 'spec/receipt-v0/receipt-v0.schema.json',
+  'vct/key/v0': 'spec/business-key-v0/type-metadata.json',
+  'vct/key/v0.schema.json': 'spec/business-key-v0/business-key-v0.schema.json',
+  'vct/permit/v0': 'spec/agent-permit-v0/type-metadata.json',
+  'vct/permit/v0.schema.json': 'spec/agent-permit-v0/permit-v0.schema.json',
+  // Each schema also at the address its own `$id` names, so the identifier answers too (the same bytes: the type's
+  // `obt_schema#integrity` pins them).
+  'schema/receipt/v0.json': 'spec/receipt-v0/receipt-v0.schema.json',
+  'spec/business-key-v0/business-key-v0.schema.json': 'spec/business-key-v0/business-key-v0.schema.json',
+};
+/** The note the export drops at the top of a part; a tree that still holds one is this repository's, not the public one. */
 const PRIVATE_NOTE = /^> \*\*For us (?:only)/m;
 /** Where a test set page's relative links resolve from: the package of the sets. */
 const PACKS_PAGE_DIR = 'packages/obt-vat-conformance';
@@ -232,6 +244,10 @@ export interface BuildOptions {
   root?: string;
   /** The day of the build (YYYY-MM-DD), for security.txt's `Expires`. */
   day: string;
+  /** The tested engines, as the checked list gives them (obtSite.ts `checkedEngineListing`): the /tests/ page lists them. */
+  engines: readonly TestedEngine[];
+  /** Where a LexPin on a page links (legalRefLinks.ts): `legalRefLinksOf`, or `NO_LEGAL_REF_LINKS` while the switch is off. */
+  legalRefHref: LegalRefHref;
 }
 
 export function buildSpecSite(opts: BuildOptions): SiteFile[] {
@@ -250,7 +266,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const missing = [...pageFiles].filter((f) => !specFiles.includes(f));
   if (missing.length) throw new Error(`a page's file is not in the tree: ${missing.join(', ')}`);
   for (const f of SPEC_PAGES) {
-    if (PRIVATE_NOTE.test(read(f.file))) throw new Error(`${f.file} still holds a note for us only: build from an export (export-obt.mjs --to), never from the private tree`);
+    if (PRIVATE_NOTE.test(read(f.file))) throw new Error(`${f.file} still holds a note meant for the editors only: build from the public tree`);
   }
 
   const served = new Set<string>();
@@ -264,7 +280,9 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   served.add('/tests/'); served.add('/tests/index.md');
   for (const t of testPages) {
     served.add(`/tests/${t.slug}`); served.add(`/tests/${t.slug}.md`); served.add(`/tests/${t.file}`);
-    for (const e of t.earlier) served.add(`/tests/archive/${e.file}`);
+    // An earlier version is served under archive/, and also at the address it had while it was the one read (a report
+    // or a link that names /tests/<file> keeps working after the next version).
+    for (const e of t.earlier) { served.add(`/tests/archive/${e.file}`); served.add(`/tests/${e.file}`); }
   }
 
   // Where each requirement id is defined.
@@ -298,7 +316,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const search: Array<{ i?: string; t?: string; x?: string; h: string; p: string }> = [];
   for (const p of SPEC_PAGES) {
     const md = read(p.file);
-    const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file) };
+    const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file), hrefOfLegalRef: opts.legalRefHref };
     const doc = renderDoc(md, ctx);
     const version = md.match(/^\*\*Version:\*\*\s*([^·\n]+)/m)?.[1].trim() ?? '';
     const scope = doc.headings.find((h) => /^clause-1$/.test(h.id));
@@ -325,7 +343,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const indexMd = [
     '# The Open Business Trust specification',
     '',
-    'Open proof that a business, its AI agent and its invoice are what they claim: OBT adds three credentials to the EU\'s digital identity tools, a Business Key, an Agent Mandate and a Compliance Receipt, and a way to present them. Each part is its own specification, with its own version and its own tests.',
+    'Open proof that a business, its AI agent and its invoice are what they claim: OBT adds three credentials to the EU\'s digital identity tools, a Business Key, an Agent Permit and a Compliance Receipt, and a way to present them. Each part is its own specification, with its own version and its own tests.',
     '',
     '| Part | Version |',
     '| --- | --- |',
@@ -336,6 +354,8 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     '## Machine-readable files',
     '',
     `- [The Compliance Receipt's type metadata](${ORIGIN}/vct/receipt/v0), at the address its \`vct\` names`,
+    `- [The Business Key's type metadata](${ORIGIN}/vct/key/v0), at the address its \`vct\` names`,
+    `- [The Agent Permit's type metadata](${ORIGIN}/vct/permit/v0), at the address its \`vct\` names`,
     ...dataFiles.map((f) => `- [\`${f}\`](${ORIGIN}/${f})`),
     '',
     '## For agents',
@@ -346,7 +366,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     `- The source of every file: ${REPOSITORY}.`,
     '',
   ].join('\n');
-  const indexCtx: RenderContext = { page: 'index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf('spec/index.md') };
+  const indexCtx: RenderContext = { page: 'index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf('spec/index.md'), hrefOfLegalRef: opts.legalRefHref };
   const indexDoc = renderDoc(indexMd, indexCtx);
   add('spec/index.html', pageHtml({ slug: 'index', title: esc(plain(indexDoc.title)), description: 'Every part of the Open Business Trust specification, its version, and its machine-readable files.', body: indexDoc.html.replace('<div class="table"><table>', '<div class="table"><table class="parts">'), mdPath: '/spec/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/spec/` }, []));
   add('spec/index.md', indexMd);
@@ -354,7 +374,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   // The VAT test sets: each set's page, its twin and its JSON, then their start page.
   const testsMenu = (current: string): string => testsMenuHtml(current, testPages);
   for (const t of testPages) {
-    const ctx: RenderContext = { page: `tests-${t.slug}`, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/${t.slug}.md`) };
+    const ctx: RenderContext = { page: `tests-${t.slug}`, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/${t.slug}.md`), hrefOfLegalRef: opts.legalRefHref };
     const doc = renderDoc(t.md, ctx);
     const description = `The OBT VAT test set ${t.slug}: ${t.cases.length} cases, each with its facts, the expected decision and the law it rests on.`;
     const jsonLd = {
@@ -366,12 +386,12 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     add(`tests/${t.slug}.md`, t.md);
     add(`tests/${t.file}`, t.json);
     sitemap.push(`${ORIGIN}/tests/${t.slug}`, `${ORIGIN}/tests/${t.slug}.md`, `${ORIGIN}/tests/${t.file}`);
-    for (const e of t.earlier) { add(`tests/archive/${e.file}`, e.json); sitemap.push(`${ORIGIN}/tests/archive/${e.file}`); }
+    for (const e of t.earlier) { add(`tests/archive/${e.file}`, e.json); add(`tests/${e.file}`, e.json); sitemap.push(`${ORIGIN}/tests/archive/${e.file}`); }
     search.push({ t: plain(doc.title), h: `/tests/${t.slug}`, p: 'VAT tests' });
     for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.slug}` });
   }
-  const testsMd = testsIndexMd(root, ORIGIN, REPOSITORY);
-  const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`) });
+  const testsMd = testsIndexMd(root, ORIGIN, REPOSITORY, opts.engines);
+  const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`), hrefOfLegalRef: opts.legalRefHref });
   add('tests/index.html', pageHtml({ slug: 'index', title: esc(plain(testsDoc.title)), description: 'The OBT VAT test sets: every set, its cases, how to run them, and the tested engines.', body: testsDoc.html, mdPath: '/tests/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/tests/`, section: 'tests', menu: testsMenu('index') }, []));
   add('tests/index.md', testsMd);
   sitemap.push(`${ORIGIN}/tests/`, `${ORIGIN}/tests/index.md`);

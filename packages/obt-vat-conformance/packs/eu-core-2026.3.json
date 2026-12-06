@@ -1,0 +1,2392 @@
+{
+  "pack": "eu-core",
+  "version": "2026.3",
+  "title": "EU core: where a supply is taxed, by whom, and how (Directive 2006/112/EC Title V, Arts. 14a, 141, 196 and 197, the Union OSS, the import scheme)",
+  "law_read_on": "2026-12-03",
+  "cases": [
+    {
+      "id": "eu-core-001",
+      "title": "A service to a German business with a valid VAT number: taxed in Germany, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 44 (a business customer: where it is established) and Art. 196 (the customer is liable)",
+      "sources": [
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-002",
+      "title": "The same service to a German consumer: taxed where the seller is established",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "eu_articles": [
+          "45"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 45 (a non-taxable customer: where the supplier is established)",
+      "sources": [
+        {
+          "quote": "The place of supply of services to a non-taxable person shall be the place where the supplier has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_45"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-003",
+      "title": "An electronic service to a German consumer, the seller past the EUR 10 000 threshold and on the Union OSS: taxed in Germany, declared through the OSS",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "rate": "19",
+        "eu_articles": [
+          "58"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 58 (where the customer belongs), Art. 59c (the threshold), Arts. 369a to 369k (the Union scheme)",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides: (a) telecommunications services; (b) radio and television broadcasting services; (c) electronically supplied services, in particular those referred to in Annex II.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-004",
+      "title": "The same electronic service, the seller under the EUR 10 000 threshold: taxed where the seller is established",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S"
+      },
+      "rests_on": "Directive 2006/112/EC Art. 59c(1) (under the threshold, Art. 58 does not apply: the place is where the supplier is established)",
+      "sources": [
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "(c) the total value, exclusive of VAT, of the supplies referred to in point (b) does not in the current calendar year exceed EUR 10 000, or the equivalent in national currency, nor did it do so in the course of the preceding calendar year.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-005",
+      "title": "A service connected with a building in Spain, for a Lisbon consumer, the seller on the Union OSS: taxed where the building is, declared through the OSS",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "21",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "47"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 47 (where the immovable property is located), Arts. 369a and 369b (the Union scheme: a service to a non-taxable person taxed in a State where the supplier is not established); Reg. (EU) No 282/2011 Arts. 13b and 31a",
+      "sources": [
+        {
+          "quote": "The place of supply of services connected with immovable property, including the services of experts and estate agents, the provision of accommodation in the hotel sector or in sectors with a similar function",
+          "ref": "eu:dir.2006.112@2025-04-14/art_47"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        },
+        {
+          "quote": "For the application of Directive 2006/112/EC, the following shall be regarded as ‘immovable property’: (a) any specific part of the earth, on or below its surface, over which title and possession can be created;",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_13b"
+        },
+        {
+          "quote": "Services connected with immovable property, as referred to in Article 47 of Directive 2006/112/EC, shall include only those services that have a sufficiently direct connection with that property.",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_31a"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-006",
+      "title": "A service to a business in the United States, its tax number held as proof: outside the scope of EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": true,
+          "business_proof": "non_eu_tax_number"
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "US",
+          "rule": "general_service"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O"
+      },
+      "rests_on": "Directive 2006/112/EC Art. 44 (the business customer is established outside the Community); Reg. (EU) No 282/2011 Art. 18(3)(b) (a tax number is proof of the customer's status)",
+      "sources": [
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "Unless he has information to the contrary, the supplier may regard a customer established outside the Community as a taxable person:",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_18"
+        },
+        {
+          "quote": "(b) where the customer does not possess that certificate, if the supplier has the VAT number, or",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_18"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-007",
+      "title": "An agent books a Spanish hotel room for a Lisbon consumer, in the name of the hotel: taxed where the hotel stay is",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "intermediary",
+          "underlying_supply_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "intermediary"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "46"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 46 (an intermediary to a non-taxable person: where the underlying transaction is supplied) and Art. 47 (accommodation: where the property is); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of services rendered to a non-taxable person by an intermediary acting in the name and on behalf of another person shall be the place where the underlying transaction is supplied in accordance with this Directive.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_46"
+        },
+        {
+          "quote": "The place of supply of services connected with immovable property, including the services of experts and estate agents, the provision of accommodation in the hotel sector or in sectors with a similar function",
+          "ref": "eu:dir.2006.112@2025-04-14/art_47"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-008",
+      "title": "Admission to a trade fair in Madrid for a German business: taxed where the fair takes place",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "event_admission_physical",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "event_admission_physical"
+        },
+        "treatment": "taxable",
+        "eu_articles": [
+          "53"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 53 (admission to an event, supplied to a taxable person: where the event actually takes place). Who pays is the national choice of Art. 194, so the case does not test it",
+      "sources": [
+        {
+          "quote": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_53"
+        },
+        {
+          "quote": "Where the taxable supply of goods or services is carried out by a taxable person who is not established in the Member State in which the VAT is due, Member States may provide that the person liable for payment of VAT is the person to whom the goods or services are supplied.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_194"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-009",
+      "title": "A ticket to a concert in Madrid for a Lisbon consumer: taxed where the concert takes place",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "event_admission_physical",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "event_admission_physical"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "54(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 54(1) (an activity supplied to a non-taxable person: where it actually takes place); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of services and ancillary services, relating to cultural, artistic, sporting, scientific, educational, entertainment or similar activities, such as fairs and exhibitions, including the supply of services of the organisers of such activities, supplied to a non- taxable person shall be the place where those activities actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-010",
+      "title": "A training course given in Madrid for a German business (not an admission): the general rule, the customer pays",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "cultural_activity",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 53 reaches only admission supplied to a taxable person; anything else to a taxable person is Art. 44, and Art. 196 makes the customer pay",
+      "sources": [
+        {
+          "quote": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_53"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-011",
+      "title": "A training course given in Madrid for a Lisbon consumer: taxed where the course takes place",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "cultural_activity",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "cultural_activity"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "54(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 54(1); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of services and ancillary services, relating to cultural, artistic, sporting, scientific, educational, entertainment or similar activities, such as fairs and exhibitions, including the supply of services of the organisers of such activities, supplied to a non- taxable person shall be the place where those activities actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-012",
+      "title": "Repair of a camera in Madrid for a Lisbon consumer: taxed where the work is carried out",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "work_on_movable_property",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "work_on_movable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "54(2)(b)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 54(2)(b) (valuations of and work on movable tangible property, to a non-taxable person: where physically carried out); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where the services are physically carried out: (a) ancillary transport activities such as loading, unloading, handling and similar activities; (b) valuations of and work on movable tangible property.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-013",
+      "title": "Catering at an event in Madrid for a German business: taxed where the meal is served",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "restaurant_catering",
+          "performed_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "restaurant_catering"
+        },
+        "treatment": "taxable",
+        "eu_articles": [
+          "55"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 55 (restaurant and catering services, to anyone: where physically carried out). Who pays is the national choice of Art. 194",
+      "sources": [
+        {
+          "quote": "The place of supply of restaurant and catering services other than those physically carried out on board ships, aircraft or trains during the section of a passenger transport operation effected within the Community, shall be the place where the services are physically carried out.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_55"
+        },
+        {
+          "quote": "Where the taxable supply of goods or services is carried out by a taxable person who is not established in the Member State in which the VAT is due, Member States may provide that the person liable for payment of VAT is the person to whom the goods or services are supplied.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_194"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-014",
+      "title": "A car hired for 10 days, handed over in Madrid, to a Lisbon consumer: short-term, taxed where it is handed over",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "ES",
+          "hire_days": 10
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "56(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 56(1) (short-term hire: where the means of transport is put at the customer's disposal) and Art. 56(3) (short-term: at most 30 days); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of short-term hiring of a means of transport shall be the place where the means of transport is actually put at the disposal of the customer.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "For the purposes of paragraphs 1 and 2, ‘short-term’ shall mean the continuous possession or use of the means of transport throughout a period of not more than thirty days",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-015",
+      "title": "A car hired for 120 days, handed over in Madrid, to a Berlin consumer: long-term, taxed where the customer lives",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "ES",
+          "hire_days": 120
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "56(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 56(2) first subparagraph (hire other than short-term, to a non-taxable person: where the customer is established, has a permanent address or usually resides) and Art. 56(3); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of hiring, other than short-term hiring, of a means of transport to a non-taxable person shall be the place where the customer is established, has his permanent address or usually resides.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "For the purposes of paragraphs 1 and 2, ‘short-term’ shall mean the continuous possession or use of the means of transport throughout a period of not more than thirty days",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-016",
+      "title": "Meals served on a ferry that departs from Spain, for a Lisbon consumer: taxed at the point of departure",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "restaurant_catering_on_board",
+          "departure_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "restaurant_catering_on_board"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "57"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 57(1) (catering on board during the section of a passenger transport within the Community: the point of departure); Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of restaurant and catering services which are physically carried out on board ships, aircraft or trains during the section of a passenger transport operation effected within the Community, shall be at the point of departure of the passenger transport operation.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_57"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-017",
+      "title": "Moving a consumer's goods from Madrid to Lisbon: intra-Community transport, taxed where it departs",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods_transport_intra_eu",
+          "departure_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods_transport_intra_eu"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "50"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 50 (intra-Community transport of goods to a non-taxable person: the place of departure) and Art. 51; Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "The place of supply of the intra-Community transport of goods to non-taxable persons shall be the place of departure.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_50"
+        },
+        {
+          "quote": "‘Intra-Community transport of goods’ shall mean any transport of goods in respect of which the place of departure and the place of arrival are situated within the territories of two different Member States.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_51"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-018",
+      "title": "Solar panels sold and installed by the seller on a house in Madrid, for a Madrid consumer: taxed where they are installed",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods_installed",
+          "installation_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods_installed"
+        },
+        "treatment": "taxable",
+        "eu_articles": [
+          "36"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 36 (goods installed or assembled by or on behalf of the supplier: where installed or assembled). The Union scheme does not cover this supply of goods (Art. 369a), so the case does not test the scheme",
+      "sources": [
+        {
+          "quote": "Where goods dispatched or transported by the supplier, by the customer or by a third person are installed or assembled, with or without a trial run, by or on behalf of the supplier, the place of supply shall be deemed to be the place where the goods are installed or assembled.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-019",
+      "title": "Gas sold through the network to a German gas dealer: taxed where the dealer is established, the dealer pays",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "energy_via_network",
+          "energy_to": "taxable_dealer"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "energy_via_network"
+        },
+        "liability": {
+          "who": "customer"
+        },
+        "eu_articles": [
+          "38"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 38(1) (gas through a natural gas system, to a taxable dealer: where the dealer is established) and Art. 195 (the identified customer pays, the supplier not established there)",
+      "sources": [
+        {
+          "quote": "the place of supply shall be deemed to be the place where that taxable dealer has established his business or has a fixed establishment for which the goods are supplied",
+          "ref": "eu:dir.2006.112@2025-04-14/art_38"
+        },
+        {
+          "quote": "VAT shall be payable by any person who is identified for VAT purposes in the Member State in which the tax is due and to whom goods are supplied in the circumstances specified in Articles 38 or 39, if the supplies are carried out by a taxable person not established within that Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_195"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-020",
+      "title": "Electricity sold to a consumer who uses it in Madrid: taxed where it is consumed",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "energy_via_network",
+          "energy_to": "end_user",
+          "consumption_country": "ES"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "energy_via_network"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "eu_articles": [
+          "39"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 39 (gas, electricity, heat or cooling not covered by Art. 38: where the customer effectively uses and consumes it); Art. 195 does not apply, the customer is not identified for VAT",
+      "sources": [
+        {
+          "quote": "where such a supply is not covered by Article 38, the place of supply shall be deemed to be the place where the customer effectively uses and consumes the goods.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_39"
+        },
+        {
+          "quote": "VAT shall be payable by any person who is identified for VAT purposes in the Member State in which the tax is due and to whom goods are supplied in the circumstances specified in Articles 38 or 39, if the supplies are carried out by a taxable person not established within that Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_195"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-021",
+      "title": "Goods shipped from Lisbon to a Berlin consumer, the seller over the Union threshold and on the OSS: taxed where the goods arrive",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "rate": "19",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "33(a)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 33(a) (intra-Community distance sales of goods: where the goods are when the dispatch to the customer ends), Art. 59c (the EUR 10 000 threshold) and Arts. 369a and 369b; the German standard rate",
+      "sources": [
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(c) the total value, exclusive of VAT, of the supplies referred to in point (b) does not in the current calendar year exceed EUR 10 000, or the equivalent in national currency, nor did it do so in the course of the preceding calendar year.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-022",
+      "title": "Goods shipped from Lisbon to a German business with a checked VAT number: an exempt intra-Community supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "rule": "goods"
+        },
+        "vat_category": "K",
+        "eu_articles": [
+          "138(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 32 (goods dispatched: where the dispatch begins) and Art. 138(1) (exempt: supplied to a taxable person in another Member State, who has given a VAT number of that State)",
+      "sources": [
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Member States shall exempt the supply of goods dispatched or transported to a destination outside their respective territory but within the Community, by or on behalf of the vendor or the person acquiring the goods, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "(b) the taxable person or non-taxable legal person for whom the supply is made is identified for VAT purposes in a Member State other than that in which the dispatch or transport of the goods begins and has indicated this VAT identification number to the supplier.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-023",
+      "title": "Legal advice for a consumer who lives in the United States: taxed where the customer lives, so outside EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "art59_point": "c"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "US"
+        },
+        "treatment": "out_of_scope",
+        "vat_category": "O",
+        "eu_articles": [
+          "59"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 59 first paragraph (c) (lawyers and consultants, to a non-taxable person outside the Community: where that person lives)",
+      "sources": [
+        {
+          "quote": "The place of supply of the following services to a non-taxable person who is established or has his permanent address or usually resides outside the Community, shall be the place where that person is",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        },
+        {
+          "quote": "lawyers, accountants and other similar services, as well as data processing and the provision of information;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-024",
+      "title": "Goods sold in Lisbon to a Lisbon consumer: taxed where the goods are, the Portuguese standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "rate": "23",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Arts. 31 and 32; CIVA Art. 18.º n.º 1 c) (23 %)",
+      "sources": [
+        {
+          "quote": "Where goods are not dispatched or transported, the place of supply shall be deemed to be the place where the goods are located at the time when the supply takes place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_31"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-025",
+      "title": "A package holiday in Spain sold by a Lisbon travel agent in its own name to a Lisbon consumer: one service, taxed where the agent is established",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "travel_agent_margin",
+          "bought_in_outside_eu": "none"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "rule": "travel_agent_margin"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "margin_scheme",
+        "eu_articles": [
+          "307"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 306(1) (a travel agent dealing in its own name), Art. 307 (a single service, taxable where the agent is established) and Art. 308 (the margin)",
+      "sources": [
+        {
+          "quote": "Member States shall apply a special VAT scheme, in accordance with this Chapter, to transactions carried out by travel agents who deal with customers in their own name and use supplies of goods or services provided by other taxable persons, in the provision of travel facilities.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_306"
+        },
+        {
+          "quote": "Transactions made, in accordance with the conditions laid down in Article 306, by the travel agent in respect of a journey shall be regarded as a single service supplied by the travel agent to the traveller.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_307"
+        },
+        {
+          "quote": "The single service shall be taxable in the Member State in which the travel agent has established his business",
+          "ref": "eu:dir.2006.112@2025-04-14/art_307"
+        },
+        {
+          "quote": "in respect of the single service provided by the travel agent shall be the travel agent's margin, that is to say, the difference between the total amount, exclusive of VAT, to be paid by the traveller and the actual cost to the travel agent",
+          "ref": "eu:dir.2006.112@2025-04-14/art_308"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-026",
+      "title": "A package holiday in Morocco sold by a Lisbon travel agent to a Lisbon consumer: the supplies are performed outside the EU, so the agent's service is exempt",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "travel_agent_margin",
+          "bought_in_outside_eu": "all"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "rule": "travel_agent_margin"
+        },
+        "eu_articles": [
+          "309"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 309 first paragraph (performed outside the Community: an intermediary activity exempted under Art. 153)",
+      "sources": [
+        {
+          "quote": "If transactions entrusted by the travel agent to other taxable persons are performed by such persons outside the Community, the supply of services carried out by the travel agent shall be treated as an",
+          "ref": "eu:dir.2006.112@2025-04-14/art_309"
+        },
+        {
+          "quote": "Member States shall exempt the supply of services by intermediaries, acting in the name and on behalf of another person, where they take part in the transactions referred to in Chapters 6, 7 and 8, or of",
+          "ref": "eu:dir.2006.112@2025-04-14/art_153"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-027",
+      "title": "A streamed concert for a German consumer, sold on 1 January 2025, the first day of the rule: taxed where the consumer lives",
+      "date": "2025-01-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "event_virtual"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "event_virtual"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "scheme": "oss_union",
+        "eu_articles": [
+          "54(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 54(1), second subparagraph (streamed activities: where the non-taxable person is established or usually resides), added by Directive (EU) 2022/542 Art. 1 point (2), applied from 1 January 2025 (Art. 3(1)); Art. 59c reaches only Art. 33(a) and Art. 58, so no threshold; Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established, has his permanent address or usually resides.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        },
+        {
+          "quote": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established",
+          "ref": "eu:dir.2022.542@orig"
+        },
+        {
+          "quote": "They shall apply those measures from 1 January 2025.",
+          "ref": "eu:dir.2022.542@orig"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "(c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-028",
+      "title": "A Madrid consumer collects goods in Lisbon and carries them to Spain: no distance sale, so the goods are taxed in Portugal and the sale is outside the OSS",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "PT",
+          "arrival_country": "ES",
+          "transported_by": "customer"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "scheme": null,
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14(4)(1) (a distance sale is of goods dispatched or transported by or on behalf of the supplier) with Implementing Regulation (EU) No 282/2011 Art. 5a (not so where the customer transports the goods himself), so Art. 33(a) does not apply and Art. 32 does: the place where the transport begins; the Portuguese standard rate",
+      "sources": [
+        {
+          "quote": "‘intra-Community distance sales of goods’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a Member State other than that in which dispatch or transport of the goods to the customer ends, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "However, goods shall not be considered to have been dispatched or transported by or on behalf of the supplier where the customer transports the goods himself or where the customer arranges the delivery of the goods with a third person and the supplier does not intervene directly or indirectly to provide or to help organise the dispatch or transport of those goods.",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_5a"
+        },
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-029",
+      "title": "A Portuguese trader buys goods in Spain and sells them to a German business; the goods go straight from Spain to Germany: the German buyer accounts for the VAT (the three-party simplification)",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "arrival_country": "DE",
+          "chain": {
+            "transport_by": "intermediary_operator",
+            "seller": "the_party_that_transports",
+            "intermediary_operator_gave_departure_state_number": false
+          },
+          "triangular": {
+            "seller_number_issued_by": "PT"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_197"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "141",
+          "197"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 36a(1) (the trader transports the goods and bought them under its Portuguese number, so the sale made to it has the transport, and its own sale follows in Germany, Art. 31); Art. 141 (its acquisition in Germany is not taxed) and Art. 197 (the buyer, identified in Germany, is liable)",
+      "sources": [
+        {
+          "quote": "Where the same goods are supplied successively and those goods are dispatched or transported from one Member State to another Member State directly from the first supplier to the last customer in the chain, the dispatch or transport shall be ascribed only to the supply made to the intermediary operator.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36a"
+        },
+        {
+          "quote": "Where goods are not dispatched or transported, the place of supply shall be deemed to be the place where the goods are located at the time when the supply takes place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_31"
+        },
+        {
+          "quote": "(a) the acquisition of goods is made by a taxable person who is not established in the Member State concerned but is identified for VAT purposes in another Member State;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(c) the goods thus acquired by the taxable person referred to in point (a) are directly dispatched or transported, from a Member State other than that in which he is identified for VAT purposes, to the person for whom he is to carry out the subsequent supply;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(d) the person to whom the subsequent supply is to be made is another taxable person, or a non-taxable legal person, who is identified for VAT purposes in the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "VAT shall be payable by the person to whom the goods are supplied when the following conditions are met: (a) the taxable transaction is a supply of goods carried out in accordance with the conditions laid down in Article 141;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_197"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-030",
+      "title": "The same sale, and the Portuguese trader also holds a German VAT number, which it does not use here: it is not established in Germany, so the simplification still applies",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "arrival_country": "DE",
+          "chain": {
+            "transport_by": "intermediary_operator",
+            "seller": "the_party_that_transports",
+            "intermediary_operator_gave_departure_state_number": false
+          },
+          "triangular": {
+            "seller_number_issued_by": "PT",
+            "seller_registered_in_arrival_state": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_197"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "141",
+          "197"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 141(a) asks for a taxable person that is \"not established in the Member State concerned but is identified for VAT purposes in another Member State\", and names no registration in the State of arrival; Arts. 36a(1), 141 and 197 as in the case before. A State whose own law asks more is a matter of its country pack (Portugal: RITI Art. 15.º n.º 2 a), pack `pt`)",
+      "sources": [
+        {
+          "quote": "Where the same goods are supplied successively and those goods are dispatched or transported from one Member State to another Member State directly from the first supplier to the last customer in the chain, the dispatch or transport shall be ascribed only to the supply made to the intermediary operator.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36a"
+        },
+        {
+          "quote": "(a) the acquisition of goods is made by a taxable person who is not established in the Member State concerned but is identified for VAT purposes in another Member State;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(c) the goods thus acquired by the taxable person referred to in point (a) are directly dispatched or transported, from a Member State other than that in which he is identified for VAT purposes, to the person for whom he is to carry out the subsequent supply;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "(d) the person to whom the subsequent supply is to be made is another taxable person, or a non-taxable legal person, who is identified for VAT purposes in the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_141"
+        },
+        {
+          "quote": "VAT shall be payable by the person to whom the goods are supplied when the following conditions are met: (a) the taxable transaction is a supply of goods carried out in accordance with the conditions laid down in Article 141;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_197"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-031",
+      "title": "Goods of 84 euro sent from China to a Berlin consumer, imported into Germany, the seller under the import scheme: taxed in Germany through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "consignment_intrinsic_value_eur": 84
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "ioss",
+        "eu_articles": [
+          "33(c)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14(4)(2) (a distance sale of goods imported from a third country), Art. 369l (goods other than excise goods, in a consignment of an intrinsic value not exceeding EUR 150) and Art. 33(c) (imported into the Member State where the transport ends, with the VAT declared under the scheme: that Member State); the import scheme of Arts. 369l to 369x (Art. 369m(1)(a): a taxable person established in the Community may use it); the German standard rate",
+      "sources": [
+        {
+          "quote": "‘distance sales of goods imported from third territories or third countries’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a third territory or third country, to a customer in a Member State, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) any taxable person established in the Community carrying out distance sales of goods imported from third territories or third countries;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369m"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-032",
+      "title": "The same goods imported into the Netherlands and carried on to Berlin, the seller under the import scheme: taxed in Germany through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "NL",
+          "consignment_intrinsic_value_eur": 84
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "ioss",
+        "eu_articles": [
+          "33(b)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14(4)(2), Art. 369l and Art. 33(b) (imported into a Member State other than the one where the transport ends: where the transport ends); the import scheme of Arts. 369l to 369x (Art. 369m(1)(a): a taxable person established in the Community may use it); the German standard rate",
+      "sources": [
+        {
+          "quote": "‘distance sales of goods imported from third territories or third countries’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a third territory or third country, to a customer in a Member State, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "(b) the place of supply of distance sales of goods imported from third territories or third countries into a Member State other than that in which dispatch or transport of the goods to the customer ends, shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) any taxable person established in the Community carrying out distance sales of goods imported from third territories or third countries;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369m"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-033",
+      "title": "The same goods imported into the Netherlands and carried on to Berlin, the seller not under the import scheme but on the Union One Stop Shop: taxed in Germany, outside both schemes",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": false,
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "NL"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": null,
+        "eu_articles": [
+          "33(b)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14(4)(2) and Art. 33(b), which holds no condition on a scheme: the place is where the transport ends. Art. 369b lists what the Union scheme covers (intra-Community distance sales, a platform's domestic sales under Art. 14a(2), services), and a distance sale of imported goods is none of them, so the seller accounts for the German VAT in Germany; the German standard rate",
+      "sources": [
+        {
+          "quote": "‘distance sales of goods imported from third territories or third countries’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a third territory or third country, to a customer in a Member State, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "(b) the place of supply of distance sales of goods imported from third territories or third countries into a Member State other than that in which dispatch or transport of the goods to the customer ends, shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-034",
+      "title": "Goods sent from China to a Berlin consumer, imported into Germany by the customer, the seller under no scheme: the sale is made in China, outside the scope of EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "importer": "customer"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "CN"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 33(c) places the sale in the Member State of importation only \"provided that VAT on those goods is to be declared under the special scheme\", and the seller uses none. The customer is the importer, so Art. 32 second paragraph does not move the seller's sale to Germany: by Art. 32 first paragraph it is made where the transport begins, in China, outside the scope of EU VAT. The VAT on the import is the customer's",
+      "sources": [
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "However, if dispatch or transport of the goods begins in a third territory or third country, both the place of supply by the importer designated or recognised under Article 201 as liable for payment of VAT and the place of any subsequent supply shall be deemed to be within the Member State of importation of the goods.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-035",
+      "title": "The same goods imported into Germany by the seller, under no scheme: the seller's sale is made in Germany",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "importer": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": null,
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 32 second paragraph: the transport begins in a third country and the seller is the importer liable for the VAT on the import, so the place of its supply is the Member State of importation, Germany, where it accounts for the VAT (Art. 33(c) needs the import scheme, which the seller does not use); the German standard rate",
+      "sources": [
+        {
+          "quote": "However, if dispatch or transport of the goods begins in a third territory or third country, both the place of supply by the importer designated or recognised under Article 201 as liable for payment of VAT and the place of any subsequent supply shall be deemed to be within the Member State of importation of the goods.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-036",
+      "title": "A consignment of 420 euro sent from China to a Berlin consumer, imported by the customer, the seller registered for the import scheme: over the limit, so outside the scheme and outside the scope",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "importer": "customer",
+          "consignment_intrinsic_value_eur": 420
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "CN"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 369l: the import scheme covers only consignments \"of an intrinsic value not exceeding EUR 150\", and this one is of 420 euro, so the sale is not under the import scheme, and the proviso of Art. 33(c) is not met. The customer is the importer, so Art. 32 second paragraph does not move the seller's sale to Germany: by Art. 32 first paragraph it is made where the transport begins, in China, outside the scope of EU VAT. The VAT on the import is the customer's",
+      "sources": [
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "However, if dispatch or transport of the goods begins in a third territory or third country, both the place of supply by the importer designated or recognised under Article 201 as liable for payment of VAT and the place of any subsequent supply shall be deemed to be within the Member State of importation of the goods.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-037",
+      "title": "Wine of 84 euro sent from China to a Berlin consumer, imported by the customer, the seller registered for the import scheme: excise goods, so outside the scheme and outside the scope",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "importer": "customer",
+          "consignment_intrinsic_value_eur": 84,
+          "excise_goods": true
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "CN"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 369l: the import scheme covers goods \"except products subject to excise duty\", and wine is one, so the sale is not under the import scheme, and the proviso of Art. 33(c) is not met. The customer is the importer, so Art. 32 second paragraph does not move the seller's sale to Germany: by Art. 32 first paragraph it is made where the transport begins, in China, outside the scope of EU VAT. The VAT on the import is the customer's",
+      "sources": [
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "However, if dispatch or transport of the goods begins in a third territory or third country, both the place of supply by the importer designated or recognised under Article 201 as liable for payment of VAT and the place of any subsequent supply shall be deemed to be within the Member State of importation of the goods.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-038",
+      "title": "A consignment of exactly 150 euro sent from China to a Berlin consumer, imported into Germany, the seller under the import scheme: within the limit, taxed in Germany through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "consignment_intrinsic_value_eur": 150
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "ioss",
+        "eu_articles": [
+          "33(c)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 369l (\"not exceeding EUR 150\": a value of exactly 150 euro is within the limit), Art. 14(4)(2) and Art. 33(c); the import scheme of Arts. 369l to 369x (Art. 369m(1)(a): a taxable person established in the Community may use it); the German standard rate",
+      "sources": [
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "‘distance sales of goods imported from third territories or third countries’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a third territory or third country, to a customer in a Member State, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) any taxable person established in the Community carrying out distance sales of goods imported from third territories or third countries;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369m"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-039",
+      "title": "A Portuguese platform sells goods of a United States seller, stocked in France, to a Berlin consumer: the platform is the deemed supplier, and its sale is taxed in Germany through the Union One Stop Shop",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE",
+          "deemed_supplier": {
+            "limb": "supply_within_community",
+            "sale": "platform_to_customer",
+            "underlying_seller_established_in_community": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "33(a)",
+          "14a(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(2): a platform facilitates the supply of goods within the Community by a seller not established in the Community to a non-taxable person, so the platform is deemed to have received and supplied the goods itself. Art. 36b ascribes the transport to the platform's sale, which is an intra-Community distance sale (Art. 14(4)(1)): the place is where the transport ends (Art. 33(a)). The platform declares it in the Union scheme (Art. 369b(a)); the German standard rate",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, the supply of goods within the Community by a taxable person",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "within the Community to a non-taxable person, the taxable person who facilitates the supply shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "‘intra-Community distance sales of goods’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a Member State other than that in which dispatch or transport of the goods to the customer ends, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-040",
+      "title": "The same platform sells goods of a United States seller, stocked in Germany, to a Berlin consumer: a sale inside one Member State, still in the Union One Stop Shop",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "DE",
+          "deemed_supplier": {
+            "limb": "supply_within_community",
+            "sale": "platform_to_customer",
+            "underlying_seller_established_in_community": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "32",
+          "14a(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(2): a platform facilitates the supply of goods within the Community by a seller not established in the Community to a non-taxable person, so the platform is deemed to have received and supplied the goods itself. Art. 36b ascribes the transport to the platform's sale, made where the transport begins, in Germany (Art. 32). Art. 369b(b) opens the Union scheme to a platform under Art. 14a(2) \"where the dispatch or transport of the goods supplied begins and ends in the same Member State\"; the German standard rate",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, the supply of goods within the Community by a taxable person",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "within the Community to a non-taxable person, the taxable person who facilitates the supply shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-041",
+      "title": "The same sale inside Germany by a platform that is not in the Union One Stop Shop: taxed in Germany, where the platform accounts for it",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "DE",
+          "deemed_supplier": {
+            "limb": "supply_within_community",
+            "sale": "platform_to_customer",
+            "underlying_seller_established_in_community": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": null,
+        "eu_articles": [
+          "32",
+          "14a(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(2): a platform facilitates the supply of goods within the Community by a seller not established in the Community to a non-taxable person, so the platform is deemed to have received and supplied the goods itself. Art. 36b ascribes the transport to the platform's sale, made where the transport begins, in Germany (Art. 32). The platform does not use the Union scheme (Art. 369b(b) permits it and does not oblige), so it accounts for the German VAT in Germany; the German standard rate",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, the supply of goods within the Community by a taxable person",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "within the Community to a non-taxable person, the taxable person who facilitates the supply shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-042",
+      "title": "A United States seller supplies goods stocked in France to the platform that is deemed to sell them on to a Berlin consumer: made in France, exempt with the right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "US"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE",
+          "deemed_supplier": {
+            "limb": "supply_within_community",
+            "sale": "seller_to_platform"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "31",
+          "136a",
+          "14a(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(2): the platform is deemed to have received the goods from the seller, a taxable person not established in the Community. Art. 36b ascribes the transport to the platform's own sale, so the seller's supply has none and is made where the goods are, in France (Art. 31). Art. 136a exempts it, and Art. 169(b) keeps the seller's right to deduct",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, the supply of goods within the Community by a taxable person",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "within the Community to a non-taxable person, the taxable person who facilitates the supply shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "Where goods are not dispatched or transported, the place of supply shall be deemed to be the place where the goods are located at the time when the supply takes place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_31"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a(2), Member States shall exempt the supply of those goods to that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_136a"
+        },
+        {
+          "quote": "(b) transactions which are exempt pursuant to Articles 136a, 138, 142 or 144, Articles 146 to 149, Articles 151, 152, 153 or 156, Article 157(1)(b), Articles 158 to 161 or Article 164;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_169"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-043",
+      "title": "A Portuguese platform under the import scheme sells a consignment of 84 euro, sent from China, to a Berlin consumer: the platform is the deemed supplier, taxed in Germany through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "ioss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "imported_into": "DE",
+          "consignment_intrinsic_value_eur": 84,
+          "deemed_supplier": {
+            "limb": "imported_consignment",
+            "sale": "platform_to_customer"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "scheme": "ioss",
+        "eu_articles": [
+          "33(c)",
+          "14a(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(1): a platform facilitates a distance sale of goods imported from a third country in a consignment of an intrinsic value not exceeding EUR 150, so it is deemed to have received and supplied the goods itself. Art. 36b ascribes the transport to its sale; imported into the Member State where the transport ends, with the VAT declared under the import scheme (Art. 369l), the place is that Member State (Art. 33(c)); the German standard rate",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, distance sales of goods imported from third territories or third countries in consignments of an intrinsic value not exceeding EUR 150, that taxable person shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "For the purposes of this Section, distance sales of goods imported from third territories or third countries shall only cover goods, except products subject to excise duty, in consignments of an intrinsic value not exceeding EUR 150.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369l"
+        },
+        {
+          "quote": "(c) the place of supply of distance sales of goods imported from third territories or third countries into the Member State in which dispatch or transport of the goods to the customer ends shall be deemed to be in that Member State, provided that VAT on those goods is to be declared under the special scheme of Section 4 of Chapter 6 of Title XII.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-044",
+      "title": "A Portuguese seller supplies a consignment of 84 euro, stocked in China, to the platform that is deemed to sell it on to a Berlin consumer: made in China, outside the scope of EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "CN",
+          "arrival_country": "DE",
+          "consignment_intrinsic_value_eur": 84,
+          "deemed_supplier": {
+            "limb": "imported_consignment",
+            "sale": "seller_to_platform"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "CN"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O",
+        "eu_articles": [
+          "31",
+          "14a(1)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(1): the platform is deemed to have received the goods from the seller. Art. 36b ascribes the transport to the platform's own sale, so the seller's supply has none and is made where the goods are, in China (Art. 31): outside the scope of EU VAT, and nobody accounts for it",
+      "sources": [
+        {
+          "quote": "Where a taxable person facilitates, through the use of an electronic interface such as a marketplace, platform, portal or similar means, distance sales of goods imported from third territories or third countries in consignments of an intrinsic value not exceeding EUR 150, that taxable person shall be deemed to have received and supplied those goods himself.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14a"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "Where goods are not dispatched or transported, the place of supply shall be deemed to be the place where the goods are located at the time when the supply takes place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_31"
+        }
+      ]
+    },
+    {
+      "id": "eu-core-045",
+      "title": "From 1 January 2027: the platform of eu-core-039 sells the same goods to a small Berlin business with no VAT number, whose acquisitions are not taxed: the platform is the deemed supplier for that customer too",
+      "date": "2027-01-15",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "acquisitions_taxed": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE",
+          "deemed_supplier": {
+            "limb": "supply_within_community",
+            "sale": "platform_to_customer",
+            "underlying_seller_established_in_community": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "33(a)",
+          "14a(2)"
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 14a(2) as Directive (EU) 2025/516 Art. 2 point (1) words it with effect from 1 January 2027: the customer may also be \"a taxable person, or a non-taxable legal person, whose intra-Community acquisitions of goods are not subject to VAT pursuant to Article 3(1)\". Until 31 December 2026 the paragraph names only a non-taxable person. Art. 36b, Art. 14(4)(1) and Art. 33(a) as in eu-core-039; the Union scheme (Art. 369b(a)). The case expects no rate: a rate of 2027 is not law that can be quoted today",
+      "sources": [
+        {
+          "quote": "Amendments to Directive 2006/112/EC with effect from 1 January 2027",
+          "ref": "eu:dir.2025.516@orig"
+        },
+        {
+          "quote": "to a taxable person, or a non-taxable legal person, whose intra-Community acquisitions of goods are not subject to VAT pursuant to Article 3(1), or to any other non-taxable person, the taxable person who facilitates the supply shall be deemed to have received and supplied those goods themselves.",
+          "ref": "eu:dir.2025.516@orig"
+        },
+        {
+          "quote": "Where a taxable person is deemed to have received and supplied goods in accordance with Article 14a, the dispatch or transport of the goods shall be ascribed to the supply made by that taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_36b"
+        },
+        {
+          "quote": "‘intra-Community distance sales of goods’ means supplies of goods dispatched or transported by or on behalf of the supplier, including where the supplier intervenes indirectly in the transport or dispatch of the goods, from a Member State other than that in which dispatch or transport of the goods to the customer ends, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_14"
+        },
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        },
+        {
+          "quote": "(a) a taxable person carrying out intra-Community distance sales of goods; (b) a taxable person facilitating the supply of goods in accordance with Article 14a(2) where the dispatch or transport of the goods supplied begins and ends in the same Member State; (c) a taxable person not established in the Member State of consumption supplying services to a non-taxable person.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_369b"
+        }
+      ]
+    }
+  ]
+}

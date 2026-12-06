@@ -1,8 +1,8 @@
 # The live endpoint contract (v0)
 
 For Level 2 of the OBT VAT conformance report: OBT runs the packs against the engine that is live, not a test copy.
-The endpoint is **opt-in**. A vendor that wants Level 2 gives OBT a URL, a test key and a rate limit. Levels 0 and 1 need
-no endpoint.
+The endpoint is **opt-in**. A vendor that wants Level 2 gives OBT a URL, a test key and a rate limit. Level 1 needs no
+endpoint.
 
 ## The request
 
@@ -63,14 +63,14 @@ Authorization: Bearer <the test key>
 | `429` with no `Retry-After`, or a longer one | fails the case |
 | `200` that is not JSON | fails the case |
 
-The runner makes one call at a time, at least 1 second apart (`--min-interval-ms` to slow it more). A run of every pack
-today is 51 calls, one per case.
+The runner makes one call at a time, at least 1 second apart (`--min-interval-ms` to slow it more). A full run makes
+one call for each case of every pack.
 
 ## How often OBT calls
 
 - One full run for each new engine version the vendor names.
-- One small sample each month: a few cases. Varying their dates and postal codes within the same rules is planned
-  (plan step C5); the runner does not vary them yet.
+- One small sample each month: a few cases. Varying their dates and postal codes within the same rules is planned;
+  the runner does not vary them yet.
 - Never more than the vendor's stated rate limit.
 
 ## What OBT keeps
@@ -87,7 +87,6 @@ OBT_ENGINE_KEY=… node src/cli.mjs --endpoint https://engine.example/obt/v0/dec
 
 The key is read from the named environment variable, never from the command line.
 
-## Tytle's own endpoint
+## Endpoints today
 
-Not built yet. When Tytle's VAT API exists, it serves this route through the VAT engine's one public door. No second
-door just for OBT is built.
+No vendor serves this route yet, the first issuer included. So no Level 2 report exists yet.

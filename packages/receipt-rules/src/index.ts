@@ -7,6 +7,8 @@
  */
 export * from './receiptCheck.js';
 export * from './keyCheck.js';
+export * from './stepCheck.js';
+export * from './permitCheck.js';
 export * from './iJson.js';
 export * from './lawEntryRef.js';
 export * from './lawEntryRefPt.js';

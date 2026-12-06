@@ -14,7 +14,7 @@
       "by": "xmllint --exc-c14n, comments taken off"
     },
     "packages/obt-checker/fixtures/xml/ubl-invoice-in-envelope.xml": {
-      "sha256": "55170845c5a030dd7acca616aca7f4d1a4d85c7469c3aee605fd19fe5e416c4e",
+      "sha256": "330c52945355f325f61ce4cc39a57a6a830c202bad4b59a9f521b503dbef0bda",
       "by": "xml-crypto ExclusiveCanonicalization"
     },
     "packages/obt-checker/fixtures/xml/ubl-invoice-latin1.xml": {
@@ -26,7 +26,7 @@
       "by": "xmllint --exc-c14n, comments taken off"
     },
     "packages/obt-checker/fixtures/xml/ubl-invoice.xml": {
-      "sha256": "55170845c5a030dd7acca616aca7f4d1a4d85c7469c3aee605fd19fe5e416c4e",
+      "sha256": "330c52945355f325f61ce4cc39a57a6a830c202bad4b59a9f521b503dbef0bda",
       "by": "xmllint --exc-c14n, comments taken off"
     }
   }

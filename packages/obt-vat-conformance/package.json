@@ -22,7 +22,8 @@
     "ENDPOINT.md"
   ],
   "scripts": {
-    "test": "node --test test/runner.test.mjs"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && node --test test/runner.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.5.5",

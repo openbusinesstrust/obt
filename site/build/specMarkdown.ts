@@ -24,6 +24,8 @@ export interface RenderContext {
   page: string;
   /** Where a code span that names a file, or a link target, points; null when it names nothing published. */
   hrefOfPath(target: string): string | null;
+  /** Where a code span that is a LexPin points (its check, legalRefLinks.ts); null when it is none, or links are off. */
+  hrefOfLegalRef(text: string): string | null;
 }
 
 export interface RenderedDoc { html: string; headings: Heading[]; title: string; requirementIds: string[] }
@@ -125,7 +127,7 @@ export function inline(text: string, ctx: RenderContext): string {
   const set = text.replace(/\u0000|\u0001/g, '').replace(/\\([*_`|\\[\]])/g, (_m, c: string) => hold(esc(c))).replace(/(`+)([\s\S]+?)\1|\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, ticks: string | undefined, code: string, label: string, target: string) => {
     if (ticks !== undefined) {
       const c = code.replace(/^ (.*) $/, '$1');
-      const href = ctx.hrefOfPath(c);
+      const href = ctx.hrefOfPath(c) ?? ctx.hrefOfLegalRef(c);
       return hold(href ? linkTo(href, `<code>${esc(c)}</code>`) : `<code>${esc(c)}</code>`);
     }
     const href = /^(https?:|mailto:|#)/.test(target) ? target : ctx.hrefOfPath(target);

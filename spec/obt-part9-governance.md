@@ -1,17 +1,17 @@
 # OBT Part 9: Governance
 
-**Version:** v0 working draft, 30 November 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
 The text is licensed under CC BY 4.0, the code, schemas, test vectors and packs under Apache 2.0 (clause 4). The
-editors' company seeks no patent on what this document describes (decision of 28 November 2026).
+editors' company seeks no patent on what this document describes.
 
 ## Foreword
 
 This document is Part 9 of the Open Business Trust (OBT) family: Part 0 overview, Part 1 Business Key, Part 2 Agent
-Mandate, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
-annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references.
+Permit, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
+annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references, Part 11 signed terms, Part 12 track record.
 
 ## Modal verbs terminology
 
@@ -78,7 +78,7 @@ references, has its own home and its own governance.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-GOV-5-01 | The editors' company holds no patent on what OBT describes and seeks none (decision of 28 November 2026). The published spec is prior art from the day it is published. |
+| OBT-GOV-5-01 | The editors' company holds no patent on what OBT describes and seeks none. The published spec is prior art from the day it is published. |
 | OBT-GOV-5-02 | By contributing, a contributor grants every implementer a perpetual, worldwide, royalty-free, irrevocable licence under each of its patent claims that an implementation of OBT necessarily infringes, for that implementation. For code, the patent licence of the Apache License 2.0 (its section 3) applies as well. |
 | OBT-GOV-5-03 | A contributor who knows of a patent claim of another that an implementation of OBT would infringe says so in the public repository. The editors then decide whether the text changes. |
 
@@ -141,3 +141,5 @@ references, has its own home and its own governance.
 | --- | --- | --- |
 | v0 working draft | 30 November 2026 | First text: the licences, the patent promise, the Developer Certificate of Origin, changes and versions, the editors, the name, who may say "OBT conformant" (an engine or an issuer that passes the published tests and lists its signed report), and the neutral home once two companies run OBT. Open: the word mark, an issuer's public test. |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). OBT-GOV-9-03 names no sign: whether a word mark is filed, for which sign, and who holds it stays open (it named "Open Business Trust"). |
+| v0 working draft | 3 December 2026 | Editorial: the patent sentence names no date of decision. |
+| v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |

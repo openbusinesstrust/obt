@@ -1,6 +1,5 @@
 /**
- * The signed-receipt vectors as data (fixtures/vectors.json; independent review of 2026-11-29, finding 2: "the vectors
- * as data"): each vector, read through test/vectorOptions.mjs, gives exactly the verdict, the completeness and the steps
+ * The signed-receipt vectors as data (fixtures/vectors.json): each vector, read through test/vectorOptions.mjs, gives exactly the verdict, the completeness and the steps
  * the file says. Another checker runs the same file through its own options reader and compares the verdict and the
  * completeness.
  */

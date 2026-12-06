@@ -1,0 +1,297 @@
+[
+  {
+    "id": 1,
+    "what": "A.2 R1: the request",
+    "sign": {
+      "deal": "A.2",
+      "step": "R1"
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 2,
+    "what": "A.2: an accept of the first quote (€1,200.00, pay in 14 days)",
+    "sign": {
+      "kind": "accept",
+      "over": {
+        "deal": "A.2",
+        "step": "Q1"
+      },
+      "at": 1801476000
+    },
+    "expect": "no",
+    "because": [
+      "price"
+    ]
+  },
+  {
+    "id": 3,
+    "what": "A.2 F1: the offer (€900.00, pay in 60 days)",
+    "sign": {
+      "deal": "A.2",
+      "step": "F1"
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 4,
+    "what": "A.2 A1: the accept of the second quote (€1,000.00, pay in 30 days)",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 5,
+    "what": "A.2 A1, but the quote is €1,050.00 and it is the only quote",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "change": {
+      "amount": "1050.00"
+    },
+    "state": {
+      "quotes_held": 1
+    },
+    "expect": "no",
+    "because": [
+      "target"
+    ]
+  },
+  {
+    "id": 6,
+    "what": "The same, with a second quote from another business",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "change": {
+      "amount": "1050.00"
+    },
+    "state": {
+      "quotes_held": 2
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 7,
+    "what": "A.2 A1, but the quote asks payment in 7 days",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "change": {
+      "payment_days": 7
+    },
+    "expect": "no",
+    "because": [
+      "days"
+    ]
+  },
+  {
+    "id": 8,
+    "what": "A.2 A1, but the quote's terms are a PDF file, not a clean text",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "change": {
+      "terms_form": null
+    },
+    "expect": "ask",
+    "because": [
+      "clean-text"
+    ]
+  },
+  {
+    "id": 9,
+    "what": "A.2 A1, but the quote names French law",
+    "sign": {
+      "deal": "A.2",
+      "step": "A1"
+    },
+    "change": {
+      "governing_law": "FR"
+    },
+    "expect": "no",
+    "because": [
+      "law"
+    ]
+  },
+  {
+    "id": 10,
+    "what": "A.4 O1: the session's order (€0.10 a minute, cap €30.00), the first of February",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 11,
+    "what": "A second session in February, cap €30.00",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "at": 1802689200,
+    "state": {
+      "signed_orders": [
+        {
+          "iat": 1801504800,
+          "cap": "30.00"
+        }
+      ]
+    },
+    "expect": "ask",
+    "because": [
+      "month"
+    ]
+  },
+  {
+    "id": 12,
+    "what": "A second session in February, cap €20.00",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "at": 1802689200,
+    "change": {
+      "cap": "20.00"
+    },
+    "state": {
+      "signed_orders": [
+        {
+          "iat": 1801504800,
+          "cap": "30.00"
+        }
+      ]
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 13,
+    "what": "A first session in March, cap €30.00",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "at": 1803924000,
+    "state": {
+      "signed_orders": [
+        {
+          "iat": 1801504800,
+          "cap": "30.00"
+        }
+      ]
+    },
+    "expect": "yes",
+    "because": []
+  },
+  {
+    "id": 14,
+    "what": "A.4 O1, but the cap is €40.00",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "change": {
+      "cap": "40.00"
+    },
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "ask",
+    "because": [
+      "session-cap"
+    ]
+  },
+  {
+    "id": 15,
+    "what": "A.4 O1, but the standing price is €0.20 a minute",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "change": {
+      "unit_price": "0.200000"
+    },
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "no",
+    "because": [
+      "unit-price"
+    ]
+  },
+  {
+    "id": 16,
+    "what": "A.4 O1, but the seller replaced its standing step: the terms are a new version",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "change": {
+      "terms": {
+        "digest": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "media_type": "text/markdown"
+      }
+    },
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "ask",
+    "because": [
+      "terms"
+    ]
+  },
+  {
+    "id": 17,
+    "what": "A.4 O1, but the terms allow a direct debit only",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "change": {
+      "payment_methods": [
+        {
+          "means": "direct_debit"
+        }
+      ]
+    },
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "no",
+    "because": [
+      "means"
+    ]
+  },
+  {
+    "id": 18,
+    "what": "A.4 O1, signed after the mandate's last day",
+    "sign": {
+      "deal": "A.4",
+      "step": "O1"
+    },
+    "at": 1830384000,
+    "state": {
+      "signed_orders": []
+    },
+    "expect": "no",
+    "because": [
+      "dates"
+    ]
+  }
+]

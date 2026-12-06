@@ -1,15 +1,15 @@
 {
   "$schema": "https://gobl.org/draft-0/envelope",
   "head": {
-    "uuid": "01a1f0a1-f24b-7704-9063-86aebba26247",
+    "uuid": "01a23d56-2fa9-728a-9908-50c820084ad1",
     "dig": {
       "alg": "sha256",
-      "val": "8bb1101df86addb52b51f5bc55b9adc6f6e81df68d1718a2bdb2d48a12371148"
+      "val": "1e121785735bf4ce7764ae92f9b39b39d3915a85d5d85236d7d528e30919c13d"
     },
     "stamps": [
       {
         "prv": "obt-receipt",
-        "val": "https://tytle.io/obt/receipt/rc-0118"
+        "val": "https://issuer.example/obt/receipt/rc-0118"
       }
     ]
   },
@@ -19,7 +19,7 @@
     "$addons": [
       "pt-saft-v1"
     ],
-    "uuid": "01a1f0a1-f24a-728b-a35d-afa1688b0bfe",
+    "uuid": "01a23d56-2fa7-7793-806f-4478e3dd42f5",
     "type": "standard",
     "series": "FT 2027",
     "code": "118",
@@ -33,19 +33,19 @@
       }
     },
     "supplier": {
-      "name": "Marta Costa",
+      "name": "Exemplo Consultoria, Lda. (not real)",
       "agent": {
-        "name": "Claude",
+        "name": "Example Agent",
         "identities": [
           {
-            "key": "obt-mandate",
-            "code": "obt-m-7Q4K2M"
+            "key": "obt-permit",
+            "code": "obt-p-7Q4K2M"
           }
         ]
       },
       "tax_id": {
         "country": "PT",
-        "code": "123456789"
+        "code": "599999993"
       },
       "addresses": [
         {
@@ -136,7 +136,7 @@
     }
   },
   "sigs": [
-    "eyJhbGciOiJFUzI1NiIsImtpZCI6IjAxYTFmMTU3LWI1NDgtN2MwNi1hYWM5LTI0YmE2MzBiOGEyNyJ9.eyJ1dWlkIjoiMDFhMWYwYTEtZjI0Yi03NzA0LTkwNjMtODZhZWJiYTI2MjQ3IiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjhiYjExMDFkZjg2YWRkYjUyYjUxZjViYzU1YjlhZGM2ZjZlODFkZjY4ZDE3MThhMmJkYjJkNDhhMTIzNzExNDgifSwiaWF0IjoxNzk1MDUwNDE5fQ.wPWrwK4rcac9yFftA2cBRFqgbmPwoZeMw_B0Hrzvqspr0TOlkz9ACDafUFBqM5LGLAp5PX2NxBHbkBMROTYraw",
-    "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjppZXRmOnBhcmFtczpvYXV0aDpqd2stdGh1bWJwcmludDpzaGEtMjU2OlZnQ1BGaUN4c2lVYXBCd2VobkpiWnpFU3JWbDN5RHg1bjZnay1uQVJVcEUifQ.eyJ1dWlkIjoiMDFhMWYwYTEtZjI0Yi03NzA0LTkwNjMtODZhZWJiYTI2MjQ3IiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjhiYjExMDFkZjg2YWRkYjUyYjUxZjViYzU1YjlhZGM2ZjZlODFkZjY4ZDE3MThhMmJkYjJkNDhhMTIzNzExNDgifSwiaWF0IjoxNzk1MDUwNDE5fQ.IsTYw8cnyyf6P3pNDxNrWbULJGDbaJFJ8HhLeNl0s0Vl-pFOqs-I3NzziPbMCLODX_lORKgaErTpnb6tqOtcsg"
+    "eyJhbGciOiJFUzI1NiIsImtpZCI6IjAxYTIzZjdkLTgxNmQtNzYyYS1iYzg2LTBiOTI2YzkwYzhlZSJ9.eyJ1dWlkIjoiMDFhMjNkNTYtMmZhOS03MjhhLTk5MDgtNTBjODIwMDg0YWQxIiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjFlMTIxNzg1NzM1YmY0Y2U3NzY0YWU5MmY5YjM5YjM5ZDM5MTVhODVkNWQ4NTIzNmQ3ZDUyOGUzMDkxOWMxM2QifSwiaWF0IjoxNzk2MzYxNTE5fQ.PErVc10mb7oUXV5tz7IDzW24qnzzx5B5wsZq2BPhRQ0WqkK3oV2Wzxb04XpSDHIc9Eya5pTrqvPCqbqhiGdApA",
+    "eyJhbGciOiJFUzI1NiIsImtpZCI6InVybjppZXRmOnBhcmFtczpvYXV0aDpqd2stdGh1bWJwcmludDpzaGEtMjU2OmYzT1R2a3BTUUNaZWFMLUt5TzZOSjdLWFA2bXVNWWtIb1RhZXRQcUFYdHcifQ.eyJ1dWlkIjoiMDFhMjNkNTYtMmZhOS03MjhhLTk5MDgtNTBjODIwMDg0YWQxIiwiZGlnIjp7ImFsZyI6InNoYTI1NiIsInZhbCI6IjFlMTIxNzg1NzM1YmY0Y2U3NzY0YWU5MmY5YjM5YjM5ZDM5MTVhODVkNWQ4NTIzNmQ3ZDUyOGUzMDkxOWMxM2QifSwiaWF0IjoxNzk2MzYxNTE5fQ.AC7VeeeI3VuVGFflCoPgAYqRMx60C4dy6peINH1HLBI_8CW1IEQvOLyqD1wHE_ro_nad62DNpAhmtW5Uq9D24g"
   ]
 }

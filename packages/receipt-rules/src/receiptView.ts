@@ -2,7 +2,7 @@
  * THE RECEIPT IN WORDS: the view of one receipt's claims that two pages show, an issuer's receipt address page
  * (rendered by its server) and the OBT checker page (rendered in a browser). One view, so both say the same.
  *
- * Browser-safe: Intl only, no Node module, no country module (the caller passes the time zone: a server the seller's
+ * Browser-safe: Intl only, no Node module, no code of one country (the caller passes the time zone: a server the seller's
  * country's, a browser the viewer's), and the host's own way of writing an amount and a date
  * (`receiptViewFormat.ts`). Every value is escaped; every code the receipt carries is shown in words
  * (receiptPageWords.ts); no party is named (Part 3 clause 5.1). Its CSS is scoped to `.rv` and reads only the host's colour
@@ -147,7 +147,8 @@ export function renderReceiptBody(
     const tested = t.tested
       ? `${w.engine.tested(t.entry.level, t.entry.company, dayOf(t.entry.run_at.slice(0, 10), locale, f))}: ${t.entry.packs.map((p) => {
         const name = w.engine.pack[p.pack] ?? p.pack;
-        return p.passed === p.cases ? w.engine.passes(name, p.version) : w.engine.part(name, p.version, p.passed, p.cases);
+        const said = p.passed === p.cases ? w.engine.passes(name, p.version) : w.engine.part(name, p.version, p.passed, p.cases);
+        return p.current === false ? `${said} ${w.engine.earlier}` : said;
       }).join(' · ')}`
       : w.engine.notTested;
     return `<div class="sub engine">${escapeHtmlValue(w.engine.name(id, version))} · ${escapeHtmlValue(tested)}</div>`;

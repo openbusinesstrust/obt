@@ -1,0 +1,331 @@
+// The check of an AGENT PERMIT THAT A BUSINESS SIGNED with its holder key (OBT Part 2 clauses 7.2, 8.3, 9-03 and
+// 10.2). A permit an issuer issued (7.1) is not checked in version 0 past its header (6.1-02): the OBT issuer list
+// names no issuer for permits (10-01), so it reads "unknown issuer", and its certificates are not read.
+//
+// checkPermit(compact, options) answers, as checkKey does:
+//   { verdict, complete, claims, status, statusListIat, permitDigest, holderBound, kbClaims, signer, steps }
+//   verdict   'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer'
+//             'valid' needs the claims step, the type step and the status step: a check with no claims rules, no type
+//             metadata or no status read is 'do_not_rely'. The act step and the holder step may be 'not_run' (beside a
+//             deal step, whose own check reads the acts and the key): `complete` says whether every step ran.
+//   kbClaims  the claims of the KB-JWT, when the holder step did not refuse it: a receiver reads `obt_call` and the
+//             nonce there (Part 4). This check reads neither `obt_call` nor whether the nonce was used before.
+//   steps     one { id, ok, code, detail } for each step that ran, in the order of PERMIT_STEP_IDS; ok null = not run
+//   signer    when valid: { permitDigest, publicKey, subId, acts, admExp }, the input `signer` of checkStep
+//
+// The permit's only anchor is the Business Key that `sub_id` names (10-02). This check does not check that key again:
+// the caller checked it with checkKey and gives the result.
+//
+// options:
+//   key                   the result of checkKey for the Business Key that travels beside the permit (8.1)
+//   now                   a Date: the time of the check; for a deal step, the time the step was received (8.4-01)
+//   checkClaims           the permit's data rules: (claims, { signer }) => { failures } (Annex A.1 and clause 5)
+//   typeMetadata          the bytes of the permit's type metadata file (6.3)
+//   fetchStatusList       uri => Promise<string>: the permit's status list token (9-03)
+//   act                   the act asked for (8.3-04); for a deal step, the step's kind
+//   audience, nonce       this receiver and its nonce, for a permit shown with a KB-JWT (8.3-06)
+//   requireHolderBinding  true for a call: a permit with no KB-JWT, or one whose aud and nonce this receiver did not
+//                         give to compare, is refused (beside a deal step it may carry none)
+//   subtle                a SubtleCrypto (default: globalThis.crypto.subtle)
+import { parseIJson } from './iJson.mjs';
+import { b64urlToBytes, bytesToB64url, decodeJws, headerProblemOf, holderBindingOf, inflate, nowOf, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
+
+export const PERMIT_STEP_IDS = ['parse', 'header', 'anchor', 'signature', 'disclosures', 'claims', 'business', 'type', 'time', 'status', 'act', 'holder'];
+export { STATUS_LIST_MAX_LIFE_S };
+/** Every code a step can give when it does not pass, by step. The vectors hold at least one permit for each. */
+export const PERMIT_CODES = {
+  parse: ['malformed'],
+  header: ['bad_header', 'unknown_issuer'],
+  anchor: ['no_key', 'wrong_key', 'key_not_valid'],
+  signature: ['bad_signature'],
+  disclosures: ['bad_disclosure'],
+  claims: ['bad_claims', 'not_run'],
+  business: ['business_mismatch', 'agent_key_is_holder_key'],
+  type: ['bad_type', 'not_run'],
+  time: ['out_of_time', 'outside_permit_dates'],
+  status: ['no_status', 'bad_status_list', 'status_invalid', 'list_expired', 'cancelled_after', 'unreachable', 'not_run'],
+  act: ['act_not_permitted', 'not_run'],
+  holder: ['bad_key_binding', 'no_key_binding', 'not_compared', 'not_run'],
+};
+
+const enc = new TextEncoder();
+const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
+const base64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+const bad = (detail) => ({ ok: false, detail });
+/**
+ * The 32 bytes of a P-256 coordinate, or null. A coordinate has one spelling: 43 base64url characters whose last one
+ * sets no spare bit (OBT-PMT-5.2-06). Another spelling of the same bytes is refused, not read: WebCrypto would take it.
+ */
+const coordinateOf = (v) => {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(v)) return null;
+  const bytes = b64urlToBytes(v);
+  return bytes.length === 32 && bytesToB64url(bytes) === v ? bytes : null;
+};
+const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** A date of a permit (5.1-03, Annex A.1 `numericDate`): a whole number of seconds, from 0, before 10000-01-01. */
+const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
+/** A public key of exactly kty, crv, x and y, P-256, each coordinate in its one spelling (OBT-PMT-5.2-06, Part 1 OBT-KEY-5.2-05). */
+const isP256Jwk = (jwk) => isObject(jwk) && jwk.kty === 'EC' && jwk.crv === 'P-256' && coordinateOf(jwk.x) !== null && coordinateOf(jwk.y) !== null && Object.keys(jwk).length === 4;
+
+/** ES256 over a decoded JWS's signing input (raw R then S, 64 bytes) with a public key as a JWK. */
+async function verifies(subtle, jwk, jws) {
+  try {
+    const key = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, jws.signature, jws.signingInput);
+  } catch { return false; }
+}
+
+/**
+ * OBT-PMT-6.4-01: a permit's name, the same for every presentation: `obt-permit:sha256:` and the SHA-256 of its signed
+ * JWT's signing input (its header and payload, before the second "."). Not of the signature (it has two valid forms).
+ */
+export async function permitDigestOf(compact, subtle = globalThis.crypto.subtle) {
+  const signingInput = String(compact).trim().split('~')[0].split('.').slice(0, 2).join('.');
+  return `obt-permit:sha256:${bytesToB64url(await sha256(subtle, enc.encode(signingInput)))}`;
+}
+
+/**
+ * The claims after disclosure processing. OBT-PMT-6.2-01 and -02: only the tax id of the business may be hidden; the
+ * `_sd` of `subAttrs[0].attrs` holds exactly 3 digests (the tax id and two decoys); no digest sits anywhere else.
+ */
+async function permitClaimsOf(subtle, payload, disclosures) {
+  if (payload._sd_alg !== undefined && payload._sd_alg !== 'sha-256') return bad(`_sd_alg ${payload._sd_alg} is not sha-256`);
+  // Each place where a digest sits: an `_sd` member, or an array element `{"...": digest}`. A place is the object
+  // itself, not its path as a text: a member's name may spell a path. The walk keeps its own list of what is left to
+  // read, so a payload nested as deep as its text is long does not end it.
+  const places = [];
+  const todo = [{ node: payload, up: null, name: '' }];
+  while (todo.length) {
+    const at = todo.pop();
+    if (Array.isArray(at.node)) at.node.forEach((v, i) => todo.push({ node: v, up: at, name: `[${i}]` }));
+    else if (isObject(at.node)) for (const [k, v] of Object.entries(at.node)) { if (k === '_sd' || k === '...') places.push(at); else todo.push({ node: v, up: at, name: `.${k}` }); }
+  }
+  // For the detail only. A name that is no plain word is shown as ["name"], so that the text names one place.
+  const shown = (name) => (name === '' || name.startsWith('[') || /^\.[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `[${JSON.stringify(name.slice(1))}]`);
+  const pathOf = (at) => { const names = []; for (let x = at; x; x = x.up) names.push(shown(x.name)); const text = names.reverse().join(''); return text.length > 80 ? `${text.slice(0, 80)}...` : text; };
+  const first = Array.isArray(payload.subAttrs) && isObject(payload.subAttrs[0]) ? payload.subAttrs[0] : null;
+  const attrs = first !== null && isObject(first.attrs) ? first.attrs : null;
+  if (places.length !== 1 || places[0].node !== attrs) return bad(`a permit hides only the tax id of its business: digests at ${places.slice(0, 5).map(pathOf).join(', ') || 'no place'} (OBT-PMT-6.2-01)`);
+  const sd = attrs._sd;
+  if (!Array.isArray(sd) || sd.length !== 3 || !sd.every((d) => typeof d === 'string') || new Set(sd).size !== 3) return bad('attrs does not hold exactly 3 different digests (OBT-PMT-6.2-02)');
+  if (Object.hasOwn(attrs, 'tax_id')) return bad('the tax id is in the payload in clear (OBT-PMT-6.2-01)');
+  if (disclosures.length > 1) return bad('more than one disclosure: a permit hides the tax id only (OBT-PMT-6.2-01)');
+  // The claims: the payload without its disclosure members. Only the three objects that change are copied.
+  const clear = { ...attrs };
+  delete clear._sd;
+  const claims = { ...payload, subAttrs: [{ ...first, attrs: clear }, ...payload.subAttrs.slice(1)] };
+  delete claims._sd_alg;
+  for (const d of disclosures) {
+    let parts;
+    try { parts = parseIJson(strictText.decode(b64urlToBytes(d))); } catch (e) { return bad(`a disclosure is not readable: ${e.message}`); }
+    if (!Array.isArray(parts) || parts.length !== 3 || typeof parts[0] !== 'string' || parts[1] !== 'tax_id') return bad('a disclosure is not [salt, "tax_id", value] (OBT-PMT-6.2-01)');
+    if (!sd.includes(bytesToB64url(await sha256(subtle, enc.encode(d))))) return bad('a disclosure is not referenced by the permit');
+    claims.subAttrs[0].attrs.tax_id = parts[2];
+  }
+  return { ok: true, claims };
+}
+
+/**
+ * The value at `idx` of the status list of a permit the business signed (OBT-PMT-9-01, 9-03): a Token Status List
+ * token with one bit per permit, signed with the holder key that signed the permit, with no certificate.
+ */
+async function readHolderStatus(subtle, token, uri, idx, holderJwk, now) {
+  let jws;
+  try { jws = decodeJws(String(token).trim()); } catch (e) { return bad(`the status list token is not readable: ${e.message}`); }
+  if (Object.keys(jws.header).sort().join(',') !== 'alg,typ' || jws.header.typ !== 'statuslist+jwt' || jws.header.alg !== 'ES256') return bad('the status list token\'s header is not exactly typ statuslist+jwt and alg ES256 (OBT-PMT-9-03)');
+  const p = jws.payload;
+  if (p.sub !== uri) return bad('the status list token is for another list (sub)');
+  // The order is 9-03's: the header, sub, the token's times (iat, exp, ttl), the signature, the two hours, then the
+  // expiry, and the list itself last. So a list that does not verify, or that lives more than two hours, is refused
+  // even when it has expired, and an expired list is "out of date" whatever its body holds.
+  // iat and exp: whole numbers of seconds that a calendar holds, as each date of a permit (5.1-03). A fraction or a
+  // year past 9999 is no date: the list is refused, never read with a rounded time.
+  if (!isDate(p.iat) || !isDate(p.exp)) return bad('the status list token\'s iat and exp are not both whole numbers from 0 to 253402300799 (OBT-PMT-9-03)');
+  // "After its iat": a list that ends before it starts could name a start years ahead and be read until then.
+  if (p.exp <= p.iat) return bad('the status list token\'s exp is not after its iat (Part 3 OBT-RCP-9.3-02)');
+  // ttl is a member of the token (Part 3 OBT-RCP-9.3-01, by OBT-PMT-9-02): a positive whole number of seconds.
+  if (!Number.isSafeInteger(p.ttl) || p.ttl <= 0) return bad('the status list token has no ttl that is a positive whole number (Part 3 OBT-RCP-9.3-01)');
+  if (!(await verifies(subtle, holderJwk, jws))) return bad('the status list is not signed by the holder key that signed the permit (OBT-PMT-9-03)');
+  // A list that may be read for longer would let a cancelled permit read "valid" long after the cancel (7-08).
+  if (p.exp - p.iat > STATUS_LIST_MAX_LIFE_S) return bad(`the status list token's exp is more than ${STATUS_LIST_MAX_LIFE_S / 3600} hours after its iat (Part 3 OBT-RCP-9.3-02)`);
+  // An expired list is the business's list out of date, not a broken one: its answer is not read (Part 3 OBT-RCP-9.3-02).
+  if (p.exp * 1000 <= now.getTime()) return { ok: true, expired: true, detail: `the status list token expired at ${new Date(p.exp * 1000).toISOString()}: its answer is not read` };
+  const list = p.status_list;
+  if (!isObject(list) || list.bits !== 1 || typeof list.lst !== 'string') return bad('the status list is not 1 bit per entry (OBT-PMT-9-01)');
+  let raw;
+  try { raw = await inflate(b64urlToBytes(list.lst)); } catch (e) { return bad(`the status list cannot be read: ${e.message}`); }
+  if (!Number.isInteger(idx) || idx < 0 || idx >= raw.length * 8) return bad('the permit\'s index is outside the list');
+  const value = (raw[idx >> 3] >> (idx & 7)) & 1;
+  // A list issued after the time of the check (a later checker reads today's list for a step of last month, 8.4-01).
+  // 0 still says "valid at that time": an invalid permit never becomes valid again (9-01). 1 does not say when the
+  // cancel came, so the status at that time is not read: the later checker relies on the receiver's record.
+  if (value === 1 && p.iat * 1000 > now.getTime()) return { ok: true, later: true, detail: `cancelled on a list of ${new Date(p.iat * 1000).toISOString()}, after the time of the check: the list does not say when (OBT-PMT-8.4-01)` };
+  return { ok: true, value, iat: p.iat, detail: `read at ${new Date(p.iat * 1000).toISOString()}` };
+}
+
+export async function checkPermit(compact, options = {}) {
+  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const now = nowOf(options);
+  const steps = [];
+  let permitDigest = null;
+  let holderBound = null;
+  let claims = null;
+  let status = null;
+  let statusListIat = null;
+  let kbClaims = null;
+  const step = (id, ok, code, detail) => { steps.push({ id, ok, code, detail }); };
+  const result = (verdict) => ({
+    verdict, complete: steps.length === PERMIT_STEP_IDS.length && steps.every((s) => s.ok !== null), claims, status, statusListIat, permitDigest, holderBound, kbClaims,
+    signer: verdict === 'valid' ? { permitDigest, publicKey: claims.cnf.jwk, subId: claims.subAttrs[0].sub_id, acts: claims.acts, admExp: claims.adm_exp } : null,
+    steps,
+  });
+  const refuse = (id, code, detail, verdict = 'not_valid') => { step(id, false, code, detail); return result(verdict); };
+
+  // 1. The compact form: the signed JWT, the disclosures, and a KB-JWT when the agent shows the permit in a call (6.1-01).
+  let jws;
+  let disclosures;
+  let issuerJwt;
+  let kb = null;
+  try {
+    const parts = String(compact).trim().split('~');
+    if (parts.length < 2) throw new RangeError('an SD-JWT holds at least one "~"');
+    issuerJwt = parts[0];
+    disclosures = parts.slice(1, -1);
+    jws = decodeJws(issuerJwt);
+    if (parts[parts.length - 1] !== '') kb = decodeJws(parts[parts.length - 1]);
+  } catch (e) { return refuse('parse', 'malformed', `not a permit: ${e.message}`); }
+  step('parse', true, 'ok', `${disclosures.length} disclosure(s)${kb ? ', with a KB-JWT' : ''}`);
+  permitDigest = await permitDigestOf(issuerJwt, subtle);
+
+  // 2. The header. A permit an issuer issued carries x5c: the shape of its header is checked first (6.1-02, 8.3-01),
+  //    with the rules of a receipt's header. Its certificates are not read: version 0's issuer list names no issuer
+  //    for permits (10-01), so no chain could end on it. A permit the business signed (6.1-03): exactly typ and alg,
+  //    and no key in it.
+  const h = jws.header;
+  if (Object.hasOwn(h, 'x5c')) {
+    const shape = headerProblemOf(jws);
+    if (shape) return refuse('header', 'bad_header', `a permit with x5c: ${shape} (OBT-PMT-6.1-02)`);
+    return refuse('header', 'unknown_issuer', 'a permit an issuer issued: version 0\'s issuer list names no issuer for permits (OBT-PMT-10-01)', 'unknown_issuer');
+  }
+  if (Object.keys(h).sort().join(',') !== 'alg,typ' || h.typ !== 'dc+sd-jwt' || h.alg !== 'ES256') return refuse('header', 'bad_header', 'the header is not exactly typ dc+sd-jwt and alg ES256 (OBT-PMT-6.1-03)');
+  step('header', true, 'ok', 'a permit the business signed');
+
+  // 3. The anchor (10-02): the Business Key that `sub_id` names, valid by the caller's own check of it (8.3-05).
+  const key = options.key;
+  const named = Array.isArray(jws.payload.subAttrs) && isObject(jws.payload.subAttrs[0]) ? jws.payload.subAttrs[0].sub_id : undefined;
+  if (!isObject(key) || !isObject(key.claims)) return refuse('anchor', 'no_key', 'the checker holds no checked Business Key for this permit', 'do_not_rely');
+  if (typeof named !== 'string' || key.keyDigest !== named) return refuse('anchor', 'wrong_key', 'the Business Key the checker holds is not the one sub_id names', 'do_not_rely');
+  if (key.verdict !== 'valid') return refuse('anchor', 'key_not_valid', `the Business Key is not valid (${key.verdict}): the permit fails when its key fails (OBT-PMT-10-02)`, 'do_not_rely');
+  const holderJwk = isObject(key.claims.cnf) ? key.claims.cnf.jwk : null;
+  if (!isP256Jwk(holderJwk)) return refuse('anchor', 'key_not_valid', 'the Business Key names no P-256 holder key (cnf)', 'do_not_rely');
+  step('anchor', true, 'ok', `the Business Key ${named} is valid`);
+
+  // 4. The signature, by that key's holder key (8.3-01).
+  if (!(await verifies(subtle, holderJwk, jws))) return refuse('signature', 'bad_signature', 'the permit is not signed by the holder key of the Business Key that sub_id names');
+  step('signature', true, 'ok', 'signed by the business\'s holder key');
+
+  // 5. The disclosures (6.2-01, 6.2-02).
+  const disclosed = await permitClaimsOf(subtle, jws.payload, disclosures);
+  if (!disclosed.ok) return refuse('disclosures', 'bad_disclosure', disclosed.detail);
+  claims = disclosed.claims;
+  step('disclosures', true, 'ok', disclosures.length ? 'the tax id is shown and matches its digest' : 'the tax id is hidden');
+
+  // 6. The claims against Annex A.1 and clause 5.
+  let ruled = null;
+  let failures = [];
+  if (options.checkClaims) {
+    try { ({ failures } = options.checkClaims(claims, { signer: 'business' })); } catch (e) { failures = [`the claims cannot be checked: ${e.message}`]; }
+    ruled = true;
+  }
+  if (failures.length) return refuse('claims', 'bad_claims', failures.slice(0, 5).join('; '));
+  // What the next steps read, whatever rules were given.
+  const readable = isObject(claims.cnf) && isP256Jwk(claims.cnf.jwk) && Array.isArray(claims.acts) && isObject(claims.subAttrs[0].attrs)
+    && ['nbf', 'exp', 'adm_nbf', 'adm_exp'].every((m) => isDate(claims[m]));
+  if (!readable) return refuse('claims', 'bad_claims', 'the permit lacks its key (cnf), its acts, its business or its dates');
+  // The agent's key is a public key (5.2-06): x and y are a point of the curve. No signature can be made for a key
+  // that is none, and a step check would get a key it cannot read.
+  try { await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: claims.cnf.jwk.x, y: claims.cnf.jwk.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); }
+  catch { return refuse('claims', 'bad_claims', 'cnf.jwk is no public key of P-256: x and y are no point of the curve (OBT-PMT-5.2-06)'); }
+  step('claims', ruled, ruled ? 'ok' : 'not_run', ruled ? 'the claims follow Annex A.1 and clause 5' : 'no claims rules given');
+
+  // 7. The business (8.3-05, 5.4-03, 5.4-04): `attrs` equal the key's `business`, as far as both show them; and the
+  //    agent's key is not the business's own holder key (5.2-06, 7-05).
+  const attrs = claims.subAttrs[0].attrs;
+  const business = isObject(key.claims.business) ? key.claims.business : {};
+  const differs = ['country', 'legal_form', 'tax_id'].find((m) => attrs[m] !== undefined && business[m] !== undefined && attrs[m] !== business[m]);
+  if (differs !== undefined) return refuse('business', 'business_mismatch', `attrs.${differs} is not the Business Key's business.${differs} (OBT-PMT-8.3-05)`);
+  // The two keys as bytes: `readable` and the anchor step took each coordinate in its one spelling only.
+  if (sameBytes(coordinateOf(claims.cnf.jwk.x), coordinateOf(holderJwk.x)) && sameBytes(coordinateOf(claims.cnf.jwk.y), coordinateOf(holderJwk.y))) return refuse('business', 'agent_key_is_holder_key', 'the permit\'s key is the holder key of the Business Key: an agent never grants itself a permit (OBT-PMT-5.2-06)');
+  step('business', true, 'ok', 'the permit names the business of its key');
+
+  // 8. vct and vct#integrity against the type metadata (6.3).
+  let typed = false;
+  if (!options.typeMetadata) step('type', null, 'not_run', 'no type metadata given');
+  else {
+    const sri = `sha256-${base64(await sha256(subtle, options.typeMetadata))}`;
+    let vct = null;
+    try { vct = JSON.parse(new TextDecoder().decode(options.typeMetadata)).vct; } catch { vct = null; }
+    const integrity = typeof claims['vct#integrity'] === 'string' ? claims['vct#integrity'].split(/\s+/) : [];
+    if (!integrity.includes(sri) || claims.vct !== vct) return refuse('type', 'bad_type', 'the permit type does not match its type metadata');
+    typed = true;
+    step('type', true, 'ok', `type ${claims.vct}`);
+  }
+
+  // 9. The time (8.3-03): in force, and inside the permit's own dates, both included.
+  const t = Math.floor(now.getTime() / 1000);
+  if (t < claims.nbf || t >= claims.exp) return refuse('time', 'out_of_time', 'the permit is not in force now (nbf, exp)');
+  if (t < claims.adm_nbf || t > claims.adm_exp) return refuse('time', 'outside_permit_dates', 'now is not from adm_nbf to adm_exp: the agent may not act for the business now');
+  step('time', true, 'ok', `the agent may act until ${new Date(claims.adm_exp * 1000).toISOString()}`);
+
+  // 10. The status (8.3-02, clause 9): one bit, on a list the business's holder key signs.
+  const ref = isObject(claims.status) && isObject(claims.status.status_list) ? claims.status.status_list : null;
+  if (!ref || typeof ref.uri !== 'string' || typeof ref.idx !== 'number') return refuse('status', 'no_status', 'the permit names no status list');
+  if (!options.fetchStatusList) step('status', null, 'not_run', 'the status list was not fetched');
+  else {
+    let token = null;
+    let why = 'the status list fetcher gave no token';
+    try { token = await options.fetchStatusList(ref.uri); } catch (e) { why = `the status list could not be fetched: ${e.message}`; }
+    let read = null;
+    if (typeof token === 'string') {
+      // As the receipt check: a list whose read ends in an error (a date no calendar holds) is a list that cannot be read.
+      try { read = await readHolderStatus(subtle, token, ref.uri, ref.idx, holderJwk, now); } catch (e) { read = bad(`the status list cannot be read: ${e.message}`); }
+    }
+    if (read === null) step('status', null, 'unreachable', why);
+    else if (!read.ok) return refuse('status', 'bad_status_list', read.detail);
+    else if (read.expired) step('status', null, 'list_expired', read.detail);
+    else if (read.later) step('status', null, 'cancelled_after', read.detail);
+    else {
+      status = read.value === 0 ? 'valid' : 'invalid';
+      statusListIat = read.iat;
+      step('status', status === 'valid', status === 'valid' ? 'ok' : 'status_invalid', `${status}, ${read.detail}`);
+    }
+  }
+
+  // 11. The act asked for (8.3-04).
+  if (options.act === undefined) step('act', null, 'not_run', 'no act asked for');
+  else if (!claims.acts.includes(options.act)) return refuse('act', 'act_not_permitted', `the permit's acts do not hold ${options.act}`);
+  else step('act', true, 'ok', `the agent may ${options.act}`);
+
+  // 12. Who shows it (8.3-06). Beside a deal step a permit may carry no KB-JWT: the step's signature proves the key.
+  if (kb === null) {
+    holderBound = false;
+    if (options.requireHolderBinding) return refuse('holder', 'no_key_binding', 'no KB-JWT: a permit shown in a call carries one (OBT-PMT-6.1-01)');
+    step('holder', null, 'not_run', 'no KB-JWT: the permit states its facts, not who handed it');
+  } else {
+    // The one KB-JWT reader of a Business Key and a permit (OBT-PMT-8.3-06, "as Part 1 OBT-KEY-8-04 has it").
+    const bound = await holderBindingOf(subtle, kb, `${[issuerJwt, ...disclosures].join('~')}~`, claims.cnf, options, now, 'permit');
+    if (bound.ok === false) { holderBound = false; return refuse('holder', 'bad_key_binding', bound.detail); }
+    kbClaims = kb.payload;
+    step('holder', bound.ok, bound.code, bound.detail);
+    holderBound = bound.ok === true ? true : null;
+  }
+
+  // A cancelled permit, or a status the checker did not read, is never "valid" (8.3-02, as Part 1 OBT-KEY-8-02).
+  if (status !== 'valid') return result('do_not_rely');
+  // Nor is a permit whose claims or whose type the checker did not check: both sets of rules come with the checker,
+  // and a permit that carries a member the spec does not define is refused, never read past (5.1-02).
+  if (ruled !== true || !typed) return result('do_not_rely');
+  return result('valid');
+}

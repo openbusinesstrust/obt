@@ -1,23 +1,29 @@
 /**
- * Writes packages/obt-checker/rules/receipt-rules.mjs from src/receiptCheck.ts (browserBundle.ts). Run after any change
- * to the receipt rules, the schema, the annex, the code lists, LexPin or ajv:
+ * Writes the OBT checker's rules bundles (browserBundle.ts): packages/obt-checker/rules/receipt-rules.mjs from
+ * src/receiptCheck.ts, packages/obt-checker/rules/key-rules.mjs from src/keyCheck.ts,
+ * packages/obt-checker/rules/step-rules.mjs from src/stepCheck.ts, packages/obt-checker/rules/permit-rules.mjs
+ * from src/permitCheck.ts and packages/obt-checker/rules/part-rules.mjs from src/partCheck.ts. Run after any change to the
+ * rules, a schema, the annex, the code lists, LexPin or ajv:
  *
  *   cd packages/receipt-rules && npm run bundle
  *
- * With `--check` it writes nothing and fails when the committed bundle was not built from today's inputs.
+ * With `--check` it writes nothing and fails when a committed bundle was not built from today's inputs.
  */
 import fs from 'node:fs';
-import { bundleReceiptRules, inputsSha256Of, RULES_BUNDLE } from './browserBundle.js';
+import { bundleKeyRules, bundlePartRules, bundlePermitRules, bundleReceiptRules, bundleStepRules, inputsSha256Of, KEY_RULES_BUNDLE, PART_RULES_BUNDLE, PERMIT_RULES_BUNDLE, RULES_BUNDLE, STEP_RULES_BUNDLE } from './browserBundle.js';
 
-const { text, inputsSha256 } = await bundleReceiptRules();
-if (process.argv.includes('--check')) {
-  const committed = fs.existsSync(RULES_BUNDLE) ? inputsSha256Of(fs.readFileSync(RULES_BUNDLE, 'utf8')) : null;
-  if (committed !== inputsSha256) {
-    console.error(`${RULES_BUNDLE} is not today's: it names ${committed ?? 'no inputs'}, today's inputs are ${inputsSha256}. Run npm run bundle.`);
-    process.exit(1);
+let stale = false;
+for (const [file, make] of [[RULES_BUNDLE, bundleReceiptRules], [KEY_RULES_BUNDLE, bundleKeyRules], [STEP_RULES_BUNDLE, bundleStepRules], [PERMIT_RULES_BUNDLE, bundlePermitRules], [PART_RULES_BUNDLE, bundlePartRules]] as const) {
+  const { text, inputsSha256 } = await make();
+  if (process.argv.includes('--check')) {
+    const committed = fs.existsSync(file) ? inputsSha256Of(fs.readFileSync(file, 'utf8')) : null;
+    if (committed !== inputsSha256) {
+      console.error(`${file} is not today's: it names ${committed ?? 'no inputs'}, today's inputs are ${inputsSha256}. Run npm run bundle.`);
+      stale = true;
+    } else console.log(`${file} is today's (inputs sha256 ${inputsSha256})`);
+  } else {
+    fs.writeFileSync(file, text);
+    console.log(`wrote ${file} (inputs sha256 ${inputsSha256})`);
   }
-  console.log(`${RULES_BUNDLE} is today's (inputs sha256 ${inputsSha256})`);
-} else {
-  fs.writeFileSync(RULES_BUNDLE, text);
-  console.log(`wrote ${RULES_BUNDLE} (inputs sha256 ${inputsSha256})`);
 }
+if (stale) process.exit(1);

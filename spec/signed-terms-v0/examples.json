@@ -1,0 +1,1242 @@
+{
+  "description": "OBT Part 11 v0, Annex A (informative): the deals of Annex A as step payloads, with four more (A.5 a sealed round, A.6 more time, A.7 a session paid over a payment channel, A.8 a delivery that names the part notes of two subcontractors). Made by make-examples.mjs, which checks each payload against deal-step-v0.schema.json. All names, keys and documents are examples, not real. No step is signed here: a step digest needs only the signing input.",
+  "header": {
+    "alg": "ES256",
+    "typ": "obt-step+jwt"
+  },
+  "how_digests_are_made": {
+    "step_digest": "sha256: and the base64url of SHA-256 over the ASCII of signing_input; signing_input is BASE64URL(the header above, written as JSON with no white space) \".\" BASE64URL(the payload written as JSON with no white space, members in the order shown, UTF-8). The signature is not in it (clause 6.2).",
+    "terms_digest": "sha256: and the base64url of SHA-256 over the bytes of the document as stored: the UTF-8 bytes of text, or, for a document that stands for a PDF file, the ASCII bytes of the sentence in computed_over (clause 6.3).",
+    "placeholders": "A key digest, the permit digest, a deal identifier and a salt are computed over the ASCII bytes of a stated sentence, as each placeholder says. In real use a key digest is Part 1 OBT-KEY-6.4-01, a permit digest is Part 2 OBT-PMT-6.4-01, and a deal identifier and a salt are 128 random bits.",
+    "field_form": "Annex D (informative): 81 elements in the fixed order, each written as a decimal string; the last one is the presence mask."
+  },
+  "placeholders": [
+    {
+      "name": "seller: the Business Key of the Portuguese sole trader",
+      "value": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the Business Key of the seller, a Portuguese sole trader (not real)",
+      "how": "obt-key:sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "buyer: the Business Key of the German company",
+      "value": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the Business Key of the buyer, a German company (not real)",
+      "how": "obt-key:sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "the Agent Permit of the buyer's outside agent (deal A.2)",
+      "value": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the Agent Permit of the buyer's outside agent (not real)",
+      "how": "obt-permit:sha256: and the base64url of their SHA-256",
+      "adm_exp": 1806537599
+    },
+    {
+      "name": "the salt of the opening quote of A.5",
+      "value": "XC9aNsln8Te04b2g5D8QlA",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: salt of A.5",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the payment channel of A.7 (rail_ref)",
+      "value": "0x181247b8660aea491f18621a194a9730c52bf5461c2b1aa9d5cea7aa0d899642",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the payment channel of A.7 (not real)",
+      "how": "0x and the hexadecimal of their SHA-256"
+    },
+    {
+      "name": "the seller's account for a token price (pay_to)",
+      "value": "eip155:1:0xb1ef187eb858a124bcf652c66657bd0cf39ed408",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the account of the seller (not real)",
+      "how": "eip155:1:0x and the hexadecimal of the first 20 bytes of their SHA-256"
+    },
+    {
+      "name": "subcontractor 1 of A.8: its Business Key",
+      "value": "obt-key:sha256:w7elCSa2fKxrQdtrw908HLqXSJJHOduogPWoRrGdMx0",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the Business Key of subcontractor 1 of A.8 (not real)",
+      "how": "obt-key:sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "subcontractor 2 of A.8: its Business Key",
+      "value": "obt-key:sha256:01l_-x-ZHOxoOg8Mh8ksGZKLYuX0qSaJL479nA6y1_0",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the Business Key of subcontractor 2 of A.8 (not real)",
+      "how": "obt-key:sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "subcontractor 1 of A.8: the key presentation its part note names (shown)",
+      "value": "sha256:GS9dGbXGti8y0FqKnqqlh7-mv_KHm2HWXMbMN5SFBz8",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the key presentation of subcontractor 1 of A.8 (not real)",
+      "how": "sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "subcontractor 2 of A.8: the key presentation its part note names (shown)",
+      "value": "sha256:IK0cDpQFWU0JArCQCti69c9KwcjhnPSpOOccxR83OTE",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the key presentation of subcontractor 2 of A.8 (not real)",
+      "how": "sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "subcontractor 1 of A.8: the salted digest of its own deliver to the seller (for)",
+      "value": "sha256:L8WdmvitVrHyXFXjGeSeF0KJ5zO7YjqQS6_Ms0reuoU",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the salt, a full stop and the deliver of subcontractor 1 of A.8 (not real)",
+      "how": "sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "subcontractor 2 of A.8: the salted digest of its own deliver to the seller (for)",
+      "value": "sha256:sLm_be7tnTZDw1b5SDVTfTADeEYUg4Depxwz4aZyXEg",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: the salt, a full stop and the deliver of subcontractor 2 of A.8 (not real)",
+      "how": "sha256: and the base64url of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.1",
+      "value": "yRegml4fSSecozgav7qcHA",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.1",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.2",
+      "value": "1exzJSwdyGM8Ti8dRuaTZQ",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.2",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.3",
+      "value": "hw9dS3brH2X5mnMcIwukpw",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.3",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.4",
+      "value": "9-WR9KcrU3P9d2bFdjEljA",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.4",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.5",
+      "value": "YwcxkFe88-Xb1Aw6f3X8lw",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.5",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.6",
+      "value": "GU5cwOpN9zuf9UKxMNJ8lg",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.6",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.7",
+      "value": "f9ZwJn_M2o43kFfAHEWVAA",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.7",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    },
+    {
+      "name": "the deal identifier of A.8",
+      "value": "UuRFvr4m5_Qn3aJyYqfNxQ",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: deal A.8",
+      "how": "the base64url of the first 16 bytes of their SHA-256"
+    }
+  ],
+  "documents": [
+    {
+      "name": "A.1 standard terms, version 2027-01",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Standard terms of sale, version 2027-01 (example, not real)\n\n1. The seller supplies one market report for each unit ordered.\n2. Price: €49.00 a report, before VAT.\n3. Payment: due on the day of the invoice, by card or by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.2 the request: what the buyer asks for",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Request for a quote: two days of consulting on the VAT of cross-border services (example, not real)\n",
+      "digest": "sha256:1bjWKjQnX7HyTIulKyPP_gWqU6Lzd6Gp1qe260f-upA",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.2 consulting terms, version 1",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Consulting terms, version 1 (example, not real)\n\n1. Two days of consulting on the VAT of cross-border services.\n2. Price: €1,200.00, before VAT.\n3. Payment within 14 days of the invoice, by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:eoa17lT03SI23pUUXWTOpBXqVxRyyp9EWhzG0Am-OU8",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.2 consulting terms, version 2",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Consulting terms, version 2 (example, not real)\n\n1. Two days of consulting on the VAT of cross-border services.\n2. Price: €900.00, before VAT.\n3. Payment within 60 days of the invoice, by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:LW5xN8zuQsGSDlWL5HSE0kAcAY5OkUOPZVPyd_c3Wbs",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.2 consulting terms, version 3",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Consulting terms, version 3 (example, not real)\n\n1. Two days of consulting on the VAT of cross-border services.\n2. Price: €1,000.00, before VAT.\n3. Payment within 30 days of the invoice, by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:NYpPwenu6CeojCCrSatLpfZUz1N9exBPngVLF7FX3wY",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.3 statement of work, version 1 (the seller keeps the rights and gives a licence; €12,000.00)",
+      "media_type": "application/pdf",
+      "stands_for": "a PDF file",
+      "digest": "sha256:mP0gA_8k7lYMZexRUC2at0GLCGl5Xn-tdMoDoIOojhg",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: statement of work, version 1 (stands for a PDF file)"
+    },
+    {
+      "name": "A.3 statement of work, version 2 (the rights pass to the buyer; €12,000.00)",
+      "media_type": "application/pdf",
+      "stands_for": "a PDF file",
+      "digest": "sha256:DMnTy19S9YUthjNiKyfQaydD1_V9pyXPiQaVnbx9siA",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: statement of work, version 2 (stands for a PDF file)"
+    },
+    {
+      "name": "A.3 statement of work, version 3 (the rights pass once the last invoice is paid; €13,500.00)",
+      "media_type": "application/pdf",
+      "stands_for": "a PDF file",
+      "digest": "sha256:sEIiA1EI5ZEXXRPzC1d5_lJOPu5tL2DU9eEoSXI4wMg",
+      "computed_over": "the ASCII bytes of: OBT Part 11 example: statement of work, version 3 (stands for a PDF file)"
+    },
+    {
+      "name": "A.4 stream terms, version 1",
+      "media_type": "text/markdown",
+      "form": "obt-text-1",
+      "text": "# Training stream terms, version 1 (example, not real)\n\n- Price: €0.10 a minute watched, before VAT.\n- One summary invoice at the end of each month, for the minutes watched.\n- Payment by card, or by the euro e-money token the order names.\n- Governing law: Portugal.\n",
+      "digest": "sha256:DVUNO_O7E18TgDrxiKV7yhGVSnz8ZOIO72DPKAvVDdE",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.5 the call: what the buyer asks for",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Call for sealed quotes: a German translation of a 20-page contract (example, not real)\n",
+      "digest": "sha256:jKapzl6oLdR3dbNV9mPmgN1GGPfMlCt240OZb4Hm6oY",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.5 the seller's translation terms",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Translation terms (example, not real)\n\n1. A German translation of the 20-page contract named in the call.\n2. Price: €640.00, before VAT.\n3. Payment within 30 days of the invoice, by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:n3oi-0AToEmYTVXNv6fuHBNIH2FTcLYwRDwTeUNyAN4",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.6 design terms",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Design terms (example, not real)\n\n1. A logo and a one-page style guide.\n2. Price: €2,500.00, before VAT.\n3. Payment within 30 days of the invoice, by bank transfer.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:gvh3zut7q1p_t58dNZ3l2-jEQYqQdCsSCDJ1-6E7L9w",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.7 API terms, version 1",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "API terms, version 1 (example, not real)\n\n1. Price: €0.002 a call, before VAT.\n2. The buyer pays over a payment channel; each time the seller takes money from it, that period ends.\n3. One statement and one invoice for each period.\n4. Governing law: Portugal.\n",
+      "digest": "sha256:X5Ty-HEqQ5O3c3NwzCk_QO89eX_6ZS1snSvBSTMHoRs",
+      "computed_over": "the UTF-8 bytes of text"
+    },
+    {
+      "name": "A.8 a translated product catalogue, terms version 1",
+      "media_type": "text/plain",
+      "form": "obt-text-1",
+      "text": "Catalogue translation, terms version 1 (example, not real)\n\n1. The seller translates the catalogue into German and French; it may give parts to subcontractors.\n2. Price: €8,000.00, before VAT, for the whole work.\n3. Governing law: Portugal.\n",
+      "digest": "sha256:9pPvzQxkQyD_cmyjpr4k70l9bSv-QXyZ34qrf2jd_K0",
+      "computed_over": "the UTF-8 bytes of text"
+    }
+  ],
+  "deals": [
+    {
+      "id": "A.1",
+      "title": "An instant purchase: a standing step and one order",
+      "steps": [
+        {
+          "name": "S1",
+          "sent_by": "seller",
+          "received_at": null,
+          "note": "published at the seller's own address; read by the buyer before it orders",
+          "payload": {
+            "kind": "standing",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "terms_uri": "https://shop.seller.example/terms/standard-2027-01.txt",
+            "terms_name": "Standard terms of sale",
+            "terms_version": "2027-01",
+            "status": {
+              "status_list": {
+                "idx": 7,
+                "uri": "https://shop.seller.example/obt/status/standing/1"
+              }
+            },
+            "unit_price": "49.000000",
+            "unit": "C62",
+            "currency": "EUR",
+            "payment_days": 0,
+            "payment_methods": [
+              {
+                "means": "card"
+              },
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "negotiable": false,
+            "until": 1830297599,
+            "iat": 1798880400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoic3RhbmRpbmciLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsInRlcm1zIjp7ImRpZ2VzdCI6InNoYTI1NjpZVzBNeTQ2Qzdzb3FaZmRLUDAtVC0xS1JoOEt1c1ZMdGVSdGE0MEMyUXVrIiwibWVkaWFfdHlwZSI6InRleHQvcGxhaW4ifSwidGVybXNfZm9ybSI6Im9idC10ZXh0LTEiLCJ0ZXJtc191cmkiOiJodHRwczovL3Nob3Auc2VsbGVyLmV4YW1wbGUvdGVybXMvc3RhbmRhcmQtMjAyNy0wMS50eHQiLCJ0ZXJtc19uYW1lIjoiU3RhbmRhcmQgdGVybXMgb2Ygc2FsZSIsInRlcm1zX3ZlcnNpb24iOiIyMDI3LTAxIiwic3RhdHVzIjp7InN0YXR1c19saXN0Ijp7ImlkeCI6NywidXJpIjoiaHR0cHM6Ly9zaG9wLnNlbGxlci5leGFtcGxlL29idC9zdGF0dXMvc3RhbmRpbmcvMSJ9fSwidW5pdF9wcmljZSI6IjQ5LjAwMDAwMCIsInVuaXQiOiJDNjIiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6MCwicGF5bWVudF9tZXRob2RzIjpbeyJtZWFucyI6ImNhcmQifSx7Im1lYW5zIjoiYmFua190cmFuc2ZlciJ9XSwiZ292ZXJuaW5nX2xhdyI6IlBUIiwibmVnb3RpYWJsZSI6ZmFsc2UsInVudGlsIjoxODMwMjk3NTk5LCJpYXQiOjE3OTg4ODA0MDB9",
+          "step_digest": "sha256:RlHZWEXlxtIoqpTNagMtshtG6Epfd__v-zLhza7bOTY",
+          "field_form": ["1","0","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","129501335465054529502585975040539333627","109752332248475435520680267674331529961","1","7","0","4543826","49000000","4404786","0","0","0","0","0","1","0","0","0","0","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","1","1830297599","1798880400","0","0","0","0","0","0","0","0","0","0","0","0","0","4136393"]
+        },
+        {
+          "name": "O1",
+          "sent_by": "buyer",
+          "received_at": 1802685601,
+          "payload": {
+            "kind": "order",
+            "deal": "yRegml4fSSecozgav7qcHA",
+            "answers": "sha256:RlHZWEXlxtIoqpTNagMtshtG6Epfd__v-zLhza7bOTY",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "unit_price": "49.000000",
+            "unit": "C62",
+            "currency": "EUR",
+            "quantity": "1.000000",
+            "amount": "49.00",
+            "payment_days": 0,
+            "payment_methods": [
+              {
+                "means": "card"
+              },
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1802689200,
+            "iat": 1802685600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoib3JkZXIiLCJkZWFsIjoieVJlZ21sNGZTU2Vjb3pnYXY3cWNIQSIsImFuc3dlcnMiOiJzaGEyNTY6UmxIWldFWGx4dElvcXBUTmFnTXRzaHRHNkVwZmRfX3YtekxoemE3Yk9UWSIsImZyb20iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OllXME15NDZDN3NvcVpmZEtQMC1ULTFLUmg4S3VzVkx0ZVJ0YTQwQzJRdWsiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsInVuaXRfcHJpY2UiOiI0OS4wMDAwMDAiLCJ1bml0IjoiQzYyIiwiY3VycmVuY3kiOiJFVVIiLCJxdWFudGl0eSI6IjEuMDAwMDAwIiwiYW1vdW50IjoiNDkuMDAiLCJwYXltZW50X2RheXMiOjAsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJjYXJkIn0seyJtZWFucyI6ImJhbmtfdHJhbnNmZXIifV0sImdvdmVybmluZ19sYXciOiJQVCIsInVudGlsIjoxODAyNjg5MjAwLCJpYXQiOjE4MDI2ODU2MDB9",
+          "step_digest": "sha256:Z1F-0rlNYbxT4uktvpdR-wkOVHMhNQ_olryAVanOx2w",
+          "field_form": ["5","267297507396317416040174926599871437852","93470944027079974404595910816989130162","36257328077748386481386928957795547446","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","129501335465054529502585975040539333627","109752332248475435520680267674331529961","1","0","4900","4543826","49000000","4404786","1000000","0","0","0","0","1","0","0","0","0","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1802689200","1802685600","0","0","0","0","0","0","0","0","0","0","0","0","0","3620575"]
+        }
+      ],
+      "agreement": {
+        "step": "O1",
+        "digest": "sha256:Z1F-0rlNYbxT4uktvpdR-wkOVHMhNQ_olryAVanOx2w",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.2",
+      "title": "A price and payment days; the buyer's steps are signed by an outside agent with an Agent Permit",
+      "steps": [
+        {
+          "name": "R1",
+          "sent_by": "buyer",
+          "received_at": 1801468802,
+          "payload": {
+            "kind": "request",
+            "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+            "terms": {
+              "digest": "sha256:1bjWKjQnX7HyTIulKyPP_gWqU6Lzd6Gp1qe260f-upA",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "iat": 1801468800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicmVxdWVzdCIsImRlYWwiOiIxZXh6SlN3ZHlHTThUaThkUnVhVFpRIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpRNzlZbU5tdVRwd2pkRENPY0JmdExCajdmeml5OEl6Vk5kNk5YYzFZQ18wIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OjFialdLalFuWDdIeVRJdWxLeVBQX2dXcVU2THpkNkdwMXFlMjYwZi11cEEiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImlhdCI6MTgwMTQ2ODgwMH0",
+          "step_digest": "sha256:blvAZVvwmmwBkKtRgWV6WykUpxl7pbopfnF3qCOYBfw",
+          "field_form": ["2","284353280583001078803501052857927766885","0","0","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","90051801379664310525458304412100848940","33207318768506126254651988612998499325","284085289503536316793757389976217309182","7530526795184413453929113061919996560","1","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1801468800","0","0","0","0","0","0","0","0","0","0","0","0","0","2097403"]
+        },
+        {
+          "name": "Q1",
+          "sent_by": "seller",
+          "received_at": 1801472401,
+          "payload": {
+            "kind": "quote",
+            "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+            "answers": "sha256:blvAZVvwmmwBkKtRgWV6WykUpxl7pbopfnF3qCOYBfw",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:eoa17lT03SI23pUUXWTOpBXqVxRyyp9EWhzG0Am-OU8",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "1200.00",
+            "currency": "EUR",
+            "payment_days": 14,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1802077200,
+            "iat": 1801472400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiMWV4ekpTd2R5R004VGk4ZFJ1YVRaUSIsImFuc3dlcnMiOiJzaGEyNTY6Ymx2QVpWdndtbXdCa0t0UmdXVjZXeWtVcHhsN3Bib3BmbkYzcUNPWUJmdyIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OmVvYTE3bFQwM1NJMjNwVVVYV1RPcEJYcVZ4Unl5cDlFV2h6RzBBbS1PVTgiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImFtb3VudCI6IjEyMDAuMDAiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6MTQsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJiYW5rX3RyYW5zZmVyIn1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwMjA3NzIwMCwiaWF0IjoxODAxNDcyNDAwfQ",
+          "step_digest": "sha256:wJquD2ZQczEoc8y27p6otpKoJeua-z8Fh6z2aUZByQs",
+          "field_form": ["3","284353280583001078803501052857927766885","146691480803609737722283959116097747547","54605582945727128121051311555900605948","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","162865273263537105742861359005064023716","29130551566105397229007869262000175439","1","0","120000","4543826","0","0","0","0","0","0","14","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1802077200","1801472400","0","0","0","0","0","0","0","0","0","0","0","0","0","3606239"]
+        },
+        {
+          "name": "F1",
+          "sent_by": "buyer",
+          "received_at": 1801562401,
+          "payload": {
+            "kind": "offer",
+            "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+            "answers": "sha256:wJquD2ZQczEoc8y27p6otpKoJeua-z8Fh6z2aUZByQs",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+            "terms": {
+              "digest": "sha256:LW5xN8zuQsGSDlWL5HSE0kAcAY5OkUOPZVPyd_c3Wbs",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "900.00",
+            "currency": "EUR",
+            "payment_days": 60,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1802167200,
+            "iat": 1801562400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoib2ZmZXIiLCJkZWFsIjoiMWV4ekpTd2R5R004VGk4ZFJ1YVRaUSIsImFuc3dlcnMiOiJzaGEyNTY6d0pxdUQyWlFjekVvYzh5MjdwNm90cEtvSmV1YS16OEZoNnoyYVVaQnlRcyIsImZyb20iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6UTc5WW1ObXVUcHdqZERDT2NCZnRMQmo3ZnppeThJelZOZDZOWGMxWUNfMCIsInRlcm1zIjp7ImRpZ2VzdCI6InNoYTI1NjpMVzV4Tjh6dVFzR1NEbFdMNUhTRTBrQWNBWTVPa1VPUFpWUHlkX2MzV2JzIiwibWVkaWFfdHlwZSI6InRleHQvcGxhaW4ifSwidGVybXNfZm9ybSI6Im9idC10ZXh0LTEiLCJhbW91bnQiOiI5MDAuMDAiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6NjAsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJiYW5rX3RyYW5zZmVyIn1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwMjE2NzIwMCwiaWF0IjoxODAxNTYyNDAwfQ",
+          "step_digest": "sha256:oQvxS-kZkccTfi6JD8NtK7MiUITbdc4aHLbhMS57XOc",
+          "field_form": ["4","284353280583001078803501052857927766885","256014919266276413203240738168179173558","194940362372569523953782988201154169099","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","90051801379664310525458304412100848940","33207318768506126254651988612998499325","60388708798017177838662740817638360274","85216007599397715770298105401173301691","1","0","90000","4543826","0","0","0","0","0","0","60","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1802167200","1801562400","0","0","0","0","0","0","0","0","0","0","0","0","0","3606271"]
+        },
+        {
+          "name": "Q2",
+          "sent_by": "seller",
+          "received_at": 1801652401,
+          "payload": {
+            "kind": "quote",
+            "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+            "answers": "sha256:oQvxS-kZkccTfi6JD8NtK7MiUITbdc4aHLbhMS57XOc",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:NYpPwenu6CeojCCrSatLpfZUz1N9exBPngVLF7FX3wY",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "1000.00",
+            "currency": "EUR",
+            "payment_days": 30,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1802257200,
+            "iat": 1801652400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiMWV4ekpTd2R5R004VGk4ZFJ1YVRaUSIsImFuc3dlcnMiOiJzaGEyNTY6b1F2eFMta1prY2NUZmk2SkQ4TnRLN01pVUlUYmRjNGFITGJoTVM1N1hPYyIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Ok5ZcFB3ZW51NkNlb2pDQ3JTYXRMcGZaVXoxTjlleEJQbmdWTEY3Rlgzd1kiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImFtb3VudCI6IjEwMDAuMDAiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6MzAsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJiYW5rX3RyYW5zZmVyIn1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwMjI1NzIwMCwiaWF0IjoxODAxNjUyNDAwfQ",
+          "step_digest": "sha256:LfrxC1kAeIPtAnwcwMkt7yghqg42EQtw-cPRchcUHQg",
+          "field_form": ["3","284353280583001078803501052857927766885","214067716661782926113134727777107537195","238109982457495504166627366200982330599","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","71167238416871229165653475679099636645","327430444972766075964874706380255649542","1","0","100000","4543826","0","0","0","0","0","0","30","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1802257200","1801652400","0","0","0","0","0","0","0","0","0","0","0","0","0","3606239"]
+        },
+        {
+          "name": "A1",
+          "sent_by": "buyer",
+          "received_at": 1801742401,
+          "payload": {
+            "kind": "accept",
+            "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+            "answers": "sha256:LfrxC1kAeIPtAnwcwMkt7yghqg42EQtw-cPRchcUHQg",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+            "iat": 1801742400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OkxmcnhDMWtBZUlQdEFud2N3TWt0N3lnaHFnNDJFUXR3LWNQUmNoY1VIUWciLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2OlE3OVltTm11VHB3amREQ09jQmZ0TEJqN2Z6aXk4SXpWTmQ2TlhjMVlDXzAiLCJpYXQiOjE4MDE3NDI0MDB9",
+          "step_digest": "sha256:LYtg-HVkvepxHTVui6RhKcgHabua0r-2Ew2IaPEYZXw",
+          "field_form": ["6","284353280583001078803501052857927766885","61118222984723923888963304941224013295","53343914763287976510916775184933592328","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","90051801379664310525458304412100848940","33207318768506126254651988612998499325","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1801742400","0","0","0","0","0","0","0","0","0","0","0","0","0","2097215"]
+        }
+      ],
+      "agreement": {
+        "step": "A1",
+        "digest": "sha256:LYtg-HVkvepxHTVui6RhKcgHabua0r-2Ew2IaPEYZXw",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.3",
+      "title": "A statement of work, redlined twice, paid in two invoices",
+      "steps": [
+        {
+          "name": "Q1",
+          "sent_by": "seller",
+          "received_at": 1803891602,
+          "payload": {
+            "kind": "quote",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:mP0gA_8k7lYMZexRUC2at0GLCGl5Xn-tdMoDoIOojhg",
+              "media_type": "application/pdf"
+            },
+            "amount": "12000.00",
+            "currency": "EUR",
+            "governing_law": "PT",
+            "until": 1806537599,
+            "iat": 1803891600,
+            "ref": "3f9c2e1a7b0d4c6e8f1a2b3c4d5e6f708192a3b4"
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiaHc5ZFMzYnJIMlg1bW5NY0l3dWtwdyIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Om1QMGdBXzhrN2xZTVpleFJVQzJhdDBHTENHbDVYbi10ZE1vRG9JT29qaGciLCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vcGRmIn0sImFtb3VudCI6IjEyMDAwLjAwIiwiY3VycmVuY3kiOiJFVVIiLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwNjUzNzU5OSwiaWF0IjoxODAzODkxNjAwLCJyZWYiOiIzZjljMmUxYTdiMGQ0YzZlOGYxYTJiM2M0ZDVlNmY3MDgxOTJhM2I0In0",
+          "step_digest": "sha256:Nawh6FlJ8YECNZjghdH9XFNgajabLQiJ88x0frSnqtI",
+          "field_form": ["3","179525556126850470432612748188738888871","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","203356955818271652812128880251353537207","87121719605151694145904157304558226968","0","0","1200000","4543826","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1806537599","1803891600","0","0","0","0","0","0","0","0","0","0","0","0","0","3409499"]
+        },
+        {
+          "name": "F1",
+          "sent_by": "buyer",
+          "received_at": 1804255202,
+          "payload": {
+            "kind": "offer",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "answers": "sha256:Nawh6FlJ8YECNZjghdH9XFNgajabLQiJ88x0frSnqtI",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:DMnTy19S9YUthjNiKyfQaydD1_V9pyXPiQaVnbx9siA",
+              "media_type": "application/pdf"
+            },
+            "amount": "12000.00",
+            "currency": "EUR",
+            "governing_law": "PT",
+            "until": 1806969599,
+            "iat": 1804255200,
+            "ref": "sow-v2-buyer-redline"
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoib2ZmZXIiLCJkZWFsIjoiaHc5ZFMzYnJIMlg1bW5NY0l3dWtwdyIsImFuc3dlcnMiOiJzaGEyNTY6TmF3aDZGbEo4WUVDTlpqZ2hkSDlYRk5nYWphYkxRaUo4OHgwZnJTbnF0SSIsImZyb20iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OkRNblR5MTlTOVlVdGhqTmlLeWZRYXlkRDFfVjlweVhQaVFhVm5ieDlzaUEiLCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vcGRmIn0sImFtb3VudCI6IjEyMDAwLjAwIiwiY3VycmVuY3kiOiJFVVIiLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwNjk2OTU5OSwiaWF0IjoxODA0MjU1MjAwLCJyZWYiOiJzb3ctdjItYnV5ZXItcmVkbGluZSJ9",
+          "step_digest": "sha256:PPqRozF4b4gyqjb3VDAZQiglyC9LgC79O41gqa_Od9k",
+          "field_form": ["4","179525556126850470432612748188738888871","71342846564352713359502469116187508060","110826538410330742258588571465467538130","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","16998683319229219013022110707918295147","52192155892985848993717287517570314784","0","0","1200000","4543826","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1806969599","1804255200","0","0","0","0","0","0","0","0","0","0","0","0","0","3409503"]
+        },
+        {
+          "name": "Q2",
+          "sent_by": "seller",
+          "received_at": 1804671002,
+          "payload": {
+            "kind": "quote",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "answers": "sha256:PPqRozF4b4gyqjb3VDAZQiglyC9LgC79O41gqa_Od9k",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:sEIiA1EI5ZEXXRPzC1d5_lJOPu5tL2DU9eEoSXI4wMg",
+              "media_type": "application/pdf"
+            },
+            "amount": "13500.00",
+            "currency": "EUR",
+            "governing_law": "PT",
+            "deliver_by": 1809129599,
+            "until": 1807401599,
+            "iat": 1804671000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiaHc5ZFMzYnJIMlg1bW5NY0l3dWtwdyIsImFuc3dlcnMiOiJzaGEyNTY6UFBxUm96RjRiNGd5cWpiM1ZEQVpRaWdseUM5TGdDNzlPNDFncWFfT2Q5ayIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OnNFSWlBMUVJNVpFWFhSUHpDMWQ1X2xKT1B1NXRMMkRVOWVFb1NYSTR3TWciLCJtZWRpYV90eXBlIjoiYXBwbGljYXRpb24vcGRmIn0sImFtb3VudCI6IjEzNTAwLjAwIiwiY3VycmVuY3kiOiJFVVIiLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJkZWxpdmVyX2J5IjoxODA5MTI5NTk5LCJ1bnRpbCI6MTgwNzQwMTU5OSwiaWF0IjoxODA0NjcxMDAwfQ",
+          "step_digest": "sha256:RBg_OV80rBVXSkSMY2AWZLBfHFfGE8kEJ-IuZzFvD-Q",
+          "field_form": ["3","179525556126850470432612748188738888871","81054707840622041873346795105657297218","53365295044173132184603774765004388313","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","234287508715498545254612341561283279358","109402971208818065791274275529251406024","0","0","1350000","4543826","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1807401599","1804671000","0","0","0","0","1809129599","0","0","0","0","0","0","0","0","36963935"]
+        },
+        {
+          "name": "A1",
+          "sent_by": "buyer",
+          "received_at": 1804867202,
+          "payload": {
+            "kind": "accept",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "answers": "sha256:RBg_OV80rBVXSkSMY2AWZLBfHFfGE8kEJ-IuZzFvD-Q",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1804867200
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6Imh3OWRTM2JySDJYNW1uTWNJd3VrcHciLCJhbnN3ZXJzIjoic2hhMjU2OlJCZ19PVjgwckJWWFNrU01ZMkFXWkxCZkhGZkdFOGtFSi1JdVp6RnZELVEiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImlhdCI6MTgwNDg2NzIwMH0",
+          "step_digest": "sha256:DNGcju0X0-_UBnAUFoBHs4FFr-Oiw0YZj6szSv2tpNA",
+          "field_form": ["6","179525556126850470432612748188738888871","90513401175254161305201900091946833508","234437970321326994051072626110290137060","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1804867200","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        },
+        {
+          "name": "D1",
+          "sent_by": "seller",
+          "received_at": 1808931602,
+          "payload": {
+            "kind": "deliver",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "answers": "sha256:DNGcju0X0-_UBnAUFoBHs4FFr-Oiw0YZj6szSv2tpNA",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "iat": 1808931600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiZGVsaXZlciIsImRlYWwiOiJodzlkUzNickgyWDVtbk1jSXd1a3B3IiwiYW5zd2VycyI6InNoYTI1NjpETkdjanUwWDAtX1VCbkFVRm9CSHM0RkZyLU9pdzBZWmo2c3pTdjJ0cE5BIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0byI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJpYXQiOjE4MDg5MzE2MDB9",
+          "step_digest": "sha256:ykTJE8UbvFT7sNr0zz1c-Pwi-Y7ZkVQLXUN596JPoq8",
+          "field_form": ["9","179525556126850470432612748188738888871","17039101372526769600218291398607128499","171832247396339223654346120632336229584","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1808931600","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        },
+        {
+          "name": "C1",
+          "sent_by": "buyer",
+          "received_at": 1808992802,
+          "payload": {
+            "kind": "confirm",
+            "deal": "hw9dS3brH2X5mnMcIwukpw",
+            "answers": "sha256:ykTJE8UbvFT7sNr0zz1c-Pwi-Y7ZkVQLXUN596JPoq8",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1808992800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiY29uZmlybSIsImRlYWwiOiJodzlkUzNickgyWDVtbk1jSXd1a3B3IiwiYW5zd2VycyI6InNoYTI1Njp5a1RKRThVYnZGVDdzTnIwenoxYy1Qd2ktWTdaa1ZRTFhVTjU5NkpQb3E4IiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJpYXQiOjE4MDg5OTI4MDB9",
+          "step_digest": "sha256:SPP_0P-Zg5soh1-vJjU9I_hdnkgLfix3GD8JqV7sNoE",
+          "field_form": ["10","179525556126850470432612748188738888871","268861209665600873666582819257666329848","335147054668713308666096013392718308015","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1808992800","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "A1",
+        "digest": "sha256:DNGcju0X0-_UBnAUFoBHs4FFr-Oiw0YZj6szSv2tpNA",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.4",
+      "title": "Pay per use: a stream paid by the minute",
+      "steps": [
+        {
+          "name": "S1",
+          "sent_by": "seller",
+          "received_at": null,
+          "note": "published at the seller's own address; read by the buyer before it orders",
+          "payload": {
+            "kind": "standing",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:DVUNO_O7E18TgDrxiKV7yhGVSnz8ZOIO72DPKAvVDdE",
+              "media_type": "text/markdown"
+            },
+            "terms_form": "obt-text-1",
+            "terms_uri": "https://stream.seller.example/terms/stream-1.md",
+            "terms_name": "Training stream terms",
+            "terms_version": "1",
+            "unit_price": "0.100000",
+            "unit": "MIN",
+            "currency": "EUR",
+            "settles": [
+              "each_unit",
+              "after"
+            ],
+            "payment_methods": [
+              {
+                "means": "card"
+              },
+              {
+                "means": "token",
+                "asset": "eip155:1/erc20:0x00000000000000000000000000000000000000e1",
+                "pay_to": "eip155:1:0xb1ef187eb858a124bcf652c66657bd0cf39ed408"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1830297599,
+            "iat": 1799136000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoic3RhbmRpbmciLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsInRlcm1zIjp7ImRpZ2VzdCI6InNoYTI1NjpEVlVOT19PN0UxOFRnRHJ4aUtWN3loR1ZTbno4Wk9JTzcyRFBLQXZWRGRFIiwibWVkaWFfdHlwZSI6InRleHQvbWFya2Rvd24ifSwidGVybXNfZm9ybSI6Im9idC10ZXh0LTEiLCJ0ZXJtc191cmkiOiJodHRwczovL3N0cmVhbS5zZWxsZXIuZXhhbXBsZS90ZXJtcy9zdHJlYW0tMS5tZCIsInRlcm1zX25hbWUiOiJUcmFpbmluZyBzdHJlYW0gdGVybXMiLCJ0ZXJtc192ZXJzaW9uIjoiMSIsInVuaXRfcHJpY2UiOiIwLjEwMDAwMCIsInVuaXQiOiJNSU4iLCJjdXJyZW5jeSI6IkVVUiIsInNldHRsZXMiOlsiZWFjaF91bml0IiwiYWZ0ZXIiXSwicGF5bWVudF9tZXRob2RzIjpbeyJtZWFucyI6ImNhcmQifSx7Im1lYW5zIjoidG9rZW4iLCJhc3NldCI6ImVpcDE1NToxL2VyYzIwOjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBlMSIsInBheV90byI6ImVpcDE1NToxOjB4YjFlZjE4N2ViODU4YTEyNGJjZjY1MmM2NjY1N2JkMGNmMzllZDQwOCJ9XSwiZ292ZXJuaW5nX2xhdyI6IlBUIiwidW50aWwiOjE4MzAyOTc1OTksImlhdCI6MTc5OTEzNjAwMH0",
+          "step_digest": "sha256:r1IK8VRas6N5hfQoGk1D1EYC5OALgnMm2DBeJYLjisY",
+          "field_form": ["1","0","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","17721577599396820503149850079239961546","23372038960980263735673977825465273809","1","0","0","4543826","100000","5065038","0","0","0","0","0","1","0","0","0","0","4","128644943296579841660620645712580637118","20980125447043592056355056656321250361","115468497590109108380862764919372146203","257067085688334788296020794727778647593","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1830297599","1799136000","0","0","0","0","0","5","0","0","0","0","0","0","0","70655177"]
+        },
+        {
+          "name": "O1",
+          "sent_by": "buyer",
+          "received_at": 1801504801,
+          "payload": {
+            "kind": "order",
+            "deal": "9-WR9KcrU3P9d2bFdjEljA",
+            "answers": "sha256:r1IK8VRas6N5hfQoGk1D1EYC5OALgnMm2DBeJYLjisY",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:DVUNO_O7E18TgDrxiKV7yhGVSnz8ZOIO72DPKAvVDdE",
+              "media_type": "text/markdown"
+            },
+            "terms_form": "obt-text-1",
+            "unit_price": "0.100000",
+            "unit": "MIN",
+            "currency": "EUR",
+            "cap": "30.00",
+            "payer": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "settles": [
+              "each_unit"
+            ],
+            "payment_methods": [
+              {
+                "means": "card"
+              },
+              {
+                "means": "token",
+                "asset": "eip155:1/erc20:0x00000000000000000000000000000000000000e1",
+                "pay_to": "eip155:1:0xb1ef187eb858a124bcf652c66657bd0cf39ed408"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1803859199,
+            "iat": 1801504800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoib3JkZXIiLCJkZWFsIjoiOS1XUjlLY3JVM1A5ZDJiRmRqRWxqQSIsImFuc3dlcnMiOiJzaGEyNTY6cjFJSzhWUmFzNk41aGZRb0drMUQxRVlDNU9BTGduTW0yREJlSllMamlzWSIsImZyb20iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OkRWVU5PX083RTE4VGdEcnhpS1Y3eWhHVlNuejhaT0lPNzJEUEtBdlZEZEUiLCJtZWRpYV90eXBlIjoidGV4dC9tYXJrZG93biJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsInVuaXRfcHJpY2UiOiIwLjEwMDAwMCIsInVuaXQiOiJNSU4iLCJjdXJyZW5jeSI6IkVVUiIsImNhcCI6IjMwLjAwIiwicGF5ZXIiOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwic2V0dGxlcyI6WyJlYWNoX3VuaXQiXSwicGF5bWVudF9tZXRob2RzIjpbeyJtZWFucyI6ImNhcmQifSx7Im1lYW5zIjoidG9rZW4iLCJhc3NldCI6ImVpcDE1NToxL2VyYzIwOjB4MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBlMSIsInBheV90byI6ImVpcDE1NToxOjB4YjFlZjE4N2ViODU4YTEyNGJjZjY1MmM2NjY1N2JkMGNmMzllZDQwOCJ9XSwiZ292ZXJuaW5nX2xhdyI6IlBUIiwidW50aWwiOjE4MDM4NTkxOTksImlhdCI6MTgwMTUwNDgwMH0",
+          "step_digest": "sha256:cB8sLoJlLVJSSIrj0MTlk1smQefxexgXoOk36lXdkEs",
+          "field_form": ["5","329511311272279253653349554725600699788","233040889548949728546050029347985507284","93060986438721255787876393124544875206","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","17721577599396820503149850079239961546","23372038960980263735673977825465273809","1","0","0","4543826","100000","5065038","0","3000","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","1","0","0","0","0","4","128644943296579841660620645712580637118","20980125447043592056355056656321250361","115468497590109108380862764919372146203","257067085688334788296020794727778647593","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1803859199","1801504800","0","0","0","0","0","1","0","0","0","0","0","0","0","70704351"]
+        },
+        {
+          "name": "D1",
+          "sent_by": "seller",
+          "received_at": 1803891602,
+          "payload": {
+            "kind": "deliver",
+            "deal": "9-WR9KcrU3P9d2bFdjEljA",
+            "answers": "sha256:cB8sLoJlLVJSSIrj0MTlk1smQefxexgXoOk36lXdkEs",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "period_start": 1801504801,
+            "period_end": 1803859199,
+            "quantity": "214.000000",
+            "unit": "MIN",
+            "unit_price": "0.100000",
+            "currency": "EUR",
+            "amount": "21.40",
+            "total": "21.40",
+            "iat": 1803891600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiZGVsaXZlciIsImRlYWwiOiI5LVdSOUtjclUzUDlkMmJGZGpFbGpBIiwiYW5zd2VycyI6InNoYTI1NjpjQjhzTG9KbExWSlNTSXJqME1UbGsxc21RZWZ4ZXhnWG9PazM2bFhka0VzIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0byI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJwZXJpb2Rfc3RhcnQiOjE4MDE1MDQ4MDEsInBlcmlvZF9lbmQiOjE4MDM4NTkxOTksInF1YW50aXR5IjoiMjE0LjAwMDAwMCIsInVuaXQiOiJNSU4iLCJ1bml0X3ByaWNlIjoiMC4xMDAwMDAiLCJjdXJyZW5jeSI6IkVVUiIsImFtb3VudCI6IjIxLjQwIiwidG90YWwiOiIyMS40MCIsImlhdCI6MTgwMzg5MTYwMH0",
+          "step_digest": "sha256:QXo9w4q51eD_uWOq1bNYB8tJjbq9TtQ_p7dtSX0k29g",
+          "field_form": ["9","329511311272279253653349554725600699788","149035392841398560560978840399265457555","121158391630116145053192465739218260043","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","2140","4543826","100000","5065038","214000000","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1803891600","0","0","0","0","0","0","0","0","1801504801","1803859199","2140","0","0","1881161247"]
+        },
+        {
+          "name": "C1",
+          "sent_by": "buyer",
+          "received_at": 1803902402,
+          "payload": {
+            "kind": "confirm",
+            "deal": "9-WR9KcrU3P9d2bFdjEljA",
+            "answers": "sha256:QXo9w4q51eD_uWOq1bNYB8tJjbq9TtQ_p7dtSX0k29g",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1803902400
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiY29uZmlybSIsImRlYWwiOiI5LVdSOUtjclUzUDlkMmJGZGpFbGpBIiwiYW5zd2VycyI6InNoYTI1NjpRWG85dzRxNTFlRF91V09xMWJOWUI4dEpqYnE5VHRRX3A3ZHRTWDBrMjlnIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJpYXQiOjE4MDM5MDI0MDB9",
+          "step_digest": "sha256:umDlm55Oq5JyJLaJFPx0T0Atn6CmJZXYpth5CAWyxH0",
+          "field_form": ["10","329511311272279253653349554725600699788","87034532662171886389402589556240504839","270215195429791272541140780791118486488","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1803902400","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "O1",
+        "digest": "sha256:cB8sLoJlLVJSSIrj0MTlk1smQefxexgXoOk36lXdkEs",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.5",
+      "title": "A sealed round (clause 11): the buyer calls for sealed quotes; one deal of the round",
+      "steps": [
+        {
+          "name": "R1",
+          "sent_by": "buyer",
+          "received_at": 1806570002,
+          "payload": {
+            "kind": "request",
+            "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:jKapzl6oLdR3dbNV9mPmgN1GGPfMlCt240OZb4Hm6oY",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "until": 1807272000,
+            "iat": 1806570000,
+            "sealed_until": 1807185600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicmVxdWVzdCIsImRlYWwiOiJZd2N4a0ZlODgtWGIxQXc2ZjNYOGx3IiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0ZXJtcyI6eyJkaWdlc3QiOiJzaGEyNTY6akthcHpsNm9MZFIzZGJOVjltUG1nTjFHR1BmTWxDdDI0ME9aYjRIbTZvWSIsIm1lZGlhX3R5cGUiOiJ0ZXh0L3BsYWluIn0sInRlcm1zX2Zvcm0iOiJvYnQtdGV4dC0xIiwidW50aWwiOjE4MDcyNzIwMDAsImlhdCI6MTgwNjU3MDAwMCwic2VhbGVkX3VudGlsIjoxODA3MTg1NjAwfQ",
+          "step_digest": "sha256:uUMGbMymG7ZH5CD8szVBjwU_pcNq28bMGz-ed7apuj4",
+          "field_form": ["2","131630922934796021880536600029630430359","0","0","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","186957284765924405550335392551935403648","294123354259064542788828080008820353670","1","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1807272000","1806570000","0","0","1807185600","0","0","0","0","0","0","0","0","0","0","11534555"]
+        },
+        {
+          "name": "Q1",
+          "sent_by": "seller",
+          "received_at": 1807185900,
+          "note": "made and signed before S1, sent after the close: it opens S1",
+          "payload": {
+            "kind": "quote",
+            "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+            "answers": "sha256:uUMGbMymG7ZH5CD8szVBjwU_pcNq28bMGz-ed7apuj4",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:n3oi-0AToEmYTVXNv6fuHBNIH2FTcLYwRDwTeUNyAN4",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "640.00",
+            "currency": "EUR",
+            "payment_days": 30,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1809129599,
+            "iat": 1806746400,
+            "salt": "XC9aNsln8Te04b2g5D8QlA"
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiWXdjeGtGZTg4LVhiMUF3NmYzWDhsdyIsImFuc3dlcnMiOiJzaGEyNTY6dVVNR2JNeW1HN1pINUNEOHN6VkJqd1VfcGNOcTI4Yk1Hei1lZDdhcHVqNCIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Om4zb2ktMEFUb0VtWVRWWE52NmZ1SEJOSUgyRlRjTFl3UkR3VGVVTnlBTjQiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImFtb3VudCI6IjY0MC4wMCIsImN1cnJlbmN5IjoiRVVSIiwicGF5bWVudF9kYXlzIjozMCwicGF5bWVudF9tZXRob2RzIjpbeyJtZWFucyI6ImJhbmtfdHJhbnNmZXIifV0sImdvdmVybmluZ19sYXciOiJQVCIsInVudGlsIjoxODA5MTI5NTk5LCJpYXQiOjE4MDY3NDY0MDAsInNhbHQiOiJYQzlhTnNsbjhUZTA0YjJnNUQ4UWxBIn0",
+          "step_digest": "sha256:oZEbSAVbYGbor5zIKNGXV3PJcUku4ncV9vYOwJgAu0o",
+          "field_form": ["3","131630922934796021880536600029630430359","246255193424166197944880036291684942223","6976616761159670901503281107823082046","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","211981421054568955154892054408695639580","25629813759380902127879322109519986910","1","0","64000","4543826","0","0","0","0","0","0","30","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1809129599","1806746400","0","0","0","122534843322080647077741436729760354452","0","0","0","0","0","0","0","0","0","20383455"]
+        },
+        {
+          "name": "S1",
+          "sent_by": "seller",
+          "received_at": 1806746406,
+          "payload": {
+            "kind": "sealed",
+            "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+            "answers": "sha256:uUMGbMymG7ZH5CD8szVBjwU_pcNq28bMGz-ed7apuj4",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "seal": "sha256:oZEbSAVbYGbor5zIKNGXV3PJcUku4ncV9vYOwJgAu0o",
+            "iat": 1806746405
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoic2VhbGVkIiwiZGVhbCI6Ill3Y3hrRmU4OC1YYjFBdzZmM1g4bHciLCJhbnN3ZXJzIjoic2hhMjU2OnVVTUdiTXltRzdaSDVDRDhzelZCandVX3BjTnEyOGJNR3otZWQ3YXB1ajQiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsInRvIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInNlYWwiOiJzaGEyNTY6b1pFYlNBVmJZR2JvcjV6SUtOR1hWM1BKY1VrdTRuY1Y5dllPd0pnQXUwbyIsImlhdCI6MTgwNjc0NjQwNX0",
+          "step_digest": "sha256:7HFnq9hvDumRe0kR6NgKthh0oX3AMpmMjaY6rYMoeiw",
+          "field_form": ["8","131630922934796021880536600029630430359","246255193424166197944880036291684942223","6976616761159670901503281107823082046","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1806746405","214759143697003897709992311907874346839","153907168894281991971130285650968886090","0","0","0","0","0","0","0","0","0","0","0","6291487"]
+        },
+        {
+          "name": "A1",
+          "sent_by": "buyer",
+          "received_at": 1807347601,
+          "payload": {
+            "kind": "accept",
+            "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+            "answers": "sha256:oZEbSAVbYGbor5zIKNGXV3PJcUku4ncV9vYOwJgAu0o",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1807347600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6Ill3Y3hrRmU4OC1YYjFBdzZmM1g4bHciLCJhbnN3ZXJzIjoic2hhMjU2Om9aRWJTQVZiWUdib3I1eklLTkdYVjNQSmNVa3U0bmNWOXZZT3dKZ0F1MG8iLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImlhdCI6MTgwNzM0NzYwMH0",
+          "step_digest": "sha256:4mlvW7qo6aO040QfoLfBqAzV3yfplAqe13tCKtqYZXw",
+          "field_form": ["6","131630922934796021880536600029630430359","214759143697003897709992311907874346839","153907168894281991971130285650968886090","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1807347600","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "A1",
+        "digest": "sha256:4mlvW7qo6aO040QfoLfBqAzV3yfplAqe13tCKtqYZXw",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.6",
+      "title": "More time (clause 8.4): the buyer's person is away; its software asks for more time, giving no reason",
+      "steps": [
+        {
+          "name": "Q1",
+          "sent_by": "seller",
+          "received_at": 1809334802,
+          "payload": {
+            "kind": "quote",
+            "deal": "GU5cwOpN9zuf9UKxMNJ8lg",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:gvh3zut7q1p_t58dNZ3l2-jEQYqQdCsSCDJ1-6E7L9w",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "2500.00",
+            "currency": "EUR",
+            "payment_days": 30,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1809507600,
+            "iat": 1809334800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiR1U1Y3dPcE45enVmOVVLeE1OSjhsZyIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Omd2aDN6dXQ3cTFwX3Q1OGROWjNsMi1qRVFZcVFkQ3NTQ0RKMS02RTdMOXciLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImFtb3VudCI6IjI1MDAuMDAiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6MzAsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJiYW5rX3RyYW5zZmVyIn1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwOTUwNzYwMCwiaWF0IjoxODA5MzM0ODAwfQ",
+          "step_digest": "sha256:M3rvG428qyNZ3qV8zyP2iTg_eaRpxIH4E_KHaHaKhzY",
+          "field_form": ["3","33637580315593099180762810157647428758","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","174089759073578497594511702112409085403","309399914541190253259671167572857532380","1","0","250000","4543826","0","0","0","0","0","0","30","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1809507600","1809334800","0","0","0","0","0","0","0","0","0","0","0","0","0","3606235"]
+        },
+        {
+          "name": "R1",
+          "sent_by": "buyer",
+          "received_at": 1809414002,
+          "payload": {
+            "kind": "request",
+            "deal": "GU5cwOpN9zuf9UKxMNJ8lg",
+            "answers": "sha256:M3rvG428qyNZ3qV8zyP2iTg_eaRpxIH4E_KHaHaKhzY",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "until": 1810112400,
+            "iat": 1809414000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicmVxdWVzdCIsImRlYWwiOiJHVTVjd09wTjl6dWY5VUt4TU5KOGxnIiwiYW5zd2VycyI6InNoYTI1NjpNM3J2RzQyOHF5TlozcVY4enlQMmlUZ19lYVJweElINEVfS0hhSGFLaHpZIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ1bnRpbCI6MTgxMDExMjQwMCwiaWF0IjoxODA5NDE0MDAwfQ",
+          "step_digest": "sha256:gKl6lhcvlkQTRwN0S8QFZHouxFYG6sxokqOGOK_-2mQ",
+          "field_form": ["2","33637580315593099180762810157647428758","68428937680693091738820932579086300809","74766349663757166468075159715419162422","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1810112400","1809414000","0","0","0","0","0","0","0","0","0","0","0","0","0","3145759"]
+        },
+        {
+          "name": "Q2",
+          "sent_by": "seller",
+          "received_at": 1809417602,
+          "note": "more time: the members of Q1 but answers, until and iat",
+          "payload": {
+            "kind": "quote",
+            "deal": "GU5cwOpN9zuf9UKxMNJ8lg",
+            "answers": "sha256:gKl6lhcvlkQTRwN0S8QFZHouxFYG6sxokqOGOK_-2mQ",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:gvh3zut7q1p_t58dNZ3l2-jEQYqQdCsSCDJ1-6E7L9w",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "amount": "2500.00",
+            "currency": "EUR",
+            "payment_days": 30,
+            "payment_methods": [
+              {
+                "means": "bank_transfer"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1810112400,
+            "iat": 1809417600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiR1U1Y3dPcE45enVmOVVLeE1OSjhsZyIsImFuc3dlcnMiOiJzaGEyNTY6Z0tsNmxoY3Zsa1FUUndOMFM4UUZaSG91eEZZRzZzeG9rcU9HT0tfLTJtUSIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Omd2aDN6dXQ3cTFwX3Q1OGROWjNsMi1qRVFZcVFkQ3NTQ0RKMS02RTdMOXciLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsImFtb3VudCI6IjI1MDAuMDAiLCJjdXJyZW5jeSI6IkVVUiIsInBheW1lbnRfZGF5cyI6MzAsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJiYW5rX3RyYW5zZmVyIn1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgxMDExMjQwMCwiaWF0IjoxODA5NDE3NjAwfQ",
+          "step_digest": "sha256:CcWYCKWsSinV_y1KC_5xyf1OzrQ6NGdSJYwcbis4-m4",
+          "field_form": ["3","33637580315593099180762810157647428758","171021167974933324594504252610773779812","162408643309297394511821210332795165284","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","174089759073578497594511702112409085403","309399914541190253259671167572857532380","1","0","250000","4543826","0","0","0","0","0","0","30","2","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1810112400","1809417600","0","0","0","0","0","0","0","0","0","0","0","0","0","3606239"]
+        },
+        {
+          "name": "A1",
+          "sent_by": "buyer",
+          "received_at": 1809961202,
+          "payload": {
+            "kind": "accept",
+            "deal": "GU5cwOpN9zuf9UKxMNJ8lg",
+            "answers": "sha256:CcWYCKWsSinV_y1KC_5xyf1OzrQ6NGdSJYwcbis4-m4",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1809961200
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IkdVNWN3T3BOOXp1ZjlVS3hNTko4bGciLCJhbnN3ZXJzIjoic2hhMjU2OkNjV1lDS1dzU2luVl95MUtDXzV4eWYxT3pyUTZOR2RTSll3Y2JpczQtbTQiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImlhdCI6MTgwOTk2MTIwMH0",
+          "step_digest": "sha256:Rvyq13cAfGnf5PP5ljFiobfrpGbJ4_SmS1MG-U1rJ54",
+          "field_form": ["6","33637580315593099180762810157647428758","12989018054553971155325897428594225609","336703874544010519842720957992684550766","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1809961200","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "A1",
+        "digest": "sha256:Rvyq13cAfGnf5PP5ljFiobfrpGbJ4_SmS1MG-U1rJ54",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.7",
+      "title": "Pay per use over a payment channel: paid when the seller takes money, one statement for each taking",
+      "steps": [
+        {
+          "name": "S1",
+          "sent_by": "seller",
+          "received_at": null,
+          "note": "published at the seller's own address; read by the buyer before it orders",
+          "payload": {
+            "kind": "standing",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:X5Ty-HEqQ5O3c3NwzCk_QO89eX_6ZS1snSvBSTMHoRs",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "terms_uri": "https://api.seller.example/terms/api-1.txt",
+            "terms_name": "API terms",
+            "terms_version": "1",
+            "unit_price": "0.002000",
+            "unit": "C62",
+            "currency": "EUR",
+            "settles": [
+              "after"
+            ],
+            "payment_methods": [
+              {
+                "means": "token",
+                "asset": "eip155:1/erc20:0x00000000000000000000000000000000000000e1",
+                "pay_to": "eip155:1:0xb1ef187eb858a124bcf652c66657bd0cf39ed408"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1830297599,
+            "iat": 1799136000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoic3RhbmRpbmciLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsInRlcm1zIjp7ImRpZ2VzdCI6InNoYTI1NjpYNVR5LUhFcVE1TzNjM053ekNrX1FPODllWF82WlMxc25TdkJTVE1Ib1JzIiwibWVkaWFfdHlwZSI6InRleHQvcGxhaW4ifSwidGVybXNfZm9ybSI6Im9idC10ZXh0LTEiLCJ0ZXJtc191cmkiOiJodHRwczovL2FwaS5zZWxsZXIuZXhhbXBsZS90ZXJtcy9hcGktMS50eHQiLCJ0ZXJtc19uYW1lIjoiQVBJIHRlcm1zIiwidGVybXNfdmVyc2lvbiI6IjEiLCJ1bml0X3ByaWNlIjoiMC4wMDIwMDAiLCJ1bml0IjoiQzYyIiwiY3VycmVuY3kiOiJFVVIiLCJzZXR0bGVzIjpbImFmdGVyIl0sInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJ0b2tlbiIsImFzc2V0IjoiZWlwMTU1OjEvZXJjMjA6MHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGUxIiwicGF5X3RvIjoiZWlwMTU1OjE6MHhiMWVmMTg3ZWI4NThhMTI0YmNmNjUyYzY2NjU3YmQwY2YzOWVkNDA4In1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgzMDI5NzU5OSwiaWF0IjoxNzk5MTM2MDAwfQ",
+          "step_digest": "sha256:-Cvd5XwohW4r7dvmrSe4HMi2our_k6-hY4oCMNxSNFI",
+          "field_form": ["1","0","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","127050047561361449774363077169400856384","318004685411997767746225211711165014299","1","0","0","4543826","2000","4404786","0","0","0","0","0","4","128644943296579841660620645712580637118","20980125447043592056355056656321250361","115468497590109108380862764919372146203","257067085688334788296020794727778647593","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1830297599","1799136000","0","0","0","0","0","4","0","0","0","0","0","0","0","70655177"]
+        },
+        {
+          "name": "O1",
+          "sent_by": "buyer",
+          "received_at": 1803888001,
+          "payload": {
+            "kind": "order",
+            "deal": "f9ZwJn_M2o43kFfAHEWVAA",
+            "answers": "sha256:-Cvd5XwohW4r7dvmrSe4HMi2our_k6-hY4oCMNxSNFI",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "terms": {
+              "digest": "sha256:X5Ty-HEqQ5O3c3NwzCk_QO89eX_6ZS1snSvBSTMHoRs",
+              "media_type": "text/plain"
+            },
+            "terms_form": "obt-text-1",
+            "unit_price": "0.002000",
+            "unit": "C62",
+            "currency": "EUR",
+            "cap": "50.00",
+            "payer": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "settles": [
+              "after"
+            ],
+            "rail_ref": "0x181247b8660aea491f18621a194a9730c52bf5461c2b1aa9d5cea7aa0d899642",
+            "payment_methods": [
+              {
+                "means": "token",
+                "asset": "eip155:1/erc20:0x00000000000000000000000000000000000000e1",
+                "pay_to": "eip155:1:0xb1ef187eb858a124bcf652c66657bd0cf39ed408"
+              }
+            ],
+            "governing_law": "PT",
+            "until": 1806537599,
+            "iat": 1803888000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoib3JkZXIiLCJkZWFsIjoiZjlad0puX00ybzQza0ZmQUhFV1ZBQSIsImFuc3dlcnMiOiJzaGEyNTY6LUN2ZDVYd29oVzRyN2R2bXJTZTRITWkyb3VyX2s2LWhZNG9DTU54U05GSSIsImZyb20iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2Olg1VHktSEVxUTVPM2MzTnd6Q2tfUU84OWVYXzZaUzFzblN2QlNUTUhvUnMiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJ0ZXJtc19mb3JtIjoib2J0LXRleHQtMSIsInVuaXRfcHJpY2UiOiIwLjAwMjAwMCIsInVuaXQiOiJDNjIiLCJjdXJyZW5jeSI6IkVVUiIsImNhcCI6IjUwLjAwIiwicGF5ZXIiOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwic2V0dGxlcyI6WyJhZnRlciJdLCJyYWlsX3JlZiI6IjB4MTgxMjQ3Yjg2NjBhZWE0OTFmMTg2MjFhMTk0YTk3MzBjNTJiZjU0NjFjMmIxYWE5ZDVjZWE3YWEwZDg5OTY0MiIsInBheW1lbnRfbWV0aG9kcyI6W3sibWVhbnMiOiJ0b2tlbiIsImFzc2V0IjoiZWlwMTU1OjEvZXJjMjA6MHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGUxIiwicGF5X3RvIjoiZWlwMTU1OjE6MHhiMWVmMTg3ZWI4NThhMTI0YmNmNjUyYzY2NjU3YmQwY2YzOWVkNDA4In1dLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgwNjUzNzU5OSwiaWF0IjoxODAzODg4MDAwfQ",
+          "step_digest": "sha256:pCNXz5AW7yIn5JMFp4KWbcV73v2mhmPQrHeF9hSenqk",
+          "field_form": ["5","169925381672508802714268262197323207936","329876312313772885211548834912411301916","266793901554079552108776827566049866834","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","127050047561361449774363077169400856384","318004685411997767746225211711165014299","1","0","0","4543826","2000","4404786","0","5000","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","4","128644943296579841660620645712580637118","20980125447043592056355056656321250361","115468497590109108380862764919372146203","257067085688334788296020794727778647593","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1806537599","1803888000","0","0","0","0","0","4","168210151647381048165001033305300767072","185526268024821247821808364808964581589","0","0","0","0","0","204922079"]
+        },
+        {
+          "name": "D1",
+          "sent_by": "seller",
+          "received_at": 1805025602,
+          "payload": {
+            "kind": "deliver",
+            "deal": "f9ZwJn_M2o43kFfAHEWVAA",
+            "answers": "sha256:pCNXz5AW7yIn5JMFp4KWbcV73v2mhmPQrHeF9hSenqk",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "period_start": 1803888001,
+            "period_end": 1805025600,
+            "quantity": "9000.000000",
+            "unit": "C62",
+            "unit_price": "0.002000",
+            "currency": "EUR",
+            "amount": "18.00",
+            "total": "18.00",
+            "iat": 1805025600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiZGVsaXZlciIsImRlYWwiOiJmOVp3Sm5fTTJvNDNrRmZBSEVXVkFBIiwiYW5zd2VycyI6InNoYTI1NjpwQ05YejVBVzd5SW41Sk1GcDRLV2JjVjczdjJtaG1QUXJIZUY5aFNlbnFrIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0byI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJwZXJpb2Rfc3RhcnQiOjE4MDM4ODgwMDEsInBlcmlvZF9lbmQiOjE4MDUwMjU2MDAsInF1YW50aXR5IjoiOTAwMC4wMDAwMDAiLCJ1bml0IjoiQzYyIiwidW5pdF9wcmljZSI6IjAuMDAyMDAwIiwiY3VycmVuY3kiOiJFVVIiLCJhbW91bnQiOiIxOC4wMCIsInRvdGFsIjoiMTguMDAiLCJpYXQiOjE4MDUwMjU2MDB9",
+          "step_digest": "sha256:3oyfO4gqFiZU2GfFiMgj24ZWAm5z1b6BsbCSZrLCVJU",
+          "field_form": ["9","169925381672508802714268262197323207936","218176902713233647329226190736165344877","262501090474422316593874531513020620457","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","1800","4543826","2000","4404786","9000000000","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1805025600","0","0","0","0","0","0","0","0","1803888001","1805025600","1800","0","0","1881161247"]
+        },
+        {
+          "name": "C1",
+          "sent_by": "buyer",
+          "received_at": 1805029202,
+          "payload": {
+            "kind": "confirm",
+            "deal": "f9ZwJn_M2o43kFfAHEWVAA",
+            "answers": "sha256:3oyfO4gqFiZU2GfFiMgj24ZWAm5z1b6BsbCSZrLCVJU",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1805029200
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiY29uZmlybSIsImRlYWwiOiJmOVp3Sm5fTTJvNDNrRmZBSEVXVkFBIiwiYW5zd2VycyI6InNoYTI1Njozb3lmTzRncUZpWlUyR2ZGaU1najI0WldBbTV6MWI2QnNiQ1NackxDVkpVIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJpYXQiOjE4MDUwMjkyMDB9",
+          "step_digest": "sha256:J-muAjVTsYqGrAFSpftyKbNRKsmjT0j0E503iBLnh0c",
+          "field_form": ["10","169925381672508802714268262197323207936","295818766244175609429112154797696885723","178563138280778982988679976315298927765","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1805029200","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        },
+        {
+          "name": "D2",
+          "sent_by": "seller",
+          "received_at": 1806570002,
+          "payload": {
+            "kind": "deliver",
+            "deal": "f9ZwJn_M2o43kFfAHEWVAA",
+            "answers": "sha256:pCNXz5AW7yIn5JMFp4KWbcV73v2mhmPQrHeF9hSenqk",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "period_start": 1805025600,
+            "period_end": 1806537599,
+            "quantity": "6500.000000",
+            "unit": "C62",
+            "unit_price": "0.002000",
+            "currency": "EUR",
+            "amount": "13.00",
+            "total": "31.00",
+            "iat": 1806570000
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiZGVsaXZlciIsImRlYWwiOiJmOVp3Sm5fTTJvNDNrRmZBSEVXVkFBIiwiYW5zd2VycyI6InNoYTI1NjpwQ05YejVBVzd5SW41Sk1GcDRLV2JjVjczdjJtaG1QUXJIZUY5aFNlbnFrIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0byI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJwZXJpb2Rfc3RhcnQiOjE4MDUwMjU2MDAsInBlcmlvZF9lbmQiOjE4MDY1Mzc1OTksInF1YW50aXR5IjoiNjUwMC4wMDAwMDAiLCJ1bml0IjoiQzYyIiwidW5pdF9wcmljZSI6IjAuMDAyMDAwIiwiY3VycmVuY3kiOiJFVVIiLCJhbW91bnQiOiIxMy4wMCIsInRvdGFsIjoiMzEuMDAiLCJpYXQiOjE4MDY1NzAwMDB9",
+          "step_digest": "sha256:LzTyAJ5wT2D8a-2LIhi5sBXfdIRiQ9B-epEVhXyg0As",
+          "field_form": ["9","169925381672508802714268262197323207936","218176902713233647329226190736165344877","262501090474422316593874531513020620457","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","1300","4543826","2000","4404786","6500000000","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1806570000","0","0","0","0","0","0","0","0","1805025600","1806537599","3100","0","0","1881161247"]
+        },
+        {
+          "name": "C2",
+          "sent_by": "buyer",
+          "received_at": 1806573602,
+          "payload": {
+            "kind": "confirm",
+            "deal": "f9ZwJn_M2o43kFfAHEWVAA",
+            "answers": "sha256:LzTyAJ5wT2D8a-2LIhi5sBXfdIRiQ9B-epEVhXyg0As",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1806573600
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiY29uZmlybSIsImRlYWwiOiJmOVp3Sm5fTTJvNDNrRmZBSEVXVkFBIiwiYW5zd2VycyI6InNoYTI1NjpMelR5QUo1d1QyRDhhLTJMSWhpNXNCWGZkSVJpUTlCLWVwRVZoWHlnMEFzIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJpYXQiOjE4MDY1NzM2MDB9",
+          "step_digest": "sha256:1XdYaVhbRDejOS3_wKvjVIZA_lVNQXb-TjlWMDxLQ74",
+          "field_form": ["10","169925381672508802714268262197323207936","62748623630693346867002942683172354480","29074033358979488946560040246911750155","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1806573600","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "O1",
+        "digest": "sha256:pCNXz5AW7yIn5JMFp4KWbcV73v2mhmPQrHeF9hSenqk",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      }
+    },
+    {
+      "id": "A.8",
+      "title": "The parts of a delivery: the seller names its two subcontractors in its deliver",
+      "steps": [
+        {
+          "name": "Q1",
+          "sent_by": "seller",
+          "received_at": 1809334802,
+          "payload": {
+            "kind": "quote",
+            "deal": "UuRFvr4m5_Qn3aJyYqfNxQ",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "terms": {
+              "digest": "sha256:9pPvzQxkQyD_cmyjpr4k70l9bSv-QXyZ34qrf2jd_K0",
+              "media_type": "text/plain"
+            },
+            "amount": "8000.00",
+            "currency": "EUR",
+            "governing_law": "PT",
+            "until": 1811807999,
+            "iat": 1809334800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoicXVvdGUiLCJkZWFsIjoiVXVSRnZyNG01X1FuM2FKeVlxZk54USIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpmQmlmSTNGQlVXNS1mNUdoOS1MTDNPaXJZTW1DOGtWTEdmU09WeWgwWHFnIiwidG8iOiJvYnQta2V5OnNoYTI1Njo5bVhUdHBBVVdnNk85LVpIOGk2djNLNFNIbGNHMmZaVW83T3NHNnF3aUxFIiwidGVybXMiOnsiZGlnZXN0Ijoic2hhMjU2OjlwUHZ6UXhrUXlEX2NteWpwcjRrNzBsOWJTdi1RWHlaMzRxcmYyamRfSzAiLCJtZWRpYV90eXBlIjoidGV4dC9wbGFpbiJ9LCJhbW91bnQiOiI4MDAwLjAwIiwiY3VycmVuY3kiOiJFVVIiLCJnb3Zlcm5pbmdfbGF3IjoiUFQiLCJ1bnRpbCI6MTgxMTgwNzk5OSwiaWF0IjoxODA5MzM0ODAwfQ",
+          "step_digest": "sha256:fSxyNzH-MCY7f_DaWDx0Df8Uhy0lk-7wEQCA3E7ZSB0",
+          "field_form": ["3","110181953936571758370637173828759309765","0","0","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","327758218342797542276225710303179842799","97684895067761859405787147261368466605","0","0","800000","4543826","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","20564","0","1811807999","1809334800","0","0","0","0","0","0","0","0","0","0","0","0","0","3409499"]
+        },
+        {
+          "name": "A1",
+          "sent_by": "buyer",
+          "received_at": 1809514802,
+          "payload": {
+            "kind": "accept",
+            "deal": "UuRFvr4m5_Qn3aJyYqfNxQ",
+            "answers": "sha256:fSxyNzH-MCY7f_DaWDx0Df8Uhy0lk-7wEQCA3E7ZSB0",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1809514800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IlV1UkZ2cjRtNV9RbjNhSnlZcWZOeFEiLCJhbnN3ZXJzIjoic2hhMjU2OmZTeHlOekgtTUNZN2ZfRGFXRHgwRGY4VWh5MGxrLTd3RVFDQTNFN1pTQjAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OW1YVHRwQVVXZzZPOS1aSDhpNnYzSzRTSGxjRzJmWlVvN09zRzZxd2lMRSIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImlhdCI6MTgwOTUxNDgwMH0",
+          "step_digest": "sha256:zgoY3nDxAwWkCMvGrDKjqHsHPVBBZ2fzBN0l0QmMqec",
+          "field_form": ["6","110181953936571758370637173828759309765","166384277102605831121881008917769384973","339059726564517836070983574366174398493","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1809514800","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        },
+        {
+          "name": "D1",
+          "sent_by": "seller",
+          "received_at": 1813939202,
+          "payload": {
+            "kind": "deliver",
+            "deal": "UuRFvr4m5_Qn3aJyYqfNxQ",
+            "answers": "sha256:zgoY3nDxAwWkCMvGrDKjqHsHPVBBZ2fzBN0l0QmMqec",
+            "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "iat": 1813939200,
+            "parts": [
+              "obt-part:sha256:ApDIcdiuwMDBmB6jfNv-e33CUxh_PRlYGlcM85dZPgY",
+              "obt-part:sha256:uWO8XvIA8z3eVXtaZl-dEqKEZEeBJ1zESZD4AAhGl80"
+            ]
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiZGVsaXZlciIsImRlYWwiOiJVdVJGdnI0bTVfUW4zYUp5WXFmTnhRIiwiYW5zd2VycyI6InNoYTI1Njp6Z29ZM25EeEF3V2tDTXZHckRLanFIc0hQVkJCWjJmekJOMGwwUW1NcWVjIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJ0byI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJpYXQiOjE4MTM5MzkyMDAsInBhcnRzIjpbIm9idC1wYXJ0OnNoYTI1NjpBcERJY2RpdXdNREJtQjZqZk52LWUzM0NVeGhfUFJsWUdsY004NWRaUGdZIiwib2J0LXBhcnQ6c2hhMjU2OnVXTzhYdklBOHozZVZYdGFabC1kRXFLRVpFZUJKMXpFU1pENEFBaEdsODAiXX0",
+          "step_digest": "sha256:I_hgbiw17Nx7G2r7qm-x518gJeAFavnX_R42f8Psz-w",
+          "field_form": ["9","110181953936571758370637173828759309765","273873394501714270394913543463780918184","163532633145034755938075609837358328295","164952114313097843556035099280881667036","309270740861618492519439507074288213672","327518802998343715635592825502415368156","231379747977287647298947760629994260657","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1813939200","0","0","0","0","0","0","0","0","0","0","0","158473847780759096733979333795442868744","126912107764791483398254465526866971237","2149580831"]
+        },
+        {
+          "name": "C1",
+          "sent_by": "buyer",
+          "received_at": 1814176802,
+          "payload": {
+            "kind": "confirm",
+            "deal": "UuRFvr4m5_Qn3aJyYqfNxQ",
+            "answers": "sha256:I_hgbiw17Nx7G2r7qm-x518gJeAFavnX_R42f8Psz-w",
+            "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+            "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+            "iat": 1814176800
+          },
+          "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiY29uZmlybSIsImRlYWwiOiJVdVJGdnI0bTVfUW4zYUp5WXFmTnhRIiwiYW5zd2VycyI6InNoYTI1NjpJX2hnYml3MTdOeDdHMnI3cW0teDUxOGdKZUFGYXZuWF9SNDJmOFBzei13IiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjltWFR0cEFVV2c2TzktWkg4aTZ2M0s0U0hsY0cyZlpVbzdPc0c2cXdpTEUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OmZCaWZJM0ZCVVc1LWY1R2g5LUxMM09pcllNbUM4a1ZMR2ZTT1Z5aDBYcWciLCJpYXQiOjE4MTQxNzY4MDB9",
+          "step_digest": "sha256:Z4n_PRGjsKKAmHqwqdKksWD9WryAgttQOriqYqu-HJE",
+          "field_form": ["10","110181953936571758370637173828759309765","47812625313491051979169857768103326183","126443581296980611756521115499937714156","327518802998343715635592825502415368156","231379747977287647298947760629994260657","164952114313097843556035099280881667036","309270740861618492519439507074288213672","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","1814176800","0","0","0","0","0","0","0","0","0","0","0","0","0","2097183"]
+        }
+      ],
+      "agreement": {
+        "step": "A1",
+        "digest": "sha256:zgoY3nDxAwWkCMvGrDKjqHsHPVBBZ2fzBN0l0QmMqec",
+        "note": "the digest an invoice of the deal names (clause 8.6)"
+      },
+      "part_notes": {
+        "header": {
+          "alg": "ES256",
+          "typ": "obt-part+jwt"
+        },
+        "how": "part_digest: obt-part:sha256: and the base64url of SHA-256 over the ASCII of signing_input (8.8-03); no signature is shown: no key signs anything here",
+        "notes": [
+          {
+            "name": "P1",
+            "signed_by": "subcontractor 1",
+            "payload": {
+              "from": "obt-key:sha256:w7elCSa2fKxrQdtrw908HLqXSJJHOduogPWoRrGdMx0",
+              "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+              "exp": 1819756800,
+              "shown": "sha256:GS9dGbXGti8y0FqKnqqlh7-mv_KHm2HWXMbMN5SFBz8",
+              "for": "sha256:L8WdmvitVrHyXFXjGeSeF0KJ5zO7YjqQS6_Ms0reuoU"
+            },
+            "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1wYXJ0K2p3dCJ9.eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6dzdlbENTYTJmS3hyUWR0cnc5MDhITHFYU0pKSE9kdW9nUFdvUnJHZE14MCIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImV4cCI6MTgxOTc1NjgwMCwic2hvd24iOiJzaGEyNTY6R1M5ZEdiWEd0aTh5MEZxS25xcWxoNy1tdl9LSG0ySFdYTWJNTjVTRkJ6OCIsImZvciI6InNoYTI1NjpMOFdkbXZpdFZySHlYRlhqR2VTZUYwS0o1ek83WWpxUVM2X01zMHJldW9VIn0",
+            "part_digest": "obt-part:sha256:ApDIcdiuwMDBmB6jfNv-e33CUxh_PRlYGlcM85dZPgY"
+          },
+          {
+            "name": "P2",
+            "signed_by": "subcontractor 2",
+            "payload": {
+              "from": "obt-key:sha256:01l_-x-ZHOxoOg8Mh8ksGZKLYuX0qSaJL479nA6y1_0",
+              "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+              "exp": 1819756800,
+              "shown": "sha256:IK0cDpQFWU0JArCQCti69c9KwcjhnPSpOOccxR83OTE",
+              "for": "sha256:sLm_be7tnTZDw1b5SDVTfTADeEYUg4Depxwz4aZyXEg"
+            },
+            "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1wYXJ0K2p3dCJ9.eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6MDFsXy14LVpIT3hvT2c4TWg4a3NHWktMWXVYMHFTYUpMNDc5bkE2eTFfMCIsInRvIjoib2J0LWtleTpzaGEyNTY6ZkJpZkkzRkJVVzUtZjVHaDktTEwzT2lyWU1tQzhrVkxHZlNPVnloMFhxZyIsImV4cCI6MTgxOTc1NjgwMCwic2hvd24iOiJzaGEyNTY6SUswY0RwUUZXVTBKQXJDUUN0aTY5YzlLd2NqaG5QU3BPT2NjeFI4M09URSIsImZvciI6InNoYTI1NjpzTG1fYmU3dG5UWkR3MWI1U0RWVGZUQURlRVlVZzREZXB4d3o0YVp5WEVnIn0",
+            "part_digest": "obt-part:sha256:uWO8XvIA8z3eVXtaZl-dEqKEZEeBJ1zESZD4AAhGl80"
+          }
+        ]
+      }
+    }
+  ]
+}

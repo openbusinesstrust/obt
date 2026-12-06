@@ -1,7 +1,7 @@
 {
   "iss_reg_id": "VATPT-000000000",
-  "vct": "https://openbusinesstrust.eu/vct/mandate/v0",
-  "vct#integrity": "sha256-9aQx4bN0m3Lr7tC1vF8kY2wE5jH6gS3aD9zK0uV4iO7=",
+  "vct": "https://openbusinesstrust.eu/vct/permit/v0",
+  "vct#integrity": "sha256-I3y/YGm4WozMCpmU2Ncn0lBlz42RoCbYgJ+hedInZrw=",
   "iat": 1799577000,
   "nbf": 1799577000,
   "exp": 1807315200,
@@ -11,52 +11,42 @@
     "jwk": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "kZp2vYw7sQ1mR8tN4cX6bL0eJ3hG5fD9aU2iO7kW1zE",
-      "y": "Ht5mQ9wB2nV7cX4kL1pR8sY3eJ6gF0aD5zU2iO9tK4M"
+      "x": "QO2UDEfYuk79dOlcjeb6iVbMnXUxpeCaJBoGLvzwgh8",
+      "y": "8tzxSocVhNRJ8bfiNx3kOA8irqhCxILChh4XKqpHYdA"
     }
   },
   "status": {
     "status_list": {
       "idx": 88,
-      "uri": "https://openbusinesstrust.eu/status/issuer-example/mandates/1"
+      "uri": "https://openbusinesstrust.eu/status/issuer-example/permits/1"
     }
   },
-  "rev_id": "58201746193377",
+  "rev_id": "8261807092322174268",
   "agent": {
     "app": "app_3k9q",
     "client_id": "cl_7Hn2Qw9xZ4"
   },
   "subAttrs": [
     {
-      "sub_id": "obt-key:sha256:09Pl-wLDEQIPrWgk7enqBUDVWjPU_g5Dow5P8a9_-wk",
+      "sub_id": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
       "attrs": {
         "country": "PT",
         "legal_form": "sole_trader",
-        "tax_id": "PT123456789"
+        "tax_id": "PT123456780"
       }
     }
   ],
   "acts": [
     "quote",
+    "order",
+    "accept",
     "issue_invoice",
-    "send_invoice",
-    "buy"
+    "send_invoice"
   ],
-  "limits": {
-    "per_document": {
-      "amount": "1500.00",
-      "currency": "EUR"
-    },
-    "per_month": {
-      "amount": "2000.00",
-      "currency": "EUR"
-    },
-    "counterparties": "any"
-  },
   "ts12": {
     "start_date": "2027-01-10",
     "end_date": "2027-03-31",
-    "reference_number": "obt-m-7Q4K2M",
+    "reference_number": "obt-p-7Q4K2M",
     "purpose": "Quote, invoice and buy for the business"
   },
   "approval": {

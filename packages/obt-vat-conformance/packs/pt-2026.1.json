@@ -1,0 +1,899 @@
+{
+  "pack": "pt",
+  "version": "2026.1",
+  "title": "Portugal: the regional rates, CIVA Lista I verbas 2.11, 2.14 and 2.27, Lista II verba 3.1 and Art. 9.º n.º 1 with their conditions, the small-enterprise exemption",
+  "law_read_on": "2026-11-29",
+  "cases": [
+    {
+      "id": "pt-001",
+      "title": "A service to a Lisbon consumer: the mainland standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_default"
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 c) (23 %)",
+      "sources": [
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "pt-002",
+      "title": "A seller in Madeira, a Funchal consumer: the Madeira standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "madeira"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "madeira"
+        },
+        "vat_category": "S",
+        "rate": "22"
+      },
+      "rests_on": "Lei n.º 14-A/2012 art. 2.º (22 % in Madeira); CIVA Art. 6.º n.º 16",
+      "sources": [
+        {
+          "quote": "b) 5 %, 12 % e 22 %, relativamente às operações",
+          "ref": "pt:lei.2012.14-a@orig"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-003",
+      "title": "A seller in the Azores, a Ponta Delgada consumer: the Azores standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "azores"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9500-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "azores"
+        },
+        "vat_category": "S",
+        "rate": "16"
+      },
+      "rests_on": "DLR n.º 15-A/2021/A (16 % in the Azores); CIVA Art. 6.º n.º 16",
+      "sources": [
+        {
+          "quote": "As taxas nacionais do imposto sobre o valor acrescentado são reduzidas em 30 %, aplicando-se o arredondamento para a unidade superior ou inferior",
+          "ref": "pt-20:dlr.2021.15-a@2021-06-28"
+        },
+        {
+          "quote": "É, assim, fixada em 16% a taxa normal a aplicar às operações que",
+          "ref": "pt:at-oc.2021.30237@orig"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-004",
+      "title": "A mainland seller, a consumer in the Azores: a service to a consumer is taxed where the seller is, so the mainland rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "9500-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "23"
+      },
+      "rests_on": "CIVA Art. 6.º n.º 6 b) and n.º 16 (the place-of-supply rules apply between the regions)",
+      "sources": [
+        {
+          "quote": "Uma pessoa que não seja sujeito passivo, quando o prestador tenha no território nacional a sede da sua actividade, um estabelecimento estável ou, na sua falta, o domicílio, a partir do qual os serviços são prestados.",
+          "ref": "pt:civa@2026-05-20/art_6/par_6/pnt_b"
+        },
+        {
+          "quote": "As operações consideram-se tributadas em Portugal continental ou nas Regiões Autónomas dos Açores e da Madeira de acordo com os critérios estabelecidos nos números anteriores, com as devidas adaptações.",
+          "ref": "pt:civa@2026-05-20/art_6/par_16"
+        }
+      ]
+    },
+    {
+      "id": "pt-005",
+      "title": "Renovation works on a home, the materials at most 20 % of the contract: the reduced rate on the whole",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "at_most_20_percent",
+            "pt.line": "whole_contract"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.27"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(10)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 a) and Lista I verba 2.27; Directive 2006/112/EC Art. 98(1) and Annex III point (10), renovation and repairing of housing and private dwellings: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista i anexa a este diploma, a taxa de 6 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_a"
+        },
+        {
+          "quote": "As empreitadas de beneficiação, remodelação, renovação, restauro, reparação ou conservação de imóveis ou partes autónomas destes afetos à habitação",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "renovation and alteration, including demolition and reconstruction, and repairing of housing and private dwellings",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_10"
+        }
+      ]
+    },
+    {
+      "id": "pt-006",
+      "title": "The same works, the materials above 20 %, invoiced at one global price: verba 2.27 does not apply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "whole_contract"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.27, last sentence; AT Ofício-Circulado 30135/2012 point 8 (a global price: verba 2.27 does not apply)",
+      "sources": [
+        {
+          "quote": "A taxa reduzida não abrange os materiais incorporados, salvo se o respetivo valor não exceder 20% do valor global da prestação de serviços.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-007",
+      "title": "The same works, the materials above 20 %, this line bills only the labour (the materials on their own line): the reduced rate on the labour",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "labour_only"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.27"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(10)"
+        ]
+      },
+      "rests_on": "AT Ofício-Circulado 30135/2012 point 8 (the labour and the materials invoiced apart: the reduced rate on the labour); Directive 2006/112/EC Art. 98(1) and Annex III point (10), renovation and repairing of housing and private dwellings: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        },
+        {
+          "quote": "renovation and alteration, including demolition and reconstruction, and repairing of housing and private dwellings",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_10"
+        }
+      ]
+    },
+    {
+      "id": "pt-008",
+      "title": "The same works, the materials above 20 %, this line bills the materials: the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.27",
+          "conditions": {
+            "pt.works_contract": true,
+            "pt.work": "renovation",
+            "pt.property_use": "housing",
+            "pt.materials": "above_20_percent",
+            "pt.line": "materials_only"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.27, last sentence; AT Ofício-Circulado 30135/2012 point 8 (the materials at the standard rate)",
+      "sources": [
+        {
+          "quote": "A taxa reduzida não abrange os materiais incorporados, salvo se o respetivo valor não exceder 20% do valor global da prestação de serviços.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.27"
+        },
+        {
+          "quote": "se na faturação emitida forem autonomizados os valores dos serviços prestados (mão de obra) e dos materiais, deve ser aplicada a taxa reduzida aos serviços prestados e a taxa normal aos materiais; se a fatura for emitida pelo preço global da empreitada, não tem aplicação a verba 2.27",
+          "ref": "pt:at-oc.2012.30135@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-009",
+      "title": "A seller under the small-enterprise exemption: no VAT, no right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland",
+          "small_enterprise_exempt": true
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "scheme": "sme"
+      },
+      "rests_on": "CIVA Art. 53.º; Directive 2006/112/EC Arts. 282 to 292",
+      "sources": [
+        {
+          "quote": "Beneficiam da isenção do imposto os sujeitos passivos com sede ou domicílio em território nacional que, não praticando operações de exportação ou atividades conexas, não tenham atingido, no ano civil anterior, um volume de negócios anual em território nacional superior a 15 000 (euro).",
+          "ref": "pt:civa@2026-05-20/art_53/par_1"
+        },
+        {
+          "quote": "The exemptions provided for in this Section shall apply to the supply of goods and services by small enterprises.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_282"
+        },
+        {
+          "quote": "Member States may exempt the supply of goods and services made within their territory by taxable persons who are established in that territory and whose Member State annual turnover, attributable to such supplies, does not exceed the threshold fixed by those Member States for the application of this exemption.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        }
+      ]
+    },
+    {
+      "id": "pt-010",
+      "title": "A lawyer's work for a person who has legal aid: the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "legal_aid"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.11"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(27)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 a) and Lista I verba 2.11 (\"a pessoas que beneficiem de assistência judiciária\"); Directive 2006/112/EC Art. 98(1) and Annex III point (27), legal services under a work contract or the legal aid scheme: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista i anexa a este diploma, a taxa de 6 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_a"
+        },
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "legal services supplied to people under a work contract and unemployed people in labour court proceedings, and legal services supplied under the legal aid scheme, as defined by Member States",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_27"
+        }
+      ]
+    },
+    {
+      "id": "pt-011",
+      "title": "A lawyer's work for a worker in a labour court case: the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "unemployed_or_worker_labour_case"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.11"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(27)"
+        ]
+      },
+      "rests_on": "CIVA Lista I verba 2.11 (\"a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral\"); Directive 2006/112/EC Art. 98(1) and Annex III point (27), legal services under a work contract or the legal aid scheme: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "legal services supplied to people under a work contract and unemployed people in labour court proceedings, and legal services supplied under the legal aid scheme, as defined by Member States",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_27"
+        }
+      ]
+    },
+    {
+      "id": "pt-012",
+      "title": "A lawyer's work for an unemployed person in a divorce case: not a labour case, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista I verba 2.11",
+          "conditions": {
+            "pt.legal_client": "other"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista I verba 2.11; AT Ofício-Circulado 30122/2011 point 8 (no longer reduced: unemployed persons in proceedings that are not labour proceedings)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços, efetuadas no exercício das profissões de jurisconsulto, advogado e solicitador a desempregados e trabalhadores no âmbito de processos judiciais de natureza laboral e a pessoas que beneficiem de assistência judiciária.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.11"
+        },
+        {
+          "quote": "Deixam, assim, de ser tributados à taxa reduzida os serviços prestados pelos referidos profissionais a reformados, a desempregados em processos judiciais que não sejam de natureza laboral",
+          "ref": "pt:at-oc.2011.30122@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-013",
+      "title": "A meal served at a restaurant table: the intermediate rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "food_or_other_drink"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "vat_category": "S",
+        "rate": "13",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista II verba 3.1"
+          }
+        ],
+        "eu_articles": [
+          "Annex III(12a)"
+        ]
+      },
+      "rests_on": "CIVA Art. 18.º n.º 1 b) and Lista II verba 3.1, as Lei n.º 82/2023 worded it (\"com exclusão das bebidas alcoólicas e refrigerantes\"); Directive 2006/112/EC Art. 98(1) and Annex III point (12a), restaurant and catering services, drinks excludable: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "Para as importações, transmissões de bens e prestações de serviços constantes da lista ii anexa a este diploma, a taxa de 13 %;",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_b"
+        },
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "A verba 3.1 da lista II anexa ao Código do IVA passa a ter a seguinte redação: «3.1 — Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.»",
+          "ref": "pt:lei.2023.82@orig"
+        },
+        {
+          "quote": "restaurant and catering services, it being possible to exclude the supply of (alcoholic and/or non-alcoholic) beverages",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_12a"
+        }
+      ]
+    },
+    {
+      "id": "pt-014",
+      "title": "A beer served at a restaurant table, on its own line: the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "alcoholic_drink"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista II verba 3.1 (alcoholic drinks excluded); AT Ofício-Circulado 25019/2024 point 1",
+      "sources": [
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "A verba 3.1 da Lista II anexa ao Código do IVA permite que os serviços de alimentação e bebidas possam incorporar prestações sujeitas a taxas de imposto distintas.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-015",
+      "title": "A cola served at a restaurant table: a refrigerante, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "refrigerante"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "CIVA Lista II verba 3.1 (refrigerantes excluded); AT Ofício-Circulado 25018/2024 part C point 1 (a refrigerante is the drink of Portaria n.º 703/96)",
+      "sources": [
+        {
+          "quote": "Prestações de serviços de alimentação e bebidas, com exclusão das bebidas alcoólicas e refrigerantes.",
+          "ref": "pt:civa@2026-05-20/anx_lista-ii/pnt_3.1"
+        },
+        {
+          "quote": "«Bebida refrigerante ou refrigerante» o líquido constituído por água contendo em solução, emulsão ou suspensão qualquer dos ingredientes previstos e enumerados no n.º 2 do n.º 2.º da Portaria n.º 703/96",
+          "ref": "pt:at-oc.2024.25018@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-016",
+      "title": "A set menu at one price that includes wine, the wine not shown apart: the standard rate on the whole price",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:Lista II verba 3.1",
+          "conditions": {
+            "pt.food_service_setting": "on_premises",
+            "pt.line_includes": "single_price_with_alcohol_or_refrigerante_unsplit"
+          }
+        }
+      },
+      "expect": {
+        "vat_category": "S",
+        "rate": "23",
+        "basis_rate": "standard_residual"
+      },
+      "rests_on": "AT Ofício-Circulado 25019/2024 point 3 (\"sendo indicado um preço único sem aquela repartição ... a este valor será aplicável a taxa normal do imposto\")",
+      "sources": [
+        {
+          "quote": "sendo indicado um preço único sem aquela repartição, estando incluídos elementos tributados a diferentes taxas, a este valor será aplicável a taxa normal do imposto.",
+          "ref": "pt:at-oc.2024.25019@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-017",
+      "title": "A taxi ride within Lisbon for a Lisbon consumer: the whole route is in Portugal, the reduced rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "passenger_transport",
+          "route_countries": [
+            "PT"
+          ],
+          "national_item": "PT:Lista I verba 2.14",
+          "conditions": {
+            "pt.passenger_service": "plain_carriage",
+            "pt.route": "one_area"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland",
+          "rule": "passenger_transport"
+        },
+        "vat_category": "S",
+        "rate": "6",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "48",
+          "Annex III(5)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "Lista I verba 2.14"
+          }
+        ]
+      },
+      "rests_on": "Directive 2006/112/EC Art. 48 (where the transport takes place, proportionate to the distances covered: all of it in Portugal); CIVA Art. 6.º n.º 8 b) (\"pela distância percorrida no território nacional\"), a route only on the mainland, so Art. 14.º n.º 1 r) does not reach it; CIVA Lista I verba 2.14 (\"Transporte de passageiros, incluindo aluguer de veículos com condutor\"), mere carriage (AT ficha doutrinária 12637/2017 point 7); Directive 2006/112/EC Art. 98(1) and Annex III point (5), transport of passengers: the provision that lets Portugal reduce the rate (OBT Part 3, OBT-RCP-5.5-36)",
+      "sources": [
+        {
+          "quote": "The place of supply of passenger transport shall be the place where the transport takes place, proportionate to the distances covered.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_48"
+        },
+        {
+          "quote": "Prestações de serviços de transporte de passageiros, pela distância percorrida no território nacional;",
+          "ref": "pt:civa@2026-05-20/art_6/par_8/pnt_b"
+        },
+        {
+          "quote": "Transporte de passageiros, incluindo aluguer de veículos com condutor.",
+          "ref": "pt:civa@2026-05-20/anx_lista-i/pnt_2.14"
+        },
+        {
+          "quote": "Exclui-se, pois, do âmbito de aplicação desta verba todas as prestações de serviços complexas em que o serviço de transporte seja apenas um dos elementos necessários à prossecução da finalidade dessa prestação de serviços",
+          "ref": "pt:at-fd.2017.12637@orig"
+        },
+        {
+          "quote": "transport of passengers and the transport of goods accompanying them",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_5"
+        }
+      ]
+    },
+    {
+      "id": "pt-018",
+      "title": "A psychologist's therapy session for a Lisbon consumer: exempt, with no right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:CIVA Art. 9.º n.º 1",
+          "conditions": {
+            "pt.health_professional": true,
+            "pt.therapeutic_purpose": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "treatment": "exempt_no_credit",
+        "vat_category": "E",
+        "liability": {
+          "who": "supplier"
+        },
+        "eu_articles": [
+          "132(1)(c)"
+        ],
+        "national_law": [
+          {
+            "act": "PT-CIVA",
+            "article": "9.º n.º 1"
+          }
+        ]
+      },
+      "rests_on": "CIVA Art. 9.º n.º 1 (\"no exercício das profissões de médico, odontologista, psicólogo, parteiro, enfermeiro e outras profissões paramédicas\"); Directive 2006/112/EC Art. 132(1)(c); AT Ofício-Circulado 25073/2025 point 4",
+      "sources": [
+        {
+          "quote": "exercício das profissões de médico, odontologista, psicólogo, parteiro, enfermeiro e outras profissões paramédicas;",
+          "ref": "pt:civa@2026-05-20/art_9/par_1"
+        },
+        {
+          "quote": "(c) the provision of medical care in the exercise of the medical and paramedical professions as defined by the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_132"
+        },
+        {
+          "quote": "mas apenas as prestações de serviços de assistência, com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde",
+          "ref": "pt:at-oc.2025.25073@orig"
+        }
+      ]
+    },
+    {
+      "id": "pt-019",
+      "title": "A doctor's purely aesthetic treatment, no therapeutic purpose: not exempt, the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "PT:CIVA Art. 9.º n.º 1",
+          "conditions": {
+            "pt.health_professional": true,
+            "pt.therapeutic_purpose": false
+          }
+        }
+      },
+      "expect": {
+        "treatment": "taxable",
+        "vat_category": "S",
+        "rate": "23"
+      },
+      "rests_on": "AT Ofício-Circulado 25073/2025 point 4 (only care \"com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde\"); CIVA Art. 18.º n.º 1 c)",
+      "sources": [
+        {
+          "quote": "mas apenas as prestações de serviços de assistência, com uma finalidade terapêutica, ou seja, as que consistam em prestar assistência a pessoas, diagnosticando e tratando uma doença ou qualquer anomalia de saúde",
+          "ref": "pt:at-oc.2025.25073@orig"
+        },
+        {
+          "quote": "Para as restantes importações, transmissões de bens e prestações de serviços, a taxa de 23 %.",
+          "ref": "pt:civa@2026-05-20/art_18/par_1/pnt_c"
+        }
+      ]
+    }
+  ]
+}

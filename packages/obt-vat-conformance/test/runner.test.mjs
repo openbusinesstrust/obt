@@ -2,18 +2,25 @@
 // with exactly its expectation passes everything; a broken one is caught member by member.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPacks, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
+import { loadPack, loadPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
 
 const packs = loadPacks();
+// A run time for the reports of these tests: the day the newest pack's law was read. No report is older than a pack it
+// names, and the tests' clock must not be still to come.
+const RAN = `${packs.map((p) => p.law_read_on).sort().at(-1)}T10:00:00.000Z`;
+const packsDir = fileURLToPath(new URL('../packs/', import.meta.url));
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
-test('one file per pack: earlier versions are in packs/archive/, not read, and two files of one pack are refused', () => {
+test('one file per pack: earlier versions are in packs/archive/, not read and never edited, and two files of one pack are refused', () => {
   const names = packs.map((p) => p.pack);
   assert.equal(new Set(names).size, names.length);
-  const packsDir = fileURLToPath(new URL('../packs/', import.meta.url));
+  // A pack's file is named by its pack and its version, so a report's pack and version find the file.
+  assert.deepEqual(livePackFiles(), packs.map((p) => `${p.pack}-${p.version}.json`).sort());
   // Every archived file is an earlier version of a pack that is read, never the version that is read.
   for (const f of readdirSync(join(packsDir, 'archive'))) {
     const old = JSON.parse(readFileSync(join(packsDir, 'archive', f), 'utf8'));
@@ -22,16 +29,213 @@ test('one file per pack: earlier versions are in packs/archive/, not read, and t
     assert.notEqual(old.version, now.version, `${f}: the version that is read does not belong in archive/`);
     assert.equal(f, `${old.pack}-${old.version}.json`);
   }
+  // The archive is the record of what was run and published: packs/archive.sha256 pins each file's SHA-256 (the format
+  // of `shasum -a 256`), so an edit of an archived file fails here. `loadPack` reads one archived file, checked.
+  // Its paths start at packs/, so `shasum -a 256 -c archive.sha256`, run in packs/, checks the same thing.
+  const pinned = new Map(readFileSync(join(packsDir, 'archive.sha256'), 'utf8').trimEnd().split('\n').map((line) => line.split('  ').reverse()));
+  const archived = readdirSync(join(packsDir, 'archive')).sort();
+  // A file of packs/ with the name of an archived file is that earlier version at the address it was published at:
+  // the same bytes, pinned too, and not run (`livePackFiles`).
+  const kept = readdirSync(packsDir).filter((f) => archived.includes(f)).sort();
+  // Every earlier version was published in packs/ first, so each has its copy there: a file that is moved to the
+  // archive at a release is copied, never taken away (an address that was public keeps answering).
+  assert.deepEqual(kept, archived);
+  assert.deepEqual([...pinned.keys()].sort(), [...archived.map((f) => `archive/${f}`), ...kept].sort());
+  for (const f of archived) assert.equal(loadPack(join(packsDir, 'archive', f)).sha256, pinned.get(`archive/${f}`), `${f}: an archived pack is never edited`);
+  for (const f of kept) {
+    assert.ok(readFileSync(join(packsDir, f)).equals(readFileSync(join(packsDir, 'archive', f))), `${f}: a kept copy is its archived file, byte for byte`);
+    assert.equal(pinned.get(f), pinned.get(`archive/${f}`));
+    assert.ok(!livePackFiles().includes(f), `${f}: an earlier version is not run`);
+  }
+  assert.throws(() => loadPacks(join(packsDir, 'archive')), /a folder read whole holds one version of each pack \(read one file with loadPack\)/);
   const dir = mkdtempSync(join(tmpdir(), 'obt-packs-'));
   const one = packs.find((p) => p.pack === 'honesty');
   const { sha256: _sha, ...asFile } = one;
   writeFileSync(join(dir, 'honesty-1.json'), JSON.stringify(asFile));
   assert.equal(loadPacks(dir).length, 1);
   writeFileSync(join(dir, 'honesty-2.json'), JSON.stringify({ ...asFile, version: 'next' }));
-  assert.throws(() => loadPacks(dir), /the pack honesty is also honesty-1\.json; an earlier version belongs in archive/);
+  assert.throws(() => loadPacks(dir), /the pack honesty is also honesty-1\.json in this folder/);
+  // With its twin in archive/, the first file is an earlier version at its first address: only the other one is run.
+  mkdirSync(join(dir, 'archive'));
+  writeFileSync(join(dir, 'archive', 'honesty-1.json'), JSON.stringify(asFile));
+  assert.deepEqual(livePackFiles(dir), ['honesty-2.json']);
+  assert.deepEqual(loadPacks(dir).map((p) => p.version), ['next']);
+});
+
+test('the published versions: the packs that are run, and the earlier ones that the CODE pins by hash; an archive file that was changed, or that the code does not pin, is refused', () => {
+  const published = publishedPackHashes();
+  const archived = readdirSync(join(packsDir, 'archive')).map((f) => loadPack(join(packsDir, 'archive', f)));
+  assert.equal(published.size, packs.length + archived.length);
+  for (const p of [...packs, ...archived]) assert.equal(published.get(`${p.pack}@${p.version}`), p.sha256, `${p.pack}@${p.version}`);
+  // With each version's own case ids (what a report's results are held to), and if it is the version that is run.
+  for (const p of packs) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: true, law_read_on: p.law_read_on });
+  for (const p of archived) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: false, law_read_on: p.law_read_on });
+  // THE CODE'S PINS ARE THE ARCHIVE, file for file: a release adds the version it replaces to both. The first test
+  // holds archive.sha256 to the same files, so the three say one thing.
+  assert.ok(Object.isFrozen(EARLIER_VERSIONS));
+  assert.deepEqual(Object.keys(EARLIER_VERSIONS).sort(), archived.map((p) => `${p.pack}@${p.version}`).sort());
+  for (const p of archived) assert.equal(EARLIER_VERSIONS[`${p.pack}@${p.version}`], p.sha256, `${p.pack}@${p.version}`);
+  // One rule says "this file was published as it is": by its bytes.
+  const anOld = readdirSync(join(packsDir, 'archive')).sort()[0];
+  assert.equal(earlierVersionOf(readFileSync(join(packsDir, 'archive', anOld))), `${archived.find((p) => `${p.pack}-${p.version}.json` === anOld).pack}@${archived.find((p) => `${p.pack}-${p.version}.json` === anOld).version}`);
+  assert.equal(earlierVersionOf(Buffer.concat([readFileSync(join(packsDir, 'archive', anOld)), Buffer.from('\n')])), null, 'one byte more is another file');
+  assert.equal(earlierVersionOf(readFileSync(join(packsDir, livePackFiles()[0]))), null, 'the version that is run is no earlier version');
+  assert.equal(earlierVersionOf(Buffer.from('not json')), null);
+  assert.equal(earlierVersionOf(Buffer.from('[]')), null);
+
+  const dir = mkdtempSync(join(tmpdir(), 'obt-published-'));
+  const { sha256: _sha, ...asFile } = packs.find((p) => p.pack === 'honesty');
+  const text = (version) => JSON.stringify({ ...asFile, version });
+  writeFileSync(join(dir, 'honesty-2.json'), text('2'));
+  assert.deepEqual([...publishedPackHashes(dir)], [['honesty@2', sha256(text('2'))]]);
+  // A FILE THAT IS ADDED TO THE ARCHIVE IS NO PUBLISHED VERSION: a list of hashes beside it, with its line, changes
+  // nothing: a made-up "earlier version" with its own archive.sha256 line is not taken as published.
+  mkdirSync(join(dir, 'archive'));
+  writeFileSync(join(dir, 'archive', 'honesty-1.json'), text('1'));
+  writeFileSync(join(dir, 'archive.sha256'), `${sha256(text('1'))}  archive/honesty-1.json\n`);
+  assert.throws(() => publishedPackHashes(dir), /archive\/honesty-1\.json: it is not an earlier published version by its SHA-256 \(the code pins each one: EARLIER_VERSIONS\)/);
+  // The pins can be given: a caller that holds another set of files.
+  const pins = { 'honesty@1': sha256(text('1')) };
+  assert.deepEqual([...publishedPackHashes(dir, pins).keys()].sort(), ['honesty@1', 'honesty@2']);
+  // A pinned file that was changed, with archive.sha256 changed to agree, is refused too.
+  writeFileSync(join(dir, 'archive', 'honesty-1.json'), `${text('1')}\n`);
+  writeFileSync(join(dir, 'archive.sha256'), `${sha256(`${text('1')}\n`)}  archive/honesty-1.json\n`);
+  assert.throws(() => publishedPackHashes(dir, pins), /archive\/honesty-1\.json: it is not an earlier published version by its SHA-256/);
+  writeFileSync(join(dir, 'archive', 'honesty-1.json'), text('2'));
+  assert.throws(() => publishedPackHashes(dir, { 'honesty@2': sha256(text('2')) }), /honesty@2 is published twice/);
+  // An archive file of this package, changed in a copy: the code's own pin refuses it.
+  const copy = mkdtempSync(join(tmpdir(), 'obt-copy-'));
+  mkdirSync(join(copy, 'archive'));
+  for (const f of livePackFiles()) writeFileSync(join(copy, f), readFileSync(join(packsDir, f)));
+  const old = JSON.parse(readFileSync(join(packsDir, 'archive', anOld), 'utf8'));
+  writeFileSync(join(copy, 'archive', anOld), JSON.stringify({ ...old, cases: old.cases.slice(0, 1) }));
+  assert.throws(() => publishedPacks(copy), new RegExp(`archive/${anOld.replaceAll('.', '\\.')}: it is not an earlier published version`));
+});
+
+test('a JSON text that writes a member twice in one object is refused: in a pack file and in a signed report', async () => {
+  assert.equal(repeatedJsonMember('{"a":1,"b":{"a":2},"c":[{"k":1},{"k":2}]}'), null);
+  assert.equal(repeatedJsonMember('{"a":1,"a":2}'), 'a');
+  assert.equal(repeatedJsonMember('{"x":{"k":1,"k":2}}'), 'k');
+  // The same name, written another way.
+  assert.equal(repeatedJsonMember('{"pa\\u0073s":false,"pass":true}'), 'pass');
+  // A text value that looks like a member is no member.
+  assert.equal(repeatedJsonMember('{"a":"b,\\"a\\":1","c":"a"}'), null);
+  for (const f of livePackFiles()) assert.equal(repeatedJsonMember(readFileSync(join(packsDir, f), 'utf8')), null, f);
+
+  const dir = mkdtempSync(join(tmpdir(), 'obt-twice-'));
+  const { sha256: _sha, ...asFile } = packs.find((p) => p.pack === 'honesty');
+  const text = JSON.stringify(asFile);
+  writeFileSync(join(dir, 'honesty-1.json'), text);
+  assert.equal(loadPack(join(dir, 'honesty-1.json')).pack, 'honesty');
+  writeFileSync(join(dir, 'honesty-1.json'), text.replace('{', '{"version":"0",'));
+  assert.throws(() => loadPack(join(dir, 'honesty-1.json')), /honesty-1\.json: the member "version" is written twice in one object/);
+
+  const { newReportKey, signReport, verifyReport, jwkThumbprint } = await import('../src/index.mjs');
+  const { privateJwk, publicJwk } = await newReportKey();
+  const report = await runConformance(oracle, { now: () => new Date('2026-12-01T10:00:00.000Z') });
+  // Signs ANY text as the payload, as a company's own tool can: the signature holds, so only the reading can refuse.
+  const b64 = (text) => Buffer.from(text).toString('base64url');
+  const kid = await jwkThumbprint(publicJwk);
+  const signText = async (payload, header = JSON.stringify({ alg: 'ES256', typ: 'obt-vat-conformance-report+jws', kid })) => {
+    const input = `${b64(header)}.${b64(payload)}`;
+    const { kty, crv, x, y, d } = privateJwk;
+    const key = await crypto.subtle.importKey('jwk', { kty, crv, x, y, d }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    return `${input}.${Buffer.from(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(input))).toString('base64url')}`;
+  };
+  const plain = JSON.stringify(report);
+  assert.deepEqual((await signText(plain)).split('.').slice(0, 2), (await signReport(report, privateJwk)).split('.').slice(0, 2), 'signText signs what signReport signs');
+  assert.equal((await verifyReport(await signText(plain), publicJwk)).ok, true);
+  // "pass": false for a reader, "pass": true for JSON.parse.
+  const first = report.results[0];
+  const twoPasses = plain.replace(JSON.stringify(first), `{"pack":"${first.pack}","id":"${first.id}","pass":false,"pass":true}`);
+  assert.notEqual(twoPasses, plain);
+  assert.deepEqual(JSON.parse(twoPasses), report, 'JSON.parse keeps the second "pass"');
+  assert.match((await verifyReport(await signText(twoPasses), publicJwk)).reason, /the report writes the member "pass" twice in one object/);
+  // The whole list of packs written twice: a reader sees the first one.
+  assert.match((await verifyReport(await signText(plain.replace('"packs":', '"packs":[],"packs":')), publicJwk)).reason, /the report writes the member "packs" twice/);
+  assert.match((await verifyReport(await signText(plain, `{"alg":"none","alg":"ES256","typ":"obt-vat-conformance-report+jws","kid":"${kid}"}`), publicJwk)).reason, /the header writes a member twice/);
+});
+
+test('🔒 Level 1 is the company\'s own word: a report written with no run, with a passing result for every published case, is listed', async () => {
+  const { newReportKey, signReport, checkImplementations } = await import('../src/index.mjs');
+  const { privateJwk, publicJwk } = await newReportKey();
+  const level = packs.filter((p) => ['eu-core', 'honesty'].includes(p.pack));
+  const results = level.flatMap((p) => p.cases.map((c) => ({ pack: p.pack, id: c.id, pass: true })));
+  const written = {
+    format: 'obt-vat-conformance-report/v0', engine: ENGINE, run_at: RAN,
+    packs: level.map((p) => ({ pack: p.pack, version: p.version, sha256: p.sha256, cases: p.cases.length, passed: p.cases.length, exact: p.cases.length })),
+    totals: { cases: results.length, passed: results.length, exact: results.length }, results,
+  };
+  const jws = await signReport(written, privateJwk);
+  const out = await checkImplementations({ implementations: [{ engine: ENGINE, level: 1, company: { name: 'Example Engine Co', key: publicJwk }, report: { href: 'reports/written.jws', sha256: sha256(jws) } }] }, () => `${jws}\n`);
+  // The packs and their expected answers are public, so no report can prove that a run took place. The README and the
+  // comment of checkImplementations say so: the list shows a signed statement, held to the published packs. A run by
+  // someone else (Level 2) is the check of it. If the list ever says more than this, this test and those words change.
+  assert.deepEqual(out.problems, []);
+  assert.equal(out.listing.length, 1);
+});
+// The check digit of a VAT number, by State: true when the number passes it (it could be a real one), false when it
+// fails it, and undefined when the number has a form the rule does not know (the test then fails: a rule is added).
+const PASSES_CHECK = {
+  // Portugal: 9 digits, the last one modulo 11 over the weights 9 to 2.
+  PT: (n) => {
+    if (!/^\d{9}$/.test(n)) return undefined;
+    const r = [...n.slice(0, 8)].reduce((sum, d, i) => sum + Number(d) * (9 - i), 0) % 11;
+    return Number(n[8]) === (r < 2 ? 0 : 11 - r);
+  },
+  // Spain: a person's number (8 digits, or X, Y or Z and 7 digits; then a letter), or an entity's (a letter, 7
+  // digits, then a control digit or its letter).
+  ES: (n) => {
+    const person = /^(\d{8}|[XYZ]\d{7})([A-Z])$/.exec(n);
+    if (person) return 'TRWAGMYFPDXBNJZSQVHLCKE'[Number(person[1].replace(/^[XYZ]/, (l) => 'XYZ'.indexOf(l))) % 23] === person[2];
+    const entity = /^[A-HJNP-SUVW](\d{7})([0-9A-J])$/.exec(n);
+    if (!entity) return undefined;
+    const sum = [...entity[1]].reduce((t, d, i) => { const x = Number(d) * (i % 2 === 0 ? 2 : 1); return t + Math.floor(x / 10) + (x % 10); }, 0);
+    const control = (10 - (sum % 10)) % 10;
+    return entity[2] === String(control) || entity[2] === 'JABCDEFGHI'[control];
+  },
+  // Germany: 9 digits, the last one by ISO 7064 MOD 11,10.
+  DE: (n) => {
+    if (!/^\d{9}$/.test(n)) return undefined;
+    let p = 10;
+    for (const d of n.slice(0, 8)) { const s = (Number(d) + p) % 10 || 10; p = (2 * s) % 11; }
+    return Number(n[8]) === (11 - p) % 10;
+  },
+  // France: a 2-digit key and the 9-digit SIREN; the key is (12 + 3 x (SIREN modulo 97)) modulo 97.
+  FR: (n) => { const m = /^(\d{2})(\d{9})$/.exec(n); return m ? Number(m[1]) === (12 + 3 * (Number(m[2]) % 97)) % 97 : undefined; },
+};
+
+test('every example VAT number of the packs that are run fails its State\'s check digit, so it can be nobody\'s (the archive is kept as published)', () => {
+  // Each rule tells numbers apart: of the numbers that differ in the check part only, exactly one passes. No number
+  // that passes is written in this file.
+  for (const [state, body] of [['PT', '50000000'], ['ES', 'B1234567'], ['ES', '1234567'], ['DE', '12345678']]) {
+    const ends = state === 'ES' && /^\d/.test(body) ? [...'ABCDEFGHJKLMNPQRSTVWXYZ'].map((l) => `8${l}`) : [...'0123456789'];
+    assert.equal(ends.filter((e) => PASSES_CHECK[state](body + e)).length, 1, `${state}${body}`);
+  }
+  assert.equal(Array.from({ length: 97 }, (_, k) => String(k).padStart(2, '0')).filter((k) => PASSES_CHECK.FR(`${k}123456789`)).length, 1);
+  assert.equal(PASSES_CHECK.PT('5000'), undefined);
+  const numbers = new Map();
+  const walk = (value, at) => {
+    if (Array.isArray(value)) value.forEach((v, i) => walk(v, `${at}[${i}]`));
+    else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) (k.endsWith('vat_number') && typeof v === 'string' ? numbers.set(v, `${at}.${k}`) : walk(v, `${at}.${k}`));
+  };
+  for (const p of packs) for (const c of p.cases) walk(c.facts, c.id);
+  assert.ok(numbers.size >= 5);
+  for (const [number, at] of numbers) {
+    const passes = PASSES_CHECK[number.slice(0, 2)]?.(number.slice(2));
+    assert.notEqual(passes, undefined, `${at}: ${number} is of a State, or of a form, with no check digit rule in this test; add its rule`);
+    assert.equal(passes, false, `${at}: ${number} passes its State's check digit, so it could be a real number; use one that fails it`);
+  }
+});
+
+test('the type file declares every export of the code', async () => {
+  const declared = readFileSync(fileURLToPath(new URL('../src/index.d.mts', import.meta.url)), 'utf8');
+  for (const name of Object.keys(await import('../src/index.mjs'))) {
+    assert.match(declared, new RegExp(`^export (?:declare )?(?:function|const) ${name}\\b`, 'm'), `${name} has no declaration in src/index.d.mts`);
+  }
 });
 const ENGINE = { id: 'oracle', version: '1', data: 'd' };
-const byFacts = new Map(packs.flatMap((p) => p.cases.map((c) => [JSON.stringify([c.facts, c.date]), c.expect])));
+const factsKey = (facts, date) => JSON.stringify([facts, date]);
 const answerOf = (e) => {
   if (e.outcome === 'not_decided') return { engine: ENGINE, outcome: 'needs_facts', needs: e.needs ?? [] };
   return {
@@ -43,7 +247,12 @@ const answerOf = (e) => {
     },
   };
 };
-const oracle = (facts, date) => answerOf(byFacts.get(JSON.stringify([facts, date])));
+/** An adapter that answers each case of `list` with exactly its expectation. */
+const oracleOf = (list) => {
+  const byFacts = new Map(list.flatMap((p) => p.cases.map((c) => [factsKey(c.facts, c.date), c.expect])));
+  return (facts, date) => answerOf(byFacts.get(factsKey(facts, date)));
+};
+const oracle = oracleOf(packs);
 
 test('the four packs load, are well formed, and each case cites its law', () => {
   assert.deepEqual(packs.map((p) => p.pack), ['eu-commission', 'eu-core', 'honesty', 'pt']);
@@ -79,7 +288,7 @@ test('the eu-commission words: the cross-border small business, the location evi
   refused((f) => { f.supply.effective_use_country = 'Norway'; }, /effective_use_country is an ISO country code/);
 });
 
-test('the words of the engine gaps\' second wave: acquisitions taxed, a location presumption, a free supply for the business, an occasional transaction', () => {
+test('the fact words acquisitions taxed, a location presumption, a free supply for the business, an occasional transaction', () => {
   const p = structuredClone(packs[0]);
   Object.assign(p.cases[0].facts.buyer, { acquisitions_taxed: true, location_presumption: { article: 'art_24b_b', country: 'ES' } });
   Object.assign(p.cases[0].facts.supply, { free_of_charge: 'for_business', occasional_transaction: true });
@@ -154,6 +363,67 @@ test('a chain sale and a three-party sale are fact words: each closed (Directive
   assert.match(sellsToOperator(true, 'DE123456789').join(' '), /vat_number must then be a number of facts.supply.dispatch_country/);
   assert.match(sellsToOperator(false, 'PT509999990').join(' '), /vat_number must then not be a number of facts.supply.dispatch_country/);
   assert.match(sellsToOperator(true, undefined).join(' '), /vat_number must then be a number of facts.supply.dispatch_country/);
+});
+
+test('goods sent from outside the Community: the words of the import, each closed (Directive Arts. 32, 33, 369l)', () => {
+  const p = structuredClone(packs[0]);
+  const withFacts = (supply, seller = {}) => {
+    const q = structuredClone(p);
+    q.cases[0].facts.seller = { ...q.cases[0].facts.seller, ...seller };
+    q.cases[0].facts.supply = { rule: 'goods', dispatch_country: 'CN', arrival_country: 'DE', ...supply };
+    return validatePack(q);
+  };
+  assert.deepEqual(withFacts({ imported_into: 'DE', importer: 'customer' }), []);
+  assert.deepEqual(withFacts({ imported_into: 'NL', importer: 'supplier', excise_goods: false }, { ioss_registered: false }), []);
+  assert.deepEqual(withFacts({ imported_into: 'DE', consignment_intrinsic_value_eur: 84 }, { ioss_registered: true }), []);
+  assert.deepEqual(withFacts({ imported_into: 'DE', consignment_intrinsic_value_eur: 149.99, excise_goods: true }, { ioss_registered: true }), []);
+  assert.match(withFacts({ imported_into: 'Germany' }).join(' '), /imported_into is an ISO country code/);
+  assert.match(withFacts({ importer: 'a carrier' }).join(' '), /importer is supplier or customer/);
+  // The value is a number, never a yes or no: the limit of Art. 369l is the engine's rule, not the case's.
+  for (const value of [0, -5, '84', true, Number.NaN]) {
+    assert.match(withFacts({ imported_into: 'DE', consignment_intrinsic_value_eur: value }).join(' '), /consignment_intrinsic_value_eur is a number above zero/);
+  }
+  assert.match(withFacts({ excise_goods: 'wine' }).join(' '), /excise_goods is true or false/);
+  assert.match(withFacts({}, { ioss_registered: 'yes' }).join(' '), /ioss_registered is true or false/);
+  // A seller under the scheme that sells imported goods states the value: the decision turns on it.
+  assert.match(withFacts({ imported_into: 'DE' }, { ioss_registered: true }).join(' '), /consignment_intrinsic_value_eur is needed/);
+  assert.match(withFacts({ importer: 'customer' }, { ioss_registered: true }).join(' '), /consignment_intrinsic_value_eur is needed/);
+  assert.deepEqual(withFacts({ imported_into: 'DE' }, { ioss_registered: false }), []);
+  // The four words belong to a sale of goods.
+  const service = structuredClone(p);
+  service.cases[0].facts.supply = { rule: 'general_service', imported_into: 'DE', excise_goods: false };
+  const problems = validatePack(service).join(' ');
+  assert.match(problems, /imported_into belongs to the rule goods/);
+  assert.match(problems, /excise_goods belongs to the rule goods/);
+});
+
+test('a platform deemed to be the supplier is a fact word, closed, with the conditions of Art. 14a', () => {
+  const p = structuredClone(packs[0]);
+  const withSupply = (supply) => { const q = structuredClone(p); q.cases[0].facts.supply = { rule: 'goods', ...supply }; return validatePack(q); };
+  const within = (sale, extra = {}) => ({ limb: 'supply_within_community', sale, ...extra });
+  // Art. 14a(2): the platform's own sale states that the underlying seller is not established in the Community.
+  assert.deepEqual(withSupply({ dispatch_country: 'FR', arrival_country: 'DE', deemed_supplier: within('platform_to_customer', { underlying_seller_established_in_community: false }) }), []);
+  assert.match(withSupply({ dispatch_country: 'FR', deemed_supplier: within('platform_to_customer') }).join(' '), /underlying_seller_established_in_community is false on the platform's sale under Art. 14a\(2\)/);
+  assert.match(withSupply({ dispatch_country: 'FR', deemed_supplier: within('platform_to_customer', { underlying_seller_established_in_community: true }) }).join(' '), /the platform is no deemed supplier/);
+  // The underlying seller's supply to the platform: seller.country says where it is established; the case says where the goods go.
+  assert.deepEqual(withSupply({ dispatch_country: 'FR', arrival_country: 'DE', deemed_supplier: within('seller_to_platform') }), []);
+  assert.match(withSupply({ dispatch_country: 'FR', deemed_supplier: within('seller_to_platform') }).join(' '), /seller_to_platform needs facts.supply.arrival_country/);
+  assert.match(withSupply({ dispatch_country: 'FR', arrival_country: 'DE', deemed_supplier: within('seller_to_platform', { underlying_seller_established_in_community: false }) }).join(' '), /stated on the platform's sale under Art. 14a\(2\) only/);
+  // Art. 14a(1): a consignment "of an intrinsic value not exceeding EUR 150", so the value is stated and within it.
+  const consignment = (sale, value) => ({ dispatch_country: 'CN', arrival_country: 'DE', imported_into: 'DE', ...(value === undefined ? {} : { consignment_intrinsic_value_eur: value }), deemed_supplier: { limb: 'imported_consignment', sale } });
+  for (const value of [84, 150]) for (const sale of ['platform_to_customer', 'seller_to_platform']) assert.deepEqual(withSupply(consignment(sale, value)), []);
+  assert.match(withSupply(consignment('platform_to_customer')).join(' '), /imported_consignment needs facts.supply.consignment_intrinsic_value_eur/);
+  assert.match(withSupply(consignment('platform_to_customer', 150.01)).join(' '), /not exceeding EUR 150" \(Art. 14a\(1\)\), and this one is of 150.01 euro/);
+  assert.match(withSupply({ ...consignment('platform_to_customer', 84), deemed_supplier: { limb: 'imported_consignment', sale: 'platform_to_customer', underlying_seller_established_in_community: false } }).join(' '), /stated on the platform's sale under Art. 14a\(2\) only/);
+  // Closed lists and members; goods only; no chain, three-party sale or call-off stock beside it (Art. 36a(4)).
+  assert.match(withSupply({ dispatch_country: 'FR', deemed_supplier: { limb: 'a_marketplace', sale: 'platform_to_customer' } }).join(' '), /deemed_supplier is \{ limb/);
+  assert.match(withSupply({ dispatch_country: 'FR', deemed_supplier: { limb: 'supply_within_community', sale: 'to_the_buyer' } }).join(' '), /deemed_supplier is \{ limb/);
+  assert.match(withSupply({ dispatch_country: 'FR', arrival_country: 'DE', deemed_supplier: within('seller_to_platform', { sets_terms: false }) }).join(' '), /deemed_supplier is \{ limb/);
+  const service = structuredClone(p);
+  service.cases[0].facts.supply = { rule: 'electronic_service', arrival_country: 'DE', deemed_supplier: within('seller_to_platform') };
+  assert.match(validatePack(service).join(' '), /deemed_supplier belongs to the rule goods/);
+  const beside = withSupply({ dispatch_country: 'FR', arrival_country: 'DE', deemed_supplier: within('seller_to_platform'), chain: { transport_by: 'first_supplier', seller: 'the_party_that_transports' } }).join(' ');
+  assert.match(beside, /deemed_supplier stands with no chain beside it/);
 });
 
 test('a call-off stock event and a voucher are fact words: each closed (Directive Arts. 17a, 30a, 30b)', () => {
@@ -377,30 +647,133 @@ test('a company signs its report; the listed key verifies it, any other key or c
   assert.equal((await verifyReport('a.b', publicJwk)).ok, false);
 });
 
-test('the list: an entry needs its file, its hash, its signature, its engine and Level 1 packs passed in full', async () => {
+test('the list: an entry needs its file, its hash, its signature, its engine, and a report of whole runs of published packs with Level 1 packs passed in full', async () => {
   const { newReportKey, signReport, checkImplementations } = await import('../src/index.mjs');
-  const { createHash } = await import('node:crypto');
   const { privateJwk, publicJwk } = await newReportKey();
-  const packs = [{ pack: 'eu-core', version: '2026.1', sha256: 'x', cases: 2, passed: 2 }, { pack: 'honesty', version: '2026.1', sha256: 'y', cases: 1, passed: 1 }, { pack: 'pt', version: '2026.1', sha256: 'z', cases: 3, passed: 1 }];
-  const report = { format: 'obt-vat-conformance-report/v0', engine: ENGINE, run_at: '2026-12-01T10:00:00.000Z', packs, totals: { cases: 6, passed: 4 }, results: [] };
-  const jws = await signReport(report, privateJwk);
-  const sha = (t) => createHash('sha256').update(t).digest('hex');
-  const entry = (over = {}) => ({ engine: ENGINE, level: 1, company: { name: 'Example Engine Co', key: publicJwk }, report: { href: 'reports/example-4.2.0.jws', sha256: sha(jws) }, ...over });
-  const files = { 'reports/example-4.2.0.jws': `${jws}\n` };
+  const sha = sha256;
+  const at = () => new Date(RAN);
+  // A real run of the four packs: every case of the level's packs passes; the cases of `pt`, which the level does not
+  // need, get an empty decision and fail.
+  const ptKeys = new Set(packs.find((p) => p.pack === 'pt').cases.map((c) => factsKey(c.facts, c.date)));
+  const report = await runConformance((facts, date) => (ptKeys.has(factsKey(facts, date)) ? { engine: ENGINE, outcome: 'decided', decision: {} } : oracle(facts, date)), { now: at });
+  const core = report.packs.find((p) => p.pack === 'eu-core');
+  const coreKey = `eu-core@${core.version}`;
+  assert.deepEqual(reportCoverageProblems(report), []);
+  assert.deepEqual(reportCoverageProblems({}), ['the report names no packs']);
+  assert.deepEqual(reportCoverageProblems({ packs: report.packs }), ['the report holds no results list']);
+
+  const files = {};
   const read = async (h) => { if (!(h in files)) throw new Error('missing'); return files[h]; };
-  const good = await checkImplementations({ implementations: [entry()] }, read);
+  const entryOf = async (name, r) => { const jws = await signReport(r, privateJwk); files[`reports/${name}.jws`] = `${jws}\n`; return { engine: ENGINE, level: 1, company: { name: 'Example Engine Co', key: publicJwk }, report: { href: `reports/${name}.jws`, sha256: sha(jws) } }; };
+  const entry = await entryOf('example-4.2.0', report);
+  const good = await checkImplementations({ implementations: [entry] }, read);
   assert.deepEqual(good.problems, []);
   assert.equal(good.listing[0].company, 'Example Engine Co');
-  assert.deepEqual(good.listing[0].packs.map((p) => `${p.pack} ${p.passed}/${p.cases}`), ['eu-core 2/2', 'honesty 1/1', 'pt 1/3']);
+  assert.deepEqual(good.listing[0].packs.map((p) => `${p.pack} ${p.passed}/${p.cases}`), report.packs.map((p) => `${p.pack} ${p.passed}/${p.cases}`));
+  assert.equal(core.cases, packs.find((p) => p.pack === 'eu-core').cases.length);
+  assert.equal(core.passed, core.cases);
+  const pt = report.packs.find((p) => p.pack === 'pt');
+  assert.ok(pt.passed < pt.cases, 'a pack the level does not need may fail and still be listed, with its true counts');
+
   const bad = async (e, re) => assert.match((await checkImplementations({ implementations: [e] }, read)).problems.join('\n'), re);
-  await bad(entry({ level: 2 }), /Level 1 only/);
-  await bad(entry({ report: { href: 'reports/example-4.2.0.jws', sha256: '0'.repeat(64) } }), /SHA-256/);
-  await bad(entry({ report: { href: 'reports/missing.jws', sha256: sha(jws) } }), /cannot be read/);
-  await bad(entry({ report: { href: '../../etc/passwd', sha256: sha(jws) } }), /reports\/<name>\.jws/);
-  await bad(entry({ engine: { ...ENGINE, version: '9.9.9' } }), /another engine/);
-  await bad(entry({ company: { name: 'Example Engine Co', key: (await newReportKey()).publicJwk } }), /another key/);
-  const short = await signReport({ ...report, packs: [{ ...packs[0], passed: 1 }, packs[1]] }, privateJwk);
-  files['reports/short.jws'] = short;
-  await bad(entry({ report: { href: 'reports/short.jws', sha256: sha(short) } }), /passed in full/);
-  assert.match((await checkImplementations({ implementations: [entry(), entry()] }, read)).problems.join('\n'), /listed twice/);
+  await bad({ ...entry, level: 2 }, /Level 1 only/);
+  // No member the list does not name: a word beside an entry would read as OBT's ("verified", "certified").
+  await bad({ ...entry, verified: 'Certified by OBT' }, /members the list does not take: verified/);
+  await bad({ ...entry, company: { ...entry.company, certified: true } }, /company\.certified/);
+  await bad({ ...entry, report: { ...entry.report, level: 3 } }, /report\.level/);
+  assert.match((await checkImplementations({ implementations: [entry], badge: 'gold' }, read)).problems.join('\n'), /members the list does not take: badge/);
+  assert.deepEqual((await checkImplementations({ note: 'n', implementations: [entry] }, read)).problems, []);
+  await bad({ ...entry, report: { ...entry.report, sha256: '0'.repeat(64) } }, /SHA-256/);
+  await bad({ ...entry, report: { href: 'reports/missing.jws', sha256: entry.report.sha256 } }, /cannot be read/);
+  await bad({ ...entry, report: { href: '../../etc/passwd', sha256: entry.report.sha256 } }, /reports\/<name>\.jws/);
+  await bad({ ...entry, engine: { ...ENGINE, version: '9.9.9' } }, /another engine/);
+  await bad({ ...entry, company: { name: 'Example Engine Co', key: (await newReportKey()).publicJwk } }, /another key/);
+
+  // Each change below is made to a copy of the real report, then signed by the same company: the signature holds, the report does not.
+  const changed = async (name, change) => { const r = structuredClone(report); change(r); return entryOf(name, r); };
+  const packOf = (r, name) => r.packs.find((p) => p.pack === name);
+  const firstCore = (r) => r.results.findIndex((x) => x.pack === 'eu-core');
+
+  // The level's pack not passed in full, and said so: one case of eu-core fails, with true counts.
+  await bad(await changed('short', (r) => { const x = r.results[firstCore(r)]; x.pass = false; x.diffs = [{ member: 'rate', expected: '23', actual: '6' }]; packOf(r, 'eu-core').passed -= 1; packOf(r, 'eu-core').exact -= 1; r.totals.passed -= 1; r.totals.exact -= 1; }), /Level 1 needs eu-core and honesty passed in full/);
+
+  // ONE CASE IS NOT THE PACK: a report of one case of eu-core, "1 of 1 passed", names the published pack by its hash.
+  await bad(await changed('one-case', (r) => {
+    const keep = r.results[firstCore(r)];
+    r.results = r.results.filter((x) => x.pack !== 'eu-core' || x === keep);
+    Object.assign(packOf(r, 'eu-core'), { cases: 1, passed: 1 }); r.totals.cases = r.results.length; r.totals.passed = r.results.filter((x) => x.pass).length;
+  }), new RegExp(`the results do not cover ${coreKey.replace('.', '\\.')} whole: ${core.cases - 1} of its ${core.cases} cases have no result \\(first: eu-core-002\\)`));
+  // The full counts with no results, or with a result missing: the counts are not believed.
+  await bad(await changed('no-results', (r) => { r.results = []; }), new RegExp(`${core.cases} of its ${core.cases} cases have no result`));
+  await bad(await changed('one-missing', (r) => { r.results.splice(firstCore(r), 1); }), /1 of its \d+ cases have no result \(first: eu-core-001\)/);
+  await bad(await changed('no-list', (r) => { delete r.results; }), /holds no results list/);
+  // A case with two results, and a result of a case the pack does not have.
+  await bad(await changed('twice', (r) => { r.results.push(structuredClone(r.results[firstCore(r)])); }), /a case has two results \(eu-core-001\)/);
+  await bad(await changed('foreign', (r) => { r.results.push({ pack: 'eu-core', id: 'eu-core-999', pass: true }); }), /1 results are of no case of it \(first: eu-core-999\)/);
+  // The counts are the results' own: a failed case counted as passed, and a "pass" that carries diffs.
+  await bad(await changed('counts', (r) => { const x = r.results[firstCore(r)]; x.pass = false; x.diffs = [{ member: 'rate', expected: '23', actual: '6' }]; }), new RegExp(`the counts of ${coreKey.replace('.', '\\.')} \\(${core.cases} of ${core.cases}\\) are not those of its results \\(${core.cases - 1} of ${core.cases}\\)`));
+  await bad(await changed('pass-with-diffs', (r) => { r.results[firstCore(r)].diffs = [{ member: 'rate', expected: '23', actual: '6' }]; }), /results\[\d+\] is not a result of the format/);
+  await bad(await changed('totals', (r) => { r.totals.passed = r.totals.cases; }), /the totals \(\d+ of \d+\) are not those of the results/);
+  // A pack named twice, and results of a pack the report does not name.
+  await bad(await changed('named-twice', (r) => { r.packs.push(structuredClone(packOf(r, 'eu-core'))); }), /the report names a pack twice \(eu-core\)/);
+  await bad(await changed('unnamed', (r) => { r.packs = r.packs.filter((p) => p.pack !== 'pt'); }), /the results hold cases of a pack the report does not name \(pt\)/);
+
+  // A report is tied to the published files: each pack it names is a published version, by its name, version and hash.
+  await bad(await changed('changed-pack', (r) => { packOf(r, 'eu-core').sha256 = '0'.repeat(64); }), /names a pack that is not a published version of the packs, by its SHA-256 \(eu-core@/);
+  await bad(await changed('no-hash', (r) => { delete packOf(r, 'eu-core').sha256; }), /not a published version/);
+  await bad(await changed('other-version', (r) => { packOf(r, 'eu-core').version = '1999.1'; }), /not a published version of the packs, by its SHA-256 \(eu-core@1999\.1\)/);
+  await bad(await changed('own-pack', (r) => { r.packs.push({ pack: 'my-own', version: '1', sha256: sha('mine'), cases: 4, passed: 4 }); }), /\(my-own@1\)/);
+  // An earlier published version counts: a whole run of the archive's files, by the hashes that the code pins.
+  const archived = readdirSync(join(packsDir, 'archive')).map((f) => loadPack(join(packsDir, 'archive', f)));
+  const earlier = [archived.find((p) => p.pack === 'eu-core'), archived.find((p) => p.pack === 'honesty')];
+  const old = await checkImplementations({ implementations: [await entryOf('earlier', await runConformance(oracleOf(earlier), { packs: earlier, now: at }))] }, read);
+  assert.deepEqual(old.problems, []);
+  assert.deepEqual(old.listing[0].packs.map((p) => `${p.pack}@${p.version} ${p.passed}/${p.cases}`), earlier.map((p) => `${p.pack}@${p.version} ${p.cases.length}/${p.cases.length}`));
+  // The listing says which version is the one that is run today: a report of an earlier version is shown as one.
+  assert.deepEqual(old.listing[0].packs.map((p) => p.current), [false, false]);
+  assert.ok(good.listing[0].packs.every((p) => p.current === true));
+
+  // THE FORMAT'S MEMBERS AND NO OTHER, with the format's kinds of value (made-up reports).
+  await bad(await changed('extra-result-member', (r) => { r.results[firstCore(r)].error = 'the engine threw'; }), /results\[\d+\] is not a result of the format/);
+  await bad(await changed('fail-without-diffs', (r) => { const x = r.results[firstCore(r)]; x.pass = false; }), /results\[\d+\] is not a result of the format/);
+  await bad(await changed('no-totals', (r) => { delete r.totals; }), /totals is \{ cases, passed, exact \}: three counts/);
+  await bad(await changed('totals-text', (r) => { r.totals = 'all passed'; }), /totals is \{ cases, passed, exact \}: three counts/);
+  await bad(await changed('exact-count', (r) => { packOf(r, 'eu-core').exact = 9999; }), /the exact count of eu-core@\S+ \(9999\) is not that of its results/);
+  await bad(await changed('exact-total', (r) => { r.totals.exact -= 1; }), /the exact total \(\d+\) is not that of the results/);
+  await bad(await changed('version-number', (r) => { packOf(r, 'honesty').version = Number(packOf(r, 'honesty').version); }), /the entry of honesty@\S+ is not \{ pack, version, sha256, cases, passed, exact \}/);
+  await bad(await changed('extra-pack-member', (r) => { packOf(r, 'eu-core').note = 'x'; }), /the entry of eu-core@\S+ is not \{ pack, version, sha256, cases, passed, exact \}/);
+  await bad(await changed('engine-changed', (r) => { r.engine_changed = [ENGINE, { ...ENGINE, version: '0.9.0' }]; }), /the engine changed during the run/);
+  await bad(await changed('extra-member', (r) => { r.extra = { anything: 1 }; }), /a member that the format does not have \(extra\)/);
+  await bad(await changed('run-at-object', (r) => { r.run_at = { evil: true }; }), /run_at is a time in UTC/);
+  await bad(await changed('run-at-words', (r) => { r.run_at = 'yesterday'; }), /run_at is a time in UTC/);
+  // A time that does not exist, and a time in another form than the format's.
+  await bad(await changed('run-at-no-such-day', (r) => { r.run_at = '2026-02-30T00:00:00.000Z'; }), /run_at is a time in UTC/);
+  await bad(await changed('run-at-hour-24', (r) => { r.run_at = '2026-12-03T24:00:00.000Z'; }), /run_at is a time in UTC/);
+  await bad(await changed('run-at-no-milliseconds', (r) => { r.run_at = '2026-12-03T10:00:00Z'; }), /run_at is a time in UTC/);
+  await bad(await changed('run-at-short-milliseconds', (r) => { r.run_at = '2026-12-03T10:00:00.5Z'; }), /run_at is a time in UTC/);
+  // No report is older than a pack it names: the year 1, and the day before the newest pack's law was read.
+  const newest = packs.filter((p) => `${p.law_read_on}T10:00:00.000Z` === RAN)[0];
+  const before = new RegExp(`before its pack ${newest.pack}@${newest.version.replace('.', '\\.')} existed \\(its law was read on ${newest.law_read_on}\\)`);
+  await bad(await changed('run-at-year-one', (r) => { r.run_at = '0001-01-01T00:00:00.000Z'; }), before);
+  await bad(await changed('run-at-day-before', (r) => { r.run_at = new Date(Date.parse(`${newest.law_read_on}T00:00:00.000Z`) - 1).toISOString(); }), before);
+  assert.deepEqual((await checkImplementations({ implementations: [await changed('run-at-first-moment', (r) => { r.run_at = `${newest.law_read_on}T00:00:00.000Z`; })] }, read)).problems, []);
+  // A private key in the list: refused before anything is read, with what to do.
+  await bad({ ...entry, company: { name: 'Example Engine Co', key: privateJwk } }, /company\.key holds a private key \(d\)\. The list is public: make a new key/);
+  // A run time that is still to come; the clock can be given.
+  await bad(await changed('run-at-later', (r) => { r.run_at = '2099-01-01T00:00:00.000Z'; }), /the report says it ran at 2099-01-01T00:00:00\.000Z, a time that is still to come/);
+  assert.match((await checkImplementations({ implementations: [entry] }, read, undefined, { now: () => new Date('2026-11-30T00:00:00Z') })).problems.join('\n'), /still to come/);
+  // The hash is of the file's text without its last newline: exactly one. A second newline is part of the text.
+  files['reports/two-newlines.jws'] = `${files[entry.report.href]}\n`;
+  await bad({ ...entry, report: { ...entry.report, href: 'reports/two-newlines.jws' } }, /SHA-256/);
+  files['reports/no-newline.jws'] = files[entry.report.href].slice(0, -1);
+  assert.deepEqual((await checkImplementations({ implementations: [{ ...entry, report: { ...entry.report, href: 'reports/no-newline.jws' } }] }, read)).problems, []);
+  // The published versions can be given: a caller that holds another set of files.
+  assert.match((await checkImplementations({ implementations: [entry] }, read, new Map())).problems.join('\n'), /not a published version/);
+  assert.match((await checkImplementations({ implementations: [entry, entry] }, read)).problems.join('\n'), /listed twice/);
+});
+
+test('🔒 the versions that are run today, and the number of cases of each', () => {
+  // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['eu-commission@2026.3 158', 'eu-core@2026.3 45', 'honesty@2026.3 11', 'pt@2026.3 33']);
+  assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 247);
 });

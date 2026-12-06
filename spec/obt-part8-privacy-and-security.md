@@ -1,18 +1,18 @@
 # OBT Part 8: Privacy and security
 
-**Version:** v0 working draft, 30 November 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
 The text is licensed under CC BY 4.0, the code, schemas, test vectors and packs under Apache 2.0 (Part 9). The
-editors' company seeks no patent on what this document describes (decision of 28 November 2026). Part 9 gives the
+editors' company seeks no patent on what this document describes. Part 9 gives the
 royalty-free promise of every contributor (Regulation (EU) No 1025/2012, Annex II).
 
 ## Foreword
 
 This document is Part 8 of the Open Business Trust (OBT) family: Part 0 overview, Part 1 Business Key, Part 2 Agent
-Mandate, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
-annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references. Each part keeps its own security
+Permit, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
+annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references, Part 11 signed terms, Part 12 track record. Each part keeps its own security
 and privacy considerations (Part 0 principle E2); this part holds the analysis for the whole family and the
 requirements every part meets.
 
@@ -25,10 +25,11 @@ expression of provisions). "must" and "must not" are not used except in direct c
 ## Executive summary
 
 - The worst threats are a stolen issuer key, a fake issuer, a receipt shown with another document, and a future
-  computer that breaks today's signatures while receipts must still be checked.
+  computer that breaks today's signatures while receipts are still checked.
 - Each has a control in the parts: the key stays in hardware, a checker trusts only listed issuers, a receipt binds
   its document by hash, and receipts get fresh time stamps before an algorithm ages.
-- A credential holds no free text, so it cannot carry an instruction to an AI agent.
+- A credential holds no free text but two members a checker shows as data and never acts on (a registered name and an
+  Agent Permit's purpose), so it cannot carry an instruction to an AI agent.
 - Personal data is kept to the least: tax numbers are hidden unless the holder shows them, and a receipt names no
   person.
 - The issuer is never asked about the credential being checked.
@@ -44,8 +45,9 @@ security and privacy requirements every part meets, and says how the open code i
 
 The present document specifies the assets and actors of the family (clause 4), the threat and risk analysis
 (clause 5), the security requirements (clause 6), the privacy requirements (clause 7) and the duties of the open
-checker and packs (clause 8). The threats of Parts 2 and 4 are listed with their part's outline; their controls come
-with their normative text **[open]**.
+checker and packs (clause 8). Parts 2 and 11 state their own security and privacy considerations (their clauses 13 and 14). Part 4 states its
+threats and their controls (its clause 9). The threats of Part 12 (Track Record) come with its normative text, and
+their controls with them **[open]**.
 
 ## 2 References
 
@@ -76,7 +78,7 @@ with their normative text **[open]**.
 | --- | --- |
 | The issuer's seal key | It makes every credential and status list of that issuer |
 | The OBT issuer list | It decides which issuers a checker trusts |
-| A holder's key | It proves that the business itself shows its Business Key |
+| A holder's key | It proves that the one who shows the Business Key holds its holder key: the business, or software the business lets hold it (Part 1 clause 8.1) |
 | A credential and the document it names | What a relying party relies on |
 | The status lists | They say whether a credential still stands |
 | The time stamps | They let a credential be checked after its certificate expires |
@@ -98,19 +100,21 @@ The control is the clause that brings the risk down.
 | T3 | Another customer of a listed authority signs | Issuer list | 2 | 3 | 6 critical | The issuer list pins each issuer's identifier (Part 3 OBT-RCP-10-06) |
 | T4 | A real receipt is shown with another document | Credential and document | 3 | 2 | 6 critical | The binding by hash; an e-invoice by its canonical form (Part 3 clause 8.2 step 9, OBT-RCP-5.3-19) |
 | T5 | A receipt of a cancelled document is relied on | Status lists | 2 | 2 | 4 major | The status list (Part 3 clause 9) |
-| T6 | A status list is forged or replayed | Status lists | 2 | 3 | 6 critical | Signed by the issuer, short `exp`, a host that cannot change it (Part 3 clause 9) |
-| T7 | Words in a credential instruct an AI agent | Credential | 3 | 2 | 6 critical | No free text, closed lists, an unknown member refused (Part 0 principle C2; OBT-SEC-6-07) |
+| T6 | A status list is forged or replayed, or a stolen seal key replaces an issuer's lists | Status lists | 2 | 3 | 6 critical | Signed by the issuer, short `exp`, a host that cannot change it; the list's chain checked as the credential's, under the issuer's pin and naming the issuer's `organizationIdentifier` whatever its key (a stolen key certified under another listed identity vouches for no one), and its signer's revocation read at the time of the check (Part 3 9.3-03, 9.3-04); the host takes only a signer on the issuer list and not revoked, and a revoked key leaves its registry (9.5-02, 9.5-03) |
+| T7 | Words in a credential instruct an AI agent | Credential | 3 | 2 | 6 critical | No free text but a registered name, closed lists, an unknown member refused; a name or a terms document read as data (Part 0 principle C2; OBT-SEC-6-07) |
 | T8 | Receipt addresses are guessed and read | Credential | 2 | 2 | 4 major | 128 random bits, a rate limit, no tax number at the address (Part 3 OBT-RCP-5.3-13, 7-05) |
 | T9 | The issuer learns who checks, and when | Personal data | 2 | 2 | 4 major | No call home: status lists fetched whole (OBT-PRIV-7-04); a list on the OBT host also hides the fetch (Part 3, OBT-RCP-9.5-01) |
 | T10 | A holder is followed across its presentations | Personal data | 2 | 2 | 4 major | Several holder keys (Part 1 OBT-KEY-7-07); zero-knowledge proofs later |
-| T11 | A quantum computer breaks today's signatures within a receipt's life | Seal key, time stamps | 3 | 3 | 9 critical | OBT-SEC-6-09: archive time stamps (Part 3 OBT-RCP-7-10) and a new algorithm by a new type (Part 3 OBT-RCP-6.1-05). [1] clause 6.8.0 classes a risk as critical when the time a protection must last, plus the time to replace it and to trust its successor, exceeds the time to break it; its table 14 note 2 counts this attack as likely |
+| T11 | A quantum computer breaks today's signatures within a receipt's life | Seal key, time stamps | 3 | 3 | 9 critical | OBT-SEC-6-09: archive time stamps (Part 3 OBT-RCP-7-10) and a new algorithm by a new type (Part 3 OBT-RCP-6.1-05). [1] clause 6.8.0 classes a risk as critical when the time a protection has to last, plus the time to replace it and to trust its successor, exceeds the time to break it; its table 14 note 2 counts this attack as likely |
 | T12 | A time-stamping certificate expires or is revoked within a receipt's life | Time stamps | 2 | 3 | 6 critical | Archive time stamps (Part 3 OBT-RCP-7-10) |
 | T13 | A wrong VAT decision reaches many buyers | Credential | 2 | 3 | 6 critical | `suspended` at the next status fetch (Part 3 OBT-RCP-9.3-02); a tested engine version (Part 6 clause 7) |
 | T14 | A changed checker or pack is published | Open code | 2 | 3 | 6 critical | Signed-off contributions and the editors' review (Part 9 clauses 6 and 8); the rules bundle tested against the issuer's own rules (Part 6 Annex A); clause 8 |
 | T15 | A crafted input makes a checker run without end | Open code | 2 | 1 | 2 minor | Read limits (Part 6 OBT-CHK-5.2-04) |
 | T16 | A holder's key is stolen | Holder key | 2 | 2 | 4 major | The key is cancelled within one day of the report (Part 1 OBT-KEY-7-04) |
 | T17 | A presentation is replayed | Credential | 3 | 2 | 6 critical | The checker's nonce and audience (Part 1 OBT-KEY-8-04); a signature over the request (Part 4) |
-| T18 | An agent acts beyond its mandate | Credential | 3 | 3 | 9 critical | **[open]**: the limits of Part 2 and their check |
+| T18 | An agent acts beyond its mandate | Credential | 3 | 3 | 9 critical | The mandate is the business's own, kept and checked by its own software before it signs (Part 2): no OBT document holds it, and no checker reads a limit. OBT's part: an outside agent acts only within the acts and dates of its Agent Permit, and a business cancels a key or a permit at once (Part 1 7-04, Part 2) |
+| T19 | A time-stamping key is stolen, and stamps are back-dated | Time stamps | 1 | 3 | 3 major | A qualified time-stamping authority only (eIDAS Art. 42; the OBT list of time-stamp authorities, Part 3 OBT-RCP-7-04); **[open]**: a checker that reads the time-stamping certificate's revocation at the stamp's time (the reference checker does not yet) |
+| T20 | A business is named as a part of a delivery it did not agree to, claims a part of a deal it is not in, or a part shows a subcontractor's price or the buyer above the seller | Deal steps, personal data | 2 | 2 | 4 major | A part note is the subcontractor's own signature by its holder key, after an approver's yes; the pointer goes down only; the note holds nothing of the subcontractor's deal and a salted `for` (Part 11 clause 8.8, 9-13; Part 2 OBT-PMT-11-07) |
 
 **[open]**: the full TVRA pro forma of [1] Annex A, with each vulnerability rated, comes in January 2027.
 
@@ -124,7 +128,7 @@ The control is the clause that brings the risk down.
 | OBT-SEC-6-04 | An issuer's new seal certificate names the same `organizationIdentifier` as the old one. The OBT issuer list pins that identifier (Part 3 OBT-RCP-10-06), so a checker knows the issuer across a change of key. [SEC] |
 | OBT-SEC-6-05 | A credential a single holder shows is bound to the holder's key, and its presentation carries the checker's nonce and audience (Part 1). A receipt binds its document instead: both parties hold it (Part 3 OBT-RCP-6.1-01). [SEC] |
 | OBT-SEC-6-06 | Every credential has a status entry, in a list its issuer signs, with a short `exp`, served where the host cannot change it (Part 3 clause 9). [SEC] |
-| OBT-SEC-6-07 | A credential holds no free text: closed lists and patterns only, and a checker refuses a member its type does not define (Part 0 principle C2). A value from a country block is shown as data, never acted on. [SEC] |
+| OBT-SEC-6-07 | A credential holds no free text but a business's name as its register gives it (Part 1), which a pattern keeps to one line, and an Agent Permit's `ts12.purpose` (Part 2 OBT-PMT-5.6-04), one sentence of a safe pattern: every other member is a closed list or a pattern, and a checker refuses a member its type does not define (Part 0 principle C2). A deal step (Part 11) names its terms document by its digest only. A name, a permit's purpose, a value from a country block and the text of a terms document are shown as data, never acted on. [SEC] |
 | OBT-SEC-6-08 | A checker bounds what it reads and never passes a step it did not finish (Part 6 OBT-CHK-5.2-04). [SEC] |
 | OBT-SEC-6-09 | A credential that shall be checkable for years gets archive time stamps before its signature's or its time stamp's algorithm ages (Part 3 OBT-RCP-7-10). Each year the editors weigh the family's algorithms by [1] clause 6.8.0, and start a new type with a new algorithm in time. [SEC] |
 | OBT-SEC-6-10 | An issuer logs each issuance, each status change and each key event, with its time. [SEC] |
@@ -165,3 +169,12 @@ published under Apache 2.0 (Part 9).
 | v0 working draft | 2 December 2026 | OBT-SEC-8-03 is no longer open: the contact is each repository's private vulnerability reporting with its `SECURITY.md`, and the site's `security.txt` names it (it was "the contact address; no mailbox exists yet"). |
 | v0 working draft | 2 December 2026 | OBT-PRIV-7-04, the executive summary and T9's control say what a status list fetch shows the issuer, instead of "the issuer never learns who checks" (an issuer may host its own list, Part 3 OBT-RCP-9.5-01). |
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). |
+| v0 working draft | 3 December 2026 | T6 also covers a stolen seal key that replaces an issuer's lists, with its controls (the list's chain checked as the credential's, its signer's revocation, the host's own check, Part 3 9.3-03, 9.3-04, 9.5-02, 9.5-03). T19 (new): a stolen time-stamping key, its revocation check **[open]**. |
+| v0 working draft | 3 December 2026 | A holder's key proves that the one who shows a Business Key holds its holder key (the business, or software it lets hold it), as Part 1 clause 8.1 says; T6's control names the issuer check of 9.3-03 and the host's of 9.5-02. |
+| v0 working draft | 3 December 2026 | T6's control names the issuer check of a status list (Part 3 9.3-03: the pin and the issuer's identifier, whatever the key). |
+| v0 working draft | 3 December 2026 | OBT-SEC-6-07 names the one free-text member, a business's registered name, and the terms document of a deal step (by its digest only); T7's control says the same. T18's control: the mandate stays with the business, and an outside agent acts only within its permit. |
+| v0 working draft | 4 December 2026 | Parts 2 and 11 are working drafts with their own security and privacy clauses; OBT-SEC-6-07 also names an Agent Permit's `ts12.purpose`, the other text member. Part 12 (an outline) states its threats with its normative text. |
+| v0 working draft | 4 December 2026 | The executive summary names the two text members a checker shows as data; "must" left out of the summary and T11. |
+| v0 working draft | 4 December 2026 | Clause 1: Part 4 states its threats and their controls in its own clause 9. |
+| v0 working draft | 5 December 2026 | T20: the parts of a delivery (Part 11 clause 8.8). |
+| v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
