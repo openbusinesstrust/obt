@@ -69,6 +69,10 @@ export interface CheckRequest {
   address?: string;
   /** A dropped .tsr file: the receipt's time stamp. */
   timeStamp?: { name: string; bytes: Uint8Array };
+  /** An example only ("Try a part", tryFlow.ts): check it this many seconds after the example's own moment. */
+  laterS?: number;
+  /** An example only: check it without its time stamp. */
+  noStamp?: boolean;
 }
 
 export interface CheckOutcome {
@@ -207,14 +211,14 @@ async function imprintHexOf(compact: string): Promise<string> {
 /** Runs the check: an example against the example authority, offline; anything else against the issuer list. */
 export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now: Date = new Date()): Promise<CheckOutcome> {
   const example = req.example !== undefined;
-  const at = example ? new Date(data.example.now) : now;
+  const at = example ? new Date(Date.parse(data.example.now) + (req.laterS ?? 0) * 1000) : now;
   const anchors = example ? [data.example.root] : data.issuers.map((i) => i.der);
   const names = example ? [SITE_WORDS[data.lang ?? 'en'].flow.exampleAuthority] : data.issuers.map((i) => i.name);
   const exampleStatus = req.example === 'cancelled' ? data.example.status.cancelled : data.example.status.valid;
   // The time stamp: the example's own; a dropped .tsr; or, for a receipt fetched from its address, `<address>/timestamp`.
   let stamp: Uint8Array | undefined;
   let stampSource: CheckOutcome['stampSource'] = 'none';
-  if (example) { stamp = data.example.stamp; stampSource = 'example'; } else if (req.timeStamp) { stamp = req.timeStamp.bytes; stampSource = 'file'; } else if (req.address && HTTPS.test(req.address)) {
+  if (example) { if (!req.noStamp) { stamp = data.example.stamp; stampSource = 'example'; } } else if (req.timeStamp) { stamp = req.timeStamp.bytes; stampSource = 'file'; } else if (req.address && HTTPS.test(req.address)) {
     try {
       const got = await net.fetchBytes(timeStampAddressOf(req.address, await imprintHexOf(req.compact)), TIMESTAMP_REPLY_MEDIA_TYPE);
       if (got) { stamp = got; stampSource = 'address'; } else stampSource = 'not_stamped_yet';
@@ -312,7 +316,7 @@ function stepOf(r: CheckResult, id: StepId): CheckStep | undefined {
 }
 
 /** The time stamp's facts row: when and by whom, or why it is not relied on, or why there is none. */
-function stampRowOf(F: FlowWords, o: CheckOutcome, timeZone: string): string {
+function stampRowOf(F: FlowWords, o: CheckOutcome, timeZone: string, sandbox = false): string {
   const step = stepOf(o.result, 'timestamp');
   const A = F.facts;
   if (o.result.timeStamp) return fillWord(A.stampAt, { at: dateTime(F, new Date(o.result.timeStamp.at), timeZone), tsa: o.result.timeStamp.tsa });
@@ -322,12 +326,12 @@ function stampRowOf(F: FlowWords, o: CheckOutcome, timeZone: string): string {
   return {
     not_stamped_yet: A.stampNotYet,
     unreachable: A.stampUnreachable,
-    none: A.stampNone,
+    none: sandbox ? A.stampNoneTry : A.stampNone,
     example: A.stampNoneShort, address: A.stampNoneShort, file: A.stampNoneShort,
   }[o.stampSource];
 }
 
-function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: CheckOutcome, timeZone: string): string {
+function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: CheckOutcome, timeZone: string, sandbox = false): string {
   const r = o.result;
   const A = F.facts;
   const rows: [string, string][] = [];
@@ -336,7 +340,7 @@ function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Chec
   // A tick only when the header step passed: a seal that expired since, with no time stamp at hand, was not checked.
   if (header) rows.push([A.chain, o.anchorName ? `${fillWord(A.chainTo, { name: o.anchorName })}${header.ok ? ' ✓' : ''}` : header.code === 'unknown_issuer' ? A.chainNone : header.ok ? header.detail : `${header.detail} ✗`]);
   const stampStep = stepOf(r, 'timestamp');
-  if (stampStep && (r.verdict !== 'not_valid' || stampStep.ok === false)) rows.push([A.stamp, stampRowOf(F, o, timeZone)]);
+  if (stampStep && (r.verdict !== 'not_valid' || stampStep.ok === false)) rows.push([A.stamp, stampRowOf(F, o, timeZone, sandbox)]);
   const status = stepOf(r, 'status');
   // A tick only under the green "Valid" answer (the verdict's own rule, `wholeValid`): "valid" on the list beside "Not
   // valid" or "Not fully checked" is the list's word, never the receipt's.
@@ -355,22 +359,47 @@ function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Chec
     rows.push([A.doc, binding.ok === true ? fillWord(A.docSame, { name })
       : binding.code === 'other_document' ? fillWord(A.docOther, { name })
         : binding.code === 'gobl_unconfirmed' ? fillWord(A.docGoblUnconfirmed, { name })
-          : binding.code === 'gobl_rules_off' || binding.code === 'einvoice_mismatch' || binding.code === 'xml_unreadable' ? `${name}${binding.detail} ✗` : A.docNone]);
+          : binding.code === 'gobl_rules_off' || binding.code === 'einvoice_mismatch' || binding.code === 'xml_unreadable' ? `${name}${binding.detail} ✗` : sandbox ? A.docNoneTry : A.docNone]);
   }
   return `<dl class="facts">${rows.map(([k, v]) => `<dt>${escapeHtmlValue(k)}</dt><dd>${escapeHtmlValue(v)}</dd>`).join('')}</dl>`;
 }
 
-function stepsOf(F: FlowWords, r: CheckResult): string {
+/**
+ * Where each step of the check is in the specification: its number in the list of Part 3 clause 8.2 (whose heading's
+ * anchor is `clause-8.2`, by specMarkdown.ts headingIdOf). The time stamp and the chain's revocation are both step 4,
+ * the disclosures and the claims both step 5.
+ */
+export const STEP_IN_PART3: Readonly<Record<StepId, number>> = {
+  parse: 1, header: 2, signature: 3, timestamp: 4, revocation: 4, disclosures: 5, claims: 5, type: 6, time: 7, status: 8, binding: 9,
+};
+export const PART3_CHECK_ADDRESS = '/spec/part-3#clause-8.2';
+
+/** The steps, each with its answer; with `codes`, each also with its code and a link to its step in Part 3 clause 8.2. */
+function stepsOf(F: FlowWords, r: CheckResult, codes = false): string {
   const items = STEP_IDS.map((id) => {
     const s = stepOf(r, id);
     const [mark, cls, detail] = !s ? ['·', 'skip', F.render.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
-    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span></span></li>`;
+    const more = !codes ? '' : `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART3_CHECK_ADDRESS}">${escapeHtmlValue(fillWord(F.render.rule, { n: String(STEP_IN_PART3[id]) }))}</a></span>`;
+    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}</span></li>`;
   });
   return `<ol class="steps">${items.join('')}</ol>`;
 }
 
 /** The answer card: the verdict, the facts, what was not checked, the receipt in words, how it was checked, the JSON. */
-export function renderOutcome(o: CheckOutcome, timeZone: string, lang: SiteLang = 'en'): string {
+/**
+ * The options of "Try a part" (tryFlow.ts): `stepsOpen` shows the steps open, each with its code and its place in Part 3;
+ * `jsonOpen` opens the disclosed details; `sandbox` leaves out what only the checker section has (pasting an address,
+ * dropping a file) and the card's own live region (the tab says the verdict and its lesson in one short line).
+ */
+export interface OutcomeOptions { stepsOpen?: boolean; jsonOpen?: boolean; sandbox?: boolean }
+
+/** The verdict's title and line, in the page's language: what the answer card's header says. */
+export function verdictWordsOf(o: CheckOutcome, timeZone: string, lang: SiteLang = 'en'): { title: string; line: string } {
+  const v = verdictOf(SITE_WORDS[lang].flow, RECEIPT_PAGE_WORDS[lang], o, timeZone);
+  return { title: v.title, line: v.line };
+}
+
+export function renderOutcome(o: CheckOutcome, timeZone: string, lang: SiteLang = 'en', opts: OutcomeOptions = {}): string {
   const F = SITE_WORDS[lang].flow;
   const W = RECEIPT_PAGE_WORDS[lang];
   const r = o.result;
@@ -389,13 +418,13 @@ export function renderOutcome(o: CheckOutcome, timeZone: string, lang: SiteLang 
   const card = !view ? '' : r.verdict === 'unknown_issuer'
     ? `<details class="said"><summary>${escapeHtmlValue(F.render.unknownIssuerSays)}</summary><div class="rv">${view}</div></details>`
     : `<div class="rv">${view}</div>`;
-  return `<article class="answer tone-${v.tone}" aria-live="polite">`
+  return `<article class="answer tone-${v.tone}"${opts.sandbox ? '' : ' aria-live="polite"'}>`
     + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + factsOf(F, W, o, timeZone)
+    + factsOf(F, W, o, timeZone, opts.sandbox === true)
     + (notRun.length ? `<p class="notrun">${escapeHtmlValue(fillWord(F.render.notChecked, { list: notRun.join('; ') }))}</p>` : '')
     + card
-    + `<details class="how"><summary>${escapeHtmlValue(F.render.how)}</summary>${stepsOf(F, r)}</details>`
-    + (sealed ? `<details class="json"><summary>${escapeHtmlValue(F.render.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
+    + `<details class="how"${opts.stepsOpen ? ' open' : ''}><summary>${escapeHtmlValue(F.render.how)}</summary>${stepsOf(F, r, opts.stepsOpen === true)}</details>`
+    + (sealed ? `<details class="json"${opts.jsonOpen ? ' open' : ''}><summary>${escapeHtmlValue(F.render.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
     + '</article>';
 }
 

@@ -9,6 +9,7 @@
  * eIDAS (Regulation (EU) No 910/2014): selo / sello, selo temporal / sello de tiempo, carteira / cartera.
  */
 import type { StepId } from '@openbusinesstrust/checker';
+import type { ReceiptBreak } from './tryFlow.js';
 
 export const SITE_LANGS = ['en', 'pt', 'es'] as const;
 export type SiteLang = (typeof SITE_LANGS)[number];
@@ -31,10 +32,12 @@ export interface FlowWords {
   };
   facts: {
     sealedBy: string; noOrgName: string; chain: string; chainTo: string; chainNone: string; stamp: string; stampAt: string;
-    stampUnknownTsa: string; stampUnsupported: string; stampNotYet: string; stampUnreachable: string; stampNone: string; stampNoneShort: string;
+    stampUnknownTsa: string; stampUnsupported: string; stampNotYet: string; stampUnreachable: string; stampNone: string; stampNoneShort: string; stampNoneTry: string; docNoneTry: string;
     status: string; statusList: string; statusNotRead: string; statusListSealRevoked: string; statusListSealNotChecked: string; statusListExpired: string; doc: string; docSame: string; docOther: string; docGoblUnconfirmed: string; docNone: string;
   };
-  render: { notChecked: string; unknownIssuerSays: string; how: string; json: string; nothingYet: string; notReached: string };
+  render: { notChecked: string; unknownIssuerSays: string; how: string; json: string; nothingYet: string; notReached: string; rule: string };
+  /** "Try a part", the receipt tab (tryFlow.ts): what each break shows, said under the answer. `{fact}` is the fact's name. */
+  tryLesson: Record<ReceiptBreak, string>;
   busy: { checking: string; check: string };
   engines: { noneTitle: string; noneText: string };
 }
@@ -136,6 +139,23 @@ const en: SiteWords = {
     'sale.fits.permit': 'Agent Permit, v0 draft',
     'sale.fits.mcp.name': 'MCP and HTTP',
     'sale.fits.mcp': 'How an agent calls a tool or an API. The same signed proof travels in the request, so the receiver knows which business calls.',
+    'try.title': 'Try a part',
+    'try.intro': 'Take an example, break it on purpose, and see the real check say why, step by step. Nothing leaves this page.',
+    'try.tabs': 'The parts to try',
+    'try.tab.receipt': 'Receipt',
+    'try.make': '1 The example',
+    'try.receipt.make': 'The example receipt of this page, sealed by an example issuer under the example authority, for an invoice from a business in Portugal to a business in Germany.',
+    'try.break': '2 Break',
+    'try.receipt.nothing': 'Nothing',
+    'try.receipt.changeFact': 'Change a fact',
+    'try.receipt.hideFact': 'Hide a fact',
+    'try.receipt.changeSignature': 'Change the signature',
+    'try.receipt.cancel': 'Cancel the invoice',
+    'try.receipt.later': 'Check it a day later',
+    'try.receipt.noStamp': 'No time stamp',
+    'try.receipt.otherDocument': 'Another invoice in hand',
+    'try.check': '3 Check',
+    'try.waiting': 'The check runs here, in your browser.',
     'checker.title': 'Check a receipt',
     'checker.intro': 'See whether a receipt is sealed by a listed issuer, unchanged, and still in force.',
     'checker.privacy': 'It runs in your browser. The receipt and your files stay here.',
@@ -253,6 +273,8 @@ const en: SiteWords = {
       stampUnreachable: "could not be fetched from the receipt's address",
       stampNone: "none given: paste the receipt's address, or drop its .tsr file",
       stampNoneShort: 'none',
+      stampNoneTry: 'not given: the chain is checked at the time of the check',
+      docNoneTry: 'not given',
       status: 'Status',
       statusList: ', list of {at}',
       statusNotRead: 'not read: the status list could not be fetched',
@@ -272,6 +294,17 @@ const en: SiteWords = {
       json: 'The disclosed details (JSON)',
       nothingYet: 'Nothing checked yet',
       notReached: 'not reached',
+      rule: 'Part 3, clause 8.2, step {n}',
+    },
+    tryLesson: {
+      nothing: 'Nothing changed: every step that applies passes. With no invoice in hand, step 9 is left out. This is the receipt as its issuer sealed it.',
+      change_fact: 'The fact {fact} was changed after the seal. Its digest no longer matches any that the issuer signed, so the check refuses it.',
+      hide_fact: 'The fact {fact} was left out: it is gone from the disclosed details below. That is allowed: whoever has the receipt chooses what to show, and each fact shown is still the one the issuer sealed.',
+      change_signature: 'One bit of the signature was changed. The signature no longer verifies with the issuer\'s key, so the check refuses it.',
+      cancel: 'The issuer marked the invoice cancelled on its status list. The receipt is sound, but do not rely on it.',
+      later: 'A day later, the example\'s status list has expired. The check does not read the status, so do not rely on the receipt until a current list is read.',
+      no_stamp: 'Without its time stamp, the chain is checked at the time of the check, and the answer says so. Once the seal\'s certificate has expired or is revoked, only a time stamp shows that the seal was made before: without one, such a receipt can no longer be checked in full.',
+      other_document: 'The invoice in hand is not the one the receipt names: its digest is different.',
     },
     busy: { checking: 'Checking…', check: 'Check →' },
     engines: {
@@ -368,6 +401,23 @@ const pt: SiteWords = {
     'sale.fits.permit': 'Autorização do agente, rascunho v0',
     'sale.fits.mcp.name': 'MCP e HTTP',
     'sale.fits.mcp': 'Como um agente chama uma ferramenta ou uma API. A mesma prova assinada viaja no pedido, por isso o destinatário sabe que empresa chama.',
+    'try.title': 'Experimente uma parte',
+    'try.intro': 'Pegue num exemplo, estrague-o de propósito e veja a verificação real dizer porquê, passo a passo. Nada sai desta página.',
+    'try.tabs': 'As partes a experimentar',
+    'try.tab.receipt': 'Comprovativo',
+    'try.make': '1 O exemplo',
+    'try.receipt.make': 'O comprovativo de exemplo desta página, selado por um emitente de exemplo sob a autoridade de exemplo, para uma fatura de uma empresa em Portugal a uma empresa na Alemanha.',
+    'try.break': '2 Estragar',
+    'try.receipt.nothing': 'Nada',
+    'try.receipt.changeFact': 'Alterar um dado',
+    'try.receipt.hideFact': 'Esconder um dado',
+    'try.receipt.changeSignature': 'Alterar a assinatura',
+    'try.receipt.cancel': 'Anular a fatura',
+    'try.receipt.later': 'Verificar um dia depois',
+    'try.receipt.noStamp': 'Sem selo temporal',
+    'try.receipt.otherDocument': 'Outra fatura em mãos',
+    'try.check': '3 Verificar',
+    'try.waiting': 'A verificação corre aqui, no seu navegador.',
     'checker.title': 'Verificar um comprovativo',
     'checker.intro': 'Veja se um comprovativo foi selado por um emitente da lista, se não foi alterado e se continua em vigor.',
     'checker.privacy': 'Corre no seu navegador. O comprovativo e os seus ficheiros ficam aqui.',
@@ -486,6 +536,8 @@ const pt: SiteWords = {
       stampUnreachable: 'não foi possível obtê-lo do endereço do comprovativo',
       stampNone: 'nenhum: cole o endereço do comprovativo, ou largue o seu ficheiro .tsr',
       stampNoneShort: 'nenhum',
+      stampNoneTry: 'não indicado: a cadeia é verificada no momento da verificação',
+      docNoneTry: 'não indicado',
       status: 'Estado',
       statusList: ', lista de {at}',
       statusNotRead: 'não lido: não foi possível obter a lista de estado',
@@ -505,6 +557,17 @@ const pt: SiteWords = {
       json: 'Os dados mostrados (JSON)',
       nothingYet: 'Nada verificado ainda',
       notReached: 'não alcançado',
+      rule: 'Parte 3, cláusula 8.2, passo {n}',
+    },
+    tryLesson: {
+      nothing: 'Nada mudou: todos os passos que se aplicam passam. Sem fatura em mãos, o passo 9 fica de fora. Este é o comprovativo tal como o emitente o selou.',
+      change_fact: 'O dado {fact} foi alterado depois do selo. O seu resumo já não corresponde a nenhum dos que o emitente assinou, por isso a verificação recusa-o.',
+      hide_fact: 'O dado {fact} foi omitido: já não está nos dados mostrados abaixo. É permitido: quem tem o comprovativo escolhe o que mostra, e cada dado mostrado continua a ser o que o emitente selou.',
+      change_signature: 'Um bit da assinatura foi alterado. A assinatura já não é válida com a chave do emitente, por isso a verificação recusa-a.',
+      cancel: 'O emitente marcou a fatura como anulada na sua lista de estado. O comprovativo está íntegro, mas não confie nele.',
+      later: 'Um dia depois, a lista de estado do exemplo expirou. A verificação não lê o estado, por isso não confie no comprovativo até ser lida uma lista atual.',
+      no_stamp: 'Sem o selo temporal, a cadeia é verificada no momento da verificação, e a resposta di-lo. Quando o certificado do selo tiver expirado ou for revogado, só um selo temporal mostra que o selo foi feito antes: sem ele, um comprovativo assim já não pode ser verificado por completo.',
+      other_document: 'A fatura em mãos não é a que o comprovativo indica: o seu resumo é diferente.',
     },
     busy: { checking: 'A verificar…', check: 'Verificar →' },
     engines: {
@@ -601,6 +664,23 @@ const es: SiteWords = {
     'sale.fits.permit': 'Autorización del agente, borrador v0',
     'sale.fits.mcp.name': 'MCP y HTTP',
     'sale.fits.mcp': 'Cómo un agente llama a una herramienta o a una API. La misma prueba firmada viaja en la petición, así que el destinatario sabe qué empresa llama.',
+    'try.title': 'Pruebe una parte',
+    'try.intro': 'Tome un ejemplo, rómpalo a propósito y vea cómo la verificación real dice por qué, paso a paso. Nada sale de esta página.',
+    'try.tabs': 'Las partes para probar',
+    'try.tab.receipt': 'Comprobante',
+    'try.make': '1 El ejemplo',
+    'try.receipt.make': 'El comprobante de ejemplo de esta página, sellado por un emisor de ejemplo bajo la autoridad de ejemplo, para una factura de una empresa en Portugal a una empresa en Alemania.',
+    'try.break': '2 Romper',
+    'try.receipt.nothing': 'Nada',
+    'try.receipt.changeFact': 'Modificar un dato',
+    'try.receipt.hideFact': 'Ocultar un dato',
+    'try.receipt.changeSignature': 'Modificar la firma',
+    'try.receipt.cancel': 'Anular la factura',
+    'try.receipt.later': 'Verificarlo un día después',
+    'try.receipt.noStamp': 'Sin sello de tiempo',
+    'try.receipt.otherDocument': 'Otra factura en mano',
+    'try.check': '3 Verificar',
+    'try.waiting': 'La verificación se ejecuta aquí, en su navegador.',
     'checker.title': 'Verificar un comprobante',
     'checker.intro': 'Vea si un comprobante está sellado por un emisor de la lista, si no ha cambiado y si sigue en vigor.',
     'checker.privacy': 'Funciona en su navegador. El comprobante y sus archivos se quedan aquí.',
@@ -718,6 +798,8 @@ const es: SiteWords = {
       stampUnreachable: 'no se pudo obtener de la dirección del comprobante',
       stampNone: 'ninguno: pegue la dirección del comprobante, o suelte su archivo .tsr',
       stampNoneShort: 'ninguno',
+      stampNoneTry: 'no indicado: la cadena se verifica en el momento de la verificación',
+      docNoneTry: 'no indicado',
       status: 'Estado',
       statusList: ', lista de {at}',
       statusNotRead: 'no leído: no se pudo obtener la lista de estado',
@@ -737,6 +819,17 @@ const es: SiteWords = {
       json: 'Los datos mostrados (JSON)',
       nothingYet: 'Nada verificado aún',
       notReached: 'no alcanzado',
+      rule: 'Parte 3, cláusula 8.2, paso {n}',
+    },
+    tryLesson: {
+      nothing: 'Nada ha cambiado: todos los pasos que se aplican se superan. Sin factura en mano, el paso 9 queda fuera. Este es el comprobante tal como el emisor lo selló.',
+      change_fact: 'El dato {fact} se modificó después del sello. Su resumen ya no coincide con ninguno de los que el emisor firmó, por eso la verificación lo rechaza.',
+      hide_fact: 'El dato {fact} se omitió: ya no está en los datos mostrados abajo. Está permitido: quien tiene el comprobante elige qué muestra, y cada dato mostrado sigue siendo el que el emisor selló.',
+      change_signature: 'Se cambió un bit de la firma. La firma ya no es válida con la clave del emisor, por eso la verificación la rechaza.',
+      cancel: 'El emisor marcó la factura como anulada en su lista de estado. El comprobante está íntegro, pero no confíe en él.',
+      later: 'Un día después, la lista de estado del ejemplo ha caducado. La verificación no lee el estado, por eso no confíe en el comprobante hasta que se lea una lista vigente.',
+      no_stamp: 'Sin su sello de tiempo, la cadena se verifica en el momento de la verificación, y la respuesta lo dice. Cuando el certificado del sello haya caducado o se revoque, solo un sello de tiempo muestra que el sello se hizo antes: sin él, un comprobante así ya no puede verificarse por completo.',
+      other_document: 'La factura en mano no es la que indica el comprobante: su resumen es distinto.',
     },
     busy: { checking: 'Verificando…', check: 'Verificar →' },
     engines: {

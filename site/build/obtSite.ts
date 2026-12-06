@@ -63,7 +63,7 @@ const VIEW_STYLE_FILE = path.join(RULES_DIR, 'src/receiptViewStyle.ts');
 const WORDS_FILE = path.join(RULES_DIR, 'src/receiptPageWords.ts');
 const { RECEIPT_VIEW_STYLE } = await load<{ RECEIPT_VIEW_STYLE: string }>(VIEW_STYLE_FILE);
 const { RECEIPT_PAGE_WORDS } = await load<{ RECEIPT_PAGE_WORDS: Record<SiteLang, { engine: EngineWords }> }>(WORDS_FILE);
-// The landing page's own words, in each language (no imports at run time: its one import is a type).
+// The landing page's own words, in each language (no imports at run time: its two imports are types).
 const SITE_WORDS_FILE = path.join(SITE_DIR, 'src/siteWords.ts');
 interface SiteWordsOf { htmlLang: string; path: string; name: string; page: Record<string, string>; flow: { dateLocale: string; engines: { noneTitle: string; noneText: string } } }
 const { SITE_WORDS } = await load<{ SITE_WORDS: Record<SiteLang, SiteWordsOf> }>(SITE_WORDS_FILE);

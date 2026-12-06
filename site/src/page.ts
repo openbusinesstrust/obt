@@ -10,6 +10,7 @@ import {
 import { SITE_LANGS, SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
 import { startSaleFlow } from './saleFlow.js';
 import { saleWordsOf } from './saleWords.js';
+import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt, type ReceiptBreak } from './tryFlow.js';
 
 interface RawData {
   issuers: { name: string; der: string; ids: string[] }[];
@@ -67,6 +68,45 @@ const net: Net = {
   }),
 };
 
+/**
+ * "Try a part" (tryFlow.ts): each change of the break runs the real check on the example, offline. The first check runs
+ * when the part comes into view, so a visitor who never scrolls there makes none. An answer shows only while its break
+ * is still the one picked.
+ */
+function startTry(data: SiteData, lang: SiteLang, timeZone: string): void {
+  const box = document.getElementById('try-breaks');
+  const out = document.getElementById('try-result');
+  const said = document.getElementById('try-said');
+  if (!box || !out || !said) return;
+  let generation = 0;
+  const run = async (): Promise<void> => {
+    const picked = box.querySelector<HTMLInputElement>('input[name="try-receipt"]:checked')?.value;
+    if (!picked || !(RECEIPT_BREAKS as readonly string[]).includes(picked)) return;
+    const kind = picked as ReceiptBreak;
+    const mine = ++generation;
+    out.classList.add('stale');
+    try {
+      const [o, fact] = await Promise.all([tryReceipt(kind, data, net), factPathOf(data.example.receipts.valid, kind)]);
+      if (mine === generation) {
+        const answer = renderTry(o, kind, fact, timeZone, lang);
+        out.innerHTML = answer.html;
+        said.textContent = answer.said;
+      }
+    } catch (err) {
+      if (mine === generation) out.innerHTML = renderProblem(fillWord(SITE_WORDS[lang].flow.problems.stopped, { d: err instanceof Error ? err.message : String(err) }), lang);
+    } finally {
+      if (mine === generation) out.classList.remove('stale');
+    }
+  };
+  box.addEventListener('change', () => { void run(); });
+  // A browser with no IntersectionObserver checks at the first pick only.
+  if (typeof IntersectionObserver !== 'function') return;
+  const seen = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); void run(); }
+  });
+  seen.observe(out);
+}
+
 function start(): void {
   const data = siteData();
   const lang: SiteLang = data.lang ?? 'en';
@@ -82,6 +122,8 @@ function start(): void {
   const button = document.getElementById('check') as HTMLButtonElement;
   const result = document.getElementById('result') as HTMLElement;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  // "Try a part" is its own part of the page: a fault there never stops the checker.
+  try { startTry(data, lang, timeZone); } catch (err) { console.error(err); }
 
   const stampChip = document.getElementById('stamp-chip') as HTMLElement;
   const stampName = document.getElementById('stamp-name') as HTMLElement;

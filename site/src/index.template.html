@@ -296,6 +296,21 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:12px 13px;border-ra
 .steps .d{color:var(--muted);overflow-wrap:anywhere}
 .json pre{margin:0;padding:14px 20px;max-height:420px;overflow:auto;font-size:12.5px;line-height:1.45}
 {{VIEW_STYLE}}
+/* try a part: make an example, break it, see the real check say why */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:550;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06)}
+.tabs button:focus-visible,.try input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:24px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.04);padding:24px}
+.try .pane>h3,.try legend{font-size:15px;font-weight:650;margin:0 0 10px;padding:0}
+.try .pane>p{margin:0;color:var(--muted);font-size:14.5px}
+.try fieldset{border:0;margin:0;padding:0;min-width:0}
+.try label{display:flex;gap:8px;align-items:center;font-size:14.5px;padding:4px 0;cursor:pointer}
+.try input{accent-color:var(--accent);margin:0;flex:none}
+.try .lesson{margin:0 0 12px;font-size:14.5px}
+#try-result{transition:opacity .15s}#try-result.stale{opacity:.45}
+@media (prefers-reduced-motion:reduce){#try-result{transition:none}}
+.steps .c{font-size:13px;color:var(--muted)}.steps .c code{font-size:12.5px}
 /* the tested engines, when one is listed */
 .list{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
 .list li{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:6px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -304,9 +319,9 @@ footer.site{padding-block:64px 72px;color:var(--muted);font-size:14px}
 footer.site .wrap{display:flex;gap:12px 40px;flex-wrap:wrap;justify-content:space-between}
 footer.site p{margin:0}
 footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
-@media (max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}.try{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
-  .hero{padding-block:72px 64px}section.band{padding-block:64px}.checker{padding:16px}
+  .hero{padding-block:72px 64px}section.band{padding-block:64px}.checker{padding:16px}.try{padding:16px}
   .pillars{grid-template-columns:minmax(0,1fr);gap:28px}
   .top nav:not(.langs){order:3;width:100%;margin-left:0}.langs{margin-left:auto}
   .facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:8px}
@@ -350,6 +365,28 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
       <li><a href="/spec/part-3"><h3>{{t:parts.receipt.title}}</h3><p>{{t:parts.receipt.text}}</p><span class="state v0">{{t:parts.v0}}</span></a></li>
       <li><a href="/spec/part-4"><h3>{{t:parts.present.title}}</h3><p>{{t:parts.present.text}}</p><span class="state v0">{{t:parts.minimum}}</span></a></li>
     </ol>
+  </div>
+</section>
+
+<section class="band" id="try" aria-labelledby="try-title">
+  <div class="wrap">
+    <h2 id="try-title">{{t:try.title}}</h2>
+    <p class="intro">{{t:try.intro}}</p>
+    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-receipt" aria-selected="true" aria-controls="try-receipt">{{t:try.tab.receipt}}</button></div>
+    <div class="try" id="try-receipt" role="tabpanel" aria-labelledby="try-tab-receipt">
+      <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.receipt.make}}</p></div>
+      <fieldset class="pane" id="try-breaks"><legend>{{t:try.break}}</legend>
+        <label><input type="radio" name="try-receipt" value="nothing" checked>{{t:try.receipt.nothing}}</label>
+        <label><input type="radio" name="try-receipt" value="change_fact">{{t:try.receipt.changeFact}}</label>
+        <label><input type="radio" name="try-receipt" value="hide_fact">{{t:try.receipt.hideFact}}</label>
+        <label><input type="radio" name="try-receipt" value="change_signature">{{t:try.receipt.changeSignature}}</label>
+        <label><input type="radio" name="try-receipt" value="cancel">{{t:try.receipt.cancel}}</label>
+        <label><input type="radio" name="try-receipt" value="later">{{t:try.receipt.later}}</label>
+        <label><input type="radio" name="try-receipt" value="no_stamp">{{t:try.receipt.noStamp}}</label>
+        <label><input type="radio" name="try-receipt" value="other_document">{{t:try.receipt.otherDocument}}</label>
+      </fieldset>
+      <div class="pane"><h3>{{t:try.check}}</h3><p class="sr" id="try-said" aria-live="polite"></p><div id="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+    </div>
   </div>
 </section>
 

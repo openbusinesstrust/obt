@@ -52,6 +52,14 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 | [Present](https://openbusinesstrust.eu/spec/part-4.md) | How a business's software, or an outside agent, shows the Business Key inside an HTTP, MCP or A2A call | Working minimum |
 | [Track Record](https://openbusinesstrust.eu/spec/part-12.md) | What a business's sealed sales show: counted facts, such as different buyers and deliveries on time; never a rating | Outline |
 
+## Try a part
+
+The page lets a visitor break its example receipt on purpose and run the real check on it, in the browser: change a
+fact, hide a fact, change the signature, cancel the invoice, check it a day later, leave out the time stamp, or hold
+another invoice. The answer names each step of the check with its code and its place in Part 3 clause 8.2. A hidden
+fact still passes: the holder chooses what to show, and each fact shown is still the one the issuer sealed. Nothing is
+sent.
+
 ## One sale, start to end
 
 The page (`index.html`) shows one sale as a drawing: a freelancer in Portugal sells a €1,000 service to a company in
@@ -70,7 +78,7 @@ Germany. The steps:
    moves no money.
 
 Four situations: two agents negotiate; a fixed price; pay per use (a standing offer, one order for a session with a
-cap, a small payment each minute, one invoice for the month); no agents. Three outcomes: all goes well, and a later
+cap, a small payment each minute, one invoice for the month where the law of the supply allows it); no agents. Three outcomes: all goes well, and a later
 correction is a credit note with its own receipt; the invoice is cancelled before it is paid, the status list says
 so, and nothing is paid; an attacker changes the invoice, the receipt is for another document, and nothing is paid.
 
