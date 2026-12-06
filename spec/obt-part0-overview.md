@@ -1,6 +1,6 @@
 # OBT Part 0: Overview and principles
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 6 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -193,13 +193,13 @@ attestation. This includes a European Business Wallet, which is proposed and not
 
 ## 9 Versions
 
-Each version is opened by a gate, not a date.
+The versions, and what each one holds.
 
-| Version | Holds | Gate to the next |
-| --- | --- | --- |
-| v0 | Parts 0 to 3, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT packs | The first EU agent sale with a key and a receipt |
-| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT packs; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate | A second company issues or checks under the spec |
-| v1 | A neutral home (Part 9: once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 | - |
+| Version | Holds |
+| --- | --- |
+| v0 | Parts 0 to 3, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT packs |
+| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT packs; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
+| v1 | A neutral home (Part 9: once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
 
 ## Annex A (informative): one sale, end to end
 
@@ -240,3 +240,4 @@ numbers and keys are examples.
 | v0 working draft | 4 December 2026 | The pay per use row: a signed statement and an invoice for each period (Part 11 clause 12). The Agent Permit row names Part 4 without "outline". |
 | v0 working draft | 5 December 2026 | The Part 11 row names the delivery and the subcontractors that made parts of it (Part 11 clause 8.8). |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. 5.1 and clause 9: Part 0 and Parts 3, 6, 8, 9 and 10 are working drafts in version 0, as their status lines say. |
+| v0 working draft | 6 December 2026 | Clause 9 lists the versions and what each one holds; it no longer names what opens the next one. |

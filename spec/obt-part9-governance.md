@@ -1,6 +1,6 @@
 # OBT Part 9: Governance
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 6 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -98,7 +98,7 @@ references, has its own home and its own governance.
 | OBT-GOV-7-02 | A rule's id is never used again for another rule. A rule that goes away keeps its id in the part's history. |
 | OBT-GOV-7-03 | A change that gives a credential a new member or a new meaning comes with a new version of its type; a credential of the older type stays checkable (Part 0 principle C2). |
 | OBT-GOV-7-04 | Each part names its version and its status (working draft, published, superseded), and keeps a history: each change, its date, and what it changed. |
-| OBT-GOV-7-05 | A version opens when its gate is met (Part 0 clause 9), never on a date alone. |
+| OBT-GOV-7-05 | A version is published with the list of what it holds (Part 0 clause 9) and the history of each part (7-04). |
 | OBT-GOV-7-06 | A mistake in a published version is fixed in an erratum list of that version, and in the next version. An erratum never changes a type that credentials were issued under. |
 
 ## 8 Editors
@@ -143,3 +143,4 @@ references, has its own home and its own governance.
 | v0 working draft | 2 December 2026 | Published as a public working draft, open for comment (the status line; it said "not published"). OBT-GOV-9-03 names no sign: whether a word mark is filed, for which sign, and who holds it stays open (it named "Open Business Trust"). |
 | v0 working draft | 3 December 2026 | Editorial: the patent sentence names no date of decision. |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
+| v0 working draft | 6 December 2026 | OBT-GOV-7-05: a version is published with what it holds and each part's history; it names no event that opens it. |

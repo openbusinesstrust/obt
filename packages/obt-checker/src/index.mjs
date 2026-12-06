@@ -1049,7 +1049,7 @@ export async function checkKey(compact, options = {}) {
   if (!kbJws) {
     holderBound = false;
     if (options.requireHolderBinding) { step('holder', false, 'no_key_binding', 'no KB-JWT: a key shown in OpenID4VP carries one (HAIP 1.0 clause 6.1.1.1)'); return result('not_valid', { issuer, claims, status, statusListIat }); }
-    step('holder', null, 'not_run', 'no KB-JWT: the key proves its facts, not who handed it (OBT-KEY-8.1)');
+    step('holder', null, 'not_run', 'no KB-JWT: the key proves its facts, not who handed it (OBT Part 1 clause 8.1)');
   } else {
     const shown = `${[issuerJwt, ...disclosures].join('~')}~`;
     const bound = await holderBindingOf(subtle, kbJws, shown, claims.cnf, options, now);

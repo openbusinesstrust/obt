@@ -77,6 +77,10 @@ export const IMPLEMENTATIONS_FILE = path.join(SITE_DIR, 'implementations.json');
 const REPORTS_DIR = path.join(SITE_DIR, 'reports');
 const FIXTURES = path.join(CHECKER_DIR, 'fixtures');
 const TYPE_METADATA = path.join(FIXTURES, 'type-metadata.json');
+/** "Try a part", the Business Key tab: the page's own example key (site/src/tryKeyData.json, made once with fresh
+ * keys) and the key type's metadata its `vct#integrity` names. */
+const TRY_KEY_DATA = path.join(SITE_DIR, 'src/tryKeyData.json');
+const KEY_TYPE_METADATA = path.join(FIXTURES, 'key-type-metadata.json');
 const EXAMPLE_FILES = {
   root: 'example-root.der', now: 'fixtures.json', valid: 'receipt-valid.sd-jwt', changed: 'receipt-changed.sd-jwt',
   forged: 'receipt-forged-under-a-seal.sd-jwt', statusValid: 'status-valid.jwt', statusCancelled: 'status-cancelled.jwt',
@@ -183,6 +187,13 @@ function languageParts(lang: SiteLang): { hreflang: string; switcher: string; no
   return { hreflang, switcher, note: note ? `\n    <p class="fine mt">${note}</p>` : '' };
 }
 
+/** The Business Key tab's data as the page holds it: the example key's file, without its comment, and the type metadata. */
+export function tryKeyRawOf(): Record<string, unknown> {
+  const raw = JSON.parse(fs.readFileSync(TRY_KEY_DATA, 'utf8')) as Record<string, unknown>;
+  delete raw.$comment;
+  return { ...raw, typeMetadata: fs.readFileSync(KEY_TYPE_METADATA).toString('base64') };
+}
+
 export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: string; inputsSha256: string }> {
   const bundled = await bundleForBrowser(ENTRY, { format: 'iife', target: 'es2022', charset: 'utf8' });
   const script = bundled.text.trim();
@@ -209,6 +220,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
       status: { valid: fx(EXAMPLE_FILES.statusValid).toString('utf8').trim(), cancelled: fx(EXAMPLE_FILES.statusCancelled).toString('utf8').trim() },
     },
     typeMetadata: fs.readFileSync(TYPE_METADATA).toString('base64'),
+    tryKey: tryKeyRawOf(),
     // The tested engine versions, so the page's card and its list read the same listing as an issuer's receipt page.
     engineListing: engines.listing,
     // The page's language: the script picks its words by it (siteWords.ts).
@@ -241,6 +253,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
   const inputs = [
     ...bundled.inputs,
     TEMPLATE, ISSUERS, TIME_STAMP_AUTHORITIES, TYPE_METADATA, ...Object.values(EXAMPLE_FILES).map((f) => path.join(FIXTURES, f)),
+    TRY_KEY_DATA, KEY_TYPE_METADATA,
     VIEW_STYLE_FILE, WORDS_FILE, SITE_WORDS_FILE, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
   ];
   const sha = inputsSha256(inputs, { site: SITE_DIR });

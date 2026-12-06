@@ -10,7 +10,8 @@ import {
 import { SITE_LANGS, SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
 import { startSaleFlow } from './saleFlow.js';
 import { saleWordsOf } from './saleWords.js';
-import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt, type ReceiptBreak } from './tryFlow.js';
+import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt } from './tryFlow.js';
+import { KEY_BREAKS, KEY_FACTS, renderKeyTry, tryKey, tryKeyDataOf, type KeyBreak, type KeyFact, type TryKeyData, type TryKeyRaw } from './tryKeyFlow.js';
 
 interface RawData {
   issuers: { name: string; der: string; ids: string[] }[];
@@ -21,13 +22,20 @@ interface RawData {
   typeMetadata: string;
   engineListing: SiteData['engineListing'];
   lang?: string;
+  /** "Try a part", the Business Key tab (tryKeyFlow.ts). */
+  tryKey: TryKeyRaw;
 }
 
 const DOCUMENT_MAX = 50 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
-function siteData(): SiteData {
+/** The page's data (#obt-data), read once: the checker's, and the Business Key tab's. */
+function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined } {
   const raw = JSON.parse(document.getElementById('obt-data')?.textContent ?? '{}') as RawData;
+  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey };
+}
+
+function siteDataOf(raw: RawData): SiteData {
   return {
     issuers: raw.issuers.map((i) => ({ name: i.name, der: fromBase64(i.der), ids: i.ids })),
     timeStampAuthorities: raw.timeStampAuthorities.map((a) => ({ name: a.name, der: fromBase64(a.der) })),
@@ -69,46 +77,122 @@ const net: Net = {
 };
 
 /**
- * "Try a part" (tryFlow.ts): each change of the break runs the real check on the example, offline. The first check runs
- * when the part comes into view, so a visitor who never scrolls there makes none. An answer shows only while its break
- * is still the one picked.
+ * One tab of "Try a part": each call checks what is picked now and shows its answer in `out`, and its short line in the
+ * one live region `said`, which it writes only while its tab is open (`isOpen`): a late answer of a tab the visitor
+ * left never speaks over the open one. An answer shows only while it is still the last one asked for. `check` gives
+ * null when nothing checkable is picked.
  */
-function startTry(data: SiteData, lang: SiteLang, timeZone: string): void {
-  const box = document.getElementById('try-breaks');
-  const out = document.getElementById('try-result');
-  const said = document.getElementById('try-said');
-  if (!box || !out || !said) return;
+function tryRunner(out: HTMLElement, said: HTMLElement, lang: SiteLang, isOpen: () => boolean, check: () => Promise<{ html: string; said: string }> | null): () => Promise<void> {
   let generation = 0;
-  const run = async (): Promise<void> => {
-    const picked = box.querySelector<HTMLInputElement>('input[name="try-receipt"]:checked')?.value;
-    if (!picked || !(RECEIPT_BREAKS as readonly string[]).includes(picked)) return;
-    const kind = picked as ReceiptBreak;
+  return async () => {
     const mine = ++generation;
     out.classList.add('stale');
     try {
-      const [o, fact] = await Promise.all([tryReceipt(kind, data, net), factPathOf(data.example.receipts.valid, kind)]);
+      const pending = check();
+      if (!pending) return;
+      const answer = await pending;
       if (mine === generation) {
-        const answer = renderTry(o, kind, fact, timeZone, lang);
         out.innerHTML = answer.html;
-        said.textContent = answer.said;
+        if (isOpen()) said.textContent = answer.said;
       }
     } catch (err) {
-      if (mine === generation) out.innerHTML = renderProblem(fillWord(SITE_WORDS[lang].flow.problems.stopped, { d: err instanceof Error ? err.message : String(err) }), lang);
+      if (mine === generation) {
+        // The live line says the problem too, so a screen reader never keeps the last answer's line.
+        const problem = fillWord(SITE_WORDS[lang].flow.problems.stopped, { d: err instanceof Error ? err.message : String(err) });
+        out.innerHTML = renderProblem(problem, lang);
+        if (isOpen()) said.textContent = problem;
+      }
     } finally {
       if (mine === generation) out.classList.remove('stale');
     }
   };
-  box.addEventListener('change', () => { void run(); });
-  // A browser with no IntersectionObserver checks at the first pick only.
-  if (typeof IntersectionObserver !== 'function') return;
-  const seen = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); void run(); }
+}
+
+/** The value of the picked radio named `name` inside `box`, when it is one of `allowed`. */
+function pickedOf<T extends string>(box: HTMLElement, name: string, allowed: readonly T[]): T | null {
+  const v = box.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
+  return v !== undefined && (allowed as readonly string[]).includes(v) ? v as T : null;
+}
+
+/**
+ * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryFlow.ts, the receipt). Each change in a tab
+ * runs the real check on its example, offline. The first check of the open tab runs when the section comes into view,
+ * so a visitor who never scrolls there makes none; another tab runs its first check when it is opened. A browser with
+ * no IntersectionObserver checks at the first pick only. The tabs follow the ARIA tabs pattern: the arrow keys, Home
+ * and End move between them.
+ */
+function startTry(data: SiteData, keyData: TryKeyData | null, lang: SiteLang, timeZone: string): void {
+  const section = document.getElementById('try');
+  const said = document.getElementById('try-said');
+  const receiptBox = document.getElementById('try-breaks');
+  const receiptOut = document.getElementById('try-result');
+  const keyPanel = document.getElementById('try-key');
+  const keyOut = document.getElementById('try-key-result');
+  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut) return;
+  const receiptPanel = document.getElementById('try-receipt');
+  const isOpen = (panel: HTMLElement | null) => (): boolean => panel !== null && !panel.hidden;
+  const runs: Record<string, () => Promise<void>> = {
+    'try-receipt': tryRunner(receiptOut, said, lang, isOpen(receiptPanel), () => {
+      const kind = pickedOf(receiptBox, 'try-receipt', RECEIPT_BREAKS);
+      if (!kind) return null;
+      return Promise.all([tryReceipt(kind, data, net), factPathOf(data.example.receipts.valid, kind)])
+        .then(([o, fact]) => renderTry(o, kind, fact, timeZone, lang));
+    }),
+    'try-key': tryRunner(keyOut, said, lang, isOpen(keyPanel), () => {
+      const kind = pickedOf<KeyBreak>(keyPanel, 'try-key', KEY_BREAKS);
+      if (!kind || !keyData) return null;
+      const shown = [...keyPanel.querySelectorAll<HTMLInputElement>('input[name="try-key-fact"]:checked')]
+        .map((i) => i.value).filter((v): v is KeyFact => (KEY_FACTS as readonly string[]).includes(v));
+      return tryKey(kind, shown, keyData).then((o) => renderKeyTry(o, lang));
+    }),
+  };
+  const ran = new Set<string>();
+  const run = (panel: string): void => { ran.add(panel); void runs[panel]?.(); };
+  receiptBox.addEventListener('change', () => run('try-receipt'));
+  keyPanel.addEventListener('change', () => run('try-key'));
+
+  let seen = false;
+  const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  let current: HTMLButtonElement | null = null;
+  const select = (tab: HTMLButtonElement, focus: boolean): void => {
+    // Another tab: the live line holds nothing of the one left.
+    if (current !== null && tab !== current) said.textContent = '';
+    current = tab;
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !on;
+    }
+    if (focus) tab.focus();
+    const panel = tab.getAttribute('aria-controls') ?? '';
+    if (seen && !ran.has(panel)) run(panel);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', (e: KeyboardEvent) => {
+      const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      select(tabs[(to + tabs.length) % tabs.length], true);
+    });
   });
-  seen.observe(out);
+  const open = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+  if (open) select(open, false);
+  if (typeof IntersectionObserver !== 'function') return;
+  const view = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    view.disconnect();
+    seen = true;
+    const panel = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.getAttribute('aria-controls');
+    if (panel && !ran.has(panel)) run(panel);
+  });
+  view.observe(section);
 }
 
 function start(): void {
-  const data = siteData();
+  const { data, tryKeyRaw } = pageData();
   const lang: SiteLang = data.lang ?? 'en';
   // The drawing of one sale (saleFlow.ts) is its own part of the page: a fault there never stops the checker.
   try { startSaleFlow(saleWordsOf(lang)); } catch (err) { console.error(err); }
@@ -123,7 +207,7 @@ function start(): void {
   const result = document.getElementById('result') as HTMLElement;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   // "Try a part" is its own part of the page: a fault there never stops the checker.
-  try { startTry(data, lang, timeZone); } catch (err) { console.error(err); }
+  try { startTry(data, tryKeyRaw ? tryKeyDataOf(tryKeyRaw) : null, lang, timeZone); } catch (err) { console.error(err); }
 
   const stampChip = document.getElementById('stamp-chip') as HTMLElement;
   const stampName = document.getElementById('stamp-name') as HTMLElement;

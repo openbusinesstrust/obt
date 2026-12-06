@@ -308,8 +308,12 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:12px 13px;border-ra
 .try label{display:flex;gap:8px;align-items:center;font-size:14.5px;padding:4px 0;cursor:pointer}
 .try input{accent-color:var(--accent);margin:0;flex:none}
 .try .lesson{margin:0 0 12px;font-size:14.5px}
-#try-result{transition:opacity .15s}#try-result.stale{opacity:.45}
-@media (prefers-reduced-motion:reduce){#try-result{transition:none}}
+.try-result{transition:opacity .15s}.try-result.stale{opacity:.45}
+@media (prefers-reduced-motion:reduce){.try-result{transition:none}}
+.try[hidden]{display:none}
+#try-key-facts{margin:12px 0 8px}
+#try-key .fine+.fine{margin-top:8px}
+.answer h4.kf{margin:0;padding:14px 20px 0;font-size:14.5px;font-weight:650}.answer h4.kf+.facts{padding-top:8px}.facts dd.hid{color:var(--muted)}
 .steps .c{font-size:13px;color:var(--muted)}.steps .c code{font-size:12.5px}
 /* the tested engines, when one is listed */
 .list{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid var(--line)}
@@ -326,7 +330,7 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
   .top nav:not(.langs){order:3;width:100%;margin-left:0}.langs{margin-left:auto}
   .facts{grid-template-columns:minmax(0,1fr);gap:0}.facts dd{margin-bottom:8px}
   .list li{grid-template-columns:minmax(0,1fr);gap:2px}
-  .verdict,.facts,.notrun,.steps,.json pre{padding-left:16px;padding-right:16px}.answer details>summary{padding-left:16px;padding-right:16px}
+  .verdict,.facts,.notrun,.steps,.json pre,.answer h4.kf{padding-left:16px;padding-right:16px}.answer details>summary{padding-left:16px;padding-right:16px}
 }
 </style>
 </head>
@@ -372,7 +376,31 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <h2 id="try-title">{{t:try.title}}</h2>
     <p class="intro">{{t:try.intro}}</p>
-    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-receipt" aria-selected="true" aria-controls="try-receipt">{{t:try.tab.receipt}}</button></div>
+    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
+    <p class="sr" id="try-said" aria-live="polite"></p>
+    <div class="try" id="try-key" role="tabpanel" aria-labelledby="try-tab-key">
+      <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.key.make}}</p>
+        <fieldset id="try-key-facts"><legend class="sr">{{t:try.key.facts}}</legend>
+          <label><input type="checkbox" name="try-key-fact" value="name">{{t:try.key.name}}</label>
+          <label><input type="checkbox" name="try-key-fact" value="tax_id" checked>{{t:try.key.taxId}}</label>
+          <label><input type="checkbox" name="try-key-fact" value="vat_id" checked>{{t:try.key.vatId}}</label>
+        </fieldset>
+        <p class="fine">{{t:try.key.always}}</p>
+        <p class="fine">{{t:try.key.holder}}</p>
+      </div>
+      <fieldset class="pane" id="try-key-breaks"><legend>{{t:try.break}}</legend>
+        <label><input type="radio" name="try-key" value="nothing" checked>{{t:try.key.nothing}}</label>
+        <label><input type="radio" name="try-key" value="change_fact">{{t:try.key.changeFact}}</label>
+        <label><input type="radio" name="try-key" value="no_proof">{{t:try.key.noProof}}</label>
+        <label><input type="radio" name="try-key" value="other_holder">{{t:try.key.otherHolder}}</label>
+        <label><input type="radio" name="try-key" value="other_checker">{{t:try.key.otherChecker}}</label>
+        <label><input type="radio" name="try-key" value="old_nonce">{{t:try.key.oldNonce}}</label>
+        <label><input type="radio" name="try-key" value="cancel">{{t:try.key.cancel}}</label>
+        <label><input type="radio" name="try-key" value="seal_revoked">{{t:try.key.sealRevoked}}</label>
+        <label><input type="radio" name="try-key" value="expired">{{t:try.key.expired}}</label>
+      </fieldset>
+      <div class="pane"><h3>{{t:try.check}}</h3><div id="try-key-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+    </div>
     <div class="try" id="try-receipt" role="tabpanel" aria-labelledby="try-tab-receipt">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.receipt.make}}</p></div>
       <fieldset class="pane" id="try-breaks"><legend>{{t:try.break}}</legend>
@@ -385,7 +413,7 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
         <label><input type="radio" name="try-receipt" value="no_stamp">{{t:try.receipt.noStamp}}</label>
         <label><input type="radio" name="try-receipt" value="other_document">{{t:try.receipt.otherDocument}}</label>
       </fieldset>
-      <div class="pane"><h3>{{t:try.check}}</h3><p class="sr" id="try-said" aria-live="polite"></p><div id="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+      <div class="pane"><h3>{{t:try.check}}</h3><div id="try-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
     </div>
   </div>
 </section>

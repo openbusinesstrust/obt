@@ -54,11 +54,21 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 
 ## Try a part
 
-The page lets a visitor break its example receipt on purpose and run the real check on it, in the browser: change a
-fact, hide a fact, change the signature, cancel the invoice, check it a day later, leave out the time stamp, or hold
-another invoice. The answer names each step of the check with its code and its place in Part 3 clause 8.2. A hidden
-fact still passes: the holder chooses what to show, and each fact shown is still the one the issuer sealed. Nothing is
-sent.
+The page lets a visitor try two parts on purpose and run the real check on each, in the browser. Nothing is sent.
+
+- **Business Key.** Pick the facts the example key shows (name, tax number, VAT number). The page shows the key with a
+  proof it signs with the key's holder key, for this page and a nonce it makes for each check (Part 1 clause 8.1).
+  Then break it: change a fact, show it with no proof, sign with another key, show it to another checker, reuse an
+  old proof, cancel the key, revoke the issuer's seal, or check it a year later. The answer names each step with its
+  code and its row of Part 1 clause 8.2. With no proof, the facts hold but who shows the key is not proven.
+- **Receipt.** Break the example receipt: change a fact, hide a fact, change the signature, cancel the invoice, check
+  it a day later, leave out the time stamp, or hold another invoice. The answer names each step with its code and its
+  place in Part 3 clause 8.2. A hidden fact still passes: the holder chooses what to show, and each fact shown is still
+  the one the issuer sealed.
+
+The example key and its holder key are made only for the page, under an example authority for keys that no issuer
+list names. The page holds the holder key so it can sign; a real holder key stays with the business, or with software
+the business lets hold it, and is never published.
 
 ## One sale, start to end
 
@@ -140,15 +150,15 @@ const result = await checkReceipt(receipt, {
 // result.complete: false when a check could not be made (no revocation list, no status list); result.status: null then
 ```
 
-## Three versions, each opened by a gate
+## Versions
 
-A version opens when its gate is met, never on a date alone (Part 0, clause 9).
+What each version holds (Part 0, clause 9).
 
-| Version | Holds | Gate to the next |
-| --- | --- | --- |
-| v0 | Parts 0, 3, 6, 8, 9 and 10 and the glossary; Parts 1, 2 and 11 working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets | The first EU agent sale with a key and a receipt |
-| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate | A second company issues or checks under the spec |
-| v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 | - |
+| Version | Holds |
+| --- | --- |
+| v0 | Parts 0 to 3, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets |
+| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
+| v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
 
 ## Open by default
 
