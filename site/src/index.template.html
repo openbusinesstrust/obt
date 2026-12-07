@@ -376,7 +376,7 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <h2 id="try-title">{{t:try.title}}</h2>
     <p class="intro">{{t:try.intro}}</p>
-    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-permit" aria-selected="false" aria-controls="try-permit" tabindex="-1">{{t:try.tab.permit}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
+    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-permit" aria-selected="false" aria-controls="try-permit" tabindex="-1">{{t:try.tab.permit}}</button><button type="button" role="tab" id="try-tab-step" aria-selected="false" aria-controls="try-step" tabindex="-1">{{t:try.tab.step}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
     <p class="sr" id="try-said" aria-live="polite"></p>
     <div class="try" id="try-key" role="tabpanel" aria-labelledby="try-tab-key">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.key.make}}</p>
@@ -425,6 +425,22 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
         <label><input type="radio" name="try-permit" value="own_key">{{t:try.permit.ownKey}}</label>
       </fieldset>
       <div class="pane"><h3>{{t:try.check}}</h3><div id="try-permit-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+    </div>
+    <div class="try" id="try-step" role="tabpanel" aria-labelledby="try-tab-step">
+      <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.step.make}}</p></div>
+      <fieldset class="pane" id="try-step-breaks"><legend>{{t:try.break}}</legend>
+        <label><input type="radio" name="try-step" value="nothing" checked>{{t:try.step.nothing}}</label>
+        <label><input type="radio" name="try-step" value="change_price">{{t:try.step.changePrice}}</label>
+        <label><input type="radio" name="try-step" value="other_terms">{{t:try.step.otherTerms}}</label>
+        <label><input type="radio" name="try-step" value="after_key">{{t:try.step.afterKey}}</label>
+        <label><input type="radio" name="try-step" value="late_accept">{{t:try.step.lateAccept}}</label>
+        <label><input type="radio" name="try-step" value="closed">{{t:try.step.closed}}</label>
+        <label><input type="radio" name="try-step" value="not_for_us">{{t:try.step.notForUs}}</label>
+        <label><input type="radio" name="try-step" value="buyer_delivers">{{t:try.step.buyerDelivers}}</label>
+        <label><input type="radio" name="try-step" value="second_deliver">{{t:try.step.secondDeliver}}</label>
+        <label><input type="radio" name="try-step" value="other_deal">{{t:try.step.otherDeal}}</label>
+      </fieldset>
+      <div class="pane"><h3>{{t:try.check}}</h3><div id="try-step-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
     </div>
     <div class="try" id="try-receipt" role="tabpanel" aria-labelledby="try-tab-receipt">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.receipt.make}}</p></div>

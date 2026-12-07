@@ -13,6 +13,7 @@ import { saleWordsOf } from './saleWords.js';
 import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt } from './tryFlow.js';
 import { KEY_BREAKS, KEY_FACTS, renderKeyTry, tryKey, tryKeyDataOf, type KeyBreak, type KeyFact, type TryKeyData, type TryKeyRaw } from './tryKeyFlow.js';
 import { PERMIT_ACTS, PERMIT_BREAKS, renderPermitTry, tryPermit, tryPermitDataOf, type PermitBreak, type TryPermitData, type TryPermitRaw } from './tryPermitFlow.js';
+import { STEP_BREAKS, renderStepTry, tryDeal, type StepBreak } from './tryStepFlow.js';
 
 interface RawData {
   issuers: { name: string; der: string; ids: string[] }[];
@@ -118,8 +119,8 @@ function pickedOf<T extends string>(box: HTMLElement, name: string, allowed: rea
 }
 
 /**
- * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryPermitFlow.ts, the Agent Permit; tryFlow.ts,
- * the receipt). Each change in a tab
+ * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryPermitFlow.ts, the Agent Permit; tryStepFlow.ts,
+ * the deal steps; tryFlow.ts, the receipt). Each change in a tab
  * runs the real check on its example, offline. The first check of the open tab runs when the section comes into view,
  * so a visitor who never scrolls there makes none; another tab runs its first check when it is opened. A browser with
  * no IntersectionObserver checks at the first pick only. The tabs follow the ARIA tabs pattern: the arrow keys, Home
@@ -134,7 +135,9 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
   const keyOut = document.getElementById('try-key-result');
   const permitPanel = document.getElementById('try-permit');
   const permitOut = document.getElementById('try-permit-result');
-  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut || !permitPanel || !permitOut) return;
+  const stepPanel = document.getElementById('try-step');
+  const stepOut = document.getElementById('try-step-result');
+  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut || !permitPanel || !permitOut || !stepPanel || !stepOut) return;
   const receiptPanel = document.getElementById('try-receipt');
   const isOpen = (panel: HTMLElement | null) => (): boolean => panel !== null && !panel.hidden;
   const runs: Record<string, () => Promise<void>> = {
@@ -158,12 +161,18 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
         .map((i) => i.value).filter((v) => (PERMIT_ACTS as readonly string[]).includes(v));
       return tryPermit(kind, acts, keyData, permitData).then((o) => renderPermitTry(o, lang));
     }),
+    'try-step': tryRunner(stepOut, said, lang, isOpen(stepPanel), () => {
+      const kind = pickedOf<StepBreak>(stepPanel, 'try-step', STEP_BREAKS);
+      if (!kind || !keyData) return null;
+      return tryDeal(kind, keyData).then((o) => renderStepTry(o, lang));
+    }),
   };
   const ran = new Set<string>();
   const run = (panel: string): void => { ran.add(panel); void runs[panel]?.(); };
   receiptBox.addEventListener('change', () => run('try-receipt'));
   keyPanel.addEventListener('change', () => run('try-key'));
   permitPanel.addEventListener('change', () => run('try-permit'));
+  stepPanel.addEventListener('change', () => run('try-step'));
 
   let seen = false;
   const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

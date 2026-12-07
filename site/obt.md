@@ -54,7 +54,7 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 
 ## Try a part
 
-The page lets a visitor try three parts on purpose and run the real check on each, in the browser. Nothing is sent.
+The page lets a visitor try four parts on purpose and run the real check on each, in the browser. Nothing is sent.
 
 - **Business Key.** Pick the facts the example key shows (name, tax number, VAT number). The page shows the key with a
   proof it signs with the key's holder key, for this page and a nonce it makes for each check (Part 1 clause 8.1).
@@ -67,6 +67,13 @@ The page lets a visitor try three parts on purpose and run the real check on eac
   the permit does not hold, move its end later, sign it with the agent's key, start it tomorrow, cancel the permit,
   cancel the business's key, show it with no proof, show it to another checker, or give the agent the business's own key.
   The answer names each step with its code and its row of Part 2 clause 8.3.
+- **Deal steps.** The business of the example key sells a translation to a buyer in four signed steps (Part 11): it
+  quotes, the buyer accepts, it delivers, the buyer confirms. The seller signs with its holder key; the buyer's key is
+  made in the page, its key digest standing for a Business Key. The business that gets each step checks it with its
+  own record (Part 11 clause 9). Then break it: change the price after it is signed, give the buyer other terms, keep
+  the quote open after the seller's key ends, accept after the quote's end, accept a quote the buyer already answered
+  with an offer of its own, send the accept to another business, let the buyer sign the deliver, deliver a second time, or confirm under another deal.
+  The deal stops at the first step refused, and the answer names its code and its row of clause 9.
 - **Receipt.** Break the example receipt: change a fact, hide a fact, change the signature, cancel the invoice, check
   it a day later, leave out the time stamp, or hold another invoice. The answer names each step with its code and its
   place in Part 3 clause 8.2. A hidden fact still passes: the holder chooses what to show, and each fact shown is still

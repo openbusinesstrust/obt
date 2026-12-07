@@ -154,7 +154,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       statusInvalid: 'anulada ✗',
       statusNotRead: 'não lido',
       title: 'O que a chave mostra',
-      hidden: 'oculto',
+      hidden: 'escondido',
       yes: 'sim',
       no: 'não',
       years: '{n} anos',
