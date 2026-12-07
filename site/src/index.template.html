@@ -311,7 +311,7 @@ textarea{width:100%;min-height:112px;resize:vertical;padding:12px 13px;border-ra
 .try-result{transition:opacity .15s}.try-result.stale{opacity:.45}
 @media (prefers-reduced-motion:reduce){.try-result{transition:none}}
 .try[hidden]{display:none}
-#try-key-facts{margin:12px 0 8px}
+#try-key-facts,#try-permit-acts{margin:12px 0 8px}
 #try-key .fine+.fine{margin-top:8px}
 .answer h4.kf{margin:0;padding:14px 20px 0;font-size:14.5px;font-weight:650}.answer h4.kf+.facts{padding-top:8px}.facts dd.hid{color:var(--muted)}
 .steps .c{font-size:13px;color:var(--muted)}.steps .c code{font-size:12.5px}
@@ -376,7 +376,7 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <h2 id="try-title">{{t:try.title}}</h2>
     <p class="intro">{{t:try.intro}}</p>
-    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
+    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-permit" aria-selected="false" aria-controls="try-permit" tabindex="-1">{{t:try.tab.permit}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
     <p class="sr" id="try-said" aria-live="polite"></p>
     <div class="try" id="try-key" role="tabpanel" aria-labelledby="try-tab-key">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.key.make}}</p>
@@ -400,6 +400,31 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
         <label><input type="radio" name="try-key" value="expired">{{t:try.key.expired}}</label>
       </fieldset>
       <div class="pane"><h3>{{t:try.check}}</h3><div id="try-key-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+    </div>
+    <div class="try" id="try-permit" role="tabpanel" aria-labelledby="try-tab-permit">
+      <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.permit.make}}</p>
+        <fieldset id="try-permit-acts"><legend class="sr">{{t:try.permit.acts}}</legend>
+          <label><input type="checkbox" name="try-permit-act" value="quote" checked>{{t:try.permit.quote}}</label>
+          <label><input type="checkbox" name="try-permit-act" value="order" checked>{{t:try.permit.order}}</label>
+          <label><input type="checkbox" name="try-permit-act" value="accept" checked>{{t:try.permit.accept}}</label>
+          <label><input type="checkbox" name="try-permit-act" value="issue_invoice">{{t:try.permit.issueInvoice}}</label>
+          <label><input type="checkbox" name="try-permit-act" value="pay">{{t:try.permit.pay}}</label>
+        </fieldset>
+        <p class="fine">{{t:try.permit.ask}}</p>
+      </div>
+      <fieldset class="pane" id="try-permit-breaks"><legend>{{t:try.break}}</legend>
+        <label><input type="radio" name="try-permit" value="nothing" checked>{{t:try.permit.nothing}}</label>
+        <label><input type="radio" name="try-permit" value="other_act">{{t:try.permit.otherAct}}</label>
+        <label><input type="radio" name="try-permit" value="change_end">{{t:try.permit.changeEnd}}</label>
+        <label><input type="radio" name="try-permit" value="agent_signs">{{t:try.permit.agentSigns}}</label>
+        <label><input type="radio" name="try-permit" value="starts_later">{{t:try.permit.startsLater}}</label>
+        <label><input type="radio" name="try-permit" value="cancel">{{t:try.permit.cancel}}</label>
+        <label><input type="radio" name="try-permit" value="key_cancelled">{{t:try.permit.keyCancelled}}</label>
+        <label><input type="radio" name="try-permit" value="no_proof">{{t:try.permit.noProof}}</label>
+        <label><input type="radio" name="try-permit" value="other_checker">{{t:try.permit.otherChecker}}</label>
+        <label><input type="radio" name="try-permit" value="own_key">{{t:try.permit.ownKey}}</label>
+      </fieldset>
+      <div class="pane"><h3>{{t:try.check}}</h3><div id="try-permit-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
     </div>
     <div class="try" id="try-receipt" role="tabpanel" aria-labelledby="try-tab-receipt">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.receipt.make}}</p></div>

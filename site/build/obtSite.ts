@@ -81,6 +81,10 @@ const TYPE_METADATA = path.join(FIXTURES, 'type-metadata.json');
  * keys) and the key type's metadata its `vct#integrity` names. */
 const TRY_KEY_DATA = path.join(SITE_DIR, 'src/tryKeyData.json');
 const KEY_TYPE_METADATA = path.join(FIXTURES, 'key-type-metadata.json');
+/** "Try a part", the Agent Permit tab: the permit type's metadata its `vct#integrity` names (OBT Part 2 clause 6.3).
+ * Its business and holder key are the key tab's; the agent's key is made in the page. */
+const SPEC_DIR = path.join(SITE_DIR, '../spec');
+const PERMIT_TYPE_METADATA = path.join(SPEC_DIR, 'agent-permit-v0/type-metadata.json');
 const EXAMPLE_FILES = {
   root: 'example-root.der', now: 'fixtures.json', valid: 'receipt-valid.sd-jwt', changed: 'receipt-changed.sd-jwt',
   forged: 'receipt-forged-under-a-seal.sd-jwt', statusValid: 'status-valid.jwt', statusCancelled: 'status-cancelled.jwt',
@@ -194,6 +198,11 @@ export function tryKeyRawOf(): Record<string, unknown> {
   return { ...raw, typeMetadata: fs.readFileSync(KEY_TYPE_METADATA).toString('base64') };
 }
 
+/** The Agent Permit tab's data as the page holds it: the permit type's metadata. */
+export function tryPermitRawOf(): Record<string, unknown> {
+  return { typeMetadata: fs.readFileSync(PERMIT_TYPE_METADATA).toString('base64') };
+}
+
 export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: string; inputsSha256: string }> {
   const bundled = await bundleForBrowser(ENTRY, { format: 'iife', target: 'es2022', charset: 'utf8' });
   const script = bundled.text.trim();
@@ -221,6 +230,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
     },
     typeMetadata: fs.readFileSync(TYPE_METADATA).toString('base64'),
     tryKey: tryKeyRawOf(),
+    tryPermit: tryPermitRawOf(),
     // The tested engine versions, so the page's card and its list read the same listing as an issuer's receipt page.
     engineListing: engines.listing,
     // The page's language: the script picks its words by it (siteWords.ts).
@@ -253,10 +263,10 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
   const inputs = [
     ...bundled.inputs,
     TEMPLATE, ISSUERS, TIME_STAMP_AUTHORITIES, TYPE_METADATA, ...Object.values(EXAMPLE_FILES).map((f) => path.join(FIXTURES, f)),
-    TRY_KEY_DATA, KEY_TYPE_METADATA,
+    TRY_KEY_DATA, KEY_TYPE_METADATA, PERMIT_TYPE_METADATA,
     VIEW_STYLE_FILE, WORDS_FILE, SITE_WORDS_FILE, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
   ];
-  const sha = inputsSha256(inputs, { site: SITE_DIR });
+  const sha = inputsSha256(inputs, { site: SITE_DIR, spec: SPEC_DIR });
   const line = `<!-- obt site; inputs sha256 ${sha}. Built from site/src by its build script (site/build/build.ts): never edit. -->`;
   html = html.replace(/^<!doctype html>\n/, () => `<!doctype html>\n${line}\n`);
   return { html, inputsSha256: sha };

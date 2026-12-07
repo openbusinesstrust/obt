@@ -54,13 +54,19 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 
 ## Try a part
 
-The page lets a visitor try two parts on purpose and run the real check on each, in the browser. Nothing is sent.
+The page lets a visitor try three parts on purpose and run the real check on each, in the browser. Nothing is sent.
 
 - **Business Key.** Pick the facts the example key shows (name, tax number, VAT number). The page shows the key with a
   proof it signs with the key's holder key, for this page and a nonce it makes for each check (Part 1 clause 8.1).
   Then break it: change a fact, show it with no proof, sign with another key, show it to another checker, reuse an
   old proof, cancel the key, revoke the issuer's seal, or check it a year later. The answer names each step with its
   code and its row of Part 1 clause 8.2. With no proof, the facts hold but who shows the key is not proven.
+- **Agent Permit.** The business of the example key lets an agent act for it: pick the acts (quote, order, accept,
+  issue an invoice, pay). The page signs the permit with the business's holder key (Part 2 clause 7.2) and makes the
+  agent's key. The agent asks for an act and shows the permit with a proof for this page. Then break it: ask for an act
+  the permit does not hold, move its end later, sign it with the agent's key, start it tomorrow, cancel the permit,
+  cancel the business's key, show it with no proof, show it to another checker, or give the agent the business's own key.
+  The answer names each step with its code and its row of Part 2 clause 8.3.
 - **Receipt.** Break the example receipt: change a fact, hide a fact, change the signature, cancel the invoice, check
   it a day later, leave out the time stamp, or hold another invoice. The answer names each step with its code and its
   place in Part 3 clause 8.2. A hidden fact still passes: the holder chooses what to show, and each fact shown is still

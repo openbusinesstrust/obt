@@ -12,6 +12,7 @@ import { startSaleFlow } from './saleFlow.js';
 import { saleWordsOf } from './saleWords.js';
 import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt } from './tryFlow.js';
 import { KEY_BREAKS, KEY_FACTS, renderKeyTry, tryKey, tryKeyDataOf, type KeyBreak, type KeyFact, type TryKeyData, type TryKeyRaw } from './tryKeyFlow.js';
+import { PERMIT_ACTS, PERMIT_BREAKS, renderPermitTry, tryPermit, tryPermitDataOf, type PermitBreak, type TryPermitData, type TryPermitRaw } from './tryPermitFlow.js';
 
 interface RawData {
   issuers: { name: string; der: string; ids: string[] }[];
@@ -24,15 +25,17 @@ interface RawData {
   lang?: string;
   /** "Try a part", the Business Key tab (tryKeyFlow.ts). */
   tryKey: TryKeyRaw;
+  /** "Try a part", the Agent Permit tab (tryPermitFlow.ts): the permit type's metadata; its business is the key tab's. */
+  tryPermit: TryPermitRaw;
 }
 
 const DOCUMENT_MAX = 50 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
-/** The page's data (#obt-data), read once: the checker's, and the Business Key tab's. */
-function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined } {
+/** The page's data (#obt-data), read once: the checker's, and the Business Key and Agent Permit tabs'. */
+function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined; tryPermitRaw: TryPermitRaw | undefined } {
   const raw = JSON.parse(document.getElementById('obt-data')?.textContent ?? '{}') as RawData;
-  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey };
+  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey, tryPermitRaw: raw.tryPermit };
 }
 
 function siteDataOf(raw: RawData): SiteData {
@@ -115,20 +118,23 @@ function pickedOf<T extends string>(box: HTMLElement, name: string, allowed: rea
 }
 
 /**
- * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryFlow.ts, the receipt). Each change in a tab
+ * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryPermitFlow.ts, the Agent Permit; tryFlow.ts,
+ * the receipt). Each change in a tab
  * runs the real check on its example, offline. The first check of the open tab runs when the section comes into view,
  * so a visitor who never scrolls there makes none; another tab runs its first check when it is opened. A browser with
  * no IntersectionObserver checks at the first pick only. The tabs follow the ARIA tabs pattern: the arrow keys, Home
  * and End move between them.
  */
-function startTry(data: SiteData, keyData: TryKeyData | null, lang: SiteLang, timeZone: string): void {
+function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPermitData | null, lang: SiteLang, timeZone: string): void {
   const section = document.getElementById('try');
   const said = document.getElementById('try-said');
   const receiptBox = document.getElementById('try-breaks');
   const receiptOut = document.getElementById('try-result');
   const keyPanel = document.getElementById('try-key');
   const keyOut = document.getElementById('try-key-result');
-  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut) return;
+  const permitPanel = document.getElementById('try-permit');
+  const permitOut = document.getElementById('try-permit-result');
+  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut || !permitPanel || !permitOut) return;
   const receiptPanel = document.getElementById('try-receipt');
   const isOpen = (panel: HTMLElement | null) => (): boolean => panel !== null && !panel.hidden;
   const runs: Record<string, () => Promise<void>> = {
@@ -145,11 +151,19 @@ function startTry(data: SiteData, keyData: TryKeyData | null, lang: SiteLang, ti
         .map((i) => i.value).filter((v): v is KeyFact => (KEY_FACTS as readonly string[]).includes(v));
       return tryKey(kind, shown, keyData).then((o) => renderKeyTry(o, lang));
     }),
+    'try-permit': tryRunner(permitOut, said, lang, isOpen(permitPanel), () => {
+      const kind = pickedOf<PermitBreak>(permitPanel, 'try-permit', PERMIT_BREAKS);
+      if (!kind || !keyData || !permitData) return null;
+      const acts = [...permitPanel.querySelectorAll<HTMLInputElement>('input[name="try-permit-act"]:checked')]
+        .map((i) => i.value).filter((v) => (PERMIT_ACTS as readonly string[]).includes(v));
+      return tryPermit(kind, acts, keyData, permitData).then((o) => renderPermitTry(o, lang));
+    }),
   };
   const ran = new Set<string>();
   const run = (panel: string): void => { ran.add(panel); void runs[panel]?.(); };
   receiptBox.addEventListener('change', () => run('try-receipt'));
   keyPanel.addEventListener('change', () => run('try-key'));
+  permitPanel.addEventListener('change', () => run('try-permit'));
 
   let seen = false;
   const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -192,7 +206,7 @@ function startTry(data: SiteData, keyData: TryKeyData | null, lang: SiteLang, ti
 }
 
 function start(): void {
-  const { data, tryKeyRaw } = pageData();
+  const { data, tryKeyRaw, tryPermitRaw } = pageData();
   const lang: SiteLang = data.lang ?? 'en';
   // The drawing of one sale (saleFlow.ts) is its own part of the page: a fault there never stops the checker.
   try { startSaleFlow(saleWordsOf(lang)); } catch (err) { console.error(err); }
@@ -207,7 +221,9 @@ function start(): void {
   const result = document.getElementById('result') as HTMLElement;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   // "Try a part" is its own part of the page: a fault there never stops the checker.
-  try { startTry(data, tryKeyRaw ? tryKeyDataOf(tryKeyRaw) : null, lang, timeZone); } catch (err) { console.error(err); }
+  try {
+    startTry(data, tryKeyRaw ? tryKeyDataOf(tryKeyRaw) : null, tryPermitRaw ? tryPermitDataOf(tryPermitRaw) : null, lang, timeZone);
+  } catch (err) { console.error(err); }
 
   const stampChip = document.getElementById('stamp-chip') as HTMLElement;
   const stampName = document.getElementById('stamp-name') as HTMLElement;
