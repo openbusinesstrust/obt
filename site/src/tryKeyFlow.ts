@@ -47,6 +47,20 @@ export interface TryKeyData {
   crl: { valid: Uint8Array; sealRevoked: Uint8Array; later: Uint8Array };
   /** The key type's metadata (OBT Part 1 clause 6.3), the bytes its `vct#integrity` names. */
   typeMetadata: Uint8Array;
+  /** The Parts tab's keys (tryPartsFlow.ts), under the same authority, read with `status.valid` and `crl.valid`. */
+  parts: TryPartsKeys;
+}
+
+/** The Parts tab's keys: each key as issued (every disclosure, no KB-JWT) and its holder key, an example only (OBT-KEY-7-07). */
+export interface TryPartsKeys {
+  /** The two subcontractors of the example business. */
+  subcontractors: Array<{ key: string; holderKey: JsonWebKey }>;
+  /** A second key of the example business itself: the same business, the same tax number. */
+  sellerSecond: { key: string; holderKey: JsonWebKey };
+  /** The status list on which the first subcontractor's key is cancelled. */
+  cancelled: string;
+  /** What each holder key here is: an example published on purpose, which counts as lost (OBT-KEY-7-07). */
+  holderKeyNote: string;
 }
 
 /** The tab's data as the page holds it (#obt-data, its bytes in base64): tryKeyData.json and the key type's metadata. */
@@ -60,6 +74,7 @@ export interface TryKeyRaw extends Omit<TryKeyData, 'root' | 'crl' | 'typeMetada
 export function tryKeyDataOf(raw: TryKeyRaw): TryKeyData {
   return {
     audience: raw.audience, now: raw.now, later: raw.later, key: raw.key, holderKey: raw.holderKey, holderKeyNote: raw.holderKeyNote, status: raw.status,
+    parts: raw.parts,
     root: fromBase64(raw.root),
     crl: { valid: fromBase64(raw.crl.valid), sealRevoked: fromBase64(raw.crl.sealRevoked), later: fromBase64(raw.crl.later) },
     typeMetadata: fromBase64(raw.typeMetadata),

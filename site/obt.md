@@ -54,7 +54,7 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 
 ## Try a part
 
-The page lets a visitor try four parts on purpose and run the real check on each, in the browser. Nothing is sent.
+The page lets a visitor try five parts on purpose and run the real check on each, in the browser. Nothing is sent.
 
 - **Business Key.** Pick the facts the example key shows (name, tax number, VAT number). The page shows the key with a
   proof it signs with the key's holder key, for this page and a nonce it makes for each check (Part 1 clause 8.1).
@@ -74,14 +74,22 @@ The page lets a visitor try four parts on purpose and run the real check on each
   the quote open after the seller's key ends, accept after the quote's end, accept a quote the buyer already answered
   with an offer of its own, send the accept to another business, let the buyer sign the deliver, deliver a second time, or confirm under another deal.
   The deal stops at the first step refused, and the answer names its code and its row of clause 9.
+- **Subcontractors.** The seller of the deal names one or two subcontractors in its deliver (Part 11 clause 8.8). Each one
+  signed a part note for the seller with the holder key of its own Business Key (example keys under the same example
+  authority), and the seller gives the buyer a parts file: each note with the presentation of the key it names. The
+  buyer checks the deliver, then each part by the rules of row 9-13, in their order. Then break the first part: send
+  no parts file, address the note to its own signer, write it for another seller, let it end, put another view of the
+  key beside it, name another signer, cancel the subcontractor's key, let the seller write the note, or let the seller
+  name itself with a second key of its own. The deliver still passes: a part never changes a step. The answer names
+  each part's code and its rule of row 9-13.
 - **Receipt.** Break the example receipt: change a fact, hide a fact, change the signature, cancel the invoice, check
   it a day later, leave out the time stamp, or hold another invoice. The answer names each step with its code and its
   place in Part 3 clause 8.2. A hidden fact still passes: the holder chooses what to show, and each fact shown is still
   the one the issuer sealed.
 
-The example key and its holder key are made only for the page, under an example authority for keys that no issuer
-list names. The page holds the holder key so it can sign; a real holder key stays with the business, or with software
-the business lets hold it, and is never published.
+The example keys and their holder keys are made only for the page, under an example authority for keys that no issuer
+list names. The page holds their holder keys so it can sign; a real holder key stays with the business, or with
+software the business lets hold it, and is never published.
 
 ## One sale, start to end
 

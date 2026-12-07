@@ -376,7 +376,7 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <h2 id="try-title">{{t:try.title}}</h2>
     <p class="intro">{{t:try.intro}}</p>
-    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-permit" aria-selected="false" aria-controls="try-permit" tabindex="-1">{{t:try.tab.permit}}</button><button type="button" role="tab" id="try-tab-step" aria-selected="false" aria-controls="try-step" tabindex="-1">{{t:try.tab.step}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
+    <div class="tabs" role="tablist" aria-label="{{t:try.tabs}}"><button type="button" role="tab" id="try-tab-key" aria-selected="true" aria-controls="try-key">{{t:try.tab.key}}</button><button type="button" role="tab" id="try-tab-permit" aria-selected="false" aria-controls="try-permit" tabindex="-1">{{t:try.tab.permit}}</button><button type="button" role="tab" id="try-tab-step" aria-selected="false" aria-controls="try-step" tabindex="-1">{{t:try.tab.step}}</button><button type="button" role="tab" id="try-tab-parts" aria-selected="false" aria-controls="try-parts" tabindex="-1">{{t:try.tab.parts}}</button><button type="button" role="tab" id="try-tab-receipt" aria-selected="false" aria-controls="try-receipt" tabindex="-1">{{t:try.tab.receipt}}</button></div>
     <p class="sr" id="try-said" aria-live="polite"></p>
     <div class="try" id="try-key" role="tabpanel" aria-labelledby="try-tab-key">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.key.make}}</p>
@@ -441,6 +441,24 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
         <label><input type="radio" name="try-step" value="other_deal">{{t:try.step.otherDeal}}</label>
       </fieldset>
       <div class="pane"><h3>{{t:try.check}}</h3><div id="try-step-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
+    </div>
+    <div class="try" id="try-parts" role="tabpanel" aria-labelledby="try-tab-parts">
+      <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.parts.make}}</p>
+        <label><input type="checkbox" name="try-parts-second" value="second" checked>{{t:try.parts.second}}</label>
+      </div>
+      <fieldset class="pane" id="try-parts-breaks"><legend>{{t:try.break}}</legend>
+        <label><input type="radio" name="try-parts" value="nothing" checked>{{t:try.parts.nothing}}</label>
+        <label><input type="radio" name="try-parts" value="no_file">{{t:try.parts.noFile}}</label>
+        <label><input type="radio" name="try-parts" value="to_itself">{{t:try.parts.toItself}}</label>
+        <label><input type="radio" name="try-parts" value="other_seller">{{t:try.parts.otherSeller}}</label>
+        <label><input type="radio" name="try-parts" value="expired">{{t:try.parts.expired}}</label>
+        <label><input type="radio" name="try-parts" value="other_presentation">{{t:try.parts.otherPresentation}}</label>
+        <label><input type="radio" name="try-parts" value="other_signer">{{t:try.parts.otherSigner}}</label>
+        <label><input type="radio" name="try-parts" value="key_cancelled">{{t:try.parts.keyCancelled}}</label>
+        <label><input type="radio" name="try-parts" value="seller_signs">{{t:try.parts.sellerSigns}}</label>
+        <label><input type="radio" name="try-parts" value="seller_itself">{{t:try.parts.sellerItself}}</label>
+      </fieldset>
+      <div class="pane"><h3>{{t:try.check}}</h3><div id="try-parts-result" class="try-result"><p class="fine">{{t:try.waiting}}</p></div></div>
     </div>
     <div class="try" id="try-receipt" role="tabpanel" aria-labelledby="try-tab-receipt">
       <div class="pane"><h3>{{t:try.make}}</h3><p>{{t:try.receipt.make}}</p></div>

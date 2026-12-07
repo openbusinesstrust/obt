@@ -12,7 +12,7 @@ import { checkStep, stepDigestOf, type StepCheckOptions, type StepCheckResult, t
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
-import { shownKey, type TryKeyData } from './tryKeyFlow.js';
+import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { STEP_TRY_WORDS, type StepTryWords } from './tryStepWords.js';
 
 /** The deal's steps, in their order (Annex A.8). */
@@ -52,6 +52,11 @@ export interface StepTry {
   /** The verdict of the seller's Business Key (the key tab's), checked at the moment of the try. */
   keyVerdict: string;
   seller: string | null;
+  /**
+   * The identifiers (tax_id, vat_id, euid, lei) the seller's key showed the buyer in this deal, each only when shown;
+   * null when the key is not valid. The Parts tab holds a part against them (row 9-13, rule 7).
+   */
+  sellerIds: Record<string, string> | null;
   /** The quote as its receiver got it: the price, and the end of its offer. */
   amount: string;
   currency: string;
@@ -87,7 +92,7 @@ export function changedPrice(compact: string): string {
 }
 
 /** A key digest that stands for a Business Key: obt-key:sha256: and the SHA-256 of the key's RFC 7638 form. */
-async function standInDigest(jwk: JsonWebKey): Promise<string> {
+export async function standInDigest(jwk: JsonWebKey): Promise<string> {
   return `obt-key:sha256:${toB64url(await sha256(enc.encode(`{"crv":"P-256","kty":"EC","x":"${jwk.x}","y":"${jwk.y}"}`)))}`;
 }
 
@@ -107,18 +112,24 @@ export function dealTimesOf(t: number, kind: StepBreak, keyExp: number): { iat: 
   return { iat, until };
 }
 
-/** The example business sells to a buyer in four steps, broken one way; each receiver checks its step with checkStep. */
-export async function tryDeal(kind: StepBreak, keyData: TryKeyData): Promise<StepTry> {
+/**
+ * The example business sells to a buyer in four steps, broken one way; each receiver checks its step with checkStep.
+ * `parts`: the part digests the seller's deliver names (Part 11 clause 8.8, the Parts tab), sorted; none by default.
+ * `sellerShows`: the facts the seller's key shows the buyer; its name only by default.
+ */
+export async function tryDeal(kind: StepBreak, keyData: TryKeyData, extra: { parts?: readonly string[]; sellerShows?: readonly KeyFact[] } = {}): Promise<StepTry> {
   const at = new Date(keyData.now);
   const t = Math.floor(at.getTime() / 1000);
 
   // The seller's Business Key, checked as the key tab checks it: the caller of checkStep holds a valid key (9-03).
-  const key = await checkKey(shownKey(keyData.key, ['name']), {
+  const key = await checkKey(shownKey(keyData.key, extra.sellerShows ?? ['name']), {
     trustAnchors: [keyData.root], trustAnchorIssuers: [null], now: at,
     checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
     fetchStatusList: async () => keyData.status.valid, revocationLists: [], fetchCrl: async () => keyData.crl.valid,
   });
-  const claims = (key.claims ?? {}) as { exp?: number; business?: { name?: string }; cnf?: { jwk?: JsonWebKey } };
+  const claims = (key.claims ?? {}) as { exp?: number; business?: Record<string, unknown> & { name?: string }; cnf?: { jwk?: JsonWebKey } };
+  const shownIds = Object.fromEntries(['tax_id', 'vat_id', 'euid', 'lei']
+    .filter((n) => typeof claims.business?.[n] === 'string').map((n) => [n, claims.business?.[n] as string]));
   const keyExp = Number(claims.exp);
   // The page signs with the example's holder key; the receivers know the seller only by the key it checked: the public
   // key is the checked key's cnf, and a key that is not valid gives no signer, so its steps are refused (no_key, 9-03).
@@ -180,7 +191,8 @@ export async function tryDeal(kind: StepBreak, keyData: TryKeyData): Promise<Ste
   const acceptDigest = accept.compact ? await stepDigestOf(accept.compact) : '';
   const byBuyer = kind === 'buyer_delivers';
   const deliver = await run('deliver', byBuyer ? 'buyer' : 'seller', byBuyer ? 'seller' : 'buyer', {
-    kind: 'deliver', deal, answers: acceptDigest, from: byBuyer ? B : S, to: byBuyer ? S : B, iat: iat.deliver,
+    kind: 'deliver', deal, answers: acceptDigest, from: byBuyer ? B : S, to: byBuyer ? S : B,
+    ...(extra.parts ? { parts: [...extra.parts] } : {}), iat: iat.deliver,
   }, () => ({
     signer: byBuyer ? buyer : seller, own: [byBuyer ? S : B], answered: accept.compact ?? '',
     record: { seller: S, agreed: quote.compact ?? '', otherDeliver: kind === 'second_deliver' },
@@ -194,6 +206,7 @@ export async function tryDeal(kind: StepBreak, keyData: TryKeyData): Promise<Ste
 
   return {
     kind, steps, keyVerdict: key.verdict, seller: typeof claims.business?.name === 'string' ? claims.business.name : null,
+    sellerIds: key.verdict === 'valid' ? shownIds : null,
     amount: kind === 'change_price' ? CHANGED_AMOUNT : AMOUNT, currency: CURRENCY, until, at,
   };
 }
