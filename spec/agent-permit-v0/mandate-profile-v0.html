@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!-- Made by agent-permit-v0/mandate-profile.mjs from the tables of OBT Part 2 clause 11.2: never edit. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBT mandate, version 0: a closed ODRL 2.2 profile</title>
+<link rel="canonical" href="https://openbusinesstrust.eu/ns/mandate/v0">
+<link rel="alternate" type="text/turtle" href="https://openbusinesstrust.eu/ns/mandate/v0.ttl">
+<link rel="alternate" type="application/ld+json" href="https://openbusinesstrust.eu/ns/mandate/v0.jsonld">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-U3M+tSHKwcK1tAmWAdk0AYD/ceL0F46OsjVvuwuSQA8='; base-uri 'none'; form-action 'none'">
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;margin-top:1rem}dt{font-weight:600}dd{margin:0 0 .5rem 1.5rem}</style>
+</head>
+<body>
+<h1>The mandate of an OBT business: a closed ODRL 2.2 profile</h1>
+<p>The terms of the closed ODRL 2.2 profile that a mandate of an OBT business uses. The rules that read them are in
+<a href="https://openbusinesstrust.eu/spec/part-2">OBT Part 2 clause 11.2</a>. A term or a member that clause does not list is refused. The profile
+changes only with a new IRI.</p>
+<dl>
+<dt>Profile IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0</code></dd>
+<dt>Version</dt><dd>0</dd>
+<dt>Issued</dt><dd>2026-12-06</dd>
+<dt>Made by</dt><dd>The OBT editors</dd>
+<dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></dd>
+<dt>A profile of</dt><dd><a href="http://www.w3.org/ns/odrl/2/core">ODRL 2.2</a></dd>
+<dt>Term namespace</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#</code></dd>
+<dt>Profile document</dt><dd><a href="https://openbusinesstrust.eu/ns/mandate/v0.ttl">https://openbusinesstrust.eu/ns/mandate/v0.ttl</a> (Turtle)</dd>
+<dt>JSON-LD context</dt><dd><a href="https://openbusinesstrust.eu/ns/mandate/v0.jsonld">https://openbusinesstrust.eu/ns/mandate/v0.jsonld</a></dd>
+<dt>Schema</dt><dd><a href="https://openbusinesstrust.eu/spec/agent-permit-v0/mandate-v0.schema.json">mandate-v0.schema.json</a></dd>
+</dl>
+<h2>The terms, by kind</h2>
+<section id="Classes">
+<h3>The classes of the profile</h3>
+<ul>
+<li><a href="#Mandate"><code>obt:Mandate</code></a></li>
+<li><a href="#MandatePermission"><code>obt:MandatePermission</code></a></li>
+<li><a href="#MandateProhibition"><code>obt:MandateProhibition</code></a></li>
+<li><a href="#MandateConstraint"><code>obt:MandateConstraint</code></a></li>
+</ul>
+</section>
+<section id="Properties">
+<h3>The members of a mandate and of an approver</h3>
+<ul>
+<li><a href="#replaces"><code>obt:replaces</code></a></li>
+<li><a href="#approvers"><code>obt:approvers</code></a></li>
+<li><a href="#approvalsNeeded"><code>obt:approvalsNeeded</code></a></li>
+<li><a href="#onSilence"><code>obt:onSilence</code></a></li>
+<li><a href="#method"><code>obt:method</code></a></li>
+<li><a href="#publicKey"><code>obt:publicKey</code></a></li>
+<li><a href="#origin"><code>obt:origin</code></a></li>
+<li><a href="#rpId"><code>obt:rpId</code></a></li>
+</ul>
+</section>
+<section id="Actions">
+<h3>The actions of the profile</h3>
+<ul>
+<li><a href="#sign"><code>obt:sign</code></a></li>
+</ul>
+</section>
+<section id="LeftOperands">
+<h3>The left operands of the profile</h3>
+<ul>
+<li><a href="#stepKind"><code>obt:stepKind</code></a></li>
+<li><a href="#counterparty"><code>obt:counterparty</code></a></li>
+<li><a href="#amount"><code>obt:amount</code></a></li>
+<li><a href="#unitPrice"><code>obt:unitPrice</code></a></li>
+<li><a href="#cap"><code>obt:cap</code></a></li>
+<li><a href="#currency"><code>obt:currency</code></a></li>
+<li><a href="#quantity"><code>obt:quantity</code></a></li>
+<li><a href="#unit"><code>obt:unit</code></a></li>
+<li><a href="#paymentDays"><code>obt:paymentDays</code></a></li>
+<li><a href="#validity"><code>obt:validity</code></a></li>
+<li><a href="#governingLaw"><code>obt:governingLaw</code></a></li>
+<li><a href="#paymentMeans"><code>obt:paymentMeans</code></a></li>
+<li><a href="#payTo"><code>obt:payTo</code></a></li>
+<li><a href="#termsDigest"><code>obt:termsDigest</code></a></li>
+<li><a href="#termsForm"><code>obt:termsForm</code></a></li>
+<li><a href="#checkTime"><code>obt:checkTime</code></a></li>
+<li><a href="#quotesHeld"><code>obt:quotesHeld</code></a></li>
+<li><a href="#monthTotal"><code>obt:monthTotal</code></a></li>
+<li><a href="#dayTotal"><code>obt:dayTotal</code></a></li>
+<li><a href="#monthCount"><code>obt:monthCount</code></a></li>
+<li><a href="#dayCount"><code>obt:dayCount</code></a></li>
+<li><a href="#hourCount"><code>obt:hourCount</code></a></li>
+<li><a href="#outsideRule"><code>obt:outsideRule</code></a></li>
+</ul>
+</section>
+<section id="Individuals">
+<h3>The target and the own party</h3>
+<ul>
+<li><a href="#step"><code>obt:step</code></a></li>
+<li><a href="#own"><code>obt:own</code></a></li>
+</ul>
+</section>
+<section id="AdoptedTerms">
+<h3>The terms adopted from the ODRL Common Vocabulary</h3>
+<ul>
+<li><a href="http://www.w3.org/ns/odrl/2/obtainConsent"><code>odrl:obtainConsent</code></a></li>
+<li><a href="http://www.w3.org/ns/odrl/2/consentingParty"><code>odrl:consentingParty</code></a></li>
+</ul>
+</section>
+<h2>Each term</h2>
+<section id="Mandate">
+<h3><code>obt:Mandate</code></h3>
+<p>a subclass of the ODRL Policy class, disjoint with every other subclass but Set.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#Mandate</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/2000/01/rdf-schema#Class"><code>rdfs:Class</code></a>, <a href="http://www.w3.org/2002/07/owl#Class"><code>owl:Class</code></a></dd>
+<dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/odrl/2/Policy"><code>odrl:Policy</code></a></dd>
+<dt>Disjoint with</dt><dd><a href="http://www.w3.org/ns/odrl/2/Agreement"><code>odrl:Agreement</code></a>, <a href="http://www.w3.org/ns/odrl/2/Offer"><code>odrl:Offer</code></a>, <a href="http://www.w3.org/ns/odrl/2/Privacy"><code>odrl:Privacy</code></a>, <a href="http://www.w3.org/ns/odrl/2/Request"><code>odrl:Request</code></a>, <a href="http://www.w3.org/ns/odrl/2/Ticket"><code>odrl:Ticket</code></a>, <a href="http://www.w3.org/ns/odrl/2/Assertion"><code>odrl:Assertion</code></a></dd>
+</dl>
+</section>
+<section id="MandatePermission">
+<h3><code>obt:MandatePermission</code></h3>
+<p>A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so &quot;any one of these approvers&quot; is one permission for each of them.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#MandatePermission</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/2000/01/rdf-schema#Class"><code>rdfs:Class</code></a>, <a href="http://www.w3.org/2002/07/owl#Class"><code>owl:Class</code></a></dd>
+<dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/odrl/2/Permission"><code>odrl:Permission</code></a></dd>
+<dt>Disjoint with</dt><dd><a href="#MandateProhibition"><code>obt:MandateProhibition</code></a>, <a href="http://www.w3.org/ns/odrl/2/Duty"><code>odrl:Duty</code></a></dd>
+</dl>
+</section>
+<section id="MandateProhibition">
+<h3><code>obt:MandateProhibition</code></h3>
+<p>A prohibition of a mandate: it has exactly the members of 11.2-14 to 11.2-18, and no duty or remedy.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#MandateProhibition</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/2000/01/rdf-schema#Class"><code>rdfs:Class</code></a>, <a href="http://www.w3.org/2002/07/owl#Class"><code>owl:Class</code></a></dd>
+<dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/odrl/2/Prohibition"><code>odrl:Prohibition</code></a></dd>
+<dt>Disjoint with</dt><dd><a href="#MandatePermission"><code>obt:MandatePermission</code></a>, <a href="http://www.w3.org/ns/odrl/2/Duty"><code>odrl:Duty</code></a></dd>
+</dl>
+</section>
+<section id="MandateConstraint">
+<h3><code>obt:MandateConstraint</code></h3>
+<p>A constraint of a mandate: exactly uid, leftOperand, operator, rightOperand, and unit for money; no dataType, status, rightOperandReference or logical operand.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#MandateConstraint</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/2000/01/rdf-schema#Class"><code>rdfs:Class</code></a>, <a href="http://www.w3.org/2002/07/owl#Class"><code>owl:Class</code></a></dd>
+<dt>Subclass of</dt><dd><a href="http://www.w3.org/ns/odrl/2/Constraint"><code>odrl:Constraint</code></a></dd>
+</dl>
+</section>
+<section id="sign">
+<h3><code>obt:sign</code></h3>
+<p>to sign the step for the business, a profile action included in use. The check draws no inference from an action.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#sign</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/Action"><code>odrl:Action</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+<dt>Included in</dt><dd><a href="http://www.w3.org/ns/odrl/2/use"><code>odrl:use</code></a></dd>
+</dl>
+</section>
+<section id="replaces">
+<h3><code>obt:replaces</code></h3>
+<p>the mandate digest of the version this one replaces; dct:replaces: that version's uid, read as an IRI (the profile's context gives it @type @id). Both absent in the first version, both present in every later one.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#replaces</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="#Mandate"><code>obt:Mandate</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#anyURI"><code>xsd:anyURI</code></a></dd>
+</dl>
+</section>
+<section id="approvers">
+<h3><code>obt:approvers</code></h3>
+<p>A list of 1 to 16 approvers, none twice. An approver has exactly: uid, the JWK thumbprint URI (RFC 9278), with SHA-256, of its obt:publicKey; obt:method, its approval method, passkey in version 0 (clause 12); obt:publicKey, the passkey's public key as a JWK with exactly kty EC, crv P-256, x and y; obt:origin, the origin of the business's own software; and obt:rpId, its RP ID (12-07). [PRIV]</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#approvers</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="#Mandate"><code>obt:Mandate</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a></dd>
+</dl>
+</section>
+<section id="approvalsNeeded">
+<h3><code>obt:approvalsNeeded</code></h3>
+<p>1 or 2, and not more than the number of approvers: how many approvers of this version approve any later version that is not a halt (11-08).</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#approvalsNeeded</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="#Mandate"><code>obt:Mandate</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#integer"><code>xsd:integer</code></a></dd>
+</dl>
+</section>
+<section id="onSilence">
+<h3><code>obt:onSilence</code></h3>
+<p>decline or nothing: what the software signs when no approver approves a step in time (11-02). It signs a decline only when the check answers yes for it, else nothing.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#onSilence</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="#Mandate"><code>obt:Mandate</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string"><code>xsd:string</code></a></dd>
+</dl>
+</section>
+<section id="method">
+<h3><code>obt:method</code></h3>
+<p>Of an approver: its approval method, passkey in version 0 (clause 12).</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#method</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string"><code>xsd:string</code></a></dd>
+</dl>
+</section>
+<section id="publicKey">
+<h3><code>obt:publicKey</code></h3>
+<p>Of an approver: the passkey's public key as a JWK with exactly kty EC, crv P-256, x and y.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#publicKey</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON"><code>rdf:JSON</code></a></dd>
+</dl>
+</section>
+<section id="origin">
+<h3><code>obt:origin</code></h3>
+<p>Of an approver: the origin of the business's own software.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#origin</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#anyURI"><code>xsd:anyURI</code></a></dd>
+</dl>
+</section>
+<section id="rpId">
+<h3><code>obt:rpId</code></h3>
+<p>Of an approver: its RP ID (12-07).</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#rpId</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"><code>rdf:Property</code></a></dd>
+<dt>Domain</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a></dd>
+<dt>Range</dt><dd><a href="http://www.w3.org/2001/XMLSchema#string"><code>xsd:string</code></a></dd>
+</dl>
+</section>
+<section id="stepKind">
+<h3><code>obt:stepKind</code></h3>
+<p>The step's kind. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#stepKind</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="counterparty">
+<h3><code>obt:counterparty</code></h3>
+<p>The step's to; empty for a standing step. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#counterparty</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="amount">
+<h3><code>obt:amount</code></h3>
+<p>Money: the price of the terms the step binds the business to (11.2-21). The profile's own term: ODRL's payAmount is the amount of a payment, an xsd:decimal. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#amount</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+<dt>Close to</dt><dd><a href="http://www.w3.org/ns/odrl/2/payAmount"><code>odrl:payAmount</code></a>, which keeps its own meaning</dd>
+</dl>
+</section>
+<section id="unitPrice">
+<h3><code>obt:unitPrice</code></h3>
+<p>Money: the terms' unit_price; 0 when they carry none. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#unitPrice</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="cap">
+<h3><code>obt:cap</code></h3>
+<p>Money: the terms' cap; 0 when they carry none. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#cap</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="currency">
+<h3><code>obt:currency</code></h3>
+<p>The terms' currency; empty when they carry none. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#currency</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="quantity">
+<h3><code>obt:quantity</code></h3>
+<p>The terms' quantity, as a decimal string of six decimals; empty when they carry none. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#quantity</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="unit">
+<h3><code>obt:unit</code></h3>
+<p>The terms' unit; empty when they carry none. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#unit</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="paymentDays">
+<h3><code>obt:paymentDays</code></h3>
+<p>The terms' payment_days; empty when they carry none. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#paymentDays</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="validity">
+<h3><code>obt:validity</code></h3>
+<p>The step's until minus its iat, in seconds; empty when it has no until. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#validity</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="governingLaw">
+<h3><code>obt:governingLaw</code></h3>
+<p>The terms' governing_law; empty when they carry none. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#governingLaw</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="paymentMeans">
+<h3><code>obt:paymentMeans</code></h3>
+<p>The terms' payment_methods entries, each written as its means, or for a token as token, a space and its asset; empty when they carry none. Operators: isAnyOf, isNoneOf, isPartOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#paymentMeans</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="payTo">
+<h3><code>obt:payTo</code></h3>
+<p>The pay_to of the terms' token entries; empty when they carry none. Operators: isAnyOf, isNoneOf, isPartOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#payTo</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="termsDigest">
+<h3><code>obt:termsDigest</code></h3>
+<p>The terms' terms.digest; empty when they carry none. Operators: isAnyOf, isNoneOf.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#termsDigest</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="termsForm">
+<h3><code>obt:termsForm</code></h3>
+<p>The terms' terms_form; empty when they carry none. The right operand is obt-text-1. Operators: eq, neq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#termsForm</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="checkTime">
+<h3><code>obt:checkTime</code></h3>
+<p>The logged time of the check (11-15), compared with a right operand of the form YYYY-MM-DDThh:mm:ssZ. The profile's own term: ODRL's dateTime takes an xsd:dateTime. Operators: lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#checkTime</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+<dt>Close to</dt><dd><a href="http://www.w3.org/ns/odrl/2/dateTime"><code>odrl:dateTime</code></a>, which keeps its own meaning</dd>
+</dl>
+</section>
+<section id="quotesHeld">
+<h3><code>obt:quotesHeld</code></h3>
+<p>The number of different businesses among the senders of the quotes that the check's quotes fact lists (11.3-03), counting only a sender whose Business Key check passed (a key_check fact pass), and only a quote still open at the time of the check (its until not reached, Part 11 OBT-TRM-8.4-04). Keys that the fact's same_business names as one group are one business; with no group, each key is a business by itself. A sender that is the mandate's assigner, or in its group, is the business itself and is not counted. Operators: eq, lt, lteq, gt, gteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#quotesHeld</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="monthTotal">
+<h3><code>obt:monthTotal</code></h3>
+<p>Money: 11.2-22. Operators: lt, lteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#monthTotal</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="dayTotal">
+<h3><code>obt:dayTotal</code></h3>
+<p>Money: 11.2-22. Operators: lt, lteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#dayTotal</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="monthCount">
+<h3><code>obt:monthCount</code></h3>
+<p>11.2-22. Operators: lt, lteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#monthCount</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="dayCount">
+<h3><code>obt:dayCount</code></h3>
+<p>11.2-22. Operators: lt, lteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#dayCount</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="hourCount">
+<h3><code>obt:hourCount</code></h3>
+<p>11.2-22. Operators: lt, lteq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#hourCount</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="outsideRule">
+<h3><code>obt:outsideRule</code></h3>
+<p>The logged answer of the outside rule whose https URI is the right operand (11.2-24). Operators: eq.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#outsideRule</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/LeftOperand"><code>odrl:LeftOperand</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="step">
+<h3><code>obt:step</code></h3>
+<p>the step the software would sign.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#step</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/Asset"><code>odrl:Asset</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+<section id="own">
+<h3><code>obt:own</code></h3>
+<p>The business's own software: Its uid is a permit digest (6.4-01): the rule is read for a step signed with that permit's key, so it names the agent that holds that key; or https://openbusinesstrust.eu/ns/mandate/v0/terms#own: for a step signed with the holder key.</p>
+<dl>
+<dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#own</code></dd>
+<dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>
+</dl>
+</section>
+</body>
+</html>

@@ -89,6 +89,7 @@ interface Decision {
   basis?: { rate?: string; facts?: Array<{ kind: string; source: string }> };
   place_of_supply?: { country?: string; region?: string; rule?: string; location_evidence?: unknown };
   law?: Array<{ act: string; article: string; reading?: string; consolidation?: string; ref?: string }>;
+  conditions?: string[];
   pt?: Record<string, unknown> & { saft_exemption_code?: string; mention?: string };
 }
 interface Claims {
@@ -424,6 +425,14 @@ function crossMemberRules(claims: Claims, fail: (id: string, text: string) => vo
       fail('OBT-RCP-5.5-39', `decision ${i}: Directive Art. ${callOff.article} (call-off stock) ceases to apply on ${CALL_OFF_STOCK_UNTIL}; this tax point is ${taxPoint}`);
     }
   }
+  // 5.5-28: the exemption of Directive Art. 138(1) rests on the supplier's recapitulative statement, which comes after
+  // issue (Art. 138(1a), in force). A decision that cites Art. 138(1) carries the condition; no other decision does.
+  for (const [i, d] of decisions.entries()) {
+    const owes = owesRecapitulativeStatement(d.law ?? []);
+    const says = Array.isArray(d.conditions) && d.conditions.includes(RECAPITULATIVE_STATEMENT_PENDING);
+    if (owes && !says) fail('OBT-RCP-5.5-28', `decision ${i}: Directive Art. ${RECAPITULATIVE_STATEMENT_ARTICLE} rests on the recapitulative statement (Art. 138(1a)), so conditions holds ${RECAPITULATIVE_STATEMENT_PENDING}`);
+    if (!owes && says) fail('OBT-RCP-5.5-28', `decision ${i}: ${RECAPITULATIVE_STATEMENT_PENDING} is only for a decision that cites Directive Art. ${RECAPITULATIVE_STATEMENT_ARTICLE}`);
+  }
   // 5.7-05: in v0 every check was made by the issuer.
   // (iss_reg_id is absent when x5c carries a qualified certificate, EAA-5.2.4.1-11; the full checker then compares
   // with the certificate's organizationIdentifier.)
@@ -442,6 +451,21 @@ const RATED_CATEGORIES: ReadonlySet<string> = new Set(['S', 'L', 'M']);
 
 /** The VAT Directive by the ELI naming the act as a whole (OBT-RCP-5.5-32). */
 const VAT_DIRECTIVE_ELI = 'http://data.europa.eu/eli/dir/2006/112/oj';
+/**
+ * OBT-RCP-5.5-28 and clause 5.4: Directive 2006/112/EC Art. 138(1a), in force since 1 January 2020 (Directive (EU)
+ * 2018/1910): "The exemption provided for in paragraph 1 shall not apply where the supplier has not complied with the
+ * obligation provided for in Articles 262 and 263 to submit a recapitulative statement or the recapitulative statement
+ * submitted by him does not set out the correct information concerning this supply as required under Article 264,
+ * unless the supplier can duly justify his shortcoming to the satisfaction of the competent authorities." The statement
+ * is filed after issue, so a decision under Art. 138(1) states it as a condition.
+ */
+export const RECAPITULATIVE_STATEMENT_PENDING = 'recapitulative_statement_pending';
+/** The Directive provision whose exemption Art. 138(1a) conditions, as a receipt's `law` writes it. */
+export const RECAPITULATIVE_STATEMENT_ARTICLE = '138(1)';
+/** Whether a decision's `law` cites Directive Art. 138(1), so its exemption rests on the recapitulative statement (5.5-28). The issuer and the check read this one function. */
+export function owesRecapitulativeStatement(law: ReadonlyArray<{ act: string; article: string }>): boolean {
+  return law.some((l) => l.act === VAT_DIRECTIVE_ELI && l.article === RECAPITULATIVE_STATEMENT_ARTICLE);
+}
 /**
  * OBT-RCP-5.5-36: the points of Directive Annex III, the only supplies a State's reduced rates may cover (Art. 98(1)
  * and (2)), in the Annex's order, as in force since Directive (EU) 2022/542 (point 14 deleted), as the Directive's text

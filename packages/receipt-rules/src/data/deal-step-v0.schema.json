@@ -145,8 +145,45 @@
           "pay_to": {
             "description": "OBT-TRM-5.3-20: the account on which the seller takes a token price: a CAIP-10 account id on the chain of `asset`, any hexadecimal address in lower case after its 0x.",
             "$ref": "#/$defs/caip10"
+          },
+          "account_salt": {
+            "description": "OBT-TRM-8.3-10 (version 1, draft): 16 random bytes in base64url (22 characters), drawn anew for each entry.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+          },
+          "account_digest": {
+            "description": "OBT-TRM-8.3-10 (version 1, draft): `sha256:` and the base64url of the SHA-256 of the ASCII bytes of `account_salt`, a `.`, and the account's IBAN in its electronic form. Never the account itself.",
+            "$ref": "#/$defs/sha256Digest"
           }
         },
+        "dependentRequired": {
+          "account_salt": [
+            "account_digest"
+          ],
+          "account_digest": [
+            "account_salt"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "means": {
+                  "const": "bank_transfer"
+                }
+              },
+              "required": [
+                "means"
+              ]
+            },
+            "else": {
+              "properties": {
+                "account_salt": false,
+                "account_digest": false
+              }
+            }
+          }
+        ],
         "if": {
           "properties": {
             "means": {
@@ -239,6 +276,14 @@
         "$ref": "#/$defs/partDigest"
       }
     },
+    "document": {
+      "description": "OBT-TRM-5.3-36 (version 1, draft): the digest of one file of the dispatch or transport of what the deliver states (8.7-08): the SHA-256 of its bytes as the seller holds them. The step names the file and does not carry it.",
+      "$ref": "#/$defs/sha256Digest"
+    },
+    "follows": {
+      "description": "OBT-TRM-5.3-37 (version 1, draft): the step digest (6.2-01) of the step that made an earlier agreement (8.3-01) that the new deal changes, renews or takes over (8.9).",
+      "$ref": "#/$defs/sha256Digest"
+    },
     "commitment": false
   },
   "allOf": [
@@ -278,7 +323,9 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false,
+          "follows": false
         }
       }
     },
@@ -325,7 +372,8 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false
         }
       }
     },
@@ -367,7 +415,8 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false
         }
       }
     },
@@ -410,7 +459,8 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false
         }
       }
     },
@@ -447,7 +497,8 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false
         }
       }
     },
@@ -500,7 +551,9 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false,
+          "follows": false
         }
       }
     },
@@ -553,7 +606,9 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false,
+          "follows": false
         }
       }
     },
@@ -606,7 +661,9 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false,
+          "follows": false
         }
       }
     },
@@ -650,7 +707,8 @@
           "ref": false,
           "deliver_by": false,
           "settles": false,
-          "rail_ref": false
+          "rail_ref": false,
+          "follows": false
         }
       }
     },
@@ -703,7 +761,9 @@
           "period_start": false,
           "period_end": false,
           "total": false,
-          "parts": false
+          "parts": false,
+          "document": false,
+          "follows": false
         }
       }
     },
@@ -899,9 +959,6 @@
         "unit": [
           "unit_price"
         ],
-        "quantity": [
-          "unit_price"
-        ],
         "cap": [
           "unit_price",
           "payer"
@@ -962,7 +1019,7 @@
       }
     },
     {
-      "$comment": "A deliver that states a session's period carries all of its members and no parts; any other deliver carries none of them, and may carry parts (5.4 C9).",
+      "$comment": "A deliver that states a session's period carries all of its members, and no parts and no document; any other deliver carries none of them, and may carry parts (5.4 C9). Version 1 (draft): a deliver that is no statement may carry quantity (8.7-07) and document (8.7-08, C10).",
       "if": {
         "properties": {
           "kind": {
@@ -984,11 +1041,6 @@
             {
               "required": [
                 "period_end"
-              ]
-            },
-            {
-              "required": [
-                "quantity"
               ]
             },
             {
@@ -1030,20 +1082,42 @@
             "total"
           ],
           "properties": {
-            "parts": false
+            "parts": false,
+            "document": false
           }
         },
         "else": {
           "properties": {
             "period_start": false,
             "period_end": false,
-            "quantity": false,
             "unit": false,
             "unit_price": false,
             "currency": false,
             "amount": false,
             "total": false
           }
+        }
+      }
+    },
+    {
+      "$comment": "Version 1 (draft): follows is for a step that starts a deal (5.4 C11): a request or a quote that answers a step carries none. Whether an offer or an order answers a standing step is a checker's own.",
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "request",
+              "quote"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "answers"
+        ]
+      },
+      "then": {
+        "properties": {
+          "follows": false
         }
       }
     }

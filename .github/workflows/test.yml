@@ -18,9 +18,12 @@ jobs:
           node-version: 24
       - name: The checker
         working-directory: packages/obt-checker
-        run: npm ci && npm test
+        run: npm ci --ignore-scripts && npm test
       - name: The VAT conformance test sets
         working-directory: packages/obt-vat-conformance
+        run: npm ci && npm test
+      - name: The issuer test set
+        working-directory: packages/obt-issuer-test
         run: npm ci && npm test
       - name: The receipt rules
         working-directory: packages/receipt-rules
@@ -39,6 +42,8 @@ jobs:
         run: node spec/signed-terms-v0/make-examples.mjs --check
       - name: The example mandate gives each case its answer
         run: node spec/agent-permit-v0/check-example-mandate.mjs
+      - name: The mandate's profile document and context are today's
+        run: node spec/agent-permit-v0/mandate-profile.mjs --check
       - name: The permit's type metadata is today's
         run: node spec/agent-permit-v0/type-metadata.mjs --check
       - name: The Present example is today's

@@ -62,7 +62,7 @@
 //                not read.
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
 import { parseIJson } from './iJson.mjs';
-import { b64urlToBytes, bytesToB64url, keyDigestOf, KEY_STEP_IDS } from './index.mjs';
+import { b64urlToBytes, bytesToB64url, keyDigestOf, keyStepsNotMade } from './index.mjs';
 import { checkPartNoteClaims, checkPartsFile } from '../rules/part-rules.mjs';
 
 export const PART_TYP = 'obt-part+jwt';
@@ -83,8 +83,6 @@ export const PART_CODES = Object.freeze({
 
 /** The identifiers of a business that rule 7 reads (Part 1 clause 5.3). */
 const IDS = ['tax_id', 'vat_id', 'euid', 'lei'];
-/** The steps of a key's check that rule 5 asks for: each step of Part 1 clause 8.2. A key in a parts file has no key binding, so `holder` is not one. */
-const KEY_STEPS = KEY_STEP_IDS.filter((id) => id !== 'holder');
 /** 9999-12-31T23:59:59Z: the last NumericDate of this version. */
 const LAST_MOMENT = 253402300799;
 
@@ -255,8 +253,9 @@ function keyCheckOf(checked, from, moment) {
   if (steps && steps.some((step) => step.id === 'holder' && step.ok === false)) throw no('it asked the key for a key binding, and a key in a parts file has none');
   const keyVerdict = checked.verdict;
   if (keyVerdict !== 'valid') return { passed: false, keyVerdict, detail: `the Business Key did not pass its check at the moment (${keyVerdict})` };
-  // Each step but `holder`: there once, and passed. A step that is there twice, or not at all, was not made.
-  const notMade = KEY_STEPS.filter((id) => { const of = steps ? steps.filter((step) => step.id === id) : []; return !(of.length === 1 && of[0].ok === true); });
+  // Each step but `holder` (a key in a parts file has no key binding): there once, and passed. One function says
+  // which were not made (keyStepsNotMade).
+  const notMade = keyStepsNotMade(steps);
   if (notMade.length > 0) return { passed: false, keyVerdict, detail: `the key's check did not make every step of Part 1 clause 8.2 (${notMade.join(', ')})` };
   // A key that passed every step holds these claims (Annex A.1), and is in force at the moment (the `time` step).
   const c = checked.claims;

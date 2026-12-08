@@ -5,12 +5,27 @@ import type { StepPermitSigner } from './step.mjs';
 export interface PermitKey {
   verdict: string; keyDigest: string | null;
   claims: { cnf?: { jwk?: JsonWebKey }; business?: { country?: string; legal_form?: string; tax_id?: string } } | null;
+  /**
+   * The `complete` of the key's check, when the caller gives it. `true`, or left out: as with no word on it. Any other
+   * value says "not complete": the permit is relied on only when `steps` show that the key binding is the one step
+   * left out (each other step of Part 1 clause 8.2 there once and passed, and nothing more in the list but one
+   * `holder` step with `ok` null). Otherwise: `key_not_complete`, do not rely.
+   */
+  complete?: boolean;
+  /** The steps of the key's check: read only when `complete` says "not complete". */
+  steps?: ReadonlyArray<{ id: string; ok: boolean | null; code?: string; detail?: string }>;
 }
 export interface PermitCheckOptions {
   key?: PermitKey; now?: Date;
   /** The permit's data rules (rules/permit-rules.mjs `checkPermitClaims`). */
   checkClaims?: (claims: unknown, options: { signer: 'business' }) => { ok: boolean; failures: string[] };
   typeMetadata?: Uint8Array; fetchStatusList?: (uri: string) => Promise<string | null>;
+  /**
+   * A KEPT status list token (Part 2 OBT-PMT-8.4-01): the one that the receiver of a deal step read in its check of
+   * the step, and kept with it. With it the check fetches nothing, and reads this token for `now` by every rule of
+   * 9-03. What is no text is a list that cannot be read.
+   */
+  statusListToken?: unknown;
   act?: string; audience?: string; nonce?: string; requireHolderBinding?: boolean; subtle?: SubtleCrypto;
 }
 export type PermitVerdict = 'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer';
@@ -18,6 +33,8 @@ export interface PermitStep { id: string; ok: boolean | null; code: string; deta
 export interface PermitCheckResult {
   verdict: PermitVerdict; complete: boolean; claims: Record<string, unknown> | null; status: 'valid' | 'invalid' | null;
   statusListIat: number | null; permitDigest: string | null; holderBound: boolean | null;
+  /** The status list token whose answer the status step read, as it came; else null. A receiver keeps it with a step (8.4-01). */
+  statusListToken: string | null;
   /** The KB-JWT's claims when the holder step ran and did not refuse it, else null. A receiver reads `obt_call` and the
    * nonce there (Part 4); this check reads neither. */
   kbClaims: Record<string, unknown> | null;
@@ -33,3 +50,13 @@ export const PERMIT_CODES: Record<string, readonly string[]>;
 export function checkPermit(compact: string, options?: PermitCheckOptions): Promise<PermitCheckResult>;
 /** The permit digest (OBT-PMT-6.4-01). */
 export function permitDigestOf(compact: string, subtle?: SubtleCrypto): Promise<string>;
+/**
+ * The value at `idx` of a status list that a business signed with its holder key, with no certificate (a list of
+ * permits: 1 bit, OBT-PMT-9-03; a list of standing steps: 4 bits, Part 11 OBT-TRM-10-02). `{ ok: false, detail }` for a
+ * list that cannot be read; `{ ok: true, expired: true, iat, exp, detail }` for a list whose `exp` is not after `now`;
+ * else `{ ok: true, value, iat, exp }`. What a value means is the caller's.
+ */
+export function readHolderStatusList(subtle: SubtleCrypto, token: unknown, options: {
+  uri: string; idx: number; holderJwk: unknown; now: Date; bits: 1 | 2 | 4 | 8;
+  words?: { rule: string; bitsRule: string; signer: string; entry: string };
+}): Promise<{ ok: false; detail: string } | { ok: true; expired: true; iat: number; exp: number; detail: string } | { ok: true; expired?: undefined; value: number; iat: number; exp: number }>;

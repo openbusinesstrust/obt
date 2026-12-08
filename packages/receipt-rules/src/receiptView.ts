@@ -128,6 +128,7 @@ export function renderReceiptBody(
   const documentRow = `<dt>${escapeHtmlValue(w.label.document)}</dt><dd><div>${escapeHtmlValue(kind)} ${escapeHtmlValue(number)}</div>`
     + (when ? `<div class="sub">${escapeHtmlValue(when)}</div>` : '')
     + preceding.map((p) => `<div class="sub">${escapeHtmlValue(w.corrects(String(p.number ?? ''), dayOf(String(p.issue_date ?? ''), locale, f)))}</div>`).join('')
+    + (Array.isArray(d.deal_steps) && d.deal_steps.length > 0 ? `<div class="sub">${escapeHtmlValue(w.dealSteps(d.deal_steps.length))}</div>` : '')
     + `<div class="amounts"><span>${escapeHtmlValue(w.amount.net)} ${escapeHtmlValue(moneyOf(d.net, currency, locale, f))}</span>`
     + `<span>${escapeHtmlValue(w.amount.vat)} ${escapeHtmlValue(moneyOf(d.vat, currency, locale, f))}</span>`
     + `<span><b>${escapeHtmlValue(w.amount.total)} ${escapeHtmlValue(moneyOf(d.gross, currency, locale, f))}</b></span></div></dd>`;

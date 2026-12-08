@@ -24,8 +24,8 @@ import { b64urlToBytes, bytesToB64url } from './index.mjs';
 export const APPROVAL_TYPE = 'obt-approval-1';
 const PART_TYP = 'obt-part+jwt';
 const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/;
-/** OBT-PMT-12-01: an entry's `step` is a step digest, or a part digest: the prefix tells them apart. */
-const STEP_OR_PART = /^(?:obt-part:)?sha256:[A-Za-z0-9_-]{43}$/;
+/** OBT-PMT-12-01: an entry's `step` is a step digest, a part digest or a mandate digest: the prefix tells them apart. */
+const STEP_OR_PART = /^(?:obt-part:|obt-mandate:)?sha256:[A-Za-z0-9_-]{43}$/;
 const MAX_STEPS = 16;
 const MAX_TIME = 253402300799;
 
@@ -60,7 +60,7 @@ export function approvalProblem(a) {
   if (!Array.isArray(a.steps) || a.steps.length < 1 || a.steps.length > MAX_STEPS) return `steps holds 1 to ${MAX_STEPS} entries`;
   for (const e of a.steps) {
     if (typeof e !== 'object' || e === null || Array.isArray(e) || Object.keys(e).sort().join(',') !== 'shown,step') return 'an entry holds other members than shown and step';
-    if (typeof e.step !== 'string' || !STEP_OR_PART.test(e.step)) return 'an entry\'s step is not a step digest (sha256:) or a part digest (obt-part:sha256:) with 43 base64url characters';
+    if (typeof e.step !== 'string' || !STEP_OR_PART.test(e.step)) return 'an entry\'s step is not a step digest (sha256:), a part digest (obt-part:sha256:) or a mandate digest (obt-mandate:sha256:) with 43 base64url characters';
     if (typeof e.shown !== 'string' || !DIGEST.test(e.shown)) return 'an entry\'s shown is not sha256: and 43 base64url characters';
   }
   for (let i = 1; i < a.steps.length; i += 1) {
@@ -79,6 +79,10 @@ export function approvalProblem(a) {
  * digests, never both.
  */
 async function signedOf(subtle, compact) {
+  // A mandate version (Part 2 clause 11.2) is asked about by its bytes: its mandate digest (11.2-02), and no time.
+  if (typeof compact === 'object' && compact !== null && compact.mandate instanceof Uint8Array) {
+    return { digest: `obt-mandate:sha256:${bytesToB64url(await sha256(subtle, compact.mandate))}`, iat: null };
+  }
   if (typeof compact !== 'string') return null;
   const parts = compact.split('.');
   if (parts.length !== 3) return null;
@@ -126,8 +130,9 @@ export function derToRaw(der) {
 
 /**
  * OBT-PMT-12-07. `record`: { approval, authenticatorData, clientDataJSON, signature } in base64url (the approval as
- * its bytes), and `shown` (optional: the step digest, or the part digest, to the base64url of the bytes shown for it).
- * `step`: the deal step, or the part note, asked about, in compact form. `publicKey`: the approver's registered public key, an EC P-256 JWK. `origin`: the
+ * its bytes), and `shown` (optional: the step digest, the part digest or the mandate digest, to the base64url of the bytes shown for it).
+ * `step`: the deal step, or the part note, asked about, in compact form; or `{ mandate: <bytes> }` for a mandate
+ * version (Part 2 clause 11.2). `publicKey`: the approver's registered public key, an EC P-256 JWK. `origin`: the
  * origin of the business's own software; `rpId`: its relying party id (by default the origin's host name, with no port).
  */
 export async function checkApproval(record, step, { publicKey, origin, rpId, subtle = globalThis.crypto.subtle } = {}) {
@@ -154,10 +159,10 @@ export async function checkApproval(record, step, { publicKey, origin, rpId, sub
   if (why) return fail('bad_approval', why);
   if (!sameBytes(approvalBytes(approval), approvalRaw)) return fail('bad_approval', 'the approval bytes are not its exact form (JCS, OBT-PMT-12-02)');
 
-  // (5), (6) The step or the part note asked about is approved; a step, not before it was signed. A part note has no
-  // `iat` to hold `time` against.
+  // (5), (6) The step, the part note or the mandate version asked about is approved; a step, not before it was
+  // signed. A part note and a mandate version have no `iat` to hold `time` against.
   const s = await signedOf(subtle, step);
-  if (!s) return fail('bad_step', 'the step is not a compact JWS with an integer iat, and no part note');
+  if (!s) return fail('bad_step', 'the step is not a compact JWS with an integer iat, no part note, and no { mandate: bytes }');
   const entry = approval.steps.find((e) => e.step === s.digest);
   if (!entry) return fail('step_not_approved', `the approval does not name ${s.digest}`);
   if (s.iat !== null && approval.time < s.iat) return fail('approved_before_step', `approved at ${approval.time}, before the step's iat ${s.iat}`);

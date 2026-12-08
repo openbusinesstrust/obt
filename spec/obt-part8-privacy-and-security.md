@@ -1,6 +1,6 @@
 # OBT Part 8: Privacy and security
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 6 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -58,7 +58,7 @@ their controls with them **[open]**.
 - [2] Regulation (EU) 2016/679 (GDPR).
 - [3] Regulation (EU) No 910/2014 as amended by Regulation (EU) 2024/1183 (eIDAS).
 - [4] Regulation (EU) 2024/2847 (Cyber Resilience Act).
-- [5] OBT Part 1 (`obt-part1-business-key.md`), Part 3 (`obt-part3-compliance-receipt.md`), Part 6
+- [5] OBT Part 1 (`obt-part1-business-key.md`), Part 2 (`obt-part2-agent-permit.md`), Part 3 (`obt-part3-compliance-receipt.md`), Part 6
   (`obt-part6-checking-and-tests.md`).
 
 ### 2.2 Informative references
@@ -84,6 +84,9 @@ their controls with them **[open]**.
 | The time stamps | They let a credential be checked after its certificate expires |
 | The personal data of a sole trader or a buyer | A sole trader is a natural person; a tax number is personal data |
 | The open checker, the rules bundle and the packs | Every checker and engine test relies on them |
+| A business's mandate and its versions | They decide what its software may sign for it (Part 2 clause 11) |
+| A business's log: its kept steps and its decision record | A replay of it shows what was signed against the mandate (Part 2 clause 11.3) |
+| An approver's passkey | It approves mandate versions and steps (Part 2 clause 12) |
 
 The actors are those of Part 0 clause 7. A threat agent may be a fraudster, a competitor, a curious checker, an
 issuer's insider, or a well-resourced attacker with a future quantum computer.
@@ -97,7 +100,7 @@ The control is the clause that brings the risk down.
 | --- | --- | --- | --- | --- | --- | --- |
 | T1 | The seal key is stolen, and receipts are forged | Seal key | 2 | 3 | 6 critical | OBT-SEC-6-02 (hardware, never exported); revocation with its time, checked at the time-stamp time (Part 3 OBT-RCP-10-07) |
 | T2 | A fake issuer signs a credential | Issuer list | 3 | 3 | 9 critical | A chain to a listed authority only, else "unknown issuer" (Part 3 OBT-RCP-8-02, 10-02) |
-| T3 | Another customer of a listed authority signs | Issuer list | 2 | 3 | 6 critical | The issuer list pins each issuer's identifier (Part 3 OBT-RCP-10-06) |
+| T3 | Another customer of a listed authority signs, or the issuer's own website or e-mail certificate under that authority signs | Issuer list | 2 | 3 | 6 critical | The issuer list pins each issuer's identifier (Part 3 OBT-RCP-10-06) and the policies of its seals; a certificate for a website, a client or e-mail never seals (OBT-RCP-10-08) |
 | T4 | A real receipt is shown with another document | Credential and document | 3 | 2 | 6 critical | The binding by hash; an e-invoice by its canonical form (Part 3 clause 8.2 step 9, OBT-RCP-5.3-19) |
 | T5 | A receipt of a cancelled document is relied on | Status lists | 2 | 2 | 4 major | The status list (Part 3 clause 9) |
 | T6 | A status list is forged or replayed, or a stolen seal key replaces an issuer's lists | Status lists | 2 | 3 | 6 critical | Signed by the issuer, short `exp`, a host that cannot change it; the list's chain checked as the credential's, under the issuer's pin and naming the issuer's `organizationIdentifier` whatever its key (a stolen key certified under another listed identity vouches for no one), and its signer's revocation read at the time of the check (Part 3 9.3-03, 9.3-04); the host takes only a signer on the issuer list and not revoked, and a revoked key leaves its registry (9.5-02, 9.5-03) |
@@ -110,11 +113,20 @@ The control is the clause that brings the risk down.
 | T13 | A wrong VAT decision reaches many buyers | Credential | 2 | 3 | 6 critical | `suspended` at the next status fetch (Part 3 OBT-RCP-9.3-02); a tested engine version (Part 6 clause 7) |
 | T14 | A changed checker or pack is published | Open code | 2 | 3 | 6 critical | Signed-off contributions and the editors' review (Part 9 clauses 6 and 8); the rules bundle tested against the issuer's own rules (Part 6 Annex A); clause 8 |
 | T15 | A crafted input makes a checker run without end | Open code | 2 | 1 | 2 minor | Read limits (Part 6 OBT-CHK-5.2-04) |
-| T16 | A holder's key is stolen | Holder key | 2 | 2 | 4 major | The key is cancelled within one day of the report (Part 1 OBT-KEY-7-04) |
+| T16 | A holder's key is stolen | Holder key | 2 | 2 | 4 major | Kept in hardware, used only by its signing service (OBT-SEC-6-13); the key is cancelled within one day of the report (Part 1 OBT-KEY-7-04) |
 | T17 | A presentation is replayed | Credential | 3 | 2 | 6 critical | The checker's nonce and audience (Part 1 OBT-KEY-8-04); a signature over the request (Part 4) |
-| T18 | An agent acts beyond its mandate | Credential | 3 | 3 | 9 critical | The mandate is the business's own, kept and checked by its own software before it signs (Part 2): no OBT document holds it, and no checker reads a limit. OBT's part: an outside agent acts only within the acts and dates of its Agent Permit, and a business cancels a key or a permit at once (Part 1 7-04, Part 2) |
-| T19 | A time-stamping key is stolen, and stamps are back-dated | Time stamps | 1 | 3 | 3 major | A qualified time-stamping authority only (eIDAS Art. 42; the OBT list of time-stamp authorities, Part 3 OBT-RCP-7-04); **[open]**: a checker that reads the time-stamping certificate's revocation at the stamp's time (the reference checker does not yet) |
-| T20 | A business is named as a part of a delivery it did not agree to, claims a part of a deal it is not in, or a part shows a subcontractor's price or the buyer above the seller | Deal steps, personal data | 2 | 2 | 4 major | A part note is the subcontractor's own signature by its holder key, after an approver's yes; the pointer goes down only; the note holds nothing of the subcontractor's deal and a salted `for` (Part 11 clause 8.8, 9-13; Part 2 OBT-PMT-11-07) |
+| T18 | An agent acts beyond its mandate | Credential | 3 | 3 | 9 critical | The mandate stays with the business, and no checker of a deal reads a limit (Part 2 4-01, 4-02). Inside the business: approvers sign each mandate version, a fixed check decides each step, a step the check sends to a person needs that person's approval, a `no` is never signed, and a replay of the export shows a step signed beyond the mandate (Part 2 clause 11). OBT's part outside: an outside agent acts only within the acts and dates of its Agent Permit, and a business cancels a key or a permit at once (Part 1 7-04, Part 2) |
+| T19 | A time-stamping key is stolen, and stamps are back-dated | Time stamps | 1 | 3 | 3 major | A qualified time-stamping authority only (eIDAS Art. 42; the OBT list of time-stamp authorities, Part 3 OBT-RCP-7-04); a checker reads the revocation of the stamp's chain at the current time, and a stamp of a unit revoked for a key compromise, or with no reason code, is not relied on (Part 3 OBT-RCP-7-11; the reference checker does) |
+| T20 | A business is named as a part of a delivery it did not agree to, claims a part of a deal it is not in, or a part shows a subcontractor's price or the buyer above the seller | Deal steps, personal data | 2 | 2 | 4 major | A part note is the subcontractor's own signature by its holder key, after an approver's yes; the pointer goes down only; the note holds nothing of the subcontractor's deal and a salted `for` (Part 11 clause 8.8, 9-13; Part 2 OBT-PMT-11-07). Not controlled: a note is bound to the subcontractor's own delivery to the seller, not to a delivery of the seller, so the seller can name one note in each of its deliveries, to any buyer, until the note's `exp`; a short `exp` bounds it (Part 11 OBT-TRM-8.8-07, 8.8-10, clause 13) |
+| T21 | Text claims an approval: "pre-approved by the owner" in a terms document, a message, a tool's answer or a name | Mandate | 3 | 3 | 9 critical | Text is never an approval; only an approval record over the step's digest approves (Part 2 11-11, 11-12); the fixed check reads no text (11.2) |
+| T22 | A model reads a limit as met, or is led to | Mandate | 3 | 3 | 9 critical | The fixed check decides; a model may only turn a `yes` into an `ask` (Part 2 11-09, 11-10); a replay finds a step signed against the check (11.3-08) |
+| T23 | The software makes, widens or swaps its own mandate | Mandate | 2 | 3 | 6 critical | A version is read only with approvers' records over its digest; any later version needs `obt:approvalsNeeded` approvers; a halt needs one and keeps the approvers it replaces; the versions come into force in the order of their chain (Part 2 11-08, 11.2-27, 11.3-03) |
+| T24 | A log is edited, cut or back-dated after the fact | Log | 2 | 2 | 4 major | The record is chained; a qualified time stamp fixes a time; the other side's kept steps show a step left out (Part 2 11.3-02, 11.3-05, 11.3) |
+| T25 | An export shows a business's limits to the other side of a deal | Mandate, personal data | 2 | 2 | 4 major | The other side never gets an export: in a dispute it goes to the court or the arbiter only (Part 2 11.3-07) |
+| T26 | An approver's passkey is stolen, or the business's software holds one and approves for itself | Approver's passkey | 2 | 3 | 6 critical | An approval shows a passkey, not a person, and a replay says so; the replay names the first version's approvers for a reader to check; the business registers its approvers' passkeys on its own people's devices; a qualified approval method comes with version 0.5 (Part 2 11.3, 11.3-09, 10.3) |
+| T27 | The issuer list is forged, rolled back to an older one, or served stale | Issuer list | 2 | 3 | 6 critical | The list is read only when its operator's signature holds; an older sequence number or an expired list is not read; a service is never removed, only withdrawn, so its past status stays readable (Part 5 OBT-REG-5-01 to 5-03, 7-03) |
+| T28 | The list operator lists an issuer that does not meet the rules, its own company among them | Issuer list | 2 | 3 | 6 critical | The criteria are public and the only ones; each decision is in a dated public log with the criterion it rests on; the operator's company is listed as any other, its report public (Part 5 clause 6, Part 9 OBT-GOV-12-01, 12-03, 12-04) |
+| T29 | A listed issuer vouches for a shell or a missing trader: its own customer pays it, and a wrong key costs it little | Credential | 2 | 3 | 6 critical | The issuer checks the business before it issues and states each fact with its source and date (Part 1 clause 8); the list operator withdraws an issuer that issues against the rules of its kind (Part 5 OBT-REG-6-03). Not controlled: a key states a registration, never that the business still trades or pays the VAT it charges (Part 1 clause 8), and a receipt states a decision, never that the seller paid the VAT to the State; a buyer that relies on more checks it itself |
 
 **[open]**: the full TVRA pro forma of [1] Annex A, with each vulnerability rated, comes in January 2027.
 
@@ -133,6 +145,8 @@ The control is the clause that brings the risk down.
 | OBT-SEC-6-09 | A credential that shall be checkable for years gets archive time stamps before its signature's or its time stamp's algorithm ages (Part 3 OBT-RCP-7-10). Each year the editors weigh the family's algorithms by [1] clause 6.8.0, and start a new type with a new algorithm in time. [SEC] |
 | OBT-SEC-6-10 | An issuer logs each issuance, each status change and each key event, with its time. [SEC] |
 | OBT-SEC-6-11 | An issuer that issues credentials within a paid service is a trust service provider ([3] Art. 3(16)(g)). It manages the risks of the service and notifies a breach with a significant impact within 24 hours ([3] Art. 19a(1)), and NIS2 applies to it whatever its size ([i.1] Art. 2(2)(a)(ii)); Part 3 Annex E. [SEC] |
+| OBT-SEC-6-12 | A software that signs for a business decides each step by a fixed check of a mandate version its approvers signed, signs an `ask` only with an approval of that step, never signs a `no`, and takes no text as an approval (Part 2 11-08 to 11-12). [SEC] |
+| OBT-SEC-6-13 | A business's holder key signs with no person present: the status lists of its permits and of its standing steps, every two hours at the least (Part 2 OBT-PMT-9-03, Part 11 OBT-TRM-10-02). That is the cost of a list that is never more than two hours old. So the business should keep its holder key in hardware it cannot be exported from, where only its signing service uses it (the business's own software or a provider it lets hold the key, Part 1 clause 8.1), and log each signature with its time. A stolen holder key is cancelled as T16 says. [SEC] |
 
 ## 7 Privacy requirements
 
@@ -148,6 +162,7 @@ The control is the clause that brings the risk down.
 | OBT-PRIV-7-08 | A receipt is kept until its `exp`, which the governing State's keeping period sets (Part 3 OBT-RCP-5.2-05). Erasing the data a replay of its decision needs ends the replay, not the receipt (Part 3 OBT-RCP-7-07). [PRIV] |
 | OBT-PRIV-7-09 | The public address of a receipt serves it without disclosures (Part 3 OBT-RCP-7-05). [PRIV] |
 | OBT-PRIV-7-10 | A checker that runs in a browser sends the credential and the document nowhere. [PRIV] |
+| OBT-PRIV-7-11 | A business's software shall keep a mandate and its log with the business, and give an export only as Part 2 11.3-07 says: a mandate version names its approvers by their passkeys' public keys, origins and RP IDs, personal data of persons, and an export holds no more than its reader needs (GDPR [2] Article 5(1)(c)). [PRIV] |
 
 ## 8 The open checker and packs
 
@@ -178,3 +193,12 @@ published under Apache 2.0 (Part 9).
 | v0 working draft | 4 December 2026 | Clause 1: Part 4 states its threats and their controls in its own clause 9. |
 | v0 working draft | 5 December 2026 | T20: the parts of a delivery (Part 11 clause 8.8). |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
+| v0 working draft | 6 December 2026 | T18's control names the signed mandate, the fixed check and the replay (Part 2 clause 11); T21 to T25 (new): text that claims an approval, a model that reads a limit as met, a software that makes its own mandate, a log edited after the fact, an export that shows limits; OBT-SEC-6-12 and OBT-PRIV-7-11 (new). |
+| v0 working draft | 7 December 2026 | Assets: a mandate, a log, an approver's passkey. T23's control names the halt that keeps its approvers and the order of the versions; T25: an export never goes to the other side; T26 (new): a stolen passkey, or one the software holds; OBT-PRIV-7-11 states the duty and its GDPR article; reference [5] names Part 2. |
+| v0 working draft | 7 December 2026 | OBT-PRIV-7-11: the GDPR is reference [2]; it was cited as [i.1], which is NIS2. |
+| v0 working draft | 7 December 2026 | T27 (the issuer list forged, rolled back or stale) and T28 (an issuer listed against the rules, the operator's own company among them), with their controls in Parts 5 and 9. |
+| v0 working draft | 8 December 2026 | T19: closed. A checker reads the stamp chain's revocation at the current time (Part 3 OBT-RCP-7-11), and the reference checker does. |
+| v0 working draft | 8 December 2026 | OBT-SEC-6-13 (new): the holder key signs status lists every two hours with no person present, the stated cost of a fresh list; the business should keep it in hardware, used only by its signing service, and log each signature. T16's control names it. |
+| v0 working draft | 8 December 2026 | T20: its control no longer reads as whole: a part note is not bound to a delivery of the seller, so one note can be named in each delivery until its `exp` (Part 11 8.8-10 [open]). |
+| v0 working draft | 8 December 2026 | T3: the issuer's own website or e-mail certificate under the same authority, and its control (Part 3 OBT-RCP-10-08). |
+| v0 working draft | 8 December 2026 | T29 (new): a listed issuer vouches for a shell or a missing trader; what controls it and what does not (a key never states that the business trades or pays its VAT). |

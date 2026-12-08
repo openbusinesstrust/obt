@@ -1,10 +1,15 @@
 // The check of a deal step: OBT Part 11 clause 9. Its test vectors: fixtures/step-vectors.json (Part 11 Annex E.3).
 //
-// checkStep(compact, options) answers { ok: true, code: 'ok', digest, payload, complete, notChecked }
+// checkStep(compact, options) answers { ok: true, code: 'ok', version, digest, payload, complete, notChecked }
 //                                   or { ok: false, code, rule, detail }: the first rule of clause 9 that did not pass.
 // `notChecked` names the rows the check did not make, because the checker is no receiver or holds no document
 // ('9-05', '5.2-03', '9-07', '9-08'); `complete` is true when it names none. A checker relies on a step whose check is
 // not complete only with the receiver's record of those rows (OBT-TRM-9-12, 9-03).
+//
+// DRAFT, versions (6.1-06 to 6.1-08). The `typ` of a step names its version, and a step is checked whole by the rules
+// of that version: `obt-step+jwt` is a version 0 step, and its check is the check of version 0 as it was published;
+// `obt-step-1+jwt` is a version 1 step, with the rules marked "version 1" below on top. So the same signed bytes get
+// the same answer from every checker that knows their version. `version` in the answer is the version of the step.
 //
 // The check reads no network and holds no key of its own. It does NOT check a Business Key or an Agent Permit: the
 // caller checked the one it holds (Part 1 clause 8.2, Part 2 OBT-PMT-8.4-01) and gives this check what it needs of it.
@@ -14,6 +19,9 @@
 // options:
 //   receivedAt   when the receiver got the step: a NumericDate. A step counts at that time (OBT-TRM-8.2-01). A step
 //                got at or after its own `until` is refused (`step_expired`: 5.3-23, 9-06).
+//                DRAFT, version 1: a step whose `iat` is later than receivedAt + 300 seconds is refused
+//                (`iat_in_future`, 9-06). The 300 seconds are fixed for every checker (IAT_TOLERANCE): no option
+//                sets them, so the same bytes get the same answer from each.
 //   signer       a Business Key:  { keyDigest, publicKey, exp }                       (OBT-TRM-9-03)
 //                an Agent Permit: { permitDigest, publicKey, subId, acts, admExp }    (OBT-TRM-9-04)
 //                publicKey is the JWK of the credential's `cnf` key (P-256). The check needs `exp` and `admExp`
@@ -33,6 +41,9 @@
 //                  answeredOpen      the receiver's own proposal (a quote, an offer or an order) was open when
 //                                    this step was received (8.2-02, 8.2-03). Not asked over its own request.
 //                  standingInForce   a status list of the receiver that shows 0x00 was in force then (10-05)
+//                  answeredRefused   DRAFT, version 1: true when the record holds this step's signer's refusal
+//                                    note, with a code whose word is final, for the step it answers (7-19). Left
+//                                    out by a record that holds none.
 //                  madeAgreement     the `accept` a `deliver` names made the deal's agreement (8.3-03). Asked only
 //                                    for an accept the receiver GOT (the seller's). Over the receiver's own accept or
 //                                    own order the `deliver` is the seller's statement that the step reached it.
@@ -48,9 +59,25 @@
 //                  session           for a `deliver` of a session, its period statement (12-10):
 //                                      agreedAt       when the agreement was made (8.3-03): a NumericDate
 //                                      lastStatement  the compact form of the deal's last statement; null before the first
-//                  otherDeliver      the deal already holds a `deliver` (8.7-01). Not asked in a session.
+//                  otherDeliver      the deal already holds a `deliver` (8.7-01). Not asked in a session, and not
+//                                    in a version 1 deal whose agreed terms carry `quantity` (below).
+//                  delivered         DRAFT, version 1 (8.7-07): in a deal whose agreed terms carry `quantity`, what
+//                                    the delivers that the deal holds state together, as a quantity of six decimals
+//                                    (`0.000000` before the first): the sum of their `quantity`, and the agreed
+//                                    `quantity` when one of them has none (it states the rest, and is the last).
+//                  followsHeld       DRAFT, version 1 (8.9-04): for a step with `follows`, true when the record
+//                                    holds the agreement that `follows` names, with the receiver as a party. The
+//                                    answer names `followsHeld`; no step is refused for it.
 //                  otherConfirm      the `deliver` a `confirm` answers already holds a `confirm` (8.7-02)
 //                  dealHeld          the receiver already holds the `deal` of a step that starts a deal (8.1-04)
+//                  dealDeclined      DRAFT, version 1: a `decline` that the receiver got ended this deal (8.3-05). Asked for
+//                                    each step that does not start a deal.
+//                  otherSealed       DRAFT, version 1: the deal already holds a `sealed` step (11-03). Asked for a `sealed` step.
+//                  answeredSignerValid  DRAFT, version 1: the Business Key, or the Agent Permit, that signed the answered
+//                                    step was valid when THIS step was received (Part 1 clause 8.2, Part 2
+//                                    OBT-PMT-8.4-01). Asked where the answered step is the receiver's own proposal
+//                                    (as `answeredOpen`) or its own standing step: a cancel closes what the key or
+//                                    the permit signed.
 //                  railRefHeld       the receiver holds the order's `rail_ref` for another deal (12-13)
 //                  sealed            the compact form of the sealed step that counts in the round (11-03)
 //   terms        the bytes of the terms document, when the checker holds it (OBT-TRM-9-08)
@@ -60,6 +87,15 @@ import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkStepClaims } from '../rules/step-rules.mjs';
 
 export const STEP_TYP = 'obt-step+jwt';
+/** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. A checker knows no other. */
+export const STEP_TYP_1 = 'obt-step-1+jwt';
+export const STEP_TYPS = Object.freeze({ [STEP_TYP]: 0, [STEP_TYP_1]: 1 });
+/**
+ * DRAFT, version 1: the difference between two clocks that every check takes, in seconds: a step's `iat` against its
+ * receive time (9-06), a got note's `at` against the sender's call (7-12), a door file's `iat` (Part 4 5.4-04), the
+ * times of a deal file (Annex J). One fixed number, as Part 4 fixes the life of a nonce: no option sets it.
+ */
+export const IAT_TOLERANCE = 300;
 
 /** Every code checkStep gives, with the requirement it belongs to. The vectors hold at least one step for each. */
 export const STEP_CODES = {
@@ -71,15 +107,35 @@ export const STEP_CODES = {
   bad_signature: '9-03 or 9-04',
   not_for_us: '9-05',
   answered_missing: '9-06', answered_unreadable: '9-06', answered_mismatch: '9-06', wrong_answer_kind: '9-06',
+  version_mixed: '9-06', iat_in_future: '9-06',
   wrong_role: '9-06', wrong_parties: '9-06', wrong_deal: '9-06', answered_expired: '9-06', step_expired: '9-06', bad_order_form: '9-06',
-  order_not_as_standing: '9-06', deliver_by_over_standing: '9-06', standing_takes_no_session: '9-06', settles_not_offered: '9-06',
-  no_record: '9-06, 9-07 or 9-10', deal_reused: '9-07', rail_ref_reused: '9-07', answered_closed: '9-07', standing_not_in_force: '9-07',
+  order_not_as_standing: '9-06', until_after_standing: '9-06', deliver_by_over_standing: '9-06', standing_takes_no_session: '9-06', settles_not_offered: '9-06',
+  no_record: '9-06, 9-07 or 9-10', deal_reused: '9-07', deal_declined: '9-07', rail_ref_reused: '9-07', answered_closed: '9-07', answered_signer_cancelled: '9-07', standing_not_in_force: '9-07',
+  answered_refused: '9-07',
   not_the_agreement: '9-07', second_deliver: '9-07', second_confirm: '9-07',
+  delivered_over: '9-07', quantity_not_agreed: '9-07', // DRAFT, version 1 (8.7-07)
+  follows_not_first: '9-06', // DRAFT, version 1 (5.4 C11, 8.9-01)
   statement_missing: '9-07', statement_outside_session: '9-07', statement_not_as_agreed: '9-07', period_before_agreement: '9-07',
   period_overlap: '9-07', period_not_ended: '9-07', period_after_until: '9-07', total_mismatch: '9-07', over_cap: '9-07',
   terms_mismatch: '9-08', terms_not_clean: '9-08',
-  sealed_late: '9-10', not_in_round: '9-10', salt_outside_round: '9-10',
+  sealed_late: '9-10', second_sealed: '9-10', not_in_round: '9-10', salt_outside_round: '9-10', opened_early: '9-10',
 };
+
+/**
+ * DRAFT (Part 11 9-12, one more column of its code table; Part 4 6-06 points to it). The refusals that are not final:
+ * the same bytes may pass when the receiver is given them again. It could not get the key, the permit or the answered
+ * step, its record could not say a fact, or its clock had not reached a time the step names. With every other code
+ * the receiver refuses the same bytes each time it knows the same facts: the sender signs a new step, or stops.
+ * A step that opens the sealed step that counts and came before the close (11-04) passes from the close on. Version 1
+ * names that case `opened_early`, and its word is `again`. Version 0 answers do not move: there the case is
+ * `not_in_round`, whose word is `final`, and its sender sends the step again after the close by 11-04.
+ */
+export const STEP_AGAIN = Object.freeze(['no_key', 'no_permit', 'answered_missing', 'no_record', 'period_not_ended', 'iat_in_future', 'opened_early']);
+/** `again` or `final` for the code of a refusal (Part 4 6-06). `ok` is no refusal, and a text that is no code is the caller's error. */
+export function againOrFinal(code) {
+  if (code === 'ok' || !Object.hasOwn(STEP_CODES, code)) throw new TypeError('againOrFinal takes the code of a refusal (STEP_CODES)');
+  return STEP_AGAIN.includes(code) ? 'again' : 'final';
+}
 
 /** Which kinds a kind may answer (OBT-TRM-5.2-02). */
 export const ANSWERS = {
@@ -110,6 +166,11 @@ const same = (a, b) => {
 };
 /** Money (5.1-05: two decimals) as a whole number of its minor units. */
 const minor = (money) => BigInt(money.replace('.', ''));
+/** A quantity of six decimals (5.1-06) as a whole number of its millionths, and back. Never a float: 0.1 and 0.2 are 0.3 here. */
+const QUANTITY = /^(0|[1-9][0-9]{0,12})\.[0-9]{6}$/u;
+export const isQuantity = (value) => typeof value === 'string' && QUANTITY.test(value);
+export const quantityUnits = (quantity) => BigInt(quantity.replace('.', ''));
+export const quantityText = (units) => { const t = units.toString().padStart(7, '0'); return `${t.slice(0, -6)}.${t.slice(-6)}`; };
 const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 const fail = (code, rule, detail) => ({ ok: false, code, rule: `OBT-TRM-${rule}`, detail });
@@ -121,8 +182,29 @@ const coded = (code, detail) => Object.assign(new Error(detail), { code });
  * check itself to members of the right form, so that a step nobody checked gives a code and never an error.
  */
 const formed = (payload) => checkStepClaims(payload).ok;
-/** The header of a step: exactly `alg` ES256 and `typ` obt-step+jwt (OBT-TRM-6.1-02). */
-const headerOk = (header) => Object.keys(header).sort().join(',') === 'alg,typ' && header.alg === 'ES256' && header.typ === STEP_TYP;
+/**
+ * DRAFT, version 1: what a step of version 0 may not carry, though the one schema of the two versions has it. A text
+ * that says so, or null. A version 0 step is checked whole by the rules of version 0 (5.1-02), wherever it is read:
+ * under check, held, or kept in an export.
+ *   8.3-10     a `bank_transfer` entry that names an account by its digest
+ *   5.4 C10    `document` (the digest of a file of the dispatch or transport, 8.7-08)
+ *   5.4 C11    `follows` (the agreement that a new deal changes, renews or takes over, 8.9)
+ *   5.4 C9     `quantity` in a `deliver` that is no statement (goods in parts, 8.7-07). A statement states its period
+ *              and its quantity in both versions.
+ */
+export function version1OnlyOf(payload) {
+  if (payload === null || typeof payload !== 'object') return null;
+  const list = Array.isArray(payload.payment_methods) ? payload.payment_methods : [];
+  if ([...list].some((e) => e !== null && typeof e === 'object' && (e.account_salt !== undefined || e.account_digest !== undefined))) return 'account_salt and account_digest are members of a version 1 step (8.3-10)';
+  if (payload.document !== undefined) return 'document is a member of a version 1 deliver (5.4 C10)';
+  if (payload.follows !== undefined) return 'follows is a member of a version 1 step (5.4 C11)';
+  if (payload.kind === 'deliver' && payload.quantity !== undefined && payload.period_start === undefined) return 'a deliver that is no statement states a quantity in a version 1 deal only (5.4 C9, 8.7-07)';
+  return null;
+}
+/** The version a header's `typ` names, or null for a `typ` this checker does not know (6.1-07). */
+const versionOf = (header) => (typeof header.typ === 'string' && Object.hasOwn(STEP_TYPS, header.typ) ? STEP_TYPS[header.typ] : null);
+/** The header of a step: exactly `alg` ES256 and the `typ` of a step (OBT-TRM-6.1-02, 6.1-06). */
+const headerOk = (header) => Object.keys(header).sort().join(',') === 'alg,typ' && header.alg === 'ES256' && versionOf(header) !== null;
 
 /** The parts of a compact step (OBT-TRM-6.1-01), or an Error with a `code`. */
 function readStep(compact) {
@@ -142,11 +224,14 @@ function readStep(compact) {
 /**
  * The payload of a step the checker HOLDS, or an Error with a `code`. It is held to 9-01 and 9-02 again (9-06): its
  * compact form, its header and its form. Its signature is not: the checker checked it when it got the step.
+ * `version`: the version of the step under check. Every step of a deal has one `typ` (6.1-08): a held step of
+ * another version is no step of the deal. For a version 0 step this is the check of 6.1-02 as version 0 has it.
  */
-function readHeld(compact) {
+function readHeld(compact, version) {
   const step = readStep(compact);
-  if (!headerOk(step.header)) throw coded('bad_header', `its header is not exactly alg ES256 and typ ${STEP_TYP} (6.1-02)`);
-  if (!formed(step.payload)) throw coded('bad_payload', 'it is not well formed (9-02)');
+  if (!headerOk(step.header)) throw coded('bad_header', 'its header is not exactly alg ES256 and the typ of a step (6.1-02)');
+  if (versionOf(step.header) !== version) throw coded('bad_header', 'its typ is not the typ of the step under check (6.1-02, 6.1-08)');
+  if (!formed(step.payload) || (version < 1 && version1OnlyOf(step.payload) !== null)) throw coded('bad_payload', 'it is not well formed (9-02)');
   return step.payload;
 }
 
@@ -190,6 +275,7 @@ async function verifies(subtle, jwk, step) {
 export async function checkStep(compact, options = {}) {
   const subtle = options.subtle ?? globalThis.crypto.subtle;
   const { receivedAt, signer, own, answered, terms } = options;
+  if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
   const record = options.record ?? {};
   if (!Number.isSafeInteger(receivedAt)) throw new TypeError('receivedAt is the time the receiver got the step: a NumericDate');
   if (own !== undefined && !Array.isArray(own)) throw new TypeError('own is a list of key digests; leave it out for a third party');
@@ -203,12 +289,18 @@ export async function checkStep(compact, options = {}) {
   let step;
   try { step = readStep(compact); } catch (e) { return fail(e.code, '9-01', e.message); }
   const { header, payload: p } = step;
-  if (!headerOk(header)) return fail('bad_header', '9-01', `the header is not exactly alg ES256 and typ ${STEP_TYP} (6.1-02)`);
+  if (!headerOk(header)) return fail('bad_header', '9-01', `the header is not exactly alg ES256 and typ ${STEP_TYP} or ${STEP_TYP_1} (6.1-02, 6.1-06)`);
+  const version = versionOf(header);
+  const v1 = version >= 1; // DRAFT: the rules of version 1 hold for a step whose `typ` names it, and for no other (6.1-06)
   const digest = await stepDigestOf(compact, subtle);
 
   // ---- 9-02: the schema and clause 5 ----
   const claims = checkStepClaims(p);
   if (!claims.ok) return fail('bad_payload', '9-02', claims.failures.join('; '));
+  // DRAFT, version 1 (8.3-10): a `bank_transfer` entry names an account by its digest in a version 1 step only. A
+  // version 0 step is checked whole by the rules of version 0, which have no such member (5.1-02).
+  const notInVersion0 = v1 ? null : version1OnlyOf(p);
+  if (notInVersion0 !== null) return fail('bad_payload', '9-02', notInVersion0);
 
   // ---- 9-03, 9-04: the key that signed ----
   if (p.permit === undefined) {
@@ -250,12 +342,26 @@ export async function checkStep(compact, options = {}) {
   }
 
   // ---- 9-06: the step it answers ----
+  // DRAFT, version 1. An `iat` orders its signer's steps of one deal (8.2-02): the later `iat` is the later step. So a step whose
+  // `iat` is after the time the receiver got it, by more than the difference between two clocks, is refused: it
+  // would be the latest step of its business in that deal whatever the business signs after it, and a business
+  // could not replace a step that its own agent dated so. A step with an old `iat` is fine (8.2-01). The same bytes
+  // pass later, when the receiver's clock has reached the `iat`.
+  if (v1 && p.iat > receivedAt + IAT_TOLERANCE) return fail('iat_in_future', '9-06', 'the `iat` is after the time the step was received, by more than 300 seconds');
   let a = null; // the payload of the answered step
   if (p.answers !== undefined) {
     if (answered === undefined) return fail('answered_missing', '9-06', 'the checker does not hold the step `answers` names');
-    try { a = readHeld(answered); } catch (e) { return fail('answered_unreadable', '9-06', `the step the checker holds as the answered step: ${e.message}`); }
+    // A version 0 step: the held step is a version 0 step, or the checker cannot read it (6.1-02). DRAFT, version 1:
+    // the held step is read in its own version, and 6.1-08 gets its own code below, after the digest.
+    let answeredVersion;
+    try { answeredVersion = versionOf(readStep(answered).header); a = readHeld(answered, v1 && answeredVersion !== null ? answeredVersion : version); } catch (e) { return fail('answered_unreadable', '9-06', `the step the checker holds as the answered step: ${e.message}`); }
     if ((await stepDigestOf(answered, subtle)) !== p.answers) return fail('answered_mismatch', '9-06', 'the step the checker holds is not the one `answers` names');
+    // DRAFT, version 1 (6.1-08): every step of a deal has the `typ` of the step that started it.
+    if (answeredVersion !== version) return fail('version_mixed', '9-06', 'the step has another `typ` than the step it answers (6.1-08)');
     if (!ANSWERS[p.kind].includes(a.kind)) return fail('wrong_answer_kind', '9-06', `a ${p.kind} does not answer a ${a.kind} (5.2-02)`);
+    // DRAFT, version 1 (5.4 C11): `follows` is for a step that starts a deal: a first step, or an order or an offer
+    // over a standing step. The schema cannot see what the step answers; a version 0 step with `follows` is no step (9-02).
+    if (p.follows !== undefined && a.kind !== 'standing') return fail('follows_not_first', '9-06', 'the step carries follows and answers a step that is no standing step: it starts no deal (5.4 C11)');
     if (p.kind === 'sealed' && a.sealed_until === undefined) return fail('wrong_answer_kind', '9-06', 'a sealed step answers a sealed call (5.2-02)');
     if (a.kind === 'standing') {
       // 8.1-02: for the seller, from any other business (`to` is never `from`, 5.3-05); a new deal.
@@ -283,6 +389,9 @@ export async function checkStep(compact, options = {}) {
       // repeated members also hold the last sentence of 5.5-05: no price over a standing step that states none.
       const changed = REPEATED.find((m) => !same(p[m], a[m]));
       if (changed) return fail('order_not_as_standing', '9-06', `the order does not repeat the standing step's ${changed} (5.5-05)`);
+      // DRAFT, version 1: a standing step binds its seller until its `until`, and no order over it ends later. Without
+      // this rule a buyer's session order holds the seller to the price for as long as the buyer's own key lives.
+      if (v1 && p.until > a.until) return fail('until_after_standing', '9-06', 'the order\'s `until` is after the `until` of the standing step it answers');
       if (p.deliver_by !== undefined) return fail('deliver_by_over_standing', '9-06', 'an order over a standing step carries no deliver_by (5.4 C8)');
       if (p.cap !== undefined) { // a session (5.5-06): the standing step says which ways of settling it takes (5.5-08)
         if (a.settles === undefined) return fail('standing_takes_no_session', '9-06', 'the standing step states no settles: it takes no session order (5.5-08)');
@@ -299,9 +408,19 @@ export async function checkStep(compact, options = {}) {
     if (state === 'no_record') return fail('no_record', '9-07', `the receiver's record does not say: ${name}`);
     return state === 'refused' ? fail(code, '9-07', detail) : null;
   };
+  // DRAFT, version 1 (7-19): a business does not build on a step it refused. The receiver's record holds this signer's
+  // refusal note, with a code whose word is final, for the step that this step answers (`answeredRefused`): the seller's
+  // deliver over an accept it refused for good, the buyer's confirm over a deliver it refused, an accept of a quote
+  // that its accepter refused. A record that holds no such note leaves the fact out: it is no fact every record shows.
+  if (v1 && a !== null && record.answeredRefused === true) return fail('answered_refused', '9-07', 'the step answers a step that its own signer refused for good, by a refusal note that the receiver holds (7-19)');
   // 8.1-04: a step that starts a deal (a first step, or an order or offer over a standing step) carries a new deal.
   if (p.kind !== 'standing' && (a === null || a.kind === 'standing')) {
     const bad = recordFails('dealHeld', false, 'deal_reused', 'the receiver already holds this deal (8.1-04)');
+    if (bad) return bad;
+  }
+  // DRAFT, version 1 (8.3-05): a decline that the receiver got ended the deal. The receiver takes no later step of it.
+  if (v1 && a !== null && a.kind !== 'standing') {
+    const bad = recordFails('dealDeclined', false, 'deal_declined', 'a decline that the receiver got ended this deal (8.3-05)');
     if (bad) return bad;
   }
   // 12-13: one rail_ref serves one deal.
@@ -315,13 +434,25 @@ export async function checkStep(compact, options = {}) {
     let agreed = a;
     if (a.kind === 'accept') {
       if (record.agreed === undefined) return receiver ? fail('no_record', '9-07', 'the receiver\'s record does not hold the step with the agreed terms: agreed (8.3-02)') : skip('9-07');
-      try { agreed = readHeld(record.agreed); } catch (e) { return fail('no_record', '9-07', `what the record holds as the step with the agreed terms: ${e.message}`); }
+      try { agreed = readHeld(record.agreed, version); } catch (e) { return fail('no_record', '9-07', `what the record holds as the step with the agreed terms: ${e.message}`); }
       if ((await stepDigestOf(record.agreed, subtle)) !== a.answers) return fail('no_record', '9-07', 'the step the record holds as the agreed terms is not the one the accept names (8.3-02)');
     }
     const states = p.period_start !== undefined; // the period members come all or none (5.4 C9)
     if (agreed.kind !== 'order' || agreed.cap === undefined) {
       if (states) return fail('statement_outside_session', '9-07', 'the deal is no session, and the deliver states a period (5.4 C9)');
-      return recordFails('otherDeliver', false, 'second_deliver', 'the deal already holds a deliver (8.7-01)');
+      // DRAFT, version 1 (8.7-07): a purchase by quantity (an order with `quantity`, C4) may be delivered in parts.
+      const whole = v1 && agreed.kind === 'order' ? agreed.quantity : undefined;
+      if (p.quantity !== undefined && whole === undefined) return fail('quantity_not_agreed', '9-07', 'the deliver states a quantity, and the agreed terms carry none (8.7-07)');
+      if (whole === undefined) return recordFails('otherDeliver', false, 'second_deliver', 'the deal already holds a deliver (8.7-01)');
+      // A part above the whole agreed quantity is over it with any record: it needs none, and the same bytes never pass.
+      if (p.quantity !== undefined && quantityUnits(p.quantity) > quantityUnits(whole)) return fail('delivered_over', '9-07', 'the deliver states more than the agreed quantity (8.7-07)');
+      // What the delivers that the deal holds state together (`delivered`): a receiver that does not give it has not checked it.
+      const held = record.delivered;
+      if (held === undefined) return receiver ? fail('no_record', '9-07', 'the receiver\'s record does not say: delivered') : skip('9-07');
+      if (!isQuantity(held)) return fail('no_record', '9-07', 'what the record holds as delivered is no quantity of six decimals (5.1-06)');
+      if (quantityUnits(held) >= quantityUnits(whole)) return fail('second_deliver', '9-07', 'the delivers that the deal holds state the agreed quantity already, or one of them was the last (8.7-07)');
+      if (p.quantity !== undefined && quantityUnits(held) + quantityUnits(p.quantity) > quantityUnits(whole)) return fail('delivered_over', '9-07', 'with this deliver the delivered quantity is above the agreed quantity (8.7-07)');
+      return null;
     }
     // A session: each deliver is the statement of one period.
     if (!states) return fail('statement_missing', '9-07', 'the deal is a session, and the deliver states no period (12-10)');
@@ -334,7 +465,7 @@ export async function checkStep(compact, options = {}) {
     if (!isObject(s) || !Number.isSafeInteger(s.agreedAt) || s.lastStatement === undefined) return fail('no_record', '9-07', 'the record\'s session does not say agreedAt and lastStatement (null before the first statement)');
     let last = null;
     if (s.lastStatement !== null) {
-      try { last = readHeld(s.lastStatement); } catch (e) { return fail('no_record', '9-07', `what the record holds as the last statement: ${e.message}`); }
+      try { last = readHeld(s.lastStatement, version); } catch (e) { return fail('no_record', '9-07', `what the record holds as the last statement: ${e.message}`); }
       // A well-formed step that states a period is a statement: a deliver, with every member of its period (5.4 C9).
       if (last.deal !== p.deal || last.period_end === undefined) return fail('no_record', '9-07', 'what the record holds as the last statement is no statement of this deal');
     }
@@ -356,7 +487,7 @@ export async function checkStep(compact, options = {}) {
     if (a.answers === undefined) return fail('not_the_agreement', '9-07', 'the order a deliver names answers no step: it is a proposal, and an accept makes its agreement (8.3-01)');
     if (record.standing === undefined) return receiver ? fail('no_record', '9-07', 'the receiver\'s record does not hold the step its own order answers: standing (8.3-01)') : skip('9-07');
     let over;
-    try { over = readHeld(record.standing); } catch (e) { return fail('no_record', '9-07', `what the record holds as the step the order answers: ${e.message}`); }
+    try { over = readHeld(record.standing, version); } catch (e) { return fail('no_record', '9-07', `what the record holds as the step the order answers: ${e.message}`); }
     if ((await stepDigestOf(record.standing, subtle)) !== a.answers) return fail('no_record', '9-07', 'the step the record holds as the standing step is not the one the order names (8.3-01)');
     if (over.kind !== 'standing') return fail('not_the_agreement', '9-07', 'the order a deliver names answers no standing step: it is a proposal, and an accept makes its agreement (8.3-01)');
     return null;
@@ -367,6 +498,7 @@ export async function checkStep(compact, options = {}) {
     let bad = null;
     if (a.kind === 'standing') {
       if (p.kind === 'order' && a.status !== undefined && ownAnswered) bad = recordFails('standingInForce', true, 'standing_not_in_force', 'no status list of the seller that shows 0x00 was in force when the order was received (10-05)');
+      if (!bad && v1 && ownAnswered) bad = recordFails('answeredSignerValid', true, 'answered_signer_cancelled', 'the key or the permit that signed the receiver\'s standing step was not valid when this step was received');
     } else if (p.kind === 'deliver') {
       bad = await agreementFails();
       if (!bad) bad = await deliverFails();
@@ -375,6 +507,7 @@ export async function checkStep(compact, options = {}) {
     } else if (p.kind !== 'decline' && ownAnswered && PROPOSALS.includes(a.kind)) {
       // 8.2-02 says when a PROPOSAL is open. A request has no such rule: 9-06 holds its `until`, 9-10 a sealed round.
       bad = recordFails('answeredOpen', true, 'answered_closed', 'the receiver\'s own proposal was closed when this step was received (8.2-02, 8.2-03)');
+      if (!bad && v1) bad = recordFails('answeredSignerValid', true, 'answered_signer_cancelled', 'the key or the permit that signed the receiver\'s own proposal was not valid when this step was received');
     }
     if (bad) return bad;
   }
@@ -391,19 +524,33 @@ export async function checkStep(compact, options = {}) {
 
   // ---- 9-10: a sealed round ----
   const call = a !== null && a.kind === 'request' && a.sealed_until !== undefined ? a : null;
-  if (p.kind === 'sealed' && !(receivedAt < call.sealed_until)) return fail('sealed_late', '9-10', 'the sealed step was received at or after the close (11-02)');
+  if (p.kind === 'sealed') {
+    if (!(receivedAt < call.sealed_until)) return fail('sealed_late', '9-10', 'the sealed step was received at or after the close (11-02)');
+    // DRAFT, version 1: one sealed step in a deal. With more, a business could hold a ladder of sealed terms and
+    // open the one that fits after it saw another's. 9-10 is never a row not made (9-12): a checker that does not say
+    // the fact, the receiver or a third party, gets `no_record`, as one that does not hold the sealed step of a round.
+    if (v1 && record.otherSealed === undefined) return fail('no_record', '9-10', 'the checker does not say if the deal already holds a sealed step: otherSealed (11-03)');
+    if (v1 && record.otherSealed !== false) return fail('second_sealed', '9-10', 'the deal already holds a sealed step (11-03)');
+  }
   if (p.kind === 'quote' || p.kind === 'offer') {
     if (call === null) {
       if (p.salt !== undefined) return fail('salt_outside_round', '9-10', 'a salt is only in a step that opens a sealed step (5.4 C7)');
     } else {
       if (record.sealed === undefined) return fail('no_record', '9-10', 'the checker does not hold the sealed step that counts in the round (11-03)');
       let sealedStep;
-      try { sealedStep = readHeld(record.sealed); } catch (e) { return fail('not_in_round', '9-10', `the sealed step the checker holds: ${e.message}`); }
+      try { sealedStep = readHeld(record.sealed, version); } catch (e) { return fail('not_in_round', '9-10', `the sealed step the checker holds: ${e.message}`); }
       const { seal } = sealedStep;
+      // DRAFT, version 1: an opening of the sealed step that counts, received before the close, has its own code. The
+      // same bytes pass from the close on (11-04), so the refusal is not final (Part 4 6-06). Every other step that is
+      // not in the round stays `not_in_round`: no later clock makes it pass.
+      if (v1 && p.salt !== undefined && seal === digest && receivedAt < call.sealed_until) return fail('opened_early', '9-10', 'the step opens the sealed step that counts, and it was received before the close (11-04)');
       const inWindow = receivedAt >= call.sealed_until && receivedAt < call.until;
       if (p.salt === undefined || seal !== digest || !inWindow) return fail('not_in_round', '9-10', 'the step does not open the sealed step that counts, after the close and before the end of the round (11-04)');
     }
   }
 
-  return { ok: true, code: 'ok', digest, payload: p, complete: notChecked.length === 0, notChecked };
+  // DRAFT, version 1 (8.9-04): a checker refuses no step for its `follows`. It says whether its record holds the
+  // agreement that `follows` names with the receiver as a party: only `true` of the record says that it does.
+  const follows = p.follows === undefined ? {} : { followsHeld: record.followsHeld === true };
+  return { ok: true, code: 'ok', version, digest, payload: p, ...follows, complete: notChecked.length === 0, notChecked };
 }

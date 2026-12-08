@@ -1,0 +1,3308 @@
+{
+ "about": "DRAFT. An invoice held against the agreement of a deal, and the code matchInvoice gives (invoice.mjs). An invoice that passes names `approve`: why a person approves the transfer first (Part 11 8.3-07). Every expectation is written by hand.",
+ "vectors": [
+  {
+   "name": "an invoice of the deal's seller that names the agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "a prepayment invoice",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "386",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "a debit note",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "383",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the key shows the same number as its VAT number only",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "vat_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the key shows this tax id, and another number as its VAT number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780",
+      "vat_id": "PT000000001"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the key shows another tax id, and this number as its VAT number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "DE",
+      "tax_id": "DE12345678901",
+      "vat_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the key shows a tax id and a VAT number, and the invoice shows neither",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT000000001",
+      "vat_id": "PT000000002"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "invoice_not_of_seller"
+   }
+  },
+  {
+   "name": "agreed terms with no price: no currency to compare",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "SEK",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "no receipt",
+   "options": {
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "no_receipt"
+   }
+  },
+  {
+   "name": "a receipt with no seller",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "no_receipt"
+   }
+  },
+  {
+   "name": "no key",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "no_key"
+   }
+  },
+  {
+   "name": "the key of another business than the deal's seller",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "key_of_another"
+   }
+  },
+  {
+   "name": "the seller renewed its key, and the record names the two keys as one business",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "sameBusiness": [
+     [
+      "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the seller renewed its key, and the record does not name the two keys as one business",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "key_of_another"
+   }
+  },
+  {
+   "name": "a group of the record that holds the key and not the deal's seller",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "sameBusiness": [
+     [
+      "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "obt-key:sha256:TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "key_of_another"
+   }
+  },
+  {
+   "name": "two groups of the record: the key in one, the deal's seller in the other",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "sameBusiness": [
+     [
+      "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "obt-key:sha256:TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+     ],
+     [
+      "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "obt-key:sha256:UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "key_of_another"
+   }
+  },
+  {
+   "name": "the record names the two keys as one business, and the invoice shows another tax id than the renewed key",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT000000002"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "sameBusiness": [
+     [
+      "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+      "obt-key:sha256:RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "invoice_not_of_seller"
+   }
+  },
+  {
+   "name": "a credit note",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "381",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "nothing_to_pay"
+   }
+  },
+  {
+   "name": "an invoice that names no agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "names_no_agreement"
+   }
+  },
+  {
+   "name": "an invoice that names another agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bound": true
+   },
+   "expect": {
+    "code": "names_another"
+   }
+  },
+  {
+   "name": "a summary invoice: the receipt lists two agreements, this deal's among them",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the receipt alone names the agreement (a PDF, or an invoice whose BT-12 and BT-13 are too short)",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the receipt names the agreement, and BT-13 holds a purchase order number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "PO-2027-0042",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the receipt names the agreement, and BT-12 names it too",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the receipt lists two agreements, and BT-12 and BT-13 name the two",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": [
+     "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "no list in the receipt: BT-12 names the agreement, BT-13 a purchase order number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": [
+     "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "PO-1"
+    ],
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "no list in the receipt: BT-12 holds the buyer's contract number, BT-13 names the agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": [
+     "C-77",
+     "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "deal_steps that is no list is not read",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": "x"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "BT-12 names a step digest that the receipt's list leaves out",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bound": true
+   },
+   "expect": {
+    "code": "names_differ"
+   }
+  },
+  {
+   "name": "BT-12 names the agreement, BT-13 a step digest that the receipt's list leaves out",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": [
+     "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ],
+    "bound": true
+   },
+   "expect": {
+    "code": "names_differ"
+   }
+  },
+  {
+   "name": "the receipt lists another agreement, and BT-12 names this one",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "names_differ"
+   }
+  },
+  {
+   "name": "an empty list in the receipt, and BT-12 names the agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": []
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "names_differ"
+   }
+  },
+  {
+   "name": "the receipt lists another agreement only",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "names_another"
+   }
+  },
+  {
+   "name": "no list in the receipt: BT-12 and BT-13 name two other steps",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": [
+     "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "sha256:ccccccccccccccccccccccccccccccccccccccccccc"
+    ],
+    "bound": true
+   },
+   "expect": {
+    "code": "names_another"
+   }
+  },
+  {
+   "name": "the receipt lists another agreement, and BT-13 holds a purchase order number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "PO-2027-0042",
+    "bound": true
+   },
+   "expect": {
+    "code": "names_another"
+   }
+  },
+  {
+   "name": "a list in the receipt with a member that is no text is not read",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       7
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "names_no_agreement"
+   }
+  },
+  {
+   "name": "an empty list in the receipt, and no reference in the invoice",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": []
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "bound": true
+   },
+   "expect": {
+    "code": "names_no_agreement"
+   }
+  },
+  {
+   "name": "a credit note whose receipt lists the agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "381",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00",
+      "deal_steps": [
+       "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "nothing_to_pay"
+   }
+  },
+  {
+   "name": "a receipt that hides the seller's tax id",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "seller_id_hidden"
+   }
+  },
+  {
+   "name": "a key that hides its identifiers",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "key_id_hidden"
+   }
+  },
+  {
+   "name": "a real invoice of another business that names this agreement",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT000000002"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "invoice_not_of_seller"
+   }
+  },
+  {
+   "name": "the same digits with another country prefix",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "ES",
+      "tax_id": "ES123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "invoice_not_of_seller"
+   }
+  },
+  {
+   "name": "an invoice in another currency",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "USD",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "wrong_currency"
+   }
+  },
+  {
+   "name": "a good invoice that the caller did not read from the bound document",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": false
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "a good invoice, and the caller does not say if it read it from the bound document",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "no receipt, and not bound: the receipt comes first",
+   "options": {
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": false
+   },
+   "expect": {
+    "code": "no_receipt"
+   }
+  },
+  {
+   "name": "not bound, and no key: the binding comes first",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": false
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "the receipt shows the buyer's tax id, and it is the one of the buyer's own Business Key",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the buyer's key shows that number as its VAT number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999993",
+      "vat_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "an invoice to a sister company's VAT number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999992"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt shows the buyer's tax id, and the caller gave no Business Key of the buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt shows the buyer's tax id, and the buyer's key hides its identifiers",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the buyer's key given is not the key of the deal's buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the buyer renewed its key, and the record names the two keys as one business",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "sameBusiness": [
+     [
+      "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the caller does not say which key is the deal's buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "a simplified invoice: the receipt shows no tax id of the buyer, and the caller gave no key of the buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "an invoice of another seller to another buyer: the seller comes first",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT000000002"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999992"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_of_seller"
+   }
+  },
+  {
+   "name": "an invoice to another buyer in another currency: the buyer comes first",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "USD",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999992"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the buyer paid this account before, and a person made the document: no approval",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": []
+   }
+  },
+  {
+   "name": "an application made the document, and the buyer paid this account before",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": {
+      "kind": "connected_app",
+      "app": "billing-app-01",
+      "may_issue": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "made_by"
+    ]
+   }
+  },
+  {
+   "name": "an application made the document, and the account is new",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": {
+      "kind": "connected_app",
+      "app": "billing-app-01",
+      "may_issue": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": false
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "made_by",
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the account is one that the agreed terms name by its digest, in a step of the seller's holder key: no approval",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": {
+      "kind": "connected_app",
+      "app": "billing-app-01",
+      "may_issue": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "accountByHolder": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": []
+   }
+  },
+  {
+   "name": "a good invoice, and `bound` is the text true",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": "true"
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "a good invoice, and `bound` is the number 1",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": 1
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "a good invoice, and `bound` is null",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": null
+   },
+   "expect": {
+    "code": "not_bound"
+   }
+  },
+  {
+   "name": "the buyer's key digest given is no key digest, and a group holds that text with the deal's buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "the buyer",
+    "sameBusiness": [
+     [
+      "the buyer",
+      "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "a group of the record holds the key given, and not the deal's buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "sameBusiness": [
+     [
+      "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "obt-key:sha256:ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "a group of the record holds the deal's buyer, and not the key given",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "sameBusiness": [
+     [
+      "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "obt-key:sha256:ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+     ]
+    ]
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt shows the buyer's tax id as a number, and the key shows the same number",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": 999999991
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": 999999991
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt shows the buyer's tax id as null, and the key shows null",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "tax_id": null
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": null
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt says that the document states the buyer's VAT identifier, and the identifier is left out",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "is_business": true,
+      "business_proof": "vies_confirmed",
+      "vat_id_on_document": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "buyer": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "buyerKey": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT999999991"
+     }
+    },
+    "buyerKeyDigest": "obt-key:sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the same receipt, and the caller gave no key of the buyer",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "is_business": true,
+      "business_proof": "vies_confirmed",
+      "vat_id_on_document": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "invoice_not_to_buyer"
+   }
+  },
+  {
+   "name": "the receipt says that the document states no VAT identifier of the buyer, and shows none",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "buyer": {
+      "country": "PT",
+      "is_business": false,
+      "vat_id_on_document": false
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "new_account"
+    ]
+   }
+  },
+  {
+   "name": "the account is by the holder key, the buyer did not pay it before, and an application made the document: no approval",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": {
+      "kind": "connected_app",
+      "app": "billing-app-01",
+      "may_issue": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": false,
+    "accountByHolder": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": []
+   }
+  },
+  {
+   "name": "the receipt's made_by is null, and the buyer paid this account before",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": null
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "made_by"
+    ]
+   }
+  },
+  {
+   "name": "the receipt's made_by is a text, and the buyer paid this account before",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": "billing-app-01"
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": true
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "made_by"
+    ]
+   }
+  },
+  {
+   "name": "an application made the document, and the caller says the account is not by the holder key",
+   "options": {
+    "receipt": {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "230.00",
+      "gross": "1230.00"
+     },
+     "seller": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     },
+     "made_by": {
+      "kind": "connected_app",
+      "app": "billing-app-01",
+      "may_issue": true
+     }
+    },
+    "key": {
+     "business": {
+      "country": "PT",
+      "tax_id": "PT123456780"
+     }
+    },
+    "keyDigest": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "seller": "obt-key:sha256:SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "agreement": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terms": {
+     "kind": "quote",
+     "amount": "1000.00",
+     "currency": "EUR"
+    },
+    "named": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bound": true,
+    "paidBefore": true,
+    "accountByHolder": false
+   },
+   "expect": {
+    "code": "ok",
+    "approve": [
+     "made_by"
+    ]
+   }
+  }
+ ]
+}

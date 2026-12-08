@@ -1,13 +1,20 @@
 // The runner and the packs, with Node's own test runner (no dependency). An "oracle" adapter that answers each case
 // with exactly its expectation passes everything; a broken one is caught member by member.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPack, loadPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
+import { loadPack, loadPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
+
+/**
+ * The one folder of this file's tests in the temp folder of the machine: each test makes its folders in it, and it is
+ * removed when the tests of this file end. So a run leaves nothing behind.
+ */
+const WORK = mkdtempSync(join(tmpdir(), 'obt-vat-conformance-'));
+after(() => rmSync(WORK, { recursive: true, force: true }));
 
 const packs = loadPacks();
 // A run time for the reports of these tests: the day the newest pack's law was read. No report is older than a pack it
@@ -48,7 +55,7 @@ test('one file per pack: earlier versions are in packs/archive/, not read and ne
     assert.ok(!livePackFiles().includes(f), `${f}: an earlier version is not run`);
   }
   assert.throws(() => loadPacks(join(packsDir, 'archive')), /a folder read whole holds one version of each pack \(read one file with loadPack\)/);
-  const dir = mkdtempSync(join(tmpdir(), 'obt-packs-'));
+  const dir = mkdtempSync(join(WORK, 'packs-'));
   const one = packs.find((p) => p.pack === 'honesty');
   const { sha256: _sha, ...asFile } = one;
   writeFileSync(join(dir, 'honesty-1.json'), JSON.stringify(asFile));
@@ -83,7 +90,7 @@ test('the published versions: the packs that are run, and the earlier ones that 
   assert.equal(earlierVersionOf(Buffer.from('not json')), null);
   assert.equal(earlierVersionOf(Buffer.from('[]')), null);
 
-  const dir = mkdtempSync(join(tmpdir(), 'obt-published-'));
+  const dir = mkdtempSync(join(WORK, 'published-'));
   const { sha256: _sha, ...asFile } = packs.find((p) => p.pack === 'honesty');
   const text = (version) => JSON.stringify({ ...asFile, version });
   writeFileSync(join(dir, 'honesty-2.json'), text('2'));
@@ -104,7 +111,7 @@ test('the published versions: the packs that are run, and the earlier ones that 
   writeFileSync(join(dir, 'archive', 'honesty-1.json'), text('2'));
   assert.throws(() => publishedPackHashes(dir, { 'honesty@2': sha256(text('2')) }), /honesty@2 is published twice/);
   // An archive file of this package, changed in a copy: the code's own pin refuses it.
-  const copy = mkdtempSync(join(tmpdir(), 'obt-copy-'));
+  const copy = mkdtempSync(join(WORK, 'copy-'));
   mkdirSync(join(copy, 'archive'));
   for (const f of livePackFiles()) writeFileSync(join(copy, f), readFileSync(join(packsDir, f)));
   const old = JSON.parse(readFileSync(join(packsDir, 'archive', anOld), 'utf8'));
@@ -122,7 +129,7 @@ test('a JSON text that writes a member twice in one object is refused: in a pack
   assert.equal(repeatedJsonMember('{"a":"b,\\"a\\":1","c":"a"}'), null);
   for (const f of livePackFiles()) assert.equal(repeatedJsonMember(readFileSync(join(packsDir, f), 'utf8')), null, f);
 
-  const dir = mkdtempSync(join(tmpdir(), 'obt-twice-'));
+  const dir = mkdtempSync(join(WORK, 'twice-'));
   const { sha256: _sha, ...asFile } = packs.find((p) => p.pack === 'honesty');
   const text = JSON.stringify(asFile);
   writeFileSync(join(dir, 'honesty-1.json'), text);
@@ -154,6 +161,92 @@ test('a JSON text that writes a member twice in one object is refused: in a pack
   // The whole list of packs written twice: a reader sees the first one.
   assert.match((await verifyReport(await signText(plain.replace('"packs":', '"packs":[],"packs":')), publicJwk)).reason, /the report writes the member "packs" twice/);
   assert.match((await verifyReport(await signText(plain, `{"alg":"none","alg":"ES256","typ":"obt-vat-conformance-report+jws","kid":"${kid}"}`), publicJwk)).reason, /the header writes a member twice/);
+});
+
+test('a member name or a text that I-JSON does not take (RFC 7493 clause 2.1) is refused in a pack file and in a signed report, and no report with one is signed', async () => {
+  // THE ONE TABLE of cases for every I-JSON reader of OBT: the checker's fixture. Each text is JSON that JSON.parse reads.
+  const table = JSON.parse(readFileSync(fileURLToPath(new URL('../../obt-checker/fixtures/i-json-vectors.json', import.meta.url)), 'utf8'));
+  const rows = table.vectors.map((v) => ({ ...v, text: Buffer.from(v.text_b64url, 'base64url').toString('utf8') }));
+  const refused = rows.filter((r) => r.holds !== null);
+  const read = rows.filter((r) => r.holds === null);
+  assert.ok(refused.length >= 18 && read.length >= 10, 'the table holds both kinds of rows');
+  assert.deepEqual([...new Set(refused.map((r) => r.holds))].sort(), ['a noncharacter', 'a surrogate that is no half of a pair']);
+  for (const r of rows) {
+    const value = JSON.parse(r.text);
+    assert.equal(strayCodePointOf(value), r.holds, r.name);
+    assert.equal(strayMemberOf(value)?.holds ?? null, r.holds, r.name);
+  }
+  // The place, by hand.
+  const lone = String.fromCharCode(0xd800);
+  const nonchar = String.fromCharCode(0xffff);
+  assert.deepEqual(strayMemberOf({ company: { name: `x${nonchar}` } }), { holds: 'a noncharacter', at: 'company.name', inName: false });
+  assert.deepEqual(strayMemberOf({ results: [{ id: 'a' }, { differences: [{ got: lone }] }] }), { holds: 'a surrogate that is no half of a pair', at: 'results[1].differences[0].got', inName: false });
+  assert.deepEqual(strayMemberOf({ packs: [{ [lone]: 1 }] }), { holds: 'a surrogate that is no half of a pair', at: 'packs[0]', inName: true });
+  assert.deepEqual(strayMemberOf({ 'a.b': nonchar }), { holds: 'a noncharacter', at: '["a.b"]', inName: false });
+  assert.deepEqual(strayMemberOf({ a: nonchar, b: lone }), { holds: 'a noncharacter', at: 'a', inName: false }, 'the first member in the order of the value');
+  assert.equal(strayMemberOf({ a: ['b', { c: 'd' }], e: 7, f: null }), null);
+  let deep = lone;
+  for (let i = 0; i < 5000; i += 1) deep = [deep];
+  assert.equal(strayCodePointOf(deep), 'a surrogate that is no half of a pair');
+  assert.equal(strayMemberOf(deep).holds, 'a surrogate that is no half of a pair');
+  // No pack that is run holds one.
+  for (const p of packs) assert.equal(strayCodePointOf(p), null, p.pack);
+
+  // A pack file: each row of the table as the value of one member more (the pack's own rules take a member more).
+  const dir = mkdtempSync(join(WORK, 'stray-'));
+  const { sha256: _sha, ...asFile } = packs.find((p) => p.pack === 'honesty');
+  const packText = JSON.stringify(asFile);
+  const file = join(dir, 'honesty-1.json');
+  for (const r of rows) {
+    writeFileSync(file, packText.replace('{', `{"zz_note":${r.text},`));
+    if (r.holds === null) assert.equal(loadPack(file).pack, 'honesty', r.name);
+    else assert.throws(() => loadPack(file), (e) => new RegExp(`^honesty-1\\.json: (?:a member name of )?zz_note\\S* holds ${r.holds} \\(not I-JSON, RFC 7493 clause 2\\.1\\)$`).test(e.message), r.name);
+  }
+  // A member NAME with one: the words name the object that holds it (the name itself cannot be shown).
+  writeFileSync(file, packText.replace('{', '{"zz_note":{"\\ud800":1},'));
+  assert.throws(() => loadPack(file), (e) => e.message === 'honesty-1.json: a member name of zz_note holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
+  writeFileSync(file, packText.replace('{', '{"\\ufffe":1,'));
+  assert.throws(() => loadPack(file), (e) => e.message === 'honesty-1.json: a member name at the top holds a noncharacter (not I-JSON, RFC 7493 clause 2.1)');
+  // A file that is one text, and no pack at all.
+  writeFileSync(file, '"\\ud800"');
+  assert.throws(() => loadPack(file), (e) => e.message === 'honesty-1.json: the value holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
+  // As an escape in a text that the pack has: the title.
+  writeFileSync(file, packText.replace('"title":"', '"title":"\\ud800'));
+  assert.throws(() => loadPack(file), (e) => e.message === 'honesty-1.json: title holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
+
+  // A signed report.
+  const { newReportKey, signReport, verifyReport, jwkThumbprint } = await import('../src/index.mjs');
+  const { privateJwk, publicJwk } = await newReportKey();
+  const report = await runConformance(oracle, { now: () => new Date('2026-12-01T10:00:00.000Z') });
+  const b64 = (text) => Buffer.from(text).toString('base64url');
+  const kid = await jwkThumbprint(publicJwk);
+  const signText = async (payload, header = JSON.stringify({ alg: 'ES256', typ: 'obt-vat-conformance-report+jws', kid })) => {
+    const input = `${b64(header)}.${b64(payload)}`;
+    const { kty, crv, x, y, d } = privateJwk;
+    const key = await crypto.subtle.importKey('jwk', { kty, crv, x, y, d }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    return `${input}.${Buffer.from(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(input))).toString('base64url')}`;
+  };
+  const plain = JSON.stringify(report);
+  assert.equal((await verifyReport(await signText(plain), publicJwk)).ok, true);
+  for (const r of rows) {
+    // The signature holds (a company's own tool signed the text), so only the reading can refuse.
+    const answer = await verifyReport(await signText(plain.replace('{', `{"zz_note":${r.text},`)), publicJwk);
+    if (r.holds === null) { assert.equal(answer.ok, true, r.name); continue; }
+    assert.equal(answer.ok, false, r.name);
+    assert.match(answer.reason, new RegExp(`^the report: (?:a member name of )?zz_note\\S* holds ${r.holds} \\(not I-JSON, RFC 7493 clause 2\\.1\\)$`), r.name);
+    // And the package's own signer does not sign it: a TypeError that names the member.
+    await assert.rejects(signReport({ ...report, zz_note: JSON.parse(r.text) }, privateJwk), (e) => e instanceof TypeError && new RegExp(`^the report: (?:a member name of )?zz_note\\S* holds ${r.holds}: not I-JSON \\(RFC 7493 clause 2\\.1\\), so it is not signed$`).test(e.message), r.name);
+  }
+  // A member NAME with one, at the top and inside.
+  assert.equal((await verifyReport(await signText(plain.replace('{', '{"\\ufffe":1,')), publicJwk)).reason, 'the report: a member name at the top holds a noncharacter (not I-JSON, RFC 7493 clause 2.1)');
+  assert.equal((await verifyReport(await signText(plain.replace('{', '{"zz_note":{"\\udc00":1},')), publicJwk)).reason, 'the report: a member name of zz_note holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
+  await assert.rejects(signReport({ ...report, zz_note: { [lone]: 1 } }, privateJwk), (e) => e instanceof TypeError && e.message === 'the report: a member name of zz_note holds a surrogate that is no half of a pair: not I-JSON (RFC 7493 clause 2.1), so it is not signed');
+  await assert.rejects(signReport({ ...report, engine: { ...report.engine, id: `x${nonchar}` } }, privateJwk), (e) => e instanceof TypeError && e.message === 'the report: engine.id holds a noncharacter: not I-JSON (RFC 7493 clause 2.1), so it is not signed');
+  // The header too.
+  const strayHeader = `{"alg":"ES256","typ":"obt-vat-conformance-report+jws","kid":"${kid}","x":"\\ufffe"}`;
+  assert.equal((await verifyReport(await signText(plain, strayHeader), publicJwk)).reason, 'the header: x holds a noncharacter (not I-JSON, RFC 7493 clause 2.1)');
+  // A report with none is signed and read as before.
+  assert.equal((await verifyReport(await signReport(report, privateJwk), publicJwk)).ok, true);
 });
 
 test('🔒 Level 1 is the company\'s own word: a report written with no run, with a passing result for every published case, is listed', async () => {

@@ -1,6 +1,6 @@
 # OBT Part 4: Present (working minimum)
 
-**Version:** working minimum, 5 December 2026 · **Status:** working minimum; its requirements (`OBT-PRS-*`) are normative for version 0 · **Editor:** LJ (Tytle)
+**Version:** working minimum, 7 December 2026 · **Status:** working minimum; its requirements (`OBT-PRS-*`) are normative for version 0 · **Editor:** LJ (Tytle)
 
 **Future:** a working minimum, to be completed with discussion groups.
 
@@ -26,8 +26,13 @@ POST /vat/v1/decide                        one call
   OBT-Step: <deal step>                     a deal step, when the call carries one (Part 11)
 ```
 
-Version 0 has no reference code and no test vectors for Present: its rules are not tested by the open checker (Part
-6). Annex A works one call of each binding through the digest, and its file is made by a script that computes it.
+Present has reference code and test vectors (Part 6 clause 6.8): the check of a call (`packages/obt-checker/src/present.mjs`:
+clauses 3 and 4, the call base and its digest, the receiver's id and its nonces) and the answer to a call that carries
+deal steps (`src/receive.mjs`: clause 6 and the answer of each binding). Annex A works one call of each binding through the digest, and its file is made by a script that computes it.
+
+Version 1 (draft): The check of a door file (5.4) has draft reference code (`packages/obt-checker/src/door.mjs`) and
+vectors (`packages/obt-checker/fixtures/door-vectors.json`, Part 6 clause 6.8), and so have the door's part of the
+answer to a call with steps (`src/receive.mjs`) and the collection of steps (5.1-08, 5.1-09: `src/collect.mjs`).
 
 ## 2 Why it is useful
 
@@ -48,7 +53,7 @@ Version 0 has no reference code and no test vectors for Present: its rules are n
 | --- | --- | --- |
 | HTTP API call | The `OBT-Key`, `OBT-Permit` and `OBT-Step` header fields (5.1) | Checks it, then bills the business behind the agent |
 | MCP call, on any transport | The request's `_meta`, under `eu.openbusinesstrust/present` (5.2) | As HTTP |
-| A2A message | The A2A extension `https://openbusinesstrust.eu/a2a/present/v0`, in the message's `metadata` (5.3) | Takes each deal step it carries (Part 11) as binding the business that signed it |
+| A2A message | The A2A extension `https://openbusinesstrust.eu/a2a/present/v0`, in the message's `metadata` (5.3) | Checks each deal step it carries (Part 11): the key of the business it names signed it. Whether a step binds that business is for the law of the deal (Part 11, OBT-TRM-4-05) |
 | Agent checkout (level 1) | The checkout call, as HTTP | Decides the VAT of the sale with the buyer's checked facts, then invoices |
 | A payment of a session over HTTP (x402) | Not in each payment: Present once, with the session's order (Part 11 clause 12). Each paying call names the deal in `OBT-Deal` (5.1-04), or goes over the channel the order names (Part 11 OBT-TRM-12-13) | Books the payment to the deal (Part 11 Annex I.3) |
 
@@ -75,7 +80,7 @@ reason. Binding the call is that reason: OpenID4VP 1.0 does the same to bind a p
 | OBT-PRS-4.2-02 | HTTP (5.1). The call base shall have these lines: `obt-call-1`; `http`; the method as sent; the request target in origin form, as sent (the path and the query, never the fragment); the base64url, with no padding, of the SHA-256 of the content as sent (after any content coding, the bytes RFC 9530 `Content-Digest` covers; no content: the SHA-256 of zero bytes); the value of the `OBT-Step` field as sent, or an empty line when there is no such field; the value of the `OBT-Deal` field as sent, or an empty line when there is no such field; the line of 4.2-05. |
 | OBT-PRS-4.2-03 | MCP (5.2). The call base shall have these lines: `obt-call-1`; `mcp`; the request's `method`; the JCS (RFC 8785 [2]) of its `params`, with the members `key` and `permit` taken out of `_meta`'s member `eu.openbusinesstrust/present`, that member taken out when it is then empty, and `_meta` taken out when it is then empty (no `params`: `{}`); the line of 4.2-05. So the deal steps an MCP call carries are in its digest. |
 | OBT-PRS-4.2-04 | A2A (5.3). The call base shall have these lines: `obt-call-1`; `a2a`; `message`; the JCS of the request's `SendMessageRequest` (its `tenant`, `message`, `configuration` and `metadata`, as the call sends them: the JSON-RPC `params`, or the content of the HTTP+JSON binding with `tenant` taken from the request's path when the path names one, as A2A 1.0 routes `/{tenant}/message:send`), with the member `present` taken out of the extension's entry in the Message's `metadata` (5.3-03); the entry stays, even when it is then empty; the line of 4.2-05. |
-| OBT-PRS-4.2-05 | The last line of every call base shall be, when the KB-JWT is on `permit`, the base64url, with no padding, of the SHA-256 of the UTF-8 bytes of `key` as sent; and an empty line otherwise. So no member of the call goes unsigned: the KB-JWT's `sd_hash` covers the presentation it ends, and this line covers the other. |
+| OBT-PRS-4.2-05 | The last line of every call base shall be, when the KB-JWT is on `permit`, the base64url, with no padding, of the SHA-256 of the UTF-8 bytes of `key` as sent (Part 3 OBT-RCP-8.3-02: with no white space before or after it); and an empty line otherwise. So no member of the call goes unsigned: the KB-JWT's `sd_hash` covers the presentation it ends, and this line covers the other. |
 
 NOTE: JCS writes no white space and escapes a line feed inside a string, so a JCS line holds no LF of its own. The
 request of an MCP or A2A call is I-JSON (6-01 (1)), so its JCS is one byte string.
@@ -86,7 +91,9 @@ request of an MCP or A2A call is I-JSON (6-01 (1)), so its JCS is one byte strin
 | --- | --- |
 | OBT-PRS-4.3-01 | A receiver that takes Present shall give a nonce: at least 128 bits from a cryptographically secure random source, in base64url. A nonce is good for one presentation, for 300 seconds after it is given. [SEC] |
 | OBT-PRS-4.3-02 | It shall give one in its answer to every call and in its refusal of one: HTTP, the `OBT-Nonce` response field; MCP, `eu.openbusinesstrust/nonce` in the `_meta` of its `initialize` result and of every result, and in the `data` of an error; A2A, `nonce` in its extension entry of the Message or Task it returns, and in the error of 5.3-04. |
-| OBT-PRS-4.3-03 | A receiver shall refuse a nonce it did not give, one used before, and one given more than 300 seconds before. With the refusal it shall give a fresh nonce (4.3-02). |
+| OBT-PRS-4.3-03 | A receiver shall refuse a nonce it did not give, one spent before (6-03), and one given more than 300 seconds before. With the refusal it shall give a fresh nonce (4.3-02). |
+| OBT-PRS-4.3-04 | A receiver should make its nonce so that it keeps nothing until the nonce is spent (6-03): 16 bytes from a cryptographically secure random source, then the time it gives it (a NumericDate, 8 bytes, big-endian), then the first 16 bytes of an HMAC-SHA-256 under a key of its own over those 24 bytes, all in base64url. It takes such a nonce when the MAC holds under its key, or under a key it replaced not more than 300 seconds before, and the time is not after its clock and not more than 300 seconds before it. [SEC] |
+| OBT-PRS-4.3-05 | A receiver keeps each nonce that was spent (6-03), and each nonce it gave in another form than 4.3-04, until 300 seconds after it gave it, and never forgets one before. When it has no room to keep one more, it refuses the call that would need it (4.3-03, with a fresh nonce), never drops a nonce it keeps. [SEC] |
 
 NOTE: The first call to a receiver costs one round trip (a refusal with a nonce). Each later call uses the nonce of the
 answer before. Calls made at the same time each take their own nonce.
@@ -97,14 +104,35 @@ answer before. Calls made at the same time each take their own nonce.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-PRS-5.1-01 | The caller shall send `key` in the request field `OBT-Key`, `permit` in `OBT-Permit`, and the deal steps the call carries (Part 11) in `OBT-Step`: their compact forms, separated by a comma with no space, in the order the caller made them. Each OBT field (`OBT-Key`, `OBT-Permit`, `OBT-Step`, `OBT-Deal`) shall appear at most once in a request, and none shall be empty; a receiver shall refuse a request with a field twice or empty (`bad_form`). |
+| OBT-PRS-5.1-01 | The caller shall send `key` in the request field `OBT-Key`, `permit` in `OBT-Permit`, and the deal steps the call carries (Part 11) in `OBT-Step`: their compact forms, separated by a comma with no space, in the order the caller made them. Each OBT field (`OBT-Key`, `OBT-Permit`, `OBT-Step`, `OBT-Deal`) shall appear at most once in a request, and none shall be empty; a receiver shall refuse a request with a field twice or empty (`bad_form`). Version 1 (draft): A call to a business that serves a door file (5.4) carries at most 8 steps, within the field size of 5.1-02 (NOTE 2). A call with more fails check (1) of 6-01 and is refused as a whole (`bad_form`). |
 | OBT-PRS-5.1-02 | A receiver that takes Present shall accept request header fields of 32 768 bytes in all, and each OBT field of 16 384 bytes. |
 | OBT-PRS-5.1-03 | A refusal (clause 6) shall be answered with the status 401, the field `WWW-Authenticate` with the challenge `OBT` and its parameter `nonce` (RFC 9110 clause 11.6.1: `WWW-Authenticate: OBT nonce="<nonce>"`; **[open]**: the scheme's registration in the IANA HTTP Authentication Scheme Registry), the field `OBT-Nonce` with the same nonce (4.3-02), and the field `OBT-Problem`, which holds one code of 6-02. |
 | OBT-PRS-5.1-04 | A call that pays within a session (Part 11 clause 12), such as an x402 payment, shall name the deal in the field `OBT-Deal`: the `deal` value, as the steps write it, unless it goes over the channel the session's order names in `rail_ref` (Part 11 OBT-TRM-12-13). It need not present: the session's order did (clause 3). The deal goes in this field, never inside the payment protocol's own payload, whose members that protocol defines. |
 | OBT-PRS-5.1-05 | A request that carries a `deliver` with `parts` (Part 11 OBT-TRM-8.8-08) in `OBT-Step` shall carry the parts file as its content, with `Content-Type: application/obt-parts+json`, and nothing else as content. A request carries at most one `deliver` with `parts`. The content line of the call base (4.2-02) covers it. A parts file is never sent in a field. |
+| OBT-PRS-5.1-06 | Version 1 (draft): The answer to a call at a door (5.4) shall carry the got notes of 6-05 in the field `OBT-Got`: their compact forms, separated by a comma with no space. It shall carry the steps it refused in the field `OBT-Step-Problem`: for each, the step digest, the code and the word of 6-06, joined by `;`, the entries separated by a comma with no space; and the refusal notes of 6-06 in the field `OBT-Refused`: their compact forms, separated by a comma with no space (Part 11 OBT-TRM-7-16). Each field appears at most once and is never empty: with no note, or no refused step, the field is not there. |
+| OBT-PRS-5.1-07 | Version 1 (draft): At a door, when no step of the call was refused, the status is 200. When a step was refused and the presentation is good, the status is 422, and the answer carries `OBT-Problem` with the code `bad_step`, `OBT-Nonce` with a fresh nonce (the call's nonce is spent, 6-03), `OBT-Step-Problem`, `OBT-Got` when the receiver took a step of the call, and `OBT-Refused` when it refused one with a refusal note (5.1-06); it carries no `WWW-Authenticate`. A presentation that fails is answered with the status 401, as 5.1-03 says. |
+| OBT-PRS-5.1-08 | Version 1 (draft): A `GET` at the door with the field `OBT-Deal` asks for the steps of that deal. The caller shall present (clause 3). A `GET` that carries the field `OBT-Step`, or that has no field `OBT-Deal`, is refused with `bad_form` (6-02): a `GET` collects, a `POST` carries steps. The receiver checks these forms after the presentation (clause 6). A standing step names no deal and is never collected, and no step is collected over MCP or A2A. The receiver gives only the steps of that deal that it sent to the caller (their `to` is the caller's Business Key, or a key that the receiver's record holds as the same business, as 6-01 (5) does for `from`) and for which it holds no got note of the caller: the oldest first, in the order it sent them, at most 8 in one answer. The content is I-JSON with exactly the member `steps`, a list of their compact forms; the member `more` with the value `true` only when the receiver holds more of them; and the member `permits` when the receiver holds a permit that a step of the answer names in `permit`: the compact form of each such Agent Permit, each once, as the receiver holds it, with no KB-JWT (it ends with `~`), and at most 65 536 characters (Part 11 OBT-TRM-6.4-03: a permit is carried beside its step); a step whose permit the receiver does not hold is given all the same; its media type is `application/obt-steps+json` (**[open]**: its registration), with `Cache-Control: no-store`. When `more` is there, the caller collects again. A permit's key collects only when the permit's `acts` hold `got` (Part 2 clause 5.5): a caller that presents with a permit whose `acts` do not hold `got` is refused as Part 2 OBT-PMT-8.3-04 says, with the code `bad_permit` (6-02). A caller that is no party of the deal, and a caller that names a deal the receiver does not hold, get the same answer: the status 200 and an empty list. So a caller cannot learn that a deal is there. [SEC] |
+| OBT-PRS-5.1-09 | Version 1 (draft): The caller shall take a collected step only when its `deal` is the deal it asked for and its `from` is the door's business (the key it called, or a key that its record holds as the same business); else it refuses the step with `not_from_door` (`final`), also when the step would pass, so that a door cannot hand over the step of another business or of another deal. [SEC] The caller shall take no step from an answer whose content is not as 5.1-08 says (I-JSON with exactly `steps` and, when there, `more` and `permits`; at most 8 compact forms in each; a permit with no KB-JWT and at most 65 536 characters; the media type `application/obt-steps+json`). It shall check each step it collects (Part 11 clause 9) at the time of the answer, in whole seconds, rounded down (Part 11 OBT-TRM-7-15). It checks a step that names a permit with the permit its own record holds under that permit digest first, else with the permit of `permits` whose permit digest is that `permit`; a permit whose check does not pass is neither, and with neither it refuses the step with `no_permit` (Part 11 OBT-TRM-9-04). Of two texts with one digest (one credential shown twice), the first is read. A permit that no step of the answer names is not read. [SEC] In its next call to the door it shall give the got notes of the steps it took in the field `OBT-Got`, and the steps it refused in the field `OBT-Step-Problem`, in the forms of 5.1-06. The door shall check each got note by Part 11 clause 7.1 against the step it gave the caller (else `step_missing`): its signer is the caller's Business Key, or a permit of that business whose `acts` hold `got`, and the note's `from` business is the caller's (else `not_from_caller`); its `at` is within 300 seconds of a time at which the door gave that step to that caller (else `at_outside_call`; the door may give a step twice when a note was lost). A note that the door refuses does not fail the call: the answer names it in the field `OBT-Got-Problem`, which holds entries `<step digest>;<code>` separated by commas, with no word; the collector collects the step again and signs a new note. In a request, `OBT-Got` and `OBT-Step-Problem` each appear at most once and hold at most 8 entries, separated by a comma with no space; an entry of `OBT-Step-Problem` is `<step digest>;<code>;<word>`. A field that breaks this, or a text in `OBT-Got` that is not in the form of a got note (Part 11 OBT-TRM-7-09), refuses the request with `bad_form`. The door reads the got notes of a `POST` before its steps, so a call refused for a step (5.1-07) still gives the door its good notes. The field `OBT-Step-Problem` of a request informs the door's business only: it changes nothing that the door gives, and the door gives a step again until it holds a got note for it. [SEC] A got note is signed by its own signer; a call that loses it carries no got note, and no one can change one. A step counts when its receiver gets it (Part 11 OBT-TRM-8.2-01): a step that waits at the door has not arrived. |
 
 NOTE: A proxy between the two cannot change the method, the request target, the content or an OBT field without the
 check failing, as it should. A receiver behind a proxy knows its own origin and compares `aud` with it.
+
+NOTE 2 (version 1, draft): The sizes measured on the vectors of version 1, in bytes. A sender of large steps sends fewer
+in one call: for a request the field size of 5.1-02 binds before the number of steps.
+
+| What | Bytes |
+| --- | --- |
+| A step that passes: the smallest, the median, 9 of 10, the largest | 487, 707, 1 019, 3 147 |
+| A got note: signed with a holder key, signed with a permit's key | 415, 513 |
+| One entry of `OBT-Step-Problem`, at most (a digest, the longest code, the word) | 82 |
+| `OBT-Got` for 8 steps, for 16 steps (the largest note) | 4 111, 8 223 |
+| `OBT-Step` for 8 steps: at the median, at the largest | 5 663, 25 183 |
+
+NOTE 3 (version 1, draft): `OBT-Got` and `OBT-Step-Problem` in a request are not lines of the call base (4.2-02): a got
+note carries its own signature (5.1-09).
+
+NOTE 4 (version 1, draft): The `OBT-Step-Problem` that a collector gives in its next call (5.1-09) is not signed. It is
+a hint only, as the refusal of a call is (5.1-03).
 
 ### 5.2 MCP
 
@@ -114,6 +142,7 @@ check failing, as it should. A receiver behind a proxy knows its own origin and 
 | OBT-PRS-5.2-02 | A server over stdio that takes Present shall give, under `eu.openbusinesstrust/receiver` in the `_meta` of its `initialize` result, 128 bits it drew from a cryptographically secure random source when it started, in base64url; its receiver id is `stdio:` and that value (4.1-04). A caller shall not present to a stdio server whose value is not of that form. |
 | OBT-PRS-5.2-03 | A refusal (clause 6) shall be an error whose `data` holds `eu.openbusinesstrust/nonce` and `eu.openbusinesstrust/problem` (one code of 6-02). |
 | OBT-PRS-5.2-04 | A call that carries a `deliver` with `parts` shall put the parts file (Part 11 OBT-TRM-8.8-08), as an object, in the member `parts` of the object of 5.2-01, beside `steps`. A call carries at most one `deliver` with `parts`. The call digest keeps it (4.2-03). |
+| OBT-PRS-5.2-05 | Version 1 (draft): A server whose door file names `mcp` in `takes.bindings` (5.4-04) shall give, in the `_meta` of its result or in the `data` of its error, under `eu.openbusinesstrust/present`, an object with `got` (an array of the compact forms of the got notes of 6-05) and, when it refused a step, `problems`: an array of objects with exactly the members `step` (the step digest), `code` (the code of 6-06) and `word` (its word, `again` or `final`), and `refused`: an array of the compact forms of the refusal notes of 6-06. A call to it carries at most 8 steps, as 5.1-01 says; a call with more is refused whole. |
 
 ### 5.3 A2A
 
@@ -124,14 +153,97 @@ check failing, as it should. A receiver behind a proxy knows its own origin and 
 | OBT-PRS-5.3-03 | The caller shall put in the Message's `metadata`, under the extension's URI, an object with `present` (an object with `key`, and `permit` when there is one) and `steps` when the message carries deal steps (an array of their compact forms). |
 | OBT-PRS-5.3-04 | A refusal (clause 6) shall be an A2A error whose error details (A2A 1.0 clause 9.5: in JSON-RPC, the array `error.data`) hold one object of the type `google.rpc.ErrorInfo` (`@type` `type.googleapis.com/google.rpc.ErrorInfo`), with `domain` `openbusinesstrust.eu`, `reason` the code of 6-02 in capital letters (`BAD_NONCE` for `bad_nonce`), and `metadata` holding `nonce`. |
 | OBT-PRS-5.3-05 | A message that carries a `deliver` with `parts` shall put the parts file (Part 11 OBT-TRM-8.8-08), as an object, in the member `parts` of the object of 5.3-03, beside `steps`. A message carries at most one `deliver` with `parts`. The call digest covers it (4.2-04). |
+| OBT-PRS-5.3-06 | Version 1 (draft): An agent whose door file names `a2a` in `takes.bindings` (5.4-04) shall give `got` and, when it refused a step, `problems` and `refused`, as 5.2-05 has them: in the `metadata` of its answer Message under the extension's URI, or in the `metadata` of the error detail of 5.3-04, where each of the two is a JSON text in one entry (that `metadata` holds texts only). A call to it carries at most 8 steps, as 5.1-01 says; a call with more is refused whole. |
+
+### 5.4 The door and the door file (version 1, draft)
+
+**Version 1 (draft):** A business that takes steps names where, and what it takes there, in a signed file on its own
+host. The file is no register: each business serves its own. Where a row of clauses 5 and 6 marked "Version 1 (draft)"
+binds a receiver, it binds one that serves a door file (5.4-02); a receiver with no door file answers as version 0 does.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-PRS-5.4-01 | Version 1 (draft): A business that takes steps of version 1 over HTTP shall serve one door file (5.4-02) and have one door: one `https` URI. A `POST` there carries steps (5.1-01); a `GET` there collects them (5.1-08). |
+| OBT-PRS-5.4-02 | Version 1 (draft): The business names its door, and what it takes, in a door file: a JWS in compact form whose header has exactly the members `alg` `ES256` and `typ` `obt-door+jwt`, served at `/.well-known/obt-door` (**[open]**: the registration of the name, RFC 8615), on the host of its door when the file names a door; a host where more than one Business Key has a door serves the file of each key at `/.well-known/obt-door?from=<its key digest>`, and a reader asks with `from` = the key digest it looks for (the step's `to`); with the media type `application/obt-door+jwt` (**[open]**: its registration). A door file is at most 65 536 bytes; it is ASCII, so that is 65 536 characters. A door file is not a step. |
+| OBT-PRS-5.4-03 | Version 1 (draft): The door file shall be signed with the holder key of the Business Key that its `from` names, and with no other key: it carries no permit, as Part 11 OBT-TRM-8.8-06 has it for a part note. So an outside agent cannot move a business's door. [SEC] |
+| OBT-PRS-5.4-04 | Version 1 (draft): Its payload has exactly the members of the first table below, in their forms, and each URL in it has the form of the second table. A reader shall not use a door file at or after its `exp`, as Part 1 OBT-KEY-8-03 has it for a key, nor a file whose `iat` is after the reader's clock by more than 300 seconds. A reader that fetched the file checks that it fetched it from `https://<host>/.well-known/obt-door`, with or without the query `from`, where `<host>` is the host and the port of the door when the file names a door; a subdomain is another host; and, when it asked with `from`, that the file's `from` is the one it asked for: a file of another key is not read (`not_the_door_asked`). A reader keeps, for each `from`, the latest `iat` of a valid door file it read, and uses no file with an older `iat` (`door_replaced`); it reads the file again before the first step of a deal. A `for` text that is a URL is on the door's host and ends with `/`. When two entries match a call, the one with the longest `for` text counts. A reader shall not send a step to a door that no valid door file of the step's `to` names. |
+| OBT-PRS-5.4-05 | Version 1 (draft): A reader that takes version 1 (Part 11 OBT-TRM-6.1-07), when it fetches a door file, a Business Key at `key`, a standing step at a standing `uri`, a terms document at `terms_uri`, or a status list at a status `uri`, for a step of any version, shall use `https` only; shall send no credentials (no cookie, no `Authorization` field); shall follow no redirect: a 3xx answer is a failure; shall fetch no URL whose host is not a name: an IP address in any written form (dotted, a number, hex) is never fetched; shall not connect to a private, loopback or link-local address; shall give up after 10 seconds; and shall stop at 1 048 576 bytes. A reader of version 0 only should fetch no URL whose host is not a name. A sender shall follow no redirect of a call that carries a step to a door: a 3xx answer is a failure. [SEC] |
+
+The members of a door file (version 1, draft):
+
+| Member | Presence | Value |
+| --- | --- | --- |
+| `from` | M | The key digest of the business's Business Key. |
+| `iat`, `exp` | M | NumericDates. `exp` is after `iat`, and at most 30 days (2 592 000 seconds) after it. |
+| `door` | C | The door: an `https` URI on the host that serves the file, at most 256 characters, and not the path `/.well-known/obt-door`. Present exactly when `takes.bindings` holds `http`. |
+| `key` | M | An `https` URI where the business serves its Business Key (Part 1), at most 256 characters. |
+| `standing` | O | A list of 1 to 64 entries, each with exactly `uri` (an `https` URI where the standing step is served, Part 11 OBT-TRM-6.1-05, at most 2 048 characters), `step` (its step digest) and `for` (1 to 16 texts, each 1 to 256 visible ASCII characters and once in the entry: the URI prefixes, MCP tool names or A2A skill ids that the standing step prices). Each `uri` and each `step` is once in the file. |
+| `takes` | M | An object with exactly `versions` (the versions of a step the business takes: 1 or more whole numbers from 0, each once, lowest first; this version knows `0` and `1`, Part 11 OBT-TRM-6.1-06), `kinds` (the kinds of step it takes: 1 or more names of 1 to 32 lower-case letters, digits and `_`, each once; this version knows `request`, `quote`, `offer`, `order`, `accept`, `decline`, `sealed`, `deliver`, `confirm`, in the order of Part 11 Annex D, and lists them in that order before any other), `bindings` (the bindings it takes: 1 or more such names, each once; this version knows `http`, `mcp`, `a2a`, in that order before any other) and, optionally, `types` (the credential types it takes for a Business Key and an Agent Permit: 1 to 16 `vct` values, each an `https` URI of at most 256 characters, each once; absent, it takes the version 0 types only: Part 1 and Part 2 clause 5.2). A reader ignores a value of `versions`, `kinds`, `bindings` or `types` that it does not know, so a later version adds a value without breaking an older reader; a `takes` left with no value the reader knows in one of the first three lists is a door that takes nothing from it (`takes_nothing`). |
+
+The form of a URL in a door file (version 1, draft):
+
+| Part | Form |
+| --- | --- |
+| Scheme | `https`. |
+| Host | A name, never an address: two labels or more of letters, digits and hyphens; no label starts or ends with a hyphen; at most 63 characters a label and 253 in all; no dot at the end; the last label is not all digits, and not `0x` and hex digits. In lower case. |
+| Port | At most 65535, with no zero first. Port 443 is not written. |
+| Path | No segment that is `.` or `..`. A `%` is followed by two hex digits. |
+| Other | No user part, no query, no fragment. |
+
+Version 1 (draft): The URL that the reader fetched has a host that is a name too. Its host is compared with the door's
+without case, and it may write `:443`.
+
+NOTE (version 1, draft): `takes.kinds` holds no `standing`: a standing step is published, never sent to a door.
+
+NOTE 2 (version 1, draft): `key` and a standing `uri` may be on another host than the door. What a reader fetches there
+is held to a digest it already has (`from`, `step`), and 5.4-05 holds the fetch.
+
+NOTE 3 (version 1, draft): A door file with no `door` ties no MCP server and no A2A agent to the business: such a server
+cannot act on a step, since it holds no key and gives no got note, but it can read the price and the terms.
+
+NOTE 4 (version 1, draft): A key digest names no host. A reader asks the host where it met the business (the host that
+served a standing step, the API it calls, an Agent Card); the file then proves that this host's door is the business's
+own (5.4-03, 5.4-04). A copy of the file on another host proves no door.
+
+NOTE 5 (version 1, draft): A host that is a name can still point to a private address. Only the connect rule of 5.4-05
+holds that: the reader reads the address the name gave at each connect. A check of the file's bytes reads no network.
+
+NOTE 6 (version 1, draft): A reader that holds the Business Key of `from` does not fetch `key`. The fetch at `key` is
+held by 5.4-05.
+
+NOTE 7 (version 1, draft): After a new Business Key the business signs a new door file (5.4-03). A reader that gets
+`wrong_key` reads `key` again.
+
+NOTE 8 (version 1, draft): One door file can be written as more than one text. No step and no got note names a door file
+by a digest, so this does no harm.
+
+The codes of the reference check of a door file (`checkDoor`, version 1, draft), by row:
+
+| Row | Codes |
+| --- | --- |
+| 5.4-02 | `not_compact`, `bad_base64url`, `not_json`, `bad_header`, `not_at_well_known` |
+| 5.4-03 | `no_key` (a permit's key too), `wrong_key`, `bad_signature` |
+| 5.4-04 | `bad_payload`, `door_on_another_host`, `iat_in_future`, `door_expired`, `door_replaced` |
+
+Version 1 (draft): A file that passes is `ok`. The result names `from`, `door` (none for a file with no door), `key`,
+`takes`, `standing`, `iat` and `exp`, and the rows not made: `served_at` for a reader that did not fetch the file,
+`time` for a reader that states no clock. `peekDoor` gives the `from` and the `key` of a file in its form before any key
+is held: nothing in them is proven until the check passes. The reference check takes a text of at most 65 536 characters
+(`DOOR_MAX_CHARS`); the detail of a refusal holds no text of the file.
 
 ## 6 How a receiver checks a call
 
 | Id | Requirement |
 | --- | --- |
-| OBT-PRS-6-01 | A receiver shall rely on a call as made by a business only when each of these holds: (1) the presentation has the form of 4.1-01 and 4.1-02, and the request of an MCP or A2A call is I-JSON (RFC 7493: no member name twice in one object, and no whole number whose magnitude is above 2^53 - 1) with each number written as JCS writes it (RFC 8785 clause 3.2.2.3), so that no two texts of one request give one digest; (2) the Business Key is valid (Part 1 clause 8.2), and with a permit, the permit is valid and its `sub_id` is that key's digest (Part 2 clause 8.3); (3) the KB-JWT is signed with the `cnf` key of 4.1-02, its `aud` is the receiver's own id, its `nonce` is one the receiver gave and holds (4.3-03), its `iat` is within 300 seconds of now, and its `sd_hash` is right; (4) its `obt_call` is the digest the receiver makes of the call as it got it (4.2); (5) each deal step the call carries passes Part 11 clause 9. A call asks no act of its own in version 0: the acts a permit grants are read on the deal steps the call carries (Part 11 OBT-TRM-9-04). |
-| OBT-PRS-6-02 | A receiver that refuses a call shall name the first check that failed, with one code: `no_presentation` (no `key`), `bad_form` (1), `bad_key` or `bad_permit` (2), `bad_binding` (3: the signature, `iat` or `sd_hash`), `wrong_audience` (3), `bad_nonce` (3), `call_changed` (4), `bad_step` (5). |
-| OBT-PRS-6-03 | A nonce is spent when a call that uses it is checked, whether the call passes or not. A receiver shall not take it again. [SEC] |
+| OBT-PRS-6-01 | A receiver shall rely on a call as made by a business only when each of these holds: (1) the presentation has the form of 4.1-01 and 4.1-02, and the request of an MCP or A2A call is I-JSON (RFC 7493: no member name twice in one object, and no whole number whose magnitude is above 2^53 - 1) with each number written as JCS writes it (RFC 8785 clause 3.2.2.3), so that no two texts of one request give one digest; (2) the Business Key is valid (Part 1 clause 8.2) by a check that made every step but the key binding, which is (3) (Part 6 OBT-CHK-5.3-02): a key result that says `valid` and is not complete for another step is refused with `bad_key`: the fault is the receiver's own read, so the caller may call again (at a door, the word `again`); and with a permit, the permit is valid and its `sub_id` is that key's digest (Part 2 clause 8.3); (3) the KB-JWT's header is as Part 3 OBT-RCP-8.3-01, it is signed with the `cnf` key of 4.1-02, its `aud` is the receiver's own id, its `nonce` is one the receiver gave and holds (4.3-03), its `iat` is within 300 seconds of now, and its `sd_hash` is right, over the presentation as sent (Part 3 OBT-RCP-8.3-02); (4) its `obt_call` is the digest the receiver makes of the call as it got it (4.2); (5) each deal step the call carries passes Part 11 clause 9. A receiver reads no network for a call whose proof of possession fails: it makes the checks of (3) with the `cnf` key as the credential states it before the checks of (2), and the signature check of (3) again with the `cnf` key that (2) read (a Business Key and a permit are no secret: whoever got one can send it again, but cannot sign for it). One read stays: a business with a valid Business Key chooses the address of its permits' status list (Part 2 clause 9), so a receiver reads that one address for its call; the read is bounded (Part 6 OBT-CHK-5.2-04), and the receiver knows which business asked. [SEC] A call asks no act of its own in version 0: the acts a permit grants are read on the deal steps the call carries (Part 11 OBT-TRM-9-04). Version 1 (draft): For a receiver that serves a door file (5.4), (5) is read step by step (6-04): the receiver relies on each step that passes and refuses each that does not. (5) also asks this. A receiver shall take a deal step only in a call whose Business Key (4.1-01) is the key that the step's `from` names, or a key that the receiver's record matched as that business (Part 11 OBT-TRM-8.7-06). It refuses another step with the code `not_from_caller` (6-06). It checks each step in this order: the step's form (Part 11 OBT-TRM-9-01, 9-02), then the caller (`not_from_caller`), then whether it holds the step (6-07), then the rest of Part 11 clause 9, then whether it is a standing step (`not_for_us`, 6-04). So a step it holds, carried by another business, is refused with `not_from_caller`. |
+| OBT-PRS-6-02 | A receiver that refuses a call shall name the first check that failed, in the order (1), (3), (2), (4), (5) (6-01: (3) before (2)), with one code: `no_presentation` (no `key`), `bad_form` (1), `bad_binding` (3: the signature, `iat` or `sd_hash`, also a key or a permit that cannot be read or states no `cnf` key), `wrong_audience` (3), `bad_nonce` (3), `bad_key` or `bad_permit` (2), `call_changed` (4), `bad_step` (5). A call whose signature and audience pass but whose Business Key no listed issuer sealed is refused `bad_key` before its nonce is read (6-03: its nonce is not spent). |
+| OBT-PRS-6-03 | A nonce is spent when a call that uses it passes the signature and the audience of 6-01 (3) and its Business Key's chain reaches the OBT issuer list (Part 1 clause 8.2, a check that reads no network), whether the call then passes or not. A call refused before that (its form, its signature, its audience, a key no listed issuer sealed), and a call refused because the receiver did not take its nonce (4.3-03, 4.3-04) or had no room to keep it (4.3-05), spends none. So a caller with no key, or with a key it made itself, cannot fill the receiver's store of used nonces. A receiver shall not take a spent nonce again, and should limit the calls it checks from one caller. [SEC] |
+| OBT-PRS-6-04 | Version 1 (draft): At a door, a receiver shall check the steps of a call in the order the call carries them (Part 11 clause 9), each at the time it got the call (Part 11 OBT-TRM-8.2-01). Each step is taken or refused by itself. A standing step that its own seller carries, and that passes Part 11 clause 9, is refused with `not_for_us` (`final`): it has no `to`, so no one can take it. A standing step that another business carries is refused `not_from_caller` first (6-01 (5)). |
+| OBT-PRS-6-05 | Version 1 (draft): The receiver shall give a got note (Part 11 clause 7.1) in its answer for each step it took, and only for a step it took. The receive time of a step is the time of the call in which the receiver took it. A step that the receiver refused is not taken: it gets no got note, and no row reads its time as a receive time. The receiver still keeps it with the time it arrived (Part 11 OBT-TRM-7-04). A step that came late is refused, and its code says so (Part 11 OBT-TRM-8.2-02). |
+| OBT-PRS-6-06 | Version 1 (draft): For each step it refuses, the receiver shall give the step digest (Part 11 OBT-TRM-6.2-01), one code of Part 11 OBT-TRM-9-12, the code `not_from_caller` (6-01 (5)) or the code `not_taken` (6-09), and the word of that code: the word that Part 11 OBT-TRM-9-12 gives it, and `final` for `not_from_caller` and `not_taken`. For a step refused in a call of its signer, with a code of Part 11 OBT-TRM-9-12 or `not_taken` (6-09), it also gives its refusal note (Part 11 OBT-TRM-7-16). `again` is the word when the same step may pass later with no change, `final` when it will not. |
+| OBT-PRS-6-07 | Version 1 (draft): A step whose step digest the receiver holds already is that same step: the receiver shall answer as it did the first time, in a call of its signer (6-01 (5)), with the same got note, and record nothing. This makes a call safe to send again. A step that one call carries twice gets one answer. A receiver holds a step that it took. Version 1 (draft): a step that it refused with a code whose word is `final`, and gave a refusal note for (6-06), stays refused: when it comes again, the receiver answers as it did the first time, with the same refusal note, so that a sender never holds both a final refusal note and a got note of one step (Part 11 OBT-TRM-7-19). A step refused with a code whose word is `again` is not held: when it comes again, the receiver checks it again. A step that came late is kept as evidence (Part 11 OBT-TRM-7-04), with its refusal note. [SEC] |
+| OBT-PRS-6-08 | Version 1 (draft): A receiver shall not let a call into a session because it names the session's `deal` (5.1-04): a call that uses units presents (clause 3), or carries the proof of the rail the session's order names (Part 11 OBT-TRM-12-13). [SEC] |
+| OBT-PRS-6-09 | Version 1 (draft): A receiver that serves a door file shall refuse a step in its form (Part 11 OBT-TRM-9-01, 9-02) whose version (its `typ`, Part 11 OBT-TRM-6.1-06) the file's `takes.versions` does not name, or whose `kind` its `takes.kinds` does not name, with the code `not_taken` and the word `final`, and check it no further. It reads this after 6-01 (5) and after 6-07 (a step it holds, or refused for good, gets its first answer again), and before the step's own check (Part 11 clause 9). A standing step is never sent to a door (5.4), so `takes` does not apply to it. It refuses every such step of a deal, not only a first one: a business whose file names only version 1 takes no step of a version 0 deal, so an `accept` signed as version 0 never makes an agreement at its door. The signer picks a step's version; this row lets the receiver hold it to its own. [SEC] |
 
 NOTE: When the call also carries an OAuth token bound to a key (DPoP, RFC 9449), that key should be the one that signs
 the KB-JWT; a receiver can compare their thumbprints, so a token stolen without the key is useless.
@@ -172,6 +284,13 @@ the KB-JWT; a receiver can compare their thumbprints, so a token stolen without 
 | A call changed on the way | `obt_call` covers the request (4.2), the deal steps of every binding, and the credential that carries no KB-JWT (4.2-05) |
 | A member written twice, read one way by the caller and another by the receiver | The request is I-JSON, or refused (`bad_form`, 6-01 (1)) |
 | A stranger's payment counted to a buyer's session | The seller counts only the payments it ties to the session's payer (Part 11 Annex I.3) |
+| Version 1 (draft): An outside agent, or a copy of the file on another host, moves a business's door | The holder key signs the door file, and no permit (5.4-03); the door is on the host that served the file (5.4-04) |
+| Version 1 (draft): Two door files of one business name two doors | The reader uses the file with the latest `iat`, and reads it again before the first step of a deal (5.4-04, `door_replaced`) |
+| Version 1 (draft): A file or a step makes a reader fetch from an address inside a network | 5.4-05: a host is a name, never an address; no private, loopback or link-local address at connect; no redirect |
+| Version 1 (draft): A business carries another business's step to a door, and so chooses when it arrives | A receiver takes a step only in a call of the business that signed it (6-01 (5), `not_from_caller`) |
+| Version 1 (draft): A call let into a session because it names the session's deal | 6-08 |
+| Version 1 (draft): A call sent again after a lost answer | 6-07: the same answer and the same got note, and nothing recorded |
+| Version 1 (draft): A business with no server never gets the other side's steps | It collects them at the other side's door (5.1-08); a step that waits there has not arrived (5.1-09) |
 
 ## 10 What later versions settle
 
@@ -181,7 +300,8 @@ the KB-JWT; a receiver can compare their thumbprints, so a token stolen without 
 - The gRPC binding of A2A, and the bindings of other protocols (UCP, MPP) by name; where a payment of a session over
   MCP or A2A names its deal.
 - The error codes of a refusal in MCP.
-- Reference code and test vectors for Present (Part 6).
+- Version 1 (draft): the collection of steps over MCP and A2A (a tool or a skill that lists the steps of a deal), and
+  the optional door file members `mcp` and `a2a`.
 - An optional `power` member: a qualified "power to represent" credential (person P may act for company Y, checked
   against the company register).
 
@@ -228,6 +348,42 @@ agent with a permit and a deal step (the request R1 of Part 11 Annex A.2), to th
 the KB-JWT is on the permit, so the last line of its call base is the digest of the key as sent (4.2-05), and the
 entry keeps `steps`.
 
+The proof of the HTTP call, as a person reads it and as software reads it:
+
+<!-- begin example present: made by spec/examples-in-text.mjs; never edit by hand -->
+
+**As a person reads it.**
+
+| Field | Value |
+| --- | --- |
+| Shown with | the Business Key, in the `OBT-Key` field |
+| Signed with | the holder key of the Business Key (`ES256`) |
+| For | https://api.receiver.example |
+| Made at | 14 January 2027, 10:00 UTC |
+| Nonce | `9WFBdpevU80zR1CYdIE-Eg` |
+| Over the key as shown | `sha256:QMz4UhZO…` |
+| Over this call | `sha256:ZQ6ZG7aQ…`: the method, the address and the fields of clause 4.2 |
+
+**As software reads it** (the KB-JWT of the HTTP call, its header and its payload; from `present-v0/example.json`).
+
+```json fold
+{
+  "header": {
+    "typ": "kb+jwt",
+    "alg": "ES256"
+  },
+  "payload": {
+    "iat": 1799920800,
+    "aud": "https://api.receiver.example",
+    "nonce": "9WFBdpevU80zR1CYdIE-Eg",
+    "sd_hash": "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA",
+    "obt_call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w"
+  }
+}
+```
+
+<!-- end example present -->
+
 ## References
 
 - [1] IETF RFC 9901: Selective Disclosure for JSON Web Tokens (SD-JWT).
@@ -252,3 +408,22 @@ entry keeps `steps`.
 | working minimum | 4 December 2026 | A call cannot be moved between receivers on one origin or tenant: for MCP over HTTP and for A2A, `aud` is the endpoint URL (4.1-04), and the A2A digest covers the whole `SendMessageRequest`, its `tenant` and `configuration` among them (4.2-04). A stdio receiver id is `stdio:` and 128 random bits, never an https id (5.2-02). The MCP digest keeps the deal steps (4.2-03). A new last line covers the key when the KB-JWT is on the permit (4.2-05). An MCP or A2A request is I-JSON, or refused (6-01). No padding in any base64url value (4.2-01, 4.2-02); an emptied A2A entry stays (4.2-04). A refusal over HTTP carries a `WWW-Authenticate` challenge (5.1-03); over A2A, a `google.rpc.ErrorInfo` detail (5.3-04). Every OBT field once and never empty, `OBT-Deal` too (5.1-01). Modal verbs terminology, and each duty written with "shall". New clause 9 (security). Annex A and `present-v0/example.json`, made by `make-example.mjs`, work one call of each binding through the digest; version 0 has no reference code or vectors for Present (clause 1). |
 | working minimum | 5 December 2026 | The parts file of Part 11 clause 8.8 travels with the `deliver` it serves: over HTTP as the request's content (5.1-05), over MCP and A2A in a member `parts` beside `steps` (5.2-04, 5.3-05). Each is inside the call digest already; no call base changes. |
 | working minimum | 5 December 2026 | 4.1-04: a receiver id has one written form, and an A2A one is the agent interface's `url`. 4.2-02: the HTTP call base has a line for `OBT-Deal`. 4.2-04: over A2A's HTTP+JSON binding, `tenant` comes from the request's path. 6-01: each number written as JCS writes it; a call asks no act of its own. A call carries at most one `deliver` with `parts`. Annex A follows. |
+| v1 working draft | 7 December 2026 | The door, a draft; its rows bind a receiver that serves a door file, and a receiver with none answers as version 0 does. One door file and one `https` door where a business takes steps of version 1 (`POST`, at most 8 in a call, a call with more refused whole with `bad_form`; the same cap over MCP and A2A, 5.2-05, 5.3-06) and lets a business with no server collect them (`GET` with `OBT-Deal`: only the steps sent to the caller, at most 8 in an answer, the oldest first, with the member `more` when there are more, a `GET` with `OBT-Step` or with no `OBT-Deal` refused with `bad_form`, no standing step and nothing over MCP or A2A collected, a step of another business or deal refused by the collector with `not_from_door`, `Cache-Control: no-store`, the same empty list to a caller that is no party and for a deal the door does not hold, a permit without the act `got` refused with `bad_permit`; the collector gives its got notes and its refusals in its next call, the door checks each note (its signer, its business, its `at` within 300 seconds of a time it gave the step) and names a refused one in `OBT-Got-Problem` without failing the call; the collector's `OBT-Step-Problem` is a hint only; 5.1-08, 5.1-09). The answer to a call with steps: a got note for each step the receiver took (`OBT-Got`, only for a step the receiver took; a refused step, a late one included, is not taken, gets none, and is kept with its arrival time), and each refused step with its code and the word `again` or `final` (`OBT-Step-Problem`); 200, or 422 with `bad_step` when a step was refused and the presentation is good; the MCP and A2A forms of the answer (5.2-05, 5.3-06, the member `word`). 6-01 (5): read step by step; a receiver takes a step only in a call of the business that signed it (`not_from_caller`), checked after the step's form and before a step it holds; a standing step last. The door file (`obt-door+jwt` at `/.well-known/obt-door`, 5.4-02 to 5.4-04): at most 65 536 bytes, signed with the holder key only; where the door and the Business Key are, the standing steps and what each prices, and the versions, kinds and bindings the business takes (1 or more of each); a host is a name, and one place has one text; the newest file wins (`door_replaced`) and is read again before the first step of a deal. Fetch rules for every URL a reader that takes version 1 fetches, no redirect, and the name rule as a should for a reader of version 0 only (5.4-05). The receiver's rows 6-04 to 6-08: steps in order, each by itself, and a standing step that its seller carries refused after clause 9 (`not_for_us`), one that another business carries refused `not_from_caller`; a held step answered again only in a call of its signer; the same step again, or twice in one call, the same answer; a refused or late step is checked again; a session's deal lets no call in. Clause 1: the door file has draft reference code and vectors. Clause 9: the threats of the door. |
+| working minimum | 7 December 2026 | Clause 1: Present has reference code and test vectors (Part 6 clause 6.8): the check of a call (`present.mjs`), the answer to a call with steps (`receive.mjs`) and, as a version 1 draft, the collection of steps (`collect.mjs`). Clause 10: the line on reference code and vectors goes. |
+| working minimum | 7 December 2026 | 6-01 (2): the Business Key's check makes every step but the key binding; a key result that says `valid` and is not complete for another step is `bad_key`, and the caller may call again. 6-01 (3) and 4.2-05: the KB-JWT's header and a presentation "as sent" are the shared rules of Part 3 clause 8.3. |
+| working minimum | 7 December 2026 | Annex A: the HTTP call's proof as a card and as JSON; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| working minimum | 7 December 2026 | Clause 3, A2A: the receiver checks each deal step it carries; it no longer "takes" a step "as binding the business": whether a step binds is for the law of the deal (Part 11, OBT-TRM-4-05). |
+| working minimum | 7 December 2026 | 6-01 [SEC]: a receiver reads no network for a call whose proof of possession fails: (3) with the `cnf` key as the credential states it comes before (2), and its signature check again with the key (2) read; the one read that stays (the permits' status list a business with a valid key names). 6-02: the order of the codes is (1), (3), (2), (4), (5); a key or a permit that cannot be read, or states no `cnf` key, is `bad_binding`. |
+| working minimum | 7 December 2026 | 5.1-08 and 5.1-09 (version 1, draft): a collection answer carries `permits`, the permits its steps name, each once; the caller checks a step with its permit from there or from what it holds, else `no_permit`; a permit no step names is not read. |
+| working minimum | 8 December 2026 | 6-06: a step refused in a call of its signer also gets its refusal note (Part 11 OBT-TRM-7-16). |
+| working minimum | 8 December 2026 | 6-09 (new, version 1 draft): a receiver that serves a door file refuses, with `not_taken` (`final`), every step whose version or kind its `takes` does not name, not only a first step; 6-06 names the code and its refusal note. |
+| working minimum | 8 December 2026 | 5.1-08 and 5.1-09: `permits` holds only permits the door holds, with no KB-JWT and at most 65 536 characters each, and a step whose permit the door does not hold is given all the same; the collector checks a named permit with its own record's first, then the answer's; a permit whose check fails is neither (`no_permit`); of two texts with one digest the first is read. |
+| working minimum | 8 December 2026 | 5.1-06, 5.2-05, 5.3-06: a door's answer carries the refusal notes of 6-06: the HTTP field `OBT-Refused` beside `OBT-Got`, and `refused` beside `got` over MCP and A2A. |
+| working minimum | 8 December 2026 | 6-07: a step refused for good with a refusal note stays refused and gets the same note again (a sender never holds both a final refusal note and a got note of one step); 6-09: read after 6-01 (5) and 6-07, before the step's check; a standing step skips `takes`. |
+| working minimum | 8 December 2026 | 4.3-04 and 4.3-05: a nonce the receiver checks by an HMAC over its time, so it keeps only the used ones; no nonce is dropped before its 300 seconds, and a full store refuses the call. A store of given nonces fills with every call, so a flood of calls could push out an honest caller's nonce. |
+| working minimum | 8 December 2026 | 5.4-02, 5.4-04 and the `takes` member (version 1 draft): a host serves the door file of each of its keys at `/.well-known/obt-door?from=<key digest>`, and a reader checks the file's `from`; a reader ignores a `takes` value it does not know, so a later version adds one without breaking it; `takes.types` (optional) names the credential types a receiver takes, the version 0 types when absent. |
+| working minimum | 8 December 2026 | 4.3-04: a nonce whose time is after the receiver's clock is refused. 5.4-04: a door file of another key than asked is `not_the_door_asked`; a `takes` with no known value in a list is `takes_nothing`. |
+| working minimum | 8 December 2026 | `takes` names may hold digits (`a2a`); 4.3-04: a replaced key takes a nonce for not more than 300 seconds; 6-03: a nonce is spent only by a call whose signature and audience pass, so a caller with no key cannot fill the store, and a refused nonce is not spent. |
+| working minimum | 8 December 2026 | 6-03: a nonce is spent only once the call's Business Key also chains to the OBT issuer list (no network read), so a self-made key cannot fill the store either. |
+| working minimum | 8 December 2026 | 6-02: a call whose Business Key no listed issuer sealed gets `bad_key` before its nonce is read, as 6-03 spends no nonce for it (the reference code asks the receiver's `keySealed` once the signature and audience hold). |
+| working minimum | 8 December 2026 | 4.3-03 to 4.3-05 say "spent" (6-03), not "used": a nonce in a call refused before 6-03 spends it may still be taken. 5.1-07: a 422 answer also carries `OBT-Refused` when a step was refused with a refusal note. |

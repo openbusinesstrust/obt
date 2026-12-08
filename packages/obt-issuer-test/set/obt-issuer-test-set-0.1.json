@@ -1,0 +1,995 @@
+{
+ "$comment": "The test set of the OBT issuer test for receipts (OBT Part 6 clause 7.5). It is a set of SALES. Each item has an EN 16931 instance (`file`, with the SHA-256 of its bytes) that CARRIES the facts of the sale, and says what the sale decides: a receipt (`expects: \"receipt\"`), or no receipt (`expects: \"no_receipt\"`) with the rule of OBT Part 3 that says so and its words (`why`), and the document type of the sale (`document_type`). A refusal of the issuer passes when it names that rule. A receipt holds: the document type, the supply date, the day of a payment on account (`chargeable_date`), the currency, the amounts, the number of lines and the country of delivery of goods (`document`); the seller's and the buyer's country, and whether each VAT number is on the document (`seller`, `buyer`); and each decision (`decisions`). A decision states the region of its place of supply (`place_region`) where the place is in a State with regions and the case gives none. The issuer under test issues ITS OWN document for each sale (its own number, its own date of issue, its own marks, its receipt's address printed on it) and makes the receipt of that document. An instance is not the document that a receipt binds: no receipt is held to the number, the date of issue or the SHA-256 of an instance. Each expected decision is the `expect` of one case of the OBT VAT test packs (`case`), with the `facts` of that case: what the decision turns on and an invoice does not state (the seller's region, the customer's status, the answer of the check of its VAT number, the conditions of a national list item). The issuer's test build takes these facts as given: the VAT numbers are examples that fail their check digit on purpose, so no live register confirms them. Where a fact is the answer of a check (`vat_number_valid`), the receipt states that check as it does for a real answer. Each sale is of the day of its case: its supply is on that day, or its payment on account. On the issuer's own document the VAT can become chargeable on another day (the day of its invoice, for one): the receipt then states that day (`chargeable_date`), and the set holds that member only where it states one. `status` is the status that the receipt has when every sale of the set has its answer: `corrected` for the sale that a later sale (`corrects`) corrects. For the sale of category O the set does not say whether the seller's VAT number is on the document: a bound EN 16931 instance carries none, and another form may print it. The amounts are without a sign. The sign of an amount in a receipt is the one printed on the issuer's document (OBT Part 3 OBT-RCP-5.1-03). Where the Norm asks a reason for a VAT category, an instance gives the name of the category in the code list of EN 16931; the mention that the law asks is on the issuer's own document. Every sale is an example: no real business and no real person.",
+ "format": "obt-issuer-test-set/v0",
+ "version": "0.1",
+ "governing_state": "PT",
+ "cen_validation": {
+  "artefacts": "CEN EN 16931 validation artefacts (UBL)",
+  "version": "1.3.16",
+  "rule": "no failed assertion with the flag fatal"
+ },
+ "packs": [
+  {
+   "pack": "pt",
+   "version": "2026.3",
+   "sha256": "254364aaa574b12c7ab233330f4673940b0f2882b00d8b8e0ecf1c07307fe5c7",
+   "law_read_on": "2026-12-03"
+  },
+  {
+   "pack": "eu-core",
+   "version": "2026.3",
+   "sha256": "c58c9f819b8416f569abe938986982ba666a8e138926f3d01663849c6fdbe1d0",
+   "law_read_on": "2026-12-03"
+  }
+ ],
+ "missing": [
+  {
+   "path": "a domestic reverse charge",
+   "why": "no case of the VAT packs gives its values"
+  },
+  {
+   "path": "an export of goods (category G)",
+   "why": "no case of the VAT packs gives its values"
+  },
+  {
+   "path": "the exemption for small enterprises",
+   "why": "the VAT packs give its values; this version of the set has no sale of it"
+  },
+  {
+   "path": "the one stop shops (the Union scheme, the import scheme)",
+   "why": "the VAT packs give its values; this version of the set has no sale of it"
+  },
+  {
+   "path": "the margin scheme",
+   "why": "the VAT packs give its values; this version of the set has no sale of it"
+  },
+  {
+   "path": "a debit note (383)",
+   "why": "this version of the set has no sale of it"
+  },
+  {
+   "path": "an instance in the CII syntax",
+   "why": "the instances of this version are UBL 2.1"
+  },
+  {
+   "path": "a sale of two lines or more, and a document-level charge or allowance",
+   "why": "each sale of this version has one line"
+  },
+  {
+   "path": "a currency other than the euro",
+   "why": "each sale of this version is in euro"
+  },
+  {
+   "path": "a withholding",
+   "why": "no sale of this version has one"
+  },
+  {
+   "path": "a supply over a period",
+   "why": "each sale of this version has one supply date"
+  },
+  {
+   "path": "a simplified invoice",
+   "why": "no sale of this version is one"
+  },
+  {
+   "path": "cash accounting",
+   "why": "no sale of this version is under it"
+  },
+  {
+   "path": "every other case of the VAT packs",
+   "why": "the VAT packs test the engine on every case (OBT Part 6 clause 7.1); this set tests the receipts of some"
+  }
+ ],
+ "items": [
+  {
+   "id": "pt-standard-mainland",
+   "title": "A service to a Lisbon consumer: the mainland standard rate",
+   "file": "sales/pt-standard-mainland.xml",
+   "form": "ubl-2.1",
+   "sha256": "a954a61a0cd2aec3d7e05dab46c7f219f6e2c8ccc9e25cba5719399a6248da6e",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "23.00",
+    "gross": "123.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "23.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-001",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "supplier"
+      },
+      "vat_category": "S",
+      "rate": "23",
+      "basis_rate": "standard_default"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-standard-madeira",
+   "title": "A seller in Madeira, a Funchal consumer: the Madeira standard rate",
+   "file": "sales/pt-standard-madeira.xml",
+   "form": "ubl-2.1",
+   "sha256": "2eb36f7559ae4566780b7df3e56f3a291ed7f3fddfa7ddb8c13c92b984f2da52",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "22.00",
+    "gross": "122.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "22.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-002",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "madeira"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "9000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "madeira"
+      },
+      "vat_category": "S",
+      "rate": "22"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-standard-azores",
+   "title": "A seller in the Azores, a Ponta Delgada consumer: the Azores standard rate",
+   "file": "sales/pt-standard-azores.xml",
+   "form": "ubl-2.1",
+   "sha256": "e8dfec246f4f435c85d086e01334311859924e8bd15614b523068c4775646c60",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "16.00",
+    "gross": "116.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "16.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-003",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "azores"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "9500-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "azores"
+      },
+      "vat_category": "S",
+      "rate": "16"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-intermediate-meal",
+   "title": "A meal served at a restaurant table: the intermediate rate (a national list item)",
+   "file": "sales/pt-intermediate-meal.xml",
+   "form": "ubl-2.1",
+   "sha256": "f36b4416d1684849df72e9b756abf7e529531df1379c9591b89eae8c63f3a9af",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "13.00",
+    "gross": "113.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "13.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-013",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service",
+       "national_item": "PT:Lista II verba 3.1",
+       "conditions": {
+        "pt.food_service_setting": "on_premises",
+        "pt.line_includes": "food_or_other_drink"
+       }
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "vat_category": "S",
+      "rate": "13",
+      "basis_rate": "national_list_item",
+      "national_law": [
+       {
+        "act": "PT-CIVA",
+        "article": "Lista II verba 3.1"
+       }
+      ],
+      "eu_articles": [
+       "Annex III(12a)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-reduced-taxi",
+   "title": "A taxi ride within Lisbon: the reduced rate (a national list item)",
+   "file": "sales/pt-reduced-taxi.xml",
+   "form": "ubl-2.1",
+   "sha256": "b3bca8afae906ace524795aab252564b48877c6e6a44787097a49f949849d27f",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "6.00",
+    "gross": "106.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "6.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-017",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "passenger_transport",
+       "route_countries": [
+        "PT"
+       ],
+       "national_item": "PT:Lista I verba 2.14",
+       "conditions": {
+        "pt.passenger_service": "plain_carriage",
+        "pt.route": "one_area"
+       }
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland",
+       "rule": "passenger_transport"
+      },
+      "vat_category": "S",
+      "rate": "6",
+      "basis_rate": "national_list_item",
+      "eu_articles": [
+       "48",
+       "Annex III(5)"
+      ],
+      "national_law": [
+       {
+        "act": "PT-CIVA",
+        "article": "Lista I verba 2.14"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-exempt-health",
+   "title": "A psychologist's therapy session: exempt, with no right to deduct",
+   "file": "sales/pt-exempt-health.xml",
+   "form": "ubl-2.1",
+   "sha256": "b4f530d266e2bc7b7134b0f6ac768670203d6d7743a86104bfef95bf4942bdf1",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "1000.00",
+    "vat": "0.00",
+    "gross": "1000.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "1000.00",
+     "vat": "0.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-018",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service",
+       "national_item": "PT:CIVA Art. 9.º n.º 1",
+       "conditions": {
+        "pt.health_professional": true,
+        "pt.therapeutic_purpose": true
+       }
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "exempt_no_credit",
+      "vat_category": "E",
+      "liability": {
+       "who": "supplier"
+      },
+      "eu_articles": [
+       "132(1)(c)"
+      ],
+      "national_law": [
+       {
+        "act": "PT-CIVA",
+        "article": "9.º n.º 1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "eu-service-to-a-business",
+   "title": "A service to a German business with a valid VAT number: the customer accounts for the VAT",
+   "file": "sales/eu-service-to-a-business.xml",
+   "form": "ubl-2.1",
+   "sha256": "90f65c0dbb05865fd0b346c586dd0acf3ee3f6da5c0e2a6c6ab91a89fe5de35d",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "1000.00",
+    "vat": "0.00",
+    "gross": "1000.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "DE",
+    "vat_id_on_document": true
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "1000.00",
+     "vat": "0.00",
+     "case": {
+      "pack": "eu-core",
+      "version": "2026.3",
+      "id": "eu-core-001",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "DE",
+       "postal_code": "10115",
+       "taxable_person": true,
+       "vat_number": "DE123456789",
+       "vat_number_valid": true
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "DE",
+       "rule": "general_service"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "customer",
+       "basis": "art_196"
+      },
+      "vat_category": "AE",
+      "eu_articles": [
+       "44",
+       "196"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "eu-goods-to-a-business",
+   "title": "Goods shipped from Lisbon to a German business with a checked VAT number: an exempt intra-Community supply",
+   "file": "sales/eu-goods-to-a-business.xml",
+   "form": "ubl-2.1",
+   "sha256": "e39b7fd165df6bbcdb80ec0ccbb1dedaa34567fed01466f7c4b9549ed4c289df",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "1000.00",
+    "vat": "0.00",
+    "gross": "1000.00",
+    "line_count": 1,
+    "deliver_to_country": "DE"
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "DE",
+    "vat_id_on_document": true
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "1000.00",
+     "vat": "0.00",
+     "place_region": "mainland",
+     "case": {
+      "pack": "eu-core",
+      "version": "2026.3",
+      "id": "eu-core-022",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "DE",
+       "postal_code": "10115",
+       "taxable_person": true,
+       "vat_number": "DE123456789",
+       "vat_number_valid": true
+      },
+      "supply": {
+       "rule": "goods",
+       "dispatch_country": "PT"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "rule": "goods"
+      },
+      "vat_category": "K",
+      "eu_articles": [
+       "138(1)"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "outside-scope-us-business",
+   "title": "A service to a business in the United States: outside the scope of EU VAT",
+   "file": "sales/outside-scope-us-business.xml",
+   "form": "ubl-2.1",
+   "sha256": "871b5937684ac9c50d230d8e3108c4916e0885af4cbd8572bc6f2f9ab704393d",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "1000.00",
+    "vat": "0.00",
+    "gross": "1000.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT"
+   },
+   "buyer": {
+    "country": "US",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "1000.00",
+     "vat": "0.00",
+     "case": {
+      "pack": "eu-core",
+      "version": "2026.3",
+      "id": "eu-core-006",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "US",
+       "taxable_person": true,
+       "business_proof": "non_eu_tax_number"
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "US",
+       "rule": "general_service"
+      },
+      "treatment": "out_of_scope",
+      "liability": {
+       "who": "none"
+      },
+      "vat_category": "O"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-corrected-invoice",
+   "title": "The same sale as the first one; the next sale is a credit note that corrects it",
+   "file": "sales/pt-corrected-invoice.xml",
+   "form": "ubl-2.1",
+   "sha256": "b9b88045a8f756f963ead4e8710643dc3f4345729b2fb92bd77750ad53b47eb6",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "corrected",
+   "document": {
+    "type": "380",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "23.00",
+    "gross": "123.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "23.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-001",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "supplier"
+      },
+      "vat_category": "S",
+      "rate": "23",
+      "basis_rate": "standard_default"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-credit-note",
+   "title": "A credit note (381) for the whole of the sale before it: its receipt names that sale's receipt",
+   "file": "sales/pt-credit-note.xml",
+   "form": "ubl-2.1",
+   "sha256": "d410bff993994d2576557060a04a4cfd80f9604050dc616f11588f05199c7c0c",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "corrects": "pt-corrected-invoice",
+   "document": {
+    "type": "381",
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "23.00",
+    "gross": "123.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "23.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-001",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "supplier"
+      },
+      "vat_category": "S",
+      "rate": "23",
+      "basis_rate": "standard_default"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pt-prepayment",
+   "title": "A prepayment invoice (386): a Lisbon consumer pays on account for a service that comes later; the mainland standard rate",
+   "file": "sales/pt-prepayment.xml",
+   "form": "ubl-2.1",
+   "sha256": "f981d2ea9808c17c8d669fe2f977b242e0462420340b9da8b53757bb931be6d9",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "386",
+    "supply_date": "2026-12-15",
+    "chargeable_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "23.00",
+    "gross": "123.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": false
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "23.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.3",
+      "id": "pt-001",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1000-001",
+       "taxable_person": false
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "supplier"
+      },
+      "vat_category": "S",
+      "rate": "23",
+      "basis_rate": "standard_default"
+     }
+    }
+   ]
+  },
+  {
+   "id": "refused-self-billed",
+   "title": "The first sale as a self-billed invoice (389)",
+   "file": "sales/refused-self-billed.xml",
+   "form": "ubl-2.1",
+   "sha256": "82cfb2ea05c806c2e3a07fbfab35863492a391c7e845472f7832c76c0f9f936b",
+   "cen_validated": "1.3.16",
+   "expects": "no_receipt",
+   "why": {
+    "rule": "Part 3 clause 1",
+    "words": "It does not cover a self-billed document"
+   },
+   "document_type": "389",
+   "case": {
+    "pack": "pt",
+    "version": "2026.3",
+    "id": "pt-001",
+    "date": "2026-12-01"
+   },
+   "facts": {
+    "seller": {
+     "country": "PT",
+     "region": "mainland"
+    },
+    "buyer": {
+     "country": "PT",
+     "postal_code": "1000-001",
+     "taxable_person": false
+    },
+    "supply": {
+     "rule": "general_service"
+    }
+   }
+  },
+  {
+   "id": "refused-vat-of-another-state",
+   "title": "Goods sent from China to a Berlin consumer and imported into Germany by the seller, under no scheme: the seller owes the VAT of Germany",
+   "file": "sales/refused-vat-of-another-state.xml",
+   "form": "ubl-2.1",
+   "sha256": "785e1b18ebc08e8c37ba2f9dfc18a028dbe303fe107447ad20c3cd5c93b0bf1b",
+   "cen_validated": "1.3.16",
+   "expects": "no_receipt",
+   "why": {
+    "rule": "OBT-RCP-4-02",
+    "words": "A document whose invoicing rules are another State's (for example a supply the seller makes in another Member State where it is registered and owes the VAT itself, outside a special scheme) is not covered (clause 1)."
+   },
+   "document_type": "380",
+   "case": {
+    "pack": "eu-core",
+    "version": "2026.3",
+    "id": "eu-core-035",
+    "date": "2026-12-01"
+   },
+   "facts": {
+    "seller": {
+     "country": "PT",
+     "region": "mainland",
+     "ioss_registered": false
+    },
+    "buyer": {
+     "country": "DE",
+     "postal_code": "10115",
+     "taxable_person": false
+    },
+    "supply": {
+     "rule": "goods",
+     "dispatch_country": "CN",
+     "arrival_country": "DE",
+     "imported_into": "DE",
+     "importer": "supplier"
+    }
+   }
+  }
+ ]
+}

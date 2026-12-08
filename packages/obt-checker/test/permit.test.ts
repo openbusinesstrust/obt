@@ -12,21 +12,24 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { checkPermit, permitDigestOf, PERMIT_CODES, PERMIT_STEP_IDS } from '../src/permit.mjs';
 import type { PermitCheckOptions } from '../src/permit.mjs';
-import { checkStep } from '../src/step.mjs';
+import { checkStep, STEP_TYP_1 } from '../src/step.mjs';
+import { replayDeal, DEAL_FILE_FORM } from '../src/replay.mjs';
 import { checkPermitClaims } from '../rules/permit-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 interface VectorOptions {
   now: string; key?: PermitCheckOptions['key']; type_metadata_b64url?: string; status_lists: Record<string, string | null>;
   status_fetch_fails?: boolean; no_status_fetch?: boolean; no_claims_rules?: boolean; act?: string; audience?: string; nonce?: string;
+  /** A kept status list token (8.4-01): what the receiver of a step read in its check and kept. Any JSON value. */
+  status_list_kept?: unknown;
   require_holder_binding?: boolean;
 }
 interface Vector { name: string; about: string; permit: string; options: VectorOptions; expect: { verdict: string; codes: Record<string, string>; complete?: boolean; permit_digest?: string } }
 const file = JSON.parse(fs.readFileSync(path.join(HERE, '../fixtures/permit-vectors.json'), 'utf8')) as { vectors: Vector[] };
 const bytes = (s: string): Uint8Array => Uint8Array.from(Buffer.from(s, 'base64url'));
 
-/** The inputs a vector names, as a checker gives them. */
-function inputsOf(o: VectorOptions): PermitCheckOptions {
+/** The inputs a vector names, as a checker gives them. `fetched`: each token that the fetcher gave, when the caller wants them. */
+function inputsOf(o: VectorOptions, fetched: Array<string | null> = []): PermitCheckOptions {
   const options: PermitCheckOptions = {
     now: new Date(o.now), key: o.key, act: o.act, audience: o.audience, nonce: o.nonce, requireHolderBinding: o.require_holder_binding,
   };
@@ -34,10 +37,12 @@ function inputsOf(o: VectorOptions): PermitCheckOptions {
   if (o.type_metadata_b64url !== undefined) options.typeMetadata = bytes(o.type_metadata_b64url);
   if (!o.no_status_fetch) {
     options.fetchStatusList = async (uri: string) => {
+      fetched.push(o.status_fetch_fails ? null : o.status_lists[uri] ?? null);
       if (o.status_fetch_fails) throw new Error('no network');
       return o.status_lists[uri] ?? null;
     };
   }
+  if (Object.hasOwn(o, 'status_list_kept')) options.statusListToken = o.status_list_kept;
   return options;
 }
 const failedCodes = (steps: Array<{ id: string; code: string }>): Record<string, string> =>
@@ -48,11 +53,23 @@ describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of 
     expect(new Set(file.vectors.map((v) => v.name)).size).toBe(file.vectors.length);
     const seen = new Set(file.vectors.flatMap((v) => Object.entries(v.expect.codes).map(([id, code]) => `${id}:${code}`)));
     for (const [id, codes] of Object.entries(PERMIT_CODES)) for (const code of codes) expect(seen, `${id}:${code}`).toContain(`${id}:${code}`);
+    // And each code a vector names is a code of its step in the table: the check gives no answer outside PERMIT_CODES.
+    const table = new Set(Object.entries(PERMIT_CODES).flatMap(([id, codes]) => codes.map((code) => `${id}:${code}`)));
+    for (const pair of seen) expect(table, pair).toContain(pair);
     for (const verdict of ['valid', 'not_valid', 'do_not_rely', 'unknown_issuer']) expect(file.vectors.some((v) => v.expect.verdict === verdict), verdict).toBe(true);
   });
   it.each(file.vectors.map((v) => [v.name, v] as const))('%s', async (_name, v) => {
-    const got = await checkPermit(v.permit, inputsOf(v.options));
+    const fetched: Array<string | null> = [];
+    const got = await checkPermit(v.permit, inputsOf(v.options, fetched));
     expect(got.verdict, v.about).toBe(v.expect.verdict);
+    // 🔒 8.4-01: with a kept list nothing is fetched. And the token that the status step read comes back exactly
+    // when the list gave its answer (0 or 1): the kept one, else the one that the fetcher gave. A receiver keeps it.
+    const kept = Object.hasOwn(v.options, 'status_list_kept');
+    if (kept) expect(fetched, v.about).toEqual([]);
+    const statusCode = got.steps.find((s) => s.id === 'status')?.code;
+    const answered = statusCode === 'ok' || statusCode === 'status_invalid';
+    expect(got.statusListToken, v.about).toBe(answered ? (kept ? v.options.status_list_kept : fetched.at(-1)) : null);
+    if (answered) expect(typeof got.statusListToken).toBe('string');
     expect(failedCodes(got.steps), v.about).toEqual(v.expect.codes);
     expect(got.steps.map((s) => s.id)).toEqual(PERMIT_STEP_IDS.slice(0, got.steps.length));
     if (v.expect.complete !== undefined) expect(got.complete).toBe(v.expect.complete);
@@ -139,5 +156,48 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
     expect((await checkStep(await sign(header, stepPayload, business.k), { ...inputs, signer: checked.signer! })).code).toBe('bad_signature');
     const narrow = { ...checked.signer!, acts: checked.signer!.acts.filter((a: string) => a !== 'request') };
     expect((await checkStep(step, { ...inputs, signer: narrow })).code).toBe('act_not_permitted');
+
+    // 🔒 Part 2 OBT-PMT-8.4-01, Part 11 OBT-TRM-9-04, Annex J `permitStatus`: the whole path, nothing stood in.
+    // The receiver's check read the list: it comes back, and the receiver keeps it with the step.
+    expect(checked.statusListToken).toBe(list);
+    // Later the business signs a list with an OLDER iat that shows the permit cancelled (index 5), and serves it.
+    const cancelledBits = new Uint8Array(64); cancelledBits[0] = 1 << 5;
+    const backdated = await sign({ typ: 'statuslist+jwt', alg: 'ES256' }, {
+      sub: uri, iat: r1.options.receivedAt - 300, exp: r1.options.receivedAt + 3300, ttl: 3600, status_list: { bits: 1, lst: b64u(deflateSync(cancelledBits)) },
+    }, business.k);
+    // A list of today alone: the permit reads "cancelled at that time". A checker cannot see when a list was signed.
+    const today = await checkPermit(permit, { key, now: new Date(r1.options.receivedAt * 1000), checkClaims: checkPermitClaims, typeMetadata, fetchStatusList: async () => backdated });
+    expect([today.verdict, failedCodes(today.steps).status, today.signer]).toEqual(['do_not_rely', 'status_invalid', null]);
+    // A third party reads the receiver's deal file. Its own permit check serves the list of today, and reads the kept
+    // list when the file gives one. It holds no key and no permit of its own.
+    const fetched: string[] = [];
+    const reader = {
+      signerOf: () => undefined,
+      checkPermit: (text: string, _key: unknown, at: number, kept: { statusListToken?: string }) => checkPermit(text, {
+        key, now: new Date(at * 1000), checkClaims: checkPermitClaims, typeMetadata, fetchStatusList: async (u: string) => { fetched.push(u); return backdated; }, ...kept,
+      }),
+    };
+    // A deal file is the record of a version 1 deal (Part 11 6.1-08): the same step, signed as a version 1 step.
+    const step1 = await sign({ ...header, typ: STEP_TYP_1 }, stepPayload, agent.k);
+    const fileOf = (more: object) => ({ form: DEAL_FILE_FORM, own: [stepPayload.to as string], permits: [permit], entries: [{ step: step1, at: r1.options.receivedAt, ...more }] });
+    const withKept = await replayDeal(fileOf({ permitStatus: checked.statusListToken }) as never, reader as never);
+    expect([withKept.problems.map((x) => `${x.code}: ${x.detail}`), withKept.entries.map((x) => x.code), fetched]).toEqual([[], ['ok'], []]);
+    // The same file without the kept list: the list of today decides, and the step is refused.
+    const without = await replayDeal(fileOf({}) as never, reader as never);
+    expect([without.problems.map((x) => x.code), without.entries.map((x) => x.code), fetched]).toEqual([['step_refused'], ['no_permit'], [uri]]);
+    // A reader that HOLDS the permit itself (the file carries none) gets the kept list too, as the third argument of signerOf.
+    const holder = {
+      signerOf: async (p: { permit?: string }, at: number, kept: { statusListToken?: string }) => (p.permit === undefined ? undefined
+        : (await checkPermit(permit, { key, now: new Date(at * 1000), checkClaims: checkPermitClaims, typeMetadata, fetchStatusList: async () => backdated, ...kept })).signer ?? undefined),
+    };
+    const noPermits = (more: object) => { const f = fileOf(more) as { permits?: string[] }; delete f.permits; return f; };
+    const heldKept = await replayDeal(noPermits({ permitStatus: checked.statusListToken }) as never, holder as never);
+    expect([heldKept.problems.map((x) => x.code), heldKept.entries.map((x) => [x.code, x.keptLists])]).toEqual([[], [['ok', ['permitStatus']]]]);
+    const heldNone = await replayDeal(noPermits({}) as never, holder as never);
+    expect([heldNone.problems.map((x) => x.code), heldNone.entries.map((x) => [x.code, x.keptLists])]).toEqual([['step_refused'], [['no_permit', []]]]);
+    // A kept list that is not the business's own (the agent's key signed it) proves nothing: the permit check refuses it.
+    const forged = await sign({ typ: 'statuslist+jwt', alg: 'ES256' }, { sub: uri, iat: r1.options.receivedAt - 600, exp: r1.options.receivedAt + 3000, ttl: 3600, status_list: { bits: 1, lst: b64u(deflateSync(new Uint8Array(64))) } }, agent.k);
+    const withForged = await replayDeal(fileOf({ permitStatus: forged }) as never, reader as never);
+    expect([withForged.problems.map((x) => x.code), withForged.entries.map((x) => x.code)]).toEqual([['step_refused'], ['no_permit']]);
   });
 });

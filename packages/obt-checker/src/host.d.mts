@@ -26,7 +26,10 @@ export function acceptStatusListUpload(input: {
   subtle?: SubtleCrypto;
   /** The OBT issuer list (required): the signer's chain must reach it, under its pin (OBT-RCP-10-06). */
   trustAnchors: Uint8Array[];
-  trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>;
+  /** Required: for each of `trustAnchors`, by its place, the issuers the list names under it. Not given, or naming none: `no_issuer_list`. */
+  trustAnchorIssuers: ReadonlyArray<readonly string[] | null | undefined>;
+  /** For each authority, by its place: the certificate policy OIDs of the seals of each issuer under it (Part 3 OBT-RCP-10-08). Required. */
+  trustAnchorPolicies: ReadonlyArray<Readonly<Record<string, readonly string[]>> | null | undefined>;
   /**
    * CRLs the host holds, and how it fetches an authority's own: a revoked signer is refused, an unread one waits (503).
    * Keep the last CRL that counted and pass it here until its nextUpdate: an authority's short outage then never stops

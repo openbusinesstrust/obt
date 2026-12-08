@@ -6,7 +6,7 @@
  */
 export type PageLang = 'en' | 'pt' | 'es';
 
-export const RECEIPT_STATUS_WORDS = ['valid', 'invalid', 'suspended', 'withdrawn', 'replaced', 'unknown'] as const;
+export const RECEIPT_STATUS_WORDS = ['valid', 'invalid', 'suspended', 'withdrawn', 'replaced', 'corrected', 'unknown'] as const;
 export type ReceiptStatusWord = (typeof RECEIPT_STATUS_WORDS)[number];
 
 export const DOCUMENT_TYPES = ['380', '381', '383', '386'] as const;
@@ -37,6 +37,8 @@ export interface ReceiptPageWords {
   supplied: (date: string) => string;
   suppliedPeriod: (start: string, end: string) => string;
   corrects: (number: string, date: string) => string;
+  /** `document.deal_steps` (OBT-RCP-5.3-22): how many signed deal steps the document names. */
+  dealSteps: (n: number) => string;
   amount: { net: string; vat: string; total: string };
   taxNumberHidden: string;
   buyerKind: { business: string; consumer: string };
@@ -86,12 +88,13 @@ export interface ReceiptPageWords {
 const en: ReceiptPageWords = {
   htmlLang: 'en',
   title: 'VAT compliance receipt',
-  status: { valid: 'Valid', invalid: 'Cancelled', suspended: 'Under review', withdrawn: 'Withdrawn', replaced: 'Replaced', unknown: 'Unknown' },
+  status: { valid: 'Valid', invalid: 'Cancelled', suspended: 'Under review', withdrawn: 'Withdrawn', replaced: 'Replaced', corrected: 'Corrected', unknown: 'Unknown' },
   statusLine: {
     invalid: 'The document was cancelled. Do not rely on this receipt.',
     suspended: 'This receipt is under review. Do not rely on it for now.',
     withdrawn: 'This receipt was withdrawn: its VAT statement was wrong. The document stands until a credit or debit note corrects it.',
     replaced: 'A newer receipt exists for this document.',
+    corrected: 'A credit or debit note corrects this document. Do not rely on its amounts or its VAT alone: read the note\'s receipt.',
     unknown: 'The status of this receipt cannot be read. Do not rely on it.',
   },
   sealedBy: (issuer, time) => `Sealed by ${issuer} · ${time}`,
@@ -101,6 +104,7 @@ const en: ReceiptPageWords = {
   supplied: (d) => `supplied ${d}`,
   suppliedPeriod: (a, b) => `supplied ${a} to ${b}`,
   corrects: (n, d) => `Corrects ${n} of ${d}`,
+  dealSteps: (n) => (n === 1 ? 'Names 1 signed deal step' : `Names ${n} signed deal steps`),
   amount: { net: 'Net', vat: 'VAT', total: 'Total' },
   taxNumberHidden: 'tax number hidden',
   buyerKind: { business: 'a business', consumer: 'a consumer' },
@@ -140,9 +144,9 @@ const en: ReceiptPageWords = {
   withholdingApplies: (r, b, a) => `By the buyer: ${r} % of ${b} = ${a}`,
   withholdingNone: 'None',
   authority: { 'PT-AT': 'to the Portuguese Tax Authority (AT)' },
-  reportAccepted: (a, t) => `Communicated ${a}; accepted ${t}`,
+  reportAccepted: (a, t) => `Communicated ${a}; accepted ${t}, as the issuer reports`,
   promise: {
-    correct: 'The VAT treatment is correct under the law in force when the VAT became due.',
+    correct: 'The issuer states that the VAT treatment is correct under the law in force when the VAT became due, for the facts this receipt states. It does not bind a tax authority.',
     provisional: 'Provisional: the VAT treatment can still change.',
   },
   terms: 'Terms',
@@ -170,12 +174,13 @@ const en: ReceiptPageWords = {
 const pt: ReceiptPageWords = {
   htmlLang: 'pt-PT',
   title: 'Comprovativo OBT',
-  status: { valid: 'Válido', invalid: 'Anulado', suspended: 'Em revisão', withdrawn: 'Retirado', replaced: 'Substituído', unknown: 'Desconhecido' },
+  status: { valid: 'Válido', invalid: 'Anulado', suspended: 'Em revisão', withdrawn: 'Retirado', replaced: 'Substituído', corrected: 'Corrigido', unknown: 'Desconhecido' },
   statusLine: {
     invalid: 'O documento foi anulado. Não confie neste comprovativo.',
     suspended: 'Este comprovativo está em revisão. Não confie nele por agora.',
     withdrawn: 'Este comprovativo foi retirado: a sua declaração de IVA estava errada. O documento mantém-se até uma nota de crédito ou de débito o corrigir.',
     replaced: 'Existe um comprovativo mais recente para este documento.',
+    corrected: 'Uma nota de crédito ou de débito corrige este documento. Não confie apenas nos seus valores ou no seu IVA: leia o comprovativo da nota.',
     unknown: 'Não é possível ler o estado deste comprovativo. Não confie nele.',
   },
   sealedBy: (issuer, time) => `Selado por ${issuer} · ${time}`,
@@ -185,6 +190,7 @@ const pt: ReceiptPageWords = {
   supplied: (d) => `fornecido em ${d}`,
   suppliedPeriod: (a, b) => `fornecido de ${a} a ${b}`,
   corrects: (n, d) => `Corrige ${n} de ${d}`,
+  dealSteps: (n) => (n === 1 ? 'Indica 1 passo assinado do negócio' : `Indica ${n} passos assinados do negócio`),
   amount: { net: 'Base tributável', vat: 'IVA', total: 'Total' },
   taxNumberHidden: 'número fiscal oculto',
   buyerKind: { business: 'empresa ou profissional', consumer: 'consumidor' },
@@ -224,9 +230,9 @@ const pt: ReceiptPageWords = {
   withholdingApplies: (r, b, a) => `Pelo comprador: ${r} % de ${b} = ${a}`,
   withholdingNone: 'Sem retenção',
   authority: { 'PT-AT': 'à Autoridade Tributária e Aduaneira (AT)' },
-  reportAccepted: (a, t) => `Comunicado ${a}; aceite em ${t}`,
+  reportAccepted: (a, t) => `Comunicado ${a}; aceite em ${t}, segundo o emitente`,
   promise: {
-    correct: 'O tratamento do IVA está correto segundo a lei em vigor quando o IVA se tornou exigível.',
+    correct: 'O emitente declara que o tratamento do IVA está correto segundo a lei em vigor quando o IVA se tornou exigível, para os factos que este comprovativo indica. Não vincula a autoridade tributária.',
     provisional: 'Provisório: o tratamento do IVA ainda pode mudar.',
   },
   terms: 'Termos',
@@ -254,12 +260,13 @@ const pt: ReceiptPageWords = {
 const es: ReceiptPageWords = {
   htmlLang: 'es',
   title: 'Comprobante de conformidad del IVA',
-  status: { valid: 'Válido', invalid: 'Anulado', suspended: 'En revisión', withdrawn: 'Retirado', replaced: 'Sustituido', unknown: 'Desconocido' },
+  status: { valid: 'Válido', invalid: 'Anulado', suspended: 'En revisión', withdrawn: 'Retirado', replaced: 'Sustituido', corrected: 'Corregido', unknown: 'Desconocido' },
   statusLine: {
     invalid: 'El documento se anuló. No confíe en este comprobante.',
     suspended: 'Este comprobante está en revisión. No confíe en él por ahora.',
     withdrawn: 'Este comprobante se retiró: su declaración de IVA era errónea. El documento sigue vigente hasta que una nota de crédito o de débito lo corrija.',
     replaced: 'Existe un comprobante más reciente para este documento.',
+    corrected: 'Una nota de crédito o de débito corrige este documento. No confíe solo en sus importes ni en su IVA: lea el comprobante de la nota.',
     unknown: 'No se puede leer el estado de este comprobante. No confíe en él.',
   },
   sealedBy: (issuer, time) => `Sellado por ${issuer} · ${time}`,
@@ -269,6 +276,7 @@ const es: ReceiptPageWords = {
   supplied: (d) => `suministrado el ${d}`,
   suppliedPeriod: (a, b) => `suministrado del ${a} al ${b}`,
   corrects: (n, d) => `Corrige ${n} del ${d}`,
+  dealSteps: (n) => (n === 1 ? 'Indica 1 paso firmado de la operación' : `Indica ${n} pasos firmados de la operación`),
   amount: { net: 'Base imponible', vat: 'IVA', total: 'Total' },
   taxNumberHidden: 'número fiscal oculto',
   buyerKind: { business: 'empresa o profesional', consumer: 'consumidor' },
@@ -308,9 +316,9 @@ const es: ReceiptPageWords = {
   withholdingApplies: (r, b, a) => `Por el comprador: ${r} % de ${b} = ${a}`,
   withholdingNone: 'Sin retención',
   authority: { 'PT-AT': 'a la Autoridad Tributaria de Portugal (AT)' },
-  reportAccepted: (a, t) => `Comunicado ${a}; aceptado el ${t}`,
+  reportAccepted: (a, t) => `Comunicado ${a}; aceptado el ${t}, según el emisor`,
   promise: {
-    correct: 'El tratamiento del IVA es correcto según la ley vigente cuando se devengó el IVA.',
+    correct: 'El emisor declara que el tratamiento del IVA es correcto según la ley vigente cuando se devengó el IVA, para los hechos que indica este comprobante. No vincula a la administración tributaria.',
     provisional: 'Provisional: el tratamiento del IVA aún puede cambiar.',
   },
   terms: 'Condiciones',

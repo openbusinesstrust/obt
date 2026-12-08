@@ -1,0 +1,32 @@
+{
+ "$comment": "The example answers of the OBT issuer test: an example issuer (not real), its test authority, and what it serves. Made with keys that were thrown away.",
+ "issuer": {
+  "name": "Example Issuer, Lda. (not real)",
+  "organization_identifier": "VATPT-000000000"
+ },
+ "issuer_uri": "https://issuer.example",
+ "sealed_at": "2027-01-14T11:00:00.000Z",
+ "run_1": "2027-01-14T11:30:00.000Z",
+ "run_2": "2027-01-14T12:30:00.000Z",
+ "report_time": "2027-01-14T12:31:00.000Z",
+ "named": [
+  "eu-goods-to-a-business",
+  "pt-prepayment"
+ ],
+ "other_issuer": "VATPT-000000009",
+ "status_list": "https://issuer.example/obt/status/receipts-1",
+ "crl": "https://ca.example/crl/obt-example-test-authority.crl",
+ "engines": [
+  {
+   "engine": {
+    "id": "example-vat",
+    "version": "1.4.0",
+    "data": "rates:2027-01-01;rules:2027-01-01;thresholds:2026-10-01"
+   },
+   "level": 1,
+   "company": "Example Engine Company (not real)",
+   "run_at": "2027-01-10T09:00:00.000Z",
+   "packs": []
+  }
+ ]
+}

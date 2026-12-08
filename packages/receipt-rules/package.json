@@ -33,6 +33,10 @@
       "types": "./dist/partCheck.d.ts",
       "import": "./dist/partCheck.js"
     },
+    "./mandate-check": {
+      "types": "./dist/mandateCheck.d.ts",
+      "import": "./dist/mandateCheck.js"
+    },
     "./law-entry-ref": {
       "types": "./dist/lawEntryRef.d.ts",
       "import": "./dist/lawEntryRef.js"
@@ -82,7 +86,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.2.0",
+    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.4.0",
     "ajv": "^8.18.0"
   },
   "devDependencies": {

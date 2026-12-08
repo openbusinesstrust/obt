@@ -5,6 +5,7 @@
   "idx": 7,
   "issuer": "https://issuer.example",
   "crlUri": "https://ca.example/crl/obt-example-root.crl",
+  "tsaCrlUri": "https://tsa.example/crl/obt-example-tsa-root.crl",
   "key": {
     "statusUri": "https://openbusinesstrust.eu/status/issuer-example/keys/1",
     "idx": 9,

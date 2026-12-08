@@ -6,7 +6,8 @@
  * (6.2-04): shown apart, the check refuses them (5.5-01, 5.4-07).
  *
  * `issued: true` is the issuer's own check of its full claims, every disclosure in place: then the members Part 1 marks
- * M are there too (`business.name` 5.3-03, `business.tax_id` 5.3-04).
+ * M are there too (`business.name` 5.3-03), and `business.tax_id` where the business's country has an annex for keys
+ * (5.3-04); for a business of a State with none, at least one EU identifier: `vat_id`, `euid` or `lei` (4-10).
  *
  * `issued: true` also asks for the VAT number with the VIES fact (5.3-05).
  *
@@ -53,7 +54,9 @@ export const BRIS_COUNTRIES: ReadonlySet<string> = new Set([
   'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO',
 ]);
 
-/** Part 7 OBT-PT-6-01 (and each later country annex): the national source codes a key may name, per country. */
+/** Part 7 OBT-PT-6-01 (and each later country annex): the national source codes a key may name, per country. A country
+ * listed here has an annex for keys: its businesses' keys carry `business.tax_id` (5.3-04); any other's carry none, and
+ * stand on an EU identifier (4-10; Part 7 OBT-ANX-6-02). */
 export const KEY_NATIONAL_SOURCES: Readonly<Record<string, readonly string[]>> = { PT: ['PT-AT'] };
 /** Part 7 OBT-PT-6-02: the countries whose company register number is the company's tax number, so BRIS backs `tax_id`. */
 export const KEY_REGISTER_NUMBER_IS_TAX_ID: ReadonlySet<string> = new Set(['PT']);
@@ -207,7 +210,13 @@ function keyRules(claims: Obj, options: KeyCheckOptions, inForm: (pointer: strin
   // 5.3-03, 5.3-04 and 5.3-05 in the issued key: the members a holder may hide, but an issued key always has.
   if (options.issued) {
     if (business.name === undefined) fail('OBT-KEY-5.3-03', 'the issued key has no business.name');
-    if (business.tax_id === undefined) fail('OBT-KEY-5.3-04', 'the issued key has no business.tax_id');
+    // 5.3-04 and 4-10: the national tax identifier where an annex names a source that checks it; with no annex, no
+    // source of Annex A.2 can (5.5-04), so the key stands on an identifier of an EU source instead.
+    if (country !== undefined && Object.hasOwn(KEY_NATIONAL_SOURCES, country)) {
+      if (business.tax_id === undefined) fail('OBT-KEY-5.3-04', 'the issued key has no business.tax_id');
+    } else if (country !== undefined && business.vat_id === undefined && business.euid === undefined && business.lei === undefined) {
+      fail('OBT-KEY-4-10', `the issued key of a business of ${country}, a State with no annex for keys, has no business.vat_id, business.euid or business.lei`);
+    }
     if (facts.vat_number_valid !== undefined && inForm('/facts/vat_number_valid') && business.vat_id === undefined) fail('OBT-KEY-5.3-05', 'the issued key states facts.vat_number_valid without business.vat_id');
   }
   // 5.3-03: the name in Unicode NFC, with no character the rule refuses (the pattern names the rest).

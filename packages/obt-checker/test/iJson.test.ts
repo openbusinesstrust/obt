@@ -7,8 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { duplicateMemberName as checkerCopy, parseIJson } from '../src/iJson.mjs';
-import { duplicateMemberName as rulesCopy } from '../../receipt-rules/src/iJson.js';
+import { duplicateMemberName as checkerCopy, parseIJson, strayCodePointOf as checkerStray } from '../src/iJson.mjs';
+import { duplicateMemberName as rulesCopy, strayCodePointOf as rulesStray } from '../../receipt-rules/src/iJson.js';
+import { strayCodePointOf as conformanceStray } from '../../obt-vat-conformance/src/index.mjs';
 import { checkReceipt, decodeJws } from '../src/index.mjs';
 import { checkReceiptClaims } from '../rules/receipt-rules.mjs';
 import { readVectors, optionsOf, FIXTURES } from './vectorOptions.mjs';
@@ -53,6 +54,23 @@ describe('🔴 duplicateMemberName: the checker\'s copy and the rules package\'s
     const deep = `${'{"a":'.repeat(5000)}{"b":1,"b":2}${'}'.repeat(5000)}`;
     expect(checkerCopy(deep)).toBe('b');
     expect(rulesCopy(deep)).toBe('b');
+  });
+});
+
+describe('🔴 strayCodePointOf: the checker\'s copy, the rules package\'s and the conformance package\'s give one answer on the one table (RFC 7493 clause 2.1)', () => {
+  const table = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'i-json-vectors.json'), 'utf8')) as { vectors: Array<{ name: string; text_b64url: string; holds: string | null }> };
+  it.each(table.vectors.map((v) => [v.name, v] as const))('%s', (_name, v) => {
+    const value: unknown = JSON.parse(Buffer.from(v.text_b64url, 'base64url').toString('utf8'));
+    expect(checkerStray(value)).toBe(v.holds);
+    expect(rulesStray(value)).toBe(v.holds);
+    expect(conformanceStray(value)).toBe(v.holds);
+  });
+  it('the three copies agree on values that no table holds', () => {
+    const lone = String.fromCharCode(0xdc00);
+    for (const value of [lone, [lone], { [lone]: 1 }, { a: { b: [`x${lone}`] } }, 'plain', 7, null, [], {}, [[[['\ud83d\ude00']]]]]) {
+      expect(rulesStray(value), JSON.stringify(value)).toBe(checkerStray(value));
+      expect(conformanceStray(value), JSON.stringify(value)).toBe(checkerStray(value));
+    }
   });
 });
 

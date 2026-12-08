@@ -17,9 +17,12 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Part 0: Overview and principles](https://openbusinesstrust.eu/spec/part-0.md): the law map, the family of parts, the principles every part keeps
 - [Part 1: Business Key](https://openbusinesstrust.eu/spec/part-1.md): who a business is, with dated facts and their proof
 - [Part 2: Agent Permit](https://openbusinesstrust.eu/spec/part-2.md): how an AI agent acts for a business while its limits stay private, and what an agent outside the business's software shows
+- [Part 2: the mandate profile and the ODRL practices](https://openbusinesstrust.eu/spec/part-2-mandate-profile.md): the mandate's closed ODRL 2.2 profile, held clause by clause against the ODRL Profile Best Practices
 - [Part 3: Compliance Receipt](https://openbusinesstrust.eu/spec/part-3.md): the VAT decision on one invoice and the law behind it, sealed by its issuer; its check, step by step
 - [Part 4: Present (working minimum)](https://openbusinesstrust.eu/spec/part-4.md): how a business's software, or an outside agent, shows the Business Key inside an HTTP, MCP or A2A call, and where a deal step and a session's payment reference travel
+- [Part 5: Trust registry](https://openbusinesstrust.eu/spec/part-5.md): the OBT issuer list, signed, with its history: which issuers a checker trusts, for which credentials, and since when
 - [Part 6: Checking and tests](https://openbusinesstrust.eu/spec/part-6.md): each step of the check, its error codes, the test vectors and the VAT test sets
+- [Part 7: Country annexes](https://openbusinesstrust.eu/spec/part-7.md): the slots a country's annex fills, the rule that reads each, and one schema for every country's machine-readable twin
 - [Part 7: Portugal annex](https://openbusinesstrust.eu/spec/part-7-pt.md): the country rules for a Portuguese invoice's receipt and a Portuguese business's key
 - [Part 8: Privacy and security](https://openbusinesstrust.eu/spec/part-8.md): the threats, the security and privacy requirements
 - [Part 9: Governance](https://openbusinesstrust.eu/spec/part-9.md): licences, the patent commitment, contributions, versions, who may claim conformance

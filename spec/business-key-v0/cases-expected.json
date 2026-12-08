@@ -98,7 +98,8 @@
     "a checker named in a form ETSI EN 319 412-1 does not have (OBT-KEY-5.6-02)": "schema: /checked/business.country/evidence/by must match pattern \"^(VAT|NTR|PSD|LEI)[A-Z]{2}-[0-9A-Za-z+*./-]{1,35}$\"",
     "an issued key with no name (OBT-KEY-5.3-03)": "OBT-KEY-5.3-03: the issued key has no business.name",
     "an issued key with no tax identifier (OBT-KEY-5.3-04)": "OBT-KEY-5.3-04: the issued key has no business.tax_id",
-    "an issued key with the VIES fact and no VAT number (OBT-KEY-5.3-05)": "OBT-KEY-5.3-05: the issued key states facts.vat_number_valid without business.vat_id"
+    "an issued key with the VIES fact and no VAT number (OBT-KEY-5.3-05)": "OBT-KEY-5.3-05: the issued key states facts.vat_number_valid without business.vat_id",
+    "an issued key of a company of a State with no annex for keys, with no VAT number, EUID or LEI (OBT-KEY-4-10)": "OBT-KEY-4-10: the issued key of a business of DE, a State with no annex for keys, has no business.vat_id, business.euid or business.lei"
   },
   "schema_rule": {
     "a member the spec does not define (OBT-KEY-5.1-02)": "OBT-KEY-5.1-02",

@@ -13,7 +13,7 @@
 import { checkKey, KEY_STEP_IDS, type KeyCheckResult, type KeyStepId } from '@openbusinesstrust/checker';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { fromBase64 } from './checkerFlow.js';
+import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js';
 import { fillWord, type SiteLang } from './siteWords.js';
 import { KEY_CARD_FACTS, KEY_TRY_WORDS, keyFactValueOf, type KeyTryWords } from './tryKeyWords.js';
 
@@ -182,8 +182,9 @@ export async function tryKey(kind: KeyBreak, shown: readonly KeyFact[], data: Tr
   if (kind === 'change_fact') ({ compact, changed, changedWhere } = changedFact(compact));
   const result = await checkKey(compact, {
     trustAnchors: [data.root],
-    // The example authority is a test authority with no pin (as the receipt's example, checkerFlow.ts).
-    trustAnchorIssuers: [null],
+    // The example authority vouches for the example issuer only (as the receipt's example, checkerFlow.ts; OBT-RCP-10-06).
+    trustAnchorIssuers: [EXAMPLE_ISSUERS],
+    trustAnchorPolicies: [EXAMPLE_POLICIES],
     now: at,
     checkClaims: (claims) => checkKeyClaims(claims),
     typeMetadata: data.typeMetadata,
@@ -206,7 +207,7 @@ export async function tryKey(kind: KeyBreak, shown: readonly KeyFact[], data: Tr
  */
 export const KEY_STEP_IN_PART1: Readonly<Record<KeyStepId, string>> = {
   parse: 'OBT-KEY-8-01', header: 'OBT-KEY-8-01', signature: 'OBT-KEY-8-01', revocation: 'OBT-KEY-8-01', disclosures: 'OBT-KEY-8-01',
-  claims: 'OBT-KEY-8-01', type: 'OBT-KEY-8-01', time: 'OBT-KEY-8-03', status: 'OBT-KEY-8-02', holder: 'OBT-KEY-8-04',
+  claims: 'OBT-KEY-8-01', listed_facts: 'OBT-KEY-8-05', type: 'OBT-KEY-8-01', time: 'OBT-KEY-8-03', status: 'OBT-KEY-8-02', holder: 'OBT-KEY-8-04',
 };
 export const PART1_ADDRESS = '/spec/part-1';
 
@@ -256,7 +257,7 @@ function keyFactsOf(W: KeyTryWords, claims: Record<string, unknown>): string {
       : `<dd>${escapeHtmlValue(keyFactValueOf(W, f, value))}</dd>`;
     return `<dt>${escapeHtmlValue(W.facts.labels[f])}</dt>${shown}`;
   }).join('');
-  return `<h4 class="kf">${escapeHtmlValue(W.facts.title)}</h4><dl class="facts">${rows}</dl>`;
+  return `<h4 class="kf">${escapeHtmlValue(W.facts.title)}</h4><dl class="facts">${rows}</dl><p class="fine">${escapeHtmlValue(W.facts.idsNote)}</p>`;
 }
 
 /** The steps, each with its answer, its code and a link to its row of Part 1 clause 8.2. */

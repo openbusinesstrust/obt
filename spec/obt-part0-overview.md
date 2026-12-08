@@ -72,6 +72,7 @@ None: clause 6 binds the other parts; it uses no external text normatively.
 - [i.6] EN 16931-1:2017+A1:2019, the European standard on electronic invoicing.
 - [i.7] Regulation (EU) 2016/679 (GDPR).
 - [i.8] The proposal for a European Business Wallet, COM(2025) 838.
+- [i.9] IETF RFC 7595: "Guidelines and Registration Procedures for URI Schemes".
 
 ## 3 Definition of terms, symbols and abbreviations
 
@@ -99,9 +100,9 @@ The terms of every part are gathered in the glossary (`obt-glossary.md`). Each p
 | 2 | Agent Permit: how an agent acts for a business while its mandate stays private, and what an agent outside the business's software shows (whom it acts for, which acts, until when; no amount) | Working draft |
 | 3 | Compliance Receipt: the VAT decision for one invoice or note, with its law, its checks and its report | Working draft; built |
 | 4 | Present: one compact proof in a machine call, bound to the request | Working minimum |
-| 5 | Trust registry: who may issue which credential | Later (v0.5) |
+| 5 | Trust registry: who may issue which credential | Working draft; the reference checker reads the list |
 | 6 | Checking and tests: the check step by step, the vectors, the VAT packs, conformance | Working draft; built |
-| 7 | Country annexes: national rules, codes and registers | Portugal |
+| 7 | Country annexes: the slots each annex fills, and one annex per country: national rules, codes and registers | The slots; Portugal |
 | 8 | Privacy and security: threats, controls, personal data | Working draft; the full threat analysis in January 2027 |
 | 9 | Governance: licences, contributions, changes, the name, conformance claims, the neutral home | Working draft |
 | 10 | Legal references: the LexPin profile, for pinning a place in the law | Working draft |
@@ -129,6 +130,11 @@ holds the key. Its own software keeps a private mandate for its agent and signs 
 the key; an agent outside that software shows an Agent Permit. The checker confirms the key, or the permit, against the
 status lists; it never sees the mandate. Each invoice
 gets a receipt, which the seller and the buyer hold and any checker can test against the invoice in hand.
+
+The family names its objects by digest, in four URI schemes of its own: `obt-key:` (Part 1 OBT-KEY-6.4-01),
+`obt-permit:` (Part 2 OBT-PMT-6.4-01), `obt-mandate:` (Part 2 OBT-PMT-11.2-02) and `obt-part:` (Part 11 OBT-TRM-8.8-03).
+They are names, never addresses: a checker fetches nothing from them. **[open]**: the four schemes are not registered
+with IANA; a provisional registration of each [i.9] is asked at the public release.
 
 ## 6 The principles
 
@@ -197,9 +203,44 @@ The versions, and what each one holds.
 
 | Version | Holds |
 | --- | --- |
-| v0 | Parts 0 to 3, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT packs |
+| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT packs |
 | v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT packs; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
 | v1 | A neutral home (Part 9: once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
+
+A credential type and its version. A new version of a type has its own `vct`, and a credential of the older type stays
+checkable (principle C2). A receiver names the types it takes in its door file (Part 4, `takes.types`); with no door file,
+or no `types` there, it takes the version 0 types. An issuer that issues a new version of a type shall issue the older
+type too, to a business that asks for it, for at least 12 months after the new version is published, so that the business
+can deal with receivers that take only the older one.
+
+The names that carry a version, each with its Part and the family version that holds it. A name never changes what it
+means: a new version is a new name. A row marked "version 1 (draft)" is a draft inside v0, in its Part's rows marked
+"Version 1 (draft)"; no family version makes it normative yet.
+
+| Name | What it names | Part | Its version | In |
+| --- | --- | --- | --- | --- |
+| `https://openbusinesstrust.eu/vct/key/v0` | The Business Key's type | 1 | 0 | v0 |
+| `https://openbusinesstrust.eu/vct/permit/v0` | The Agent Permit's type | 2 | 0 | v0; its version 1 (the act `got`) is a draft, its `vct` **[open]** |
+| `https://openbusinesstrust.eu/vct/receipt/v0` | The Compliance Receipt's type | 3 | 0 | v0 |
+| `https://openbusinesstrust.eu/ns/mandate/v0` | The mandate profile | 2 | 0 | v0 |
+| `obt-approval-1` | An approval object's `type` | 2 | 1 | v0 |
+| `obt-mandate-export-1` | A mandate export's `type` | 2 | 1 | v0 |
+| `obt-call-1` | The first line of a call base | 4 | 1 | v0 |
+| `https://openbusinesstrust.eu/a2a/present/v0` | Present's A2A extension | 4 | 0 | v0 |
+| `obt-door+jwt` | A door file | 4 | version 1 (draft) | v0, draft |
+| `obt-steps+json` | The answer that collects a deal's steps at a door | 4 | version 1 (draft) | v0, draft |
+| `https://openbusinesstrust.eu/ns/lote/v0` | The OBT issuer list's LoTE profile | 5 | 0 | v0 |
+| `obt-issuer-test-answers/v0`, `obt-issuer-test-report/v0` | The issuer test's answers folder and report | 6 | 0 | v0 |
+| `obt-vat-conformance-report/v0` | A VAT engine's test report | 6 | 0 | v0 |
+| `obt-step+jwt` | A deal step | 11 | 0 | v0 |
+| `obt-step-1+jwt` | A deal step | 11 | version 1 (draft) | v0, draft |
+| `obt-got+jwt`, `obt-refused+jwt`, `obt-payment+jwt` | The got, refusal and payment notes | 11 | version 1 (draft) | v0, draft |
+| `obt-part+jwt`, `obt-parts+json` | A part note and a parts file | 11 | 0 (a working minimum) | v0 |
+| `obt-text-1` | The clean text form | 11 | 1 | v0 |
+| `obt-deal-file-draft-1` | A deal file | 11 | version 1 (draft) | v0, draft |
+
+The test vector files name their own form (`obt-key-vectors/v0` and the like, Part 6); `statuslist+jwt` is the type of
+the IETF Token Status List, not OBT's own.
 
 ## Annex A (informative): one sale, end to end
 
@@ -219,6 +260,24 @@ numbers and keys are examples.
 | 8 | The issuer seals the receipt, gets a qualified time stamp for it, and prints its address on the invoice | 3 | Built; the time-stamp provider is being chosen |
 | 9 | The buyer's agent checks the receipt against the invoice in hand, without asking the issuer: `valid` | 6 | Built |
 | 10 | The German company books the purchase and accounts for the German VAT itself, citing the receipt | - | - |
+
+Each piece of this sale has a worked example in its Part: a card, as a person reads it, and the JSON, as software
+reads it.
+
+<!-- begin example index: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Where | The example | Try it |
+| --- | --- | --- |
+| Part 1, Annex B | A Business Key: a Portuguese sole trader | [on the OBT page](https://openbusinesstrust.eu/#try-key) |
+| Part 2, Annex B | An Agent Permit for an agent of that sole trader | [on the OBT page](https://openbusinesstrust.eu/#try-permit) |
+| Part 2, Annex C.10 | A mandate, with its answers | - |
+| Part 3, Annex B | A Compliance Receipt: a service sold to a German business, reverse-charged | [on the OBT page](https://openbusinesstrust.eu/#try-receipt) |
+| Part 4, Annex A | A call with its proof (HTTP, MCP and A2A) | - |
+| Part 6, clause 6.9 | A test vector: a permit and the answer the check must give | [on the OBT page](https://openbusinesstrust.eu/#try-permit) |
+| Part 7, Annex E | The Portuguese blocks of that receipt | [on the OBT page](https://openbusinesstrust.eu/#try-receipt) |
+| Part 11, Annex A | Eight deals, step by step, and each kind of step as JSON | [on the OBT page](https://openbusinesstrust.eu/#try-step) |
+
+<!-- end example index -->
 
 ## History
 
@@ -241,3 +300,10 @@ numbers and keys are examples.
 | v0 working draft | 5 December 2026 | The Part 11 row names the delivery and the subcontractors that made parts of it (Part 11 clause 8.8). |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. 5.1 and clause 9: Part 0 and Parts 3, 6, 8, 9 and 10 are working drafts in version 0, as their status lines say. |
 | v0 working draft | 6 December 2026 | Clause 9 lists the versions and what each one holds; it no longer names what opens the next one. |
+| v0 working draft | 7 December 2026 | 5.2: the family's four URI schemes (`obt-key:`, `obt-permit:`, `obt-mandate:`, `obt-part:`) are names, never addresses; **[open]** their provisional registration with IANA (RFC 7595, [i.9]) at the public release. |
+| v0 working draft | 7 December 2026 | Annex A: where each Part's worked example is, and where to try it; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| v0 working draft | 7 December 2026 | The family, Part 7: the country annexes now open with the slots each annex fills (`obt-part7-country-annexes.md`); Portugal's annex is one of them. |
+| v0 working draft | 7 December 2026 | Part 5 (trust registry) is a working draft in v0: the OBT issuer list as a list of trusted entities of ETSI TS 119 602. |
+| v0 working draft | 8 December 2026 | Clause 9: a receiver names the credential types it takes (Part 4 `takes.types`; the version 0 types when it names none); an issuer of a new version of a type issues the older one too, on request, for at least 12 months. |
+| v0 working draft | 8 December 2026 | Clause 9: one table of every name that carries a version, with its Part, its own version and the family version that holds it; the "Version 1 (draft)" rows are drafts inside v0. |
+| v0 working draft | 8 December 2026 | Clause 5.1: Part 5 is a working draft in v0, and the reference checker reads its list (it said "Later (v0.5)"). |

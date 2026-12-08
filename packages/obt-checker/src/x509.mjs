@@ -39,13 +39,23 @@ export function children(bytes, node) {
 export function oidOf(bytes, node) {
   const b = bytes.subarray(node.start, node.end);
   if (b.length === 0) throw new RangeError('DER: empty OID');
-  const parts = [Math.floor(b[0] / 40), b[0] % 40];
-  let v = 0;
-  for (let i = 1; i < b.length; i += 1) {
-    v = (v * 128) + (b[i] & 0x7f);
-    if (!(b[i] & 0x80)) { parts.push(v); v = 0; }
+  // X.690 8.19: the first sub-identifier holds the first TWO arcs (40 * first + second), and it may take more than
+  // one byte (2.999 is 0x88 0x37). Read every sub-identifier in base 128, then part the first one.
+  // Each sub-identifier is a whole number of any size (2.25.<a UUID> has 39 digits): read with BigInt, so two OIDs
+  // never read as one text. A sub-identifier has one form: its first byte is not 0x80 (X.690 8.19.2), so no other
+  // bytes read as the text of a named policy or purpose.
+  const subs = [];
+  let v = 0n;
+  let start = true;
+  for (let i = 0; i < b.length; i += 1) {
+    if (start && b[i] === 0x80) throw new RangeError('DER: an OID with a sub-identifier that is not in its shortest form');
+    v = (v * 128n) + BigInt(b[i] & 0x7f);
+    start = !(b[i] & 0x80);
+    if (start) { subs.push(v); v = 0n; }
   }
-  return parts.join('.');
+  if (!start) throw new RangeError('DER: an OID that ends inside a sub-identifier');
+  const first = subs[0] < 40n ? 0n : subs[0] < 80n ? 1n : 2n;
+  return [first, subs[0] - 40n * first, ...subs.slice(1)].join('.');
 }
 
 const text = (bytes, node) => new TextDecoder().decode(bytes.subarray(node.start, node.end));
@@ -128,6 +138,8 @@ export function parseCertificate(der) {
     /** Critical extensions this reader does not process: RFC 5280 4.2 says such a certificate shall be refused. */
     unknownCritical: [],
     sanUris: [],
+    /** certificatePolicies (RFC 5280 4.2.1.4): the policy OIDs, or null when the extension is absent (Part 3 OBT-RCP-10-08). */
+    policies: null,
     /** extKeyUsage purposes (OIDs), or null when the extension is absent; and whether it is critical. */
     extKeyUsage: null,
     extKeyUsageCritical: false,
@@ -141,9 +153,14 @@ export function parseCertificate(der) {
   out.keyAlgorithm = oidOf(bytes, keyOid);
   if (param && param.tag === 0x06) out.namedCurve = oidOf(bytes, param);
   if (ext) {
+    // RFC 5280 4.2: "A certificate MUST NOT include more than one instance of a particular extension". Were the last
+    // one read, a certificate with two extended key usages (a website's, then a harmless one) would read as a seal.
+    const seen = new Set();
     for (const e of children(bytes, children(bytes, ext)[0])) {
       const parts = children(bytes, e);
       const id = oidOf(bytes, parts[0]);
+      if (seen.has(id)) throw new RangeError('X.509: an extension twice');
+      seen.add(id);
       const critical = parts.length === 3 && parts[1].tag === 0x01 && bytes[parts[1].start] !== 0;
       const value = parts[parts.length - 1]; // OCTET STRING (a critical BOOLEAN may sit between)
       if (value.tag !== 0x04) throw new RangeError('X.509: an extension value is not an OCTET STRING');
@@ -162,8 +179,17 @@ export function parseCertificate(der) {
         out.keyUsage = bits;
       } else if (id === '2.5.29.37') {
         if (inner.tag !== 0x30) throw new RangeError('X.509: bad extKeyUsage');
-        out.extKeyUsage = children(bytes, inner).map((n) => oidOf(bytes, n));
+        // SEQUENCE OF KeyPurposeId: each member is an OID, and no other thing.
+        out.extKeyUsage = children(bytes, inner).map((n) => { if (n.tag !== 0x06) throw new RangeError('X.509: bad extKeyUsage'); return oidOf(bytes, n); });
         out.extKeyUsageCritical = critical;
+      } else if (id === '2.5.29.32') {
+        // SEQUENCE OF PolicyInformation: each a SEQUENCE whose first part is the policy's OID.
+        if (inner.tag !== 0x30) throw new RangeError('X.509: bad certificatePolicies');
+        out.policies = children(bytes, inner).map((info) => {
+          const first = info.tag === 0x30 ? children(bytes, info)[0] : undefined;
+          if (first === undefined || first.tag !== 0x06) throw new RangeError('X.509: bad certificatePolicies');
+          return oidOf(bytes, first);
+        });
       } else if (id === '2.5.29.14') {
         if (inner.tag !== 0x04) throw new RangeError('X.509: bad subjectKeyIdentifier');
         out.ski = bytes.subarray(inner.start, inner.end);

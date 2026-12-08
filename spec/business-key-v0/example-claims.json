@@ -2,7 +2,7 @@
   "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/key/v0",
-  "vct#integrity": "sha256-qX6XccI0480hxYYQkTEA752jfkmhHFZkYEzz3+seL6A=",
+  "vct#integrity": "sha256-5cv7uGg9RTkJwykbIP1twqNO3WNOaUJQjQzBb6nG+Ks=",
   "iat": 1799575200,
   "nbf": 1799575200,
   "exp": 1831111200,

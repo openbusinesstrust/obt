@@ -9,7 +9,7 @@ export const RECEIPT_VIEW_STYLE = `
 .rv .sealed{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 .rv .badge{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
 .rv .valid{color:var(--ok-fg);background:var(--ok-bg)}.rv .invalid, .rv .withdrawn{color:var(--bad-fg);background:var(--bad-bg)}
-.rv .suspended{color:var(--warn-fg);background:var(--warn-bg)}.rv .replaced, .rv .unknown{color:var(--grey-fg);background:var(--grey-bg)}
+.rv .suspended, .rv .corrected{color:var(--warn-fg);background:var(--warn-bg)}.rv .replaced, .rv .unknown{color:var(--grey-fg);background:var(--grey-bg)}
 .rv .state{margin:0;padding:12px 22px;border-bottom:1px solid var(--line);font-weight:500}
 .rv section{padding:14px 22px;border-bottom:1px solid var(--line)}
 .rv dl{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 16px;margin:0}

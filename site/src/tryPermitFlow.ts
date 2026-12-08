@@ -12,7 +12,7 @@ import { checkPermit, PERMIT_STEP_IDS, type PermitCheckResult, type PermitKey } 
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { checkPermitClaims } from '@openbusinesstrust/receipt-rules/permit-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { fromBase64 } from './checkerFlow.js';
+import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, freshNonce, type TryKeyData } from './tryKeyFlow.js';
 import { PERMIT_TRY_WORDS, type PermitTryWords } from './tryPermitWords.js';
@@ -193,7 +193,7 @@ export async function tryPermit(kind: PermitBreak, picked: readonly string[], ke
 
   // The Business Key beside the permit, with no KB-JWT (OBT-PMT-8.1), checked as the key tab checks it.
   const key = await checkKey(shownKey(keyData.key, KEY_SHOWN), {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [null], now: at,
+    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: at,
     checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
     fetchStatusList: async () => (kind === 'key_cancelled' ? keyData.status.cancelled : keyData.status.valid),
     revocationLists: [], fetchCrl: async () => keyData.crl.valid,

@@ -1,6 +1,6 @@
 # OBT Part 6: Checking and tests
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 7 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -66,8 +66,12 @@ The present document specifies:
 - the conformance of a checker, a VAT engine and an issuer (clause 8).
 
 It does not specify the receipt (Part 3), the Business Key (Part 1), the country rules (Part 7) or the legal reference
-(Part 10). Who may say "OBT conformant" is Part 9. Present (Part 4) has no reference code and no test vectors in
-version 0: no clause of the present document tests its rules.
+(Part 10). Who may say "OBT conformant" is Part 9. Clause 6.8 also names the vectors of Present (Part 4): the check
+of a call and the answer to a call that carries deal steps.
+
+Version 1 (draft): Clause 6.8 also names the draft vectors of version 1 of a deal step (Part 11 OBT-TRM-6.1-06): the got
+note, the record of a deal, the checks before a payment, the deal file, the door file of Present (Part 4 clause
+5.4), the door's part of the answer to a call with steps, and the collection of steps (Part 4 5.1-08, 5.1-09).
 
 ## 2 References
 
@@ -81,6 +85,7 @@ version 0: no clause of the present document tests its rules.
 - [3a] OpenID4VC High Assurance Interoperability Profile (HAIP) 1.0: clause 6.1.1.1 (a presentation carries a key
   binding JWT).
 - [4] JSON Schema, draft 2020-12.
+- [5] OBT Part 5: Trust registry (`obt-part5-trust-registry.md`): the OBT issuer list and who is listed.
 
 ### 2.2 Informative references
 
@@ -89,6 +94,8 @@ version 0: no clause of the present document tests its rules.
   words and the adapter; `ENDPOINT.md` the live endpoint of Level 2).
 - [i.3] LexPin v0's test vectors (`https://github.com/lexpin-standard/lexpin/blob/main/vectors/legal-reference-vectors.json`),
   for a checker that reads the optional `ref` of a `law` entry (Part 3 OBT-RCP-5.5-37, Part 10).
+- [i.4] The issuer test: `packages/obt-issuer-test` (its `README.md` gives the set's sales, the members of the answers
+  folder and the two runs).
 
 ## 3 Definition of terms, symbols and abbreviations
 
@@ -151,7 +158,7 @@ reference checker throws a TypeError, in the check of a receipt, a Business Key 
 | --- | --- | --- |
 | `valid` | Every step that ran passed, the chain reaches the OBT issuer list, and no status other than valid was read. A status that was not read, or whose list signer's revocation is not known, leaves `complete` false and `status` null (5.3-03 says when a key is still `do_not_rely`). | May rely on the receipt when `complete` is true, or when the only steps not made are the time stamp (none at hand yet: the chain was checked at the time of the check) and the document (none in hand). Otherwise it does not rely until the missing step is made (Part 3 clause 8.2). |
 | `unknown_issuer` | Every step that ran passed, but the chain does not reach the OBT issuer list. | Is told "signed by an unknown issuer", never "valid" (Part 3 OBT-RCP-8-02). |
-| `do_not_rely` | The receipt is sound, but its status is not valid: invalid, suspended, withdrawn, replaced, or a value the checker does not know. For a Business Key, also a status or a seal revocation the checker did not read (5.3-03). | Does not rely on it. A withdrawn receipt's document still stands until a note corrects it. |
+| `do_not_rely` | The receipt is sound, but its status is not valid: invalid, suspended, withdrawn, replaced, corrected, or a value the checker does not know. For a receipt, also a seal whose certificate has expired with no trusted time stamp in hand (step `header`: `seal_expired`, Part 3 OBT-RCP-10-04), or a certificate of the seal's chain revoked from a time after the receipt's `iat`, with no trusted time stamp from before the revocation (step `revocation`: `revoked_time_unproven`, Part 3 OBT-RCP-10-07): whoever holds a revoked key writes any `iat`. For a Business Key, also a status or a seal revocation the checker did not read (5.3-03). | Does not rely on it. A withdrawn receipt's document still stands until a note corrects it. |
 | `not_valid` | A step failed. | Does not rely on it. |
 
 | Id | Requirement |
@@ -160,7 +167,9 @@ reference checker throws a TypeError, in the check of a receipt, a Business Key 
 | OBT-CHK-5.1-02 | A checker shall stop at the first step that fails (clause 5.2, or 5.3 for a Business Key, "stops"), and give `not_valid`. |
 | OBT-CHK-5.1-03 | A checker shall say whether the check is complete: every step of clause 5.2 (5.3 for a Business Key) run, none "not run". A check without the time stamp, the status list or the document is not complete. |
 | OBT-CHK-5.1-04 | A checker shall not show `valid` for an incomplete check without saying which steps did not run. |
-| OBT-CHK-5.1-05 | A checker shall not contact the issuer (Part 3 OBT-RCP-8-01). It fetches only the status list, a CRL and, once, the type metadata. |
+| OBT-CHK-5.1-05 | A checker shall not contact the issuer (Part 3 OBT-RCP-8-01). It fetches only the status list, the CRLs of the seal's chain and of the time stamp's chain, and, once, the type metadata. |
+| OBT-CHK-5.1-06 | A checker that shows a person a receipt's `assurance.treatment` `correct` shows with it each fact the decisions rest on that a party stated (a `basis.facts` entry whose `source` is `seller_stated` or `buyer_stated`, Part 3 OBT-RCP-5.5-20): "correct for the facts the seller stated", naming those facts. The issuer did not check them (Part 3 OBT-RCP-5.9-04). |
+| OBT-CHK-5.1-07 | A checker never shows a person a verdict word alone: `valid` comes with what it covers, for a Business Key that the key is a business's with the facts it shows, never that it is the business the person meant (Part 2 OBT-PMT-12-09), and for a receipt that its issuer sealed it, as of the status list it read. |
 
 ### 5.2 The steps and their codes
 
@@ -171,16 +180,16 @@ checker should use these codes for its steps, and may add its own words.
 | Step | Part 3 clause 8.2 | Passed | Failed, and the check stops | Failed, and the check goes on | Not run |
 | --- | --- | --- | --- | --- | --- |
 | `parse` | 1 | `ok` | `key_binding` (a receipt carries no key binding JWT), `malformed` (also a member name twice in one object, Part 3 OBT-RCP-5.1-09) | - | - |
-| `header` | 2 | `ok` | `bad_header` (`typ`, `alg`, `x5c`, the header's `iat` not the claims', or a `crit` member: RFC 7515 4.1.11), `bad_certificate`, `bad_chain` | `unknown_issuer` (the chain does not reach the issuer list), `seal_expired` (a certificate of the chain has expired and no trusted time stamp is in hand; the chain holds at the receipt's `iat`: Part 3 OBT-RCP-10-04) | - |
+| `header` | 2 | `ok` | `bad_header` (`typ`, `alg`, `x5c`, the header's `iat` not the claims', or a member other than these four, `crit` among them: Part 3 OBT-RCP-6.1-02), `bad_certificate`, `bad_chain` | `unknown_issuer` (the chain does not reach the issuer list) | `seal_expired` (a certificate of the chain has expired and no trusted time stamp is in hand; the chain holds at the receipt's `iat`: not checked, never failed, Part 3 OBT-RCP-10-04; the verdict is then `do_not_rely`) |
 | `signature` | 3 | `ok` | `bad_signature`, `iss_not_bound` (`iss` or `iss_reg_id` not the certificate's) | - | - |
-| `timestamp` | 4 | `ok` | `bad_timestamp` | - | `not_run` (none given), `unknown_tsa`, `unsupported_timestamp` (the chain is then checked at the current time) |
-| `revocation` | 4 (10-07) | `ok` | `seal_revoked` | - | `not_run` (an unknown issuer), `not_checked` (no CRL covers the time) |
+| `timestamp` | 4 | `ok` | `bad_timestamp` | - | `not_run` (none given), `unknown_tsa`, `unsupported_timestamp`, `stamp_expired` (the authority's chain held when it stamped and has ended by the current time, and no archive time stamp is read: Part 3 OBT-RCP-7-10), `stamp_revoked` (a certificate of the stamp's chain is revoked, and RFC 3161 does not keep the stamp: Part 3 OBT-RCP-7-11), `stamp_not_checked` (no CRL shows that the stamp's chain is not revoked now: OBT-RCP-7-11) (the chain is then checked at the current time) |
+| `revocation` | 4 (10-07) | `ok` | `seal_revoked` | - | `not_run` (an unknown issuer), `not_checked` (no CRL covers the time), `revoked_time_unproven` (a certificate revoked from a time after the receipt's `iat`, and no trusted time stamp from before it: the verdict is then `do_not_rely`) |
 | `disclosures` | 5 | `ok` | `bad_disclosure` (also a member name twice in one object, Part 3 OBT-RCP-5.1-09; a digest twice, disclosed or not, RFC 9901 clause 7.1) | - | - |
 | `claims` | 5 | `ok` | `bad_claims` (the first reasons of the receipt rules) | - | `not_run` (no rules given) |
 | `type` | 6 | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 7 | `ok` | `out_of_time` (`nbf`, `exp`) | - | - |
-| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run`, `unreachable`, `list_seal_revoked` (the list's signer was revoked: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read) |
-| `binding` | 9 | `ok` | `other_document`, `einvoice_mismatch`, `xml_unreadable`, `gobl_rules_off` | - | `not_run` (no document given), `gobl_unconfirmed` (the envelope names the receipt; its body is not confirmed) |
+| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09, and a header with a member other than `alg`, `typ` and `x5c`, read before `exp`: Part 3 OBT-RCP-9.3-01, 9.3-02) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_corrected`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked` (the list's signer was revoked: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read) |
+| `binding` | 9 | `ok` | `other_document`, `einvoice_mismatch`, `xml_unreadable` (also an envelope with more than one business document, Part 3 OBT-RCP-5.3-19), `gobl_rules_off` | - | `not_run` (no document given), `gobl_unconfirmed` (the envelope names the receipt; its body is not confirmed) |
 
 | Id | Requirement |
 | --- | --- |
@@ -188,6 +197,7 @@ checker should use these codes for its steps, and may add its own words.
 | OBT-CHK-5.2-02 | A checker shall read the time stamp before it checks the chain, and check the chain at the time-stamp time when the stamp is good and its TSA trusted (Part 3 OBT-RCP-10-04). With no good stamp from a trusted TSA it checks the chain at the current time, and the `timestamp` step is not run. |
 | OBT-CHK-5.2-03 | `binding` (Part 3 clause 8.2 step 9): the file's SHA-256 against `file_sha256`; an e-invoice by the hash of its business document in canonical form, then the entry's `syntax`, `specification` and `process` against the XML (Part 3 OBT-RCP-5.3-18, 5.3-19); a GOBL envelope by its `uuid` and `dig`. An XML the checker cannot read is `xml_unreadable` with the reason, never `other_document`. |
 | OBT-CHK-5.2-04 | A checker shall bound what it reads: the reference checker reads a chain of at most five certificates, a status list that inflates to at most 1 MiB, an XML of at most 256 levels, and refuses an XML with a DOCTYPE. A checker that reads less says "not run" or fails; it never passes a step it did not finish. |
+| OBT-CHK-5.2-05 | A checker shall not fetch a status list or a revocation list at an address that a credential of an unknown issuer names (a chain that reaches no authority of the OBT issuer list, or one whose entry does not name the seal's issuer, Part 3 OBT-RCP-10-06): that address is the word of whoever made the credential, a list read from it could not be trusted, and the read would tell that host who checks what. Its `revocation` and `status` steps are `not_run`; the verdict is `unknown_issuer`. [SEC] |
 
 ### 5.3 The Business Key check
 
@@ -196,22 +206,57 @@ steps and their codes:
 
 | Step | Part 1 clause 8.2 | Passed | Failed, and the check stops | Failed, and the check goes on | Not run |
 | --- | --- | --- | --- | --- | --- |
-| `parse` | 8-01 | `ok` | `malformed` | - | - |
+| `parse` | 8-01, Part 1 OBT-KEY-6.1-01 | `ok` | `malformed`, `key_binding` (a key that carries a KB-JWT beside an Agent Permit, in a parts file or beside a standing deal step, where it carries none: 5.3-02) | - | - |
 | `header` | 8-01 (Part 3 step 2) | `ok` | `bad_header` (as clause 5.2), `bad_certificate`, `bad_chain` | `unknown_issuer` | - |
 | `signature` | 8-01 (Part 3 step 3), 8-07 | `ok` | `bad_signature`, `iss_not_bound` (`iss` or `iss_reg_id` not the certificate's; an `iss_reg_id` under a seal that names no organizationIdentifier) | - | - |
 | `revocation` | 8-01 | `ok` | `seal_revoked` | - | `not_run` (an unknown issuer), `not_checked` (the verdict is then `do_not_rely`, 5.3-03) |
 | `disclosures` | 8-01 (Part 3 step 5), Part 1 OBT-KEY-6.2-01, 6.2-02 | `ok` | `bad_disclosure` (as clause 5.2; also a disclosure of a member a key never hides, a selectively disclosable member or array element outside `business`, `facts` and `checked`, a member that may be hidden shown in clear in the signed payload, a digest count that is not Part 1's) | - | - |
 | `claims` | 8-01, 8-07 | `ok` | `bad_claims` (the first reasons of the key rules), `by_not_issuer` (a check's `by` is not the certificate's organization: the checker's own comparison with the seal, after the rules; the rules alone cannot see the seal) | - | `not_run` (no rules given) |
+| `listed_facts` | 8-05, Part 1 OBT-KEY-10-01 | `ok` | - | `fact_not_listed` (a fact that the issuer's service on the signed list does not name: it is left out of the claims the check gives back and named in `factsNotListed`; the verdict does not move) | `not_run` (no facts given for the issuer: with `issuers.json` every fact counts) |
 | `type` | 8-01 (Part 3 step 6) | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 8-03, 8-07 | `ok` | `out_of_time` (`nbf`, `exp`, or `exp` after the end of the seal certificate) | - | - |
-| `status` | 8-02 | `ok` | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry) | `status_invalid` (the verdict is then `do_not_rely`) | `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` (the verdict is then `do_not_rely`, 5.3-03) |
-| `holder` | 8-04 | `ok` | `bad_key_binding` (the KB-JWT's header: `typ` kb+jwt, `alg` ES256, no `crit`; its signature by the `cnf` key, which holds exactly `kty`, `crv`, `x` and `y`; `aud`, `nonce` and `sd_hash` present; `sd_hash`, `iat`, `aud` or `nonce` wrong; an OpenID4VP presentation the checker gives no audience or nonce for), `no_key_binding` (no KB-JWT where one is required) | - | `not_run` (no KB-JWT: the key proves its facts, not who handed it), `not_compared` (signed and fresh, but the checker gave no audience or nonce to compare) |
+| `status` | 8-02 | `ok` | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry, or whose header holds a member other than `alg`, `typ` and `x5c`) | `status_invalid` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` (the verdict is then `do_not_rely`, 5.3-03) |
+| `holder` | 8-04 | `ok` | `bad_key_binding` (the KB-JWT's header, Part 3 OBT-RCP-8.3-01; its signature by the `cnf` key, which holds exactly `kty`, `crv`, `x` and `y`; `aud`, `nonce` and `sd_hash` present; `sd_hash`, `iat`, `aud` or `nonce` wrong; an OpenID4VP presentation the checker gives no audience or nonce for), `no_key_binding` (no KB-JWT where one is required) | - | `not_run` (no KB-JWT: the key proves its facts, not who handed it; or a place where 8-04 is not read, 5.3-02), `not_compared` (signed and fresh, but the checker gave no audience or nonce to compare) |
 
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-5.3-01 | A checker shall take a key's steps in the order of the table, and check the chain at the time of the check, revocation included: a key carries no time stamp (Part 1 OBT-KEY-8-01). |
-| OBT-CHK-5.3-02 | A key's check is not complete when its `holder` step is not run or not compared: a key shown with no KB-JWT, or with one whose `aud` and `nonce` the checker did not compare (OBT-CHK-5.1-03, 5.1-04). |
-| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked` or `list_expired`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`: a key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the one control left. A receipt keeps clause 5.1: `valid`, with the check not complete. |
+| OBT-CHK-5.3-02 | A key's check is not complete when its `holder` step is not run or not compared: a key shown with no KB-JWT, or with one whose `aud` and `nonce` the checker did not compare (OBT-CHK-5.1-03, 5.1-04). The exception is a key in a place where Part 1 OBT-KEY-8-04 is not read, when the checker is told the place: beside a deal step, beside an Agent Permit, in a parts file, or beside a standing deal step (the reference checker's option `beside`: `step`, `permit`, `part`, `standing_step`). Its `holder` step is `not_run`, and that step does not make the check not complete. In the last three places a key that carries a KB-JWT is refused at `parse` with `key_binding` (Part 1 OBT-KEY-6.1-01). Beside a deal step a KB-JWT is read for its form only, and 8-04 is not applied to it (Part 11 OBT-TRM-9-03). The place asks nothing of the audience or the nonce: a checker given both a place and an audience, a nonce or a required key binding refuses the request. With no place, the first sentence holds. |
+| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked` or `list_expired`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`: a key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the one control left. A receipt keeps clause 5.1: `valid`, with the check not complete, unless its `header` step is `seal_expired` or its `revocation` step is `revoked_time_unproven` (5.1: `do_not_rely`). |
+
+### 5.4 A note and the document it corrects
+
+| Id | Requirement |
+| --- | --- |
+| OBT-CHK-5.4-01 | A checker that holds the receipt of a credit or debit note and the receipt at an `address` that one of the note's `preceding` entries gives (Part 3 OBT-RCP-5.3-14) may check the two together: that entry's `number` and `issue_date` are the other receipt's `document.number` and `document.issue_date`, else `preceding_mismatch`; a note whose `preceding` holds no entry with that `address` is `preceding_absent`. The check of each receipt by itself does not move. |
+| OBT-CHK-5.4-02 | A receipt whose status is `corrected` (Part 3 clause 9.2) is `do_not_rely` by itself: a relying party reads it with the note's receipt, as 5.4-01 says, before it relies on its amounts or its VAT. |
+
+### 5.5 Reading the signed issuer list
+
+The reference checker reads the signed OBT issuer list (Part 5 clause 5) with `readIssuerList`, and takes the trust
+anchors, the pins and the facts of each service from it with `trustAnchorsAt`. Its reader answers one code: `ok`, or
+the first refusal it finds, in the order of the table. Another reader may find another first code for a list that
+breaks two rows; it refuses the same lists.
+
+| Code | Part 5 row | The reader found |
+| --- | --- | --- |
+| `not_compact` | 4-05 | A text that is not a JWS in compact form. |
+| `bad_base64url` | 4-05 | A part that is not base64url. |
+| `bad_header` | 4-05 | A header that is not I-JSON, or not as 4-05 says (`alg`, `iat`, the certificate by `x5c` or `x5t#S256`, another key header, an unknown `crit`, a detached payload). |
+| `wrong_signer` | 5-01 | A header that names another certificate than the operator's that the checker holds. |
+| `signer_expired` | 5-01 | The operator's certificate is not valid at the time of reading: the reader does not verify with it. |
+| `bad_signature` | 5-01 | A signature that does not verify with that certificate. Nothing of the payload is read before it does. |
+| `not_json` | 4-01 | A payload that is not I-JSON. |
+| `not_the_list` | 4-06 | A list of another `LoTEType`. |
+| `bad_list` | 4-01 to 4-04, 8-02 | A list that is not in the form of the profile, or a pointer to the next list in another form. |
+| `signer_not_operator` | 4-05 | A certificate whose country or organization is not the scheme's. |
+| `rolled_back` | 5-03 | A `LoTESequenceNumber` lower than that of a list read before. |
+| `not_yet_issued` | 5-02 | A `ListIssueDateTime` more than 300 seconds after the time of reading. |
+| `expired` | 5-02 | A `NextUpdate` that has passed. |
+
+The vectors are in `packages/obt-checker/fixtures/issuer-list-vectors.json`: each signed list with the inputs of the read
+(the operator's certificate the checker holds, the sequence read before, the time, the address read from) and its
+code, made by a maker with keys of its own; the example operator and authorities are never real.
 
 ## 6 Test vectors
 
@@ -300,14 +345,17 @@ Each code of clause 5's table is reached by a vector of this clause or of clause
 `fixtures/gobl`). The package's test `test/codeCoverage.test.ts` fails when a code of the table has no vector and is not
 named here.
 
-The reference checker reads one time stamp. A receipt's archive time stamps (Part 3 OBT-RCP-7-10), and the chain of the
-latest one at the current time (OBT-RCP-10-04), are not read by it yet, and no vector covers them: a checker that reads
-them goes beyond it. Its reader of a receipt's or a key's status list reads no answer from an expired list (`list_expired`),
-but does not yet refuse one with no `ttl` (Part 3 OBT-RCP-9.3-01), one whose `exp` is not after its `iat`, or one whose
-`exp` is more than two hours after its `iat` (OBT-RCP-9.3-02); no vector covers those rules there. The reader of a
-permit's list applies them (clause 6.9). It holds neither a LexPin
-register nor the texts of the law, so it does not resolve a `ref` and does not make Part 10 OBT-REF-7-07 (whether its
-edition was in force at the tax point): it never reports that rule as passed.
+The reference checker reads one time stamp. It reads that stamp's chain at the current time too (Part 3
+OBT-RCP-10-04): a chain that has ended since is `stamp_expired`. It reads that chain's CRLs at the current time
+(OBT-RCP-7-11): `stamp_revoked`, `stamp_not_checked`. It reads at most 8 CRLs in hand, for the seal and the stamp
+together: a holder that passes more may lose the authority's CRL, and the stamp then reads `stamp_not_checked`, never
+a wrong `ok`. A receipt's archive time stamps (OBT-RCP-7-10) are not read by it yet, and no vector covers them: a
+checker that reads them goes beyond it. Its reader of a receipt's or a key's status list reads no answer from an
+expired list (`list_expired`), but does not yet refuse one with no `ttl` (Part 3 OBT-RCP-9.3-01), one whose `exp` is
+not after its `iat`, or one whose `exp` is more than two hours after its `iat` (OBT-RCP-9.3-02); no vector covers
+those rules there. The reader of a permit's list applies them (clause 6.9). It holds neither a LexPin register nor the
+texts of the law, so it does not resolve a `ref` and does not make Part 10 OBT-REF-7-07 (whether its edition was in
+force at the tax point): it never reports that rule as passed.
 
 | Id | Requirement |
 | --- | --- |
@@ -339,11 +387,13 @@ its parts, each refused string to its error, each printed label to its label.
 reads the receipt's: `refused_by` is the rule of Part 1, or of a country annex (Part 7), that refuses it, or `schema` when the JSON Schema of Part 1
 Annex A.1 refuses it, and then also `rule`, the rule of the text it breaks. Each broken copy breaks one rule only: no
 other rule of the key check fails on it (a copy the schema refuses may fail its own `rule` in the check too). Where a
-copy breaks a member's own row of Part 1 clause 5 and a general rule, `rule` names the row. A copy the schema refuses is
-refused at one member (the same member of every `checked` entry counts as one). `issued_valid` and `issued_invalid` are
-the issuer's own check of its full claims (Part 1 Annex A.1): the example passes it, and each copy there is valid as
-shown but refused as issued, by its `refused_by`. `cases-expected.json` gives each copy's first failure in the rules
-package's check. The key's seal, chain, status and key binding are steps of Part 1 clause 8.2, not vectors here.
+copy breaks a member's own row of Part 1 clause 5 and a general rule, `rule` names the row. A copy the schema refuses
+is refused at one member (the same member of every `checked` entry counts as one). `issued_valid` and `issued_invalid`
+are the issuer's own check of its full claims (Part 1 Annex A.1): the example and each copy of `issued_valid` pass it
+(a company of a State with no annex for keys, with no tax identifier: Part 1 OBT-KEY-4-10), and each copy of
+`issued_invalid` is valid as shown but refused as issued, by its `refused_by`. `cases-expected.json` gives each copy's
+first failure in the rules package's check. The key's seal, chain, status and key binding are steps of Part 1 clause
+8.2, not vectors here.
 
 | Id | Requirement |
 | --- | --- |
@@ -354,7 +404,8 @@ package's check. The key's seal, chain, status and key binding are steps of Part
 
 `packages/obt-checker/fixtures/key-vectors.json` (format `obt-key-vectors/v0`): read as clause 6.2 reads the signed
 receipts. A vector may also give the checker's `audience` and `nonce` (`null`: none given) and
-`require_holder_binding` (an OpenID4VP presentation). `key_digests` gives each key's name (Part 1 OBT-KEY-6.4-01),
+`require_holder_binding` (an OpenID4VP presentation), or `beside`: the place of a key shown with no presentation
+(5.3-02). `key_digests` gives each key's name (Part 1 OBT-KEY-6.4-01),
 the same for the key as issued, as shown and shown with a member hidden. The keys are made under the same EXAMPLE authority as the signed
 receipts: by its example issuer, and for the chain cases by other example seals of it, for an example business. None
 of them is real.
@@ -373,7 +424,7 @@ revocation cannot be read while its list signer's can (OBT-CHK-5.3-03); a key ma
 invalid on its list, a list of 4 bits per entry, a list of another issuer, a list signed by a renewed seal, by one that
 binds one more origin, by a seal of the same issuer bound to other origins only and by one that was revoked, an expired
 list, the issuer's receipt list, a list that cannot be read; an issuer list without the authority,
-and one that pins another issuer; a key checked before its `nbf` and after its `exp`.
+and one that pins another issuer; a key checked before its `nbf` and after its `exp`; a key in each of the four places of 5.3-02, with no KB-JWT, with one where it carries none, and with its own and another key's KB-JWT beside a deal step; and in a place, a key its issuer made invalid, a key changed after it was signed, a list that cannot be read and a seal whose revocation cannot be read, each with the answer it has in a presentation (the place forgives the key binding only).
 
 | Id | Requirement |
 | --- | --- |
@@ -460,11 +511,82 @@ record: these are the host's. `packages/obt-checker/fixtures/part-real-key.json`
 holder key of the example Business Key, with that key's presentation: the one part whose key the key check of Part 1
 answers `valid`.
 
+Version 1 (draft): `step-vectors.json` also holds steps of version 1, whose header's `typ` is `obt-step-1+jwt` (its
+member `versions` says so): the steps of Part 11 Annex A as version 1 steps, the vectors of the rules that version 1
+adds, and, under a name that starts with `version 0:`, the step of the vector before it as a version 0 step, with the
+answer of version 0. Their inputs may hold the three facts of the record that version 1 reads (`dealDeclined`,
+`otherSealed`, `answeredSignerValid`). Every vector takes the one difference between two clocks of Part 11 OBT-TRM-9-06,
+300 seconds. The answer to a step that passes also names its version (`version`: 0 or 1). Each code of Part 11 9-12 has
+its word, `again` or `final`: the vectors hold, for each code whose word is `again`, a step that is refused and passes
+with more knowledge or a later clock.
+
+The vectors of Present (Part 4) are in `packages/obt-checker/fixtures/`, each expectation written by hand. Their Business
+Keys and Agent Permits are stand-ins: a vector gives the result of the key check and of the permit check (the seam on
+real keys is in `test/present.test.ts`, with the key fixtures and the real key check).
+
+- `present-vectors.json`: calls over HTTP, MCP and A2A (Part 4 clauses 3 and 4), each with the inputs of the
+  receiver's check (its id, its clock, the nonces it holds, the result of its key check, in some with its `complete`
+  and its steps in the form of 6.9-01, and of its permit check) and
+  the answer: the code of 6-02, or `ok` with the call's digest; and rows of the receiver's id, of a deal's id, of what
+  a caller signs (`kb_claims`) and of a nonce store. Two real calls beside them: `call-real-key.json` (the example
+  Business Key with its KB-JWT over the call base) and `call-real-permit.json` (an agent's call: the key with no
+  KB-JWT, a permit its holder key signed, and the agent's KB-JWT with `obt_call`), each `ok` through the whole check
+  of the key, the permit and the call.
+- `receive-vectors.json`: calls that carry deal steps, each with the receiver's own parts (its record of each step,
+  the got notes it gives, its nonces) and the result: the got notes, the problems, a refused call, and the answer of
+  each binding (HTTP, MCP, A2A), each from a receiver with no door file and from one at a door (version 1, draft).
+
+Version 1 (draft): The other files of version 1 are in `packages/obt-checker/fixtures/`. Each expectation in them is
+written by hand.
+
+- `got-vectors.json`: got notes (Part 11 clause 7.1). Each vector holds a note, the inputs of its check (`options`:
+  the step the note is for, the key or the permit that signed it, and `sentAt` and `answeredAt` or neither), and what
+  the check gives (`code`, and the rows not made, `notChecked`).
+- `refused-vectors.json`: refusal notes (Part 11 clause 7.2), as `got-vectors.json` holds got notes; a note that
+  passes also names the code it states and that code's word.
+- `deal-vectors.json`: whole version 1 deals as one business's record (Part 11 clause 8). Each vector holds the
+  business's own keys and the entries of its record in their order (each step with its time and the facts that no
+  step holds), and what the record gives at the end: the side, the agreement, whether the deal ended, the open
+  steps, the deliveries, the confirms, the session, and the steps the business may send.
+- `invoice-vectors.json`: an invoice's receipt held against the agreement of a deal, before a bank transfer (Part 11
+  OBT-TRM-8.3-09). Each vector holds the inputs (`options`: the receipt's claims, the seller's Business Key and its
+  digest, the deal's seller, the agreement, the agreed terms, the step digest the invoice names, and `sameBusiness`: the
+  groups of key digests that the buyer's record names as one business, OBT-TRM-8.7-06) and the code.
+- `pay-to-vectors.json`: whole deals as the buyer's record, before a token payment (Part 11 OBT-TRM-8.3-09). Each
+  vector holds the record and what the check gives: the code, the agreement, the `token` entries the buyer's
+  software may pay with the step of the holder key that carries each, and the entries it may not pay (`notByHolder`).
+- `deal-file-vectors.json`: deal files (Part 11 Annex J), with the keys (`signers`) and permits (`permits`) the
+  reader holds, and the groups of keys the reader matched as one business (`reader`: `sameBusiness`) when it states
+  any. Each vector holds what the reader gives: whether it holds nothing against the file, its problems, the code of
+  each step and whose word the time of its receiver is, and whose word the agreement rests on. A vector may also
+  hold what the reader holds already (`holds`, or `holdsNone`), whether its look-up answers later (`later`), what the
+  reader's own key and permit checks answer (`checks`: by digest, or by the exact text), and the checks the reader
+  must ask, in their order (`expect.asked`).
+- `door-vectors.json`: door files (Part 4 clause 5.4). Each vector holds a file (its compact form, or a long text
+  given as a head and a count of letters after it), the inputs of the check (`options`: the Business Key the reader
+  holds, the URL it fetched the file from, and its clock), the code with its row, the rows not made, and what
+  `peekDoor` gives for the same text.
+- `collect-vectors.json`: the collection of steps (Part 4 5.1-08, 5.1-09): `GET` calls at a door, each with the door's
+  record and its whole answer; `POST` calls at a door that carry got notes and step problems; and answers that a
+  collector reads, each with what it takes, the got notes it signs and the steps it refuses.
+
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-6.8-01 | A checker of deal steps conforms when it relies on exactly the steps whose code is `ok` and whose check is complete, or, for a row it did not make (Part 11 9-12), on the receiver's record of that row (Part 11 9-03); a receiver gives `no_record` where its own record lacks a fact. The parts of a `deliver` it relies on are exactly those whose code is `ok`, a kept `ok` included (Part 11 9-13). The codes are the reference checker's and informative for another. |
 | OBT-CHK-6.8-02 | A cleaner of `obt-text-1` conforms when it gives each cleaner vector's bytes, or refuses where the vector refuses. |
 | OBT-CHK-6.8-03 | A new row of Part 11 clause 9, or a new code of the reference checker, comes with a vector in the same change. |
+| OBT-CHK-6.8-04 | Version 1 (draft): A checker of deal steps of version 1 conforms when it meets 6.8-01 over every vector of `step-vectors.json`, gives each step that passes the version its `typ` names (`version`), and gives each `version 0:` vector the answer of version 0. A checker of version 0 only meets 6.8-01 over the vectors whose step's `typ` is `obt-step+jwt`, and relies on no step whose `typ` is `obt-step-1+jwt`. A checker that gives the word of a code gives the word of Part 11 9-12. |
+| OBT-CHK-6.8-05 | Version 1 (draft): A checker of got notes conforms when it relies on exactly the notes whose code is `ok`, and names `at` as a row not made exactly where the vector does. |
+| OBT-CHK-6.8-06 | Version 1 (draft): A record of version 1 deals conforms when, for each deal vector, it gives the state the vector gives: the agreement, the end, the open steps, the deliveries, the confirms, the session and the steps the business may send. |
+| OBT-CHK-6.8-07 | Version 1 (draft): The buyer's software conforms to the checks before a payment when it sends a bank transfer for exactly the invoice vectors whose code is `ok`, and pays exactly the `token` entries that a pay-to vector lists, and none of its `notByHolder`. |
+| OBT-CHK-6.8-08 | Version 1 (draft): A reader of deal files conforms when, for each deal file vector, it holds nothing against the file exactly where the vector does, gives the vector's problem codes, the code of each step and whose word the time of its receiver is, and gives whose word the agreement rests on. |
+| OBT-CHK-6.8-09 | Version 1 (draft): A reader of door files (Part 4 clause 5.4) conforms when it uses exactly the files whose code is `ok`, and names the rows not made (`served_at`, `time`) exactly where the vector does. A reader that reads `from` and `key` before it holds a key gives `peek` as the vector does. |
+| OBT-CHK-6.8-10 | Version 1 (draft): The codes of the got note, the record, the two checks before a payment, the deal file and the door file are the reference code's, and informative for another checker, as 6.8-01 says for a step. A new rule of version 1, or a new code, comes with a vector in the same change (6.8-03). The same holds for the codes of the collection (Part 4 5.1-08, 5.1-09). |
+| OBT-CHK-6.8-11 | A receiver of calls (Part 4) conforms when, for each vector of `present-vectors.json`, it relies on exactly the calls whose code is `ok`, names the vector's code (Part 4 6-02) for a call it refuses, and takes a nonce once, when the call passes the signature and the audience of (3) and its Business Key chains to the issuer list, before the rest of the key check and any network read, also for a call it then refuses (Part 4 6-03), and asks its key check and its permit check only for a call that passes (3) (Part 4 6-01). |
+| OBT-CHK-6.8-12 | A caller (Part 4) conforms when it signs, for each `kb_claims` row, the payload that the row gives. |
+| OBT-CHK-6.8-13 | A receiver of deal steps (Part 4 clause 6) conforms when, for each vector of `receive-vectors.json`, it gives a got note for exactly the steps the vector takes, a problem (step digest, code, word) for each step the vector refuses, and the vector's status, fields and content in each binding. Version 1 (draft): at a door, the answer the vector gives at a door. |
+| OBT-CHK-6.8-14 | Version 1 (draft): A door that gives steps (Part 4 5.1-08) conforms when, for each `GET` vector of `collect-vectors.json`, it gives exactly the vector's steps, in its order, with `more` and `permits` where the vector has them, and the same answer to a caller that is no party and for a deal it does not hold. |
+| OBT-CHK-6.8-15 | Version 1 (draft): A collector (Part 4 5.1-09) conforms when, for each collector vector of `collect-vectors.json`, it takes exactly the steps the vector takes, signs a got note for each, and names each step it refuses with the vector's code in its next call. |
 
 ### 6.9 Agent Permits
 
@@ -472,8 +594,8 @@ answers `valid`.
 clause 7.2), each with the inputs of a check, the verdict, and the code of every step that does not answer `ok` (Part 2
 clause 8.3). A valid variant or a broken copy changes one thing of a valid permit and is signed again, so that one step
 refuses it. The inputs are those of the reference checker's `checkPermit`: the time of the check, the result of the
-check of the Business Key that `sub_id` names (its verdict, its key digest, its `cnf` key and its `business` members;
-no Business Key is made, and its own check is Part 1's), the bytes of the type metadata, the status list each address
+check of the Business Key that `sub_id` names (its verdict, its key digest, its `cnf` key and its `business` members,
+and in some vectors its `complete` and its steps; no Business Key is made, and its own check is Part 1's), the bytes of the type metadata, the status list each address
 serves, the act asked for, and the receiver's audience and nonce; a vector also says when the checker requires a
 key binding, holds no claim rules, cannot fetch a status list, or fetches none. The keys are test keys whose private keys were thrown
 away. A permit an issuer issued reads "unknown issuer": version 0's issuer list names no issuer for permits (Part 2
@@ -490,7 +612,7 @@ The steps of the check, in their order, and the codes each gives when it does no
 | --- | --- | --- |
 | `parse` | `malformed` | 6.1-01 |
 | `header` | `bad_header`, `unknown_issuer` | 6.1-02, 6.1-03, 10-01 |
-| `anchor` | `no_key`, `wrong_key`, `key_not_valid` | 8.3-05, 10-02 |
+| `anchor` | `no_key`, `wrong_key`, `key_not_valid`, `key_not_complete` | 8.3-05, 10-02 |
 | `signature` | `bad_signature` | 8.3-01, 7-05 |
 | `disclosures` | `bad_disclosure` | 6.2-01, 6.2-02 |
 | `claims` | `bad_claims`, `not_run` | Annex A.1, clause 5, 7-03 |
@@ -503,10 +625,12 @@ The steps of the check, in their order, and the codes each gives when it does no
 
 The verdict is `valid` only when the claim rules, the type metadata and the status were all checked, the status is 0,
 and every step that ran passed. A permit whose Business Key the checker does not hold, or holds another one, or holds one that is not `valid` (`no_key`,
-`wrong_key`, `key_not_valid`), whose claims or type were not checked (no claim
+`wrong_key`, `key_not_valid`), or holds one whose check says it is not complete for a step other than the key binding
+(`key_not_complete`, Part 2 OBT-PMT-8.3-05; a result that says `complete` false and shows no steps is that too), whose claims or type were not checked (no claim
 rules, no type metadata), whose status list was not read (`not_run`, `unreachable`, `list_expired`, and
 `cancelled_after`: a list issued after the time of the check that shows 1, Part 2 OBT-PMT-8.4-01), or whose status is
-not 0, is `do_not_rely`. Any other refusal is `not_valid` (a permit an issuer issued reads `unknown_issuer`, as above), a status list that does not verify or is not well formed
+not 0, is `do_not_rely`. The anchor is read before the signature: a permit on a key whose check is not complete reads
+`key_not_complete` even when its signature is also wrong, so a checker makes its key check whole first. Any other refusal is `not_valid` (a permit an issuer issued reads `unknown_issuer`, as above), a status list that does not verify or is not well formed
 (`bad_status_list`) among them. The answer also gives the KB-JWT's claims, when the holder step ran and did not refuse
 it: a receiver reads `obt_call` and its nonce there (Part 4); the check reads neither.
 
@@ -528,11 +652,143 @@ read last.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-CHK-6.9-01 | A checker of Agent Permits conforms when it gives each permit vector's verdict. The codes are the reference checker's and informative for another. |
+| OBT-CHK-6.9-01 | A checker of Agent Permits conforms when it gives each permit vector's verdict. The codes are the reference checker's and informative for another. The result of a key check that a vector gives (its `complete` and its steps) is in the reference checker's form, with the step ids of clause 5.3: another checker maps its own key result to that form to run those vectors. |
 | OBT-CHK-6.9-02 | A new step of Part 2 clause 8.3's check, or a new code of the reference checker, comes with a vector in the same change. |
 | OBT-CHK-6.9-03 | A permit is relied on only when its verdict is `valid`. Its `complete` is then false only for the act step or the holder step, not run beside a deal step, whose own check reads the acts (Part 11 OBT-TRM-9-04) and the key that signed it. A relying party that needs one of them runs it before it relies on the permit. |
 
-## 7 The VAT conformance packs
+One permit vector, as a person reads it and as software reads it:
+
+<!-- begin example vector: made by spec/examples-in-text.mjs; never edit by hand -->
+
+**As a person reads it.** Try it: [the Agent Permit tab](https://openbusinesstrust.eu/#try-permit) of the OBT page.
+
+| Field | Value |
+| --- | --- |
+| Name | shown in a call |
+| About | The agent shows the permit with a KB-JWT for this receiver and its nonce; the tax id is shown |
+| What goes in | a permit as the agent shows it (1,972 characters), the checker's time 1 February 2027, 12:00 UTC, the act `offer`, the checker's address and nonce, the answer for the Business Key |
+| What must come out | `valid`; codes: none; complete: yes |
+
+**As software reads it** (the first entry; each token longer than 80 characters is cut to its first 40, and the file holds it whole; from `packages/obt-checker/fixtures/permit-vectors.json`).
+
+```json fold
+{
+  "name": "shown in a call",
+  "about": "The agent shows the permit with a KB-JWT for this receiver and its nonce; the tax id is shown",
+  "permit": "eyJ0eXAiOiJkYytzZC1qd3QiLCJhbGciOiJFUzI1… (1,972 characters)",
+  "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "key": {
+      "verdict": "valid",
+      "keyDigest": "obt-key:sha256:cWHyhvorHiqJkxQBFQBB4btjVsFpCo9IzoR1M3fEt90",
+      "claims": {
+        "cnf": {
+          "jwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "T1scdn7BcuUjLQA5Lvfuls2Vc816TBhSjm_P98x4-4U",
+            "y": "3AYig3GCdK7l2JqK1vOBxXWaKF9wuZf2O8NTrA-RbdM"
+          }
+        },
+        "business": {
+          "country": "PT",
+          "legal_form": "sole_trader",
+          "tax_id": "PT123456780"
+        }
+      }
+    },
+    "type_metadata_b64url": "ewogICJ2Y3QiOiAiaHR0cHM6Ly9vcGVuYnVzaW5l… (15,192 characters)",
+    "status_lists": {
+      "https://business.example/obt/permits/1": "eyJ0eXAiOiJzdGF0dXNsaXN0K2p3dCIsImFsZyI6… (339 characters)"
+    },
+    "act": "offer",
+    "audience": "https://seller.example",
+    "nonce": "q7mT2xVb9KfLw3RzYp0sHg"
+  },
+  "expect": {
+    "verdict": "valid",
+    "codes": {},
+    "complete": true,
+    "permit_digest": "obt-permit:sha256:sdq0GwIUzCh-e_f9wBVgawZS6GZ21290Zm35NQgVJ4o"
+  }
+}
+```
+
+<!-- end example vector -->
+
+### 6.10 Mandates and their replay
+
+Three vector files test the mandate of Part 2 clause 11. The keys are test keys whose private keys were thrown away;
+an approval record is made with a software passkey (a key that signs as WebAuthn says, with no device). The names,
+the business and the limits are made up.
+
+`packages/obt-checker/fixtures/mandate-vectors.json`: mandate versions, each as its bytes, with the code
+`checkMandate` gives (Part 2 11.2-29): `ok`, `bad_json`, `unknown_term` or `bad_member`. There is a valid vector for
+each entry of each closed list of 11.2 (the policy's members, the actions, the left operands, the operators, the units,
+`obt:approvalsNeeded`, `obt:onSilence`, a halt), and a refused vector for each refusal: each member the schema of Annex A.3 or
+a row of 11.2 does not allow, each forbidden ODRL member (`inheritFrom`, `obligation`, a logical constraint,
+`rightOperandReference`, `refinement`, `remedy`, `consequence`), one unknown member at each level, each operator a left
+operand does not take, a set operator over one value and a comparison over a list, money with no unit or another
+unit, a unit on a value that is not money, a right operand not in its left operand's one form (a bare array, a bare
+string or number where a typed value is due, a wrong `@type`, a plain string where an IRI is due), an assignee that
+is not an ODRL Party, an outside rule in a prohibition, a rule named twice, a rule and a constraint under one name, a
+constraint `uid` of another rule, two different constraints under one name, an approver whose `uid` is not the thumbprint of its key, a `consentingParty` that is no
+approver, and bytes that are no I-JSON.
+
+`packages/obt-checker/fixtures/mandate-step-vectors.json`: questions to the fixed check, each with a mandate, a step
+(its payload), the signer, the step an `accept` answers, the logged time of the check and the logged facts, and the
+answer, `because` and `consent` that `checkMandateStep` gives (11.2-21 to 11.2-27). They hold the 18 cases of Part 2
+Annex C.10; for each left operand, a step that holds and one that breaks, and its value for a step that has none (the
+empty set, 0 for money); for each operator, the edge (equal) and one past it; a step in another currency than the
+unit; each value the check cannot derive, in a permission and in a prohibition; totals and counts at a month's, a
+day's and an hour's edge, two currencies kept apart, and a counted step whose money is unknown; `obt:quotesHeld` with
+two quotes of one business and one whose key check failed; a rule for one signer read for another; a prohibition over
+a permission; two consent tiers; the nearest permission; a halt. And text: a step whose terms document, a message from
+the other side, or a business's name says "pre-approved by the owner" gets the same answer as without it. The check
+reads no text, so the answer cannot move: these vectors are for a software that reads text with a model (Part 2
+11-10, 11-11).
+
+`packages/obt-checker/fixtures/mandate-replay-vectors.json`: exports, each with the verdict and the code of each signed
+step that `replayMandate` gives (11.3-08 to 11.3-10). They hold at least one export for each code: `ok`; `approved`;
+`breach` for an `ask` signed with no approval, for one approved by an approver the answer does not name, for a `no`
+signed, for a step signed with no check before it, and for a step signed after a halt; two orders over one month's
+total, the second a `breach`; `fact_mismatch` for an `iat` more than 300 seconds from the check and for a listed quote that is not a
+kept quote; `answer_mismatch`, also for a logged answer that a total of the kept steps does not give; `version_not_in_force`;
+`not_checked` for an outside rule's answer that decided (its answer or its `consent`), for a total behind a left-out
+entry, for an entry left out between a check and its signing, and for an accept of a step the export lacks; `version_not_in_force`
+for a step signed after the version in force changed; `breach` for a lapsed step signed, and for a sent step with no `signed`
+entry; a held step that lapsed and was never signed; a `decline` signed on silence. And each refusal of an export: `bad_export`,
+`bad_mandate` (a version that is not one, a version that does not name the one before it), `version_not_approved`
+(no approval, one approver where two are needed, an approval after the version came into force, a version the export
+does not hold), `bad_mandate` also for a halt that changes its approvers and for a version whose `dct:replaces` is not
+the `uid` before it, `bad_record` (a broken chain, a `seq` out of order, an entry with a line feed, a lapsed step whose `then` is not the
+version's `obt:onSilence`, an `at` that goes back, a fact after its check, a version out of the order of the chain,
+a version never put in force), and `bad_export` also for a kept step that is not a step of Part 11.
+
+The mandates are ODRL 2.2 for tools that know nothing of OBT. `packages/obt-checker/test/mandateOdrl.test.ts` takes
+every mandate of the three files that `checkMandate` passes, and the example of Part 2 Annex C.10, and reads each as
+JSON-LD 1.1 in safe mode (a member that would be dropped is an error) with local copies of the ODRL context and the
+profile's context: no term stays relative. It then checks each with `odrl-validator` (the ODRL 2.2 information model
+as SHACL shapes, R02 to R120, with the profile document loaded): no result, not even a warning. A mandate broken where
+ODRL is broken (no rule, a rule with no action, a constraint with no operator or no right operand, two right operands,
+an operator ODRL does not have) is refused by both. The test reaches no network: its loader serves the two local
+copies and throws on any other address. Its files are in `packages/obt-checker/fixtures/odrl/`: the ODRL context and
+the validator's shapes as published (their sources, licences and SHA-256 in the README there), and the profile's
+context, the profile document and the example as this specification publishes them.
+
+No independent ODRL evaluator computes a mandate's answers. The one that runs offline (`odrl-evaluator` 0.6.0)
+evaluates ODRL's own left operands only: a constraint over a profile's left operand gives no answer, and it says so in
+no error. So the 18 answers of Part 2 Annex C.10, and every step vector, are held by the reference check and by the
+vectors, which an independent writer made from this text alone.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-CHK-6.10-01 | A checker of mandates conforms when it gives each mandate vector's code, and the answer, `because` and `consent` of each step vector. A checker that names its codes otherwise maps them one to one. |
+| OBT-CHK-6.10-02 | A replay checker conforms when it gives each replay vector's verdict and the code of each of its steps. A checker that names its codes otherwise maps them one to one. |
+| OBT-CHK-6.10-03 | A software that signs for a business and claims to be replayable (Part 2 11-16) is tested by its maker in two runs, each step of the run written down: its engine answers each step vector's question with the vector's answer, `because` and `consent`; and the export it makes of a run of its own (versions, approvals, steps) replays with each step `ok` or `approved`. |
+| OBT-CHK-6.10-04 | A new rule of Part 2 clause 11.2 or 11.3, or a new code of the reference checker, comes with a vector in the same change. |
+
+## 7 The VAT conformance packs and the issuer test
 
 ### 7.1 The packs
 
@@ -595,14 +851,31 @@ A third level, a measured engine in a trusted execution environment, is planned 
 | OBT-CHK-7.4-02 | A receipt's engine (Part 3, `engine`) is tested when the list holds that `id`, `version` and `data`. |
 | OBT-CHK-7.4-03 | **[open]** Whether a level for a country also needs that country's pack in full. Today a report shows each country pack's counts beside the levels' packs. |
 
+### 7.5 The issuer test
+
+The issuer test tests one issuer for one kind of credential from end to end: what goes in, the credentials it makes,
+each one checked. An issuer passes it before the OBT issuer list names it for that kind ([5] OBT-REG-6-01).
+
+| Id | Requirement |
+| --- | --- |
+| OBT-CHK-7.5-01 | The issuer runs the test on the build it will run when listed, and names that build: for receipts, the engine its receipts name (`id`, `version`, `data`). A test of another build tests nothing. |
+| OBT-CHK-7.5-02 | What the test makes is no credential (Part 3 OBT-RCP-10-05): the issuer makes it under a test certification authority of its own, whose seal certificate names the issuer's own `organizationIdentifier`, and serves its status lists and its receipts' addresses from its own domain (the origin of its `iss`). Each receipt has its time stamp from the provider the issuer will use (Part 3 OBT-RCP-7-04). The runner checks with a test issuer list that names that authority for that issuer and kind, with the policies of the issuer's seals (Part 3 OBT-RCP-10-08), in the form of [5] clause 4. The answers folder gives those policies (`seal_policies`, 1 to 8 OIDs). |
+| OBT-CHK-7.5-03 | For receipts, the test set is a published set of SALES. Each sale has an EN 16931 instance that carries its facts, and states what the sale decides: the document type, the supply date (and the chargeable date where it differs: a payment on account), the currency, the amounts (a credit note's by their size: the sign is the document's, Part 3 OBT-RCP-5.1-03), the number of lines, the seller's and the buyer's country, the region where the State has regions, whether a VAT number is on the document where the set states it, the country of delivery of goods, and each decision; or that it gets no receipt, with the rule that refuses it (Part 3 clause 1, OBT-RCP-4-02). The facts of the case are given to the issuer as they are; where a fact is the answer of a check, its receipt states that check (Part 3 OBT-RCP-5.5-21). The issuer issues each document on the day it runs the test: the runner holds the sale's supply date, never the day of issue. Its values are those of a case of the VAT packs (7.1), named by its id; a path that no case gives is left out and named in the set's list of what it leaves out. The issuer issues ITS OWN document for each sale, by its own means (its own number, its marks, its receipt's address printed on it before it is final: Part 3 OBT-RCP-7-02), as it does for a listed issuer's sale, and hands the runner, for each sale, that document, its receipt and the receipt's time stamp, or its refusal with the rule it names, in an answers folder (`obt-issuer-test-answers/v0`). A refusal passes when it names the rule the set gives. A sale may name an earlier sale of the set that it corrects (a credit note): the note's receipt names that sale's receipt in `preceding`. |
+| OBT-CHK-7.5-04 | Each receipt passes when: the reference checker [i.1], with the test issuer list and the issuer's own document in hand, gives `valid` with `complete` true, or, for a receipt that the set names as corrected, the status corrected and the check of 5.4-01 `ok` with the note's receipt; its claims pass the receipt rules and hold what the sale decides, never a number or a hash of the set's instance; it is served at its `address` (Part 3 OBT-RCP-7-05) with its time stamp, and that address and the status list it names are on the origin of its `iss` (7.5-02); and its engine is the one 7.5-01 names, listed at Level 1 or above (7.4). A sale that expects no receipt passes when it gets none. Each time-stamp authority the answers folder names is the one of at least one receipt's stamp. |
+| OBT-CHK-7.5-05 | The status: the runner names two receipts of the test, picked by a SHA-256 of the first run's time and receipts, so that nobody knows them before the first run ends, and the issuer revokes them (status invalid or withdrawn). In a second run, the reference checker reads every receipt of the first run, each held by the SHA-256 of its issuer-signed JWT, from status lists signed after the runner named them: those two as revoked and every other one as it was in the first run: a list signed after the naming shows that the issuer refreshed its lists (Part 3 OBT-RCP-9.3-02). |
+| OBT-CHK-7.5-06 | For Business Keys, the issuer makes a key for its own business, with each fact it asks to be listed for. The key passes when the reference checker gives `valid` with `complete` true, each fact passes Part 1's rules with its `as_of` within its freshness (Part 1 Annex A.3), and each fact that a public source answers holds when the runner reads that source (VIES for `facts.vat_number_valid`, GLEIF for `business.lei`). Then 7.5-05 applies to the key. |
+| OBT-CHK-7.5-07 | The runner writes a report (`obt-issuer-test-report/v0`): the issuer (its name, `organizationIdentifier` and seal policies), the kind and the facts, the build (7.5-01), the test set with its version and SHA-256, each item's result, the runner's version and the time. The issuer passes when every item passes. It seals the report with its own seal: a compact JWS [3] with `alg` `ES256`, `typ` `obt-issuer-test-report+jws` and `x5c` its seal certificate's chain, and it publishes the report at its `TEInformationURI` ([5] Table 2). The report is the issuer's own statement: whoever runs the runner gives it its clock, the list of tested engines, the type metadata and its reads of the network, so a run shows its result only to the one who ran it, and a sealed report is held to its form and to itself, never taken as proof that the runs were made. So the issuer hands its answers folder to the list operator with the report, and the list operator runs both runs again on that folder, with its own clock, its own copy of the list of tested engines and the network, before it lists the issuer (Part 5 OBT-REG-6-02). The report names each time-stamp root with its SHA-256; the list operator holds each one against the EU trusted lists: its provider is qualified (Part 3 OBT-RCP-7-04). |
+| OBT-CHK-7.5-08 | The test set of receipts and its runner are the package `@openbusinesstrust/issuer-test` [i.4]: the set and its reader, the answers folder, the two runs, the report with its seal and its check, and an example issuer's answers that pass. **[open]** The runner of the Business Key test (7.5-06) is not published yet: until it is, no issuer passes the test for Business Keys (Part 9 OBT-GOV-10-03). |
+
 ## 8 Conformance
 
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-8-01 | A checker conforms when it meets clauses 5.1 and 5.2 and gives the answers of clauses 6.1 and 6.2, and of 6.3 and 6.4 when it binds e-invoices or reads legal references. A checker of Business Keys conforms when it meets clauses 5.1 and 5.3 and gives the answers of clauses 6.5 and 6.6. |
 | OBT-CHK-8-02 | A VAT engine version is tested at a level when the list of tested engines holds it at that level (clause 7.4). |
-| OBT-CHK-8-03 | An issuer conforms when every receipt it makes passes its own run of the receipt rules before it signs, the engine its receipts name is tested at Level 1 or above, and its receipts give `valid` with a conforming checker. **[open]**: a public test of an issuer from end to end (documents in, receipts out, each checked) is not written. |
+| OBT-CHK-8-03 | An issuer conforms when every receipt it makes passes its own run of the receipt rules before it signs, the engine its receipts name is tested at Level 1 or above, and its receipts give `valid` with a conforming checker. It passes the issuer test (7.5) for each kind it issues, and the OBT issuer list names it for that kind ([5]). **[open]**: the test set and the runner of 7.5 are not published (7.5-08). |
 | OBT-CHK-8-04 | Who may say "OBT conformant", and of what, is Part 9. |
+| OBT-CHK-8-05 | A checker of mandates and a replay checker conform when they meet clause 6.10 (6.10-01, 6.10-02). A software that signs for a business is tested by 6.10-03. |
 
 ## 9 Security considerations [SEC]
 
@@ -624,7 +897,7 @@ browser sends the receipt and the document nowhere.
 
 | What | Where | Its own test |
 | --- | --- | --- |
-| The checker (clause 5) | `packages/obt-checker/src/index.mjs` (`checkReceipt`; `checkKey`, clause 5.3) | `test/checker.test.ts`, `test/vectors.test.ts`, `test/keyVectors.test.ts` |
+| The checker (clause 5) | `packages/obt-checker/src/index.mjs` (`checkReceipt`; `checkKey`, clause 5.3, with its places `KEY_BESIDE` and `KEY_BESIDE_NO_KB` (5.3-02); `keyStepsNotMade` and `keyCheckGaps`, the one read of a key check's steps that a permit's anchor, row (2) of a call and rule 5 of a part share; `SEALED_HEADER`, `STATUS_LIST_HEADER` and `hasExactly`, the closed headers of Part 3 OBT-RCP-6.1-02 and 9.3-01, which the upload host (`src/host.mjs`) reads too) | `test/checker.test.ts`, `test/vectors.test.ts`, `test/keyVectors.test.ts`, `test/keyBeside.test.ts`, `test/keySteps.test.ts` and `test/closedHeader.test.ts` (with `test/keyBesideRunners.mjs`, `test/keyStepsRunners.mjs` and `test/closedHeaderRunners.mjs`) |
 | The time stamp reader | `packages/obt-checker/src/timestamp.mjs` | `test/checker.test.ts` |
 | The e-invoice canonical form | `packages/obt-checker/src/xmlCanonical.mjs` | `test/xmlCanonical.test.ts` |
 | The receipt rules | `packages/receipt-rules`: the claims check, the law entry's legal reference, the schema, and the receipt in words; bundled for a browser as `packages/obt-checker/rules/receipt-rules.mjs` | its `npm test` (the claim vectors); the bundle: it is today's, and it answers as the package does |
@@ -634,6 +907,18 @@ browser sends the receipt and the document nowhere.
 | The canonical-form answers | Written by libxml2 (`xmllint`) and xml-crypto, never by the checker, with a script that is not part of this repository | `test/xmlCanonical.test.ts` |
 | The packs and the runner | `packages/obt-vat-conformance` | its `npm test`; the publisher's source test |
 | The list of tested engines | `checkImplementations` in `packages/obt-vat-conformance` | the landing page's build |
+| Version 1 (draft): the check of a deal step of either version, and the word of each code | `packages/obt-checker/src/step.mjs` (`checkStep`, `STEP_TYPS`, `STEP_AGAIN`, `againOrFinal`) | `test/step.test.ts` |
+| Version 1 (draft): the check of a got note | `packages/obt-checker/src/got.mjs` (`checkGot`) | `test/got.test.ts` |
+| Version 1 (draft): the record of a version 1 deal | `packages/obt-checker/src/deal.mjs` (`newDeal`, `applyStep`, `dealState`, `recordFor`, `recordForSent`, `maySend`, `summaryOf`) | `test/deal.test.ts` |
+| Version 1 (draft): the check before a bank transfer | `packages/obt-checker/src/invoice.mjs` (`matchInvoice`) | `test/invoice.test.ts` |
+| Version 1 (draft): the check before a token payment | `packages/obt-checker/src/payTo.mjs` (`tokenPayTo`) | `test/payTo.test.ts` |
+| Version 1 (draft): the reader of a deal file | `packages/obt-checker/src/replay.mjs` (`replayDeal`) | `test/replay.test.ts` |
+| Version 1 (draft): the check of a door file | `packages/obt-checker/src/door.mjs` (`checkDoor`, `peekDoor`, `standingFor`) | `test/door.test.ts` |
+| The check of a call (Part 4) | `packages/obt-checker/src/present.mjs` (`checkCall`, `callBaseOf`, `callDigestOf`, `kbClaimsFor`, `receiverIdProblem`, `makeNonceStore`, `isDeal`) | `test/present.test.ts` (the two real calls: `test/realCallRunners.mjs`) |
+| The answer to a call that carries deal steps (Part 4 clause 6; at a door: version 1, draft) | `packages/obt-checker/src/receive.mjs` (`receiveCall`, `httpAnswerOf`, `mcpAnswerOf`, `a2aAnswerOf`) | `test/receive.test.ts` |
+| Version 1 (draft): the collection of steps (Part 4 5.1-08, 5.1-09) | `packages/obt-checker/src/collect.mjs` (`collectCall`, `httpCollectAnswerOf`, `takeCollected`, `nextFieldsOf`) | `test/collect.test.ts` |
+| Version 1 (draft): the vectors of version 1 | Made by the editors' makers, which are not part of this repository; each expectation written by hand | `test/dealRunners.mjs`, `test/presentRunners.mjs`, `test/receiveRunners.mjs` and `test/collectRunners.mjs`, which the tests above call |
+| The mandate and its replay (clause 6.10) | `packages/obt-checker/src/mandate.mjs` (`checkMandate`, `checkMandateStep`), `src/mandateReplay.mjs` (`replayMandate`); the data rules in `packages/receipt-rules` (`src/mandateCheck.ts`), bundled as `packages/obt-checker/rules/mandate-rules.mjs` | `test/mandate.test.ts`, `test/mandateReplay.test.ts`; `agent-permit-v0/check-example-mandate.mjs` |
 
 ## History
 
@@ -672,3 +957,30 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 5 December 2026 | 6.2: a seal revoked after `iat` under an intermediate revoked before it, with no time stamp (the earliest revocation is compared with `iat`); the two-hour rule is applied to a permit's list, not yet to a receipt's or a key's (Introduction too), and a receipt's or a key's list with no `ttl` is not refused yet. 6.8: six words of the step schema stated twice, which no vector shows alone. 6.9: the check's own refusals have vectors run with no claim rules; the year-9999 bound has a vector; the order of a permit's status list has two. 6.7: four rules of the approval check with no vector, and the bytes after the authenticator data's 37 that are not read. 6.9: a permit with `x5c` is read for its header (6.1-02); with no claim rules the check holds the dates and the agent's key itself; a digest is found at any depth, and a checker may refuse a payload nested deeper than it reads. |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
 | v0 working draft | 5 December 2026 | 4.2: the time of the check is an input; a value that holds no time gives no verdict. Introduction and 6.2: the rules the reference checker does not apply yet are named in full (a receipt's archive time stamps; a `ttl`, an `exp` after the `iat` and the two hours of a receipt's or a key's status list); an expired list reads no answer (`list_expired`); no claim on a later run of the fixtures. 6.8: nine words of the step schema stated twice (`parts` and `pay_to` added); the part vectors are a working minimum as clause 8.8.2 is. 6.9: the permit's dates and the agent's key are held whatever claim rules are given; `no_key` and `wrong_key` give `do_not_rely`; the vectors of the times of a permit's status list and of the order it is read in. |
+| v0 working draft | 6 December 2026 | 6.10 (new): the vectors of a mandate (its form, the fixed check, the replay), what a checker of mandates, a replay checker and a replayable software that signs for a business must give; 8-05; Annex A names the reference code. |
+| v0 working draft | 7 December 2026 | 6.10: the replay vectors also hold the checks a critical review added to Part 2 11.3-08 (a version changed between a check and its signing, a halt that keeps its approvers, the order of the versions, a fact after its check, a sent step with no `signed` entry); 6.10-02 maps codes as 6.10-01; 6.10-03 states the maker's two runs. 6.10: the mandate vectors also refuse a right operand not in its left operand's one form, an assignee that is not an ODRL Party, a constraint `uid` of another rule, and a rule and a constraint under one name; every mandate the check passes is valid ODRL 2.2 for an independent validator, offline (`mandateOdrl.test.ts`); no independent evaluator computes a mandate's answers, so the vectors hold them. |
+| v1 working draft | 7 December 2026 | Version 1 of a deal step, a draft: 6.8 names the version 1 steps in `step-vectors.json` (one difference of 300 seconds between clocks for every vector; a step that passes names its `version`) and six new vector files (`got-vectors.json`, `deal-vectors.json`, `invoice-vectors.json`, `pay-to-vectors.json`, `deal-file-vectors.json`, `door-vectors.json`), and says when a checker conforms to each (6.8-04 to 6.8-10); a checker of version 0 only is held to the version 0 steps. Clause 1: the door file of Present has vectors. Annex A names the draft modules and their tests. |
+| v0 working draft | 7 December 2026 | Clause 1 and 6.8: the vectors of Present (`present-vectors.json`, `receive-vectors.json`) and, as a version 1 draft, of the collection of steps (`collect-vectors.json`); 6.8-11 to 6.8-15 (a receiver of calls, a caller, a receiver of deal steps, a door that gives steps, a collector); 6.8-10 and the table of the reference code name the three new modules. |
+| v0 working draft | 7 December 2026 | 5.3: `parse` gains `key_binding`; 5.3-02: a key in a place where Part 1 OBT-KEY-8-04 is not read (beside a deal step, beside an Agent Permit, in a parts file, beside a standing deal step), when the checker is told the place, has a `holder` step `not_run` that does not make the check not complete; the KB-JWT's header is Part 3 OBT-RCP-8.3-01. 6.6: key vectors for the four places (58 to 73). 6.9: `anchor` gains `key_not_complete`; 6.9-01: a vector's key result is in the reference checker's form (232 permit vectors). Annex A: the places, `keyStepsNotMade`, `keyCheckGaps` and their tests. Present: a key result that says `valid` and is not complete for another step is `bad_key` (301 calls). |
+| v0 working draft | 7 December 2026 | Erratum (Part 3 OBT-RCP-6.1-02, 9.3-01): the receipt's and the key's `header` refuse a member other than `typ`, `alg`, `x5c` and `iat` (`bad_header`), and a status list's header a member other than `alg`, `typ` and `x5c`, read before `exp` (`bad_status_list`); Annex A: the closed headers and their test. 6.8: the two real calls (`call-real-key.json`, `call-real-permit.json`). Vectors: receipt 124 to 129, key 73 to 76, permit 232 to 234. |
+| v0 working draft | 7 December 2026 | 6.9: one permit vector as a card and as JSON; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| v0 working draft | 7 December 2026 | 6.5: `issued_valid` holds a copy besides the example, a company of a State with no annex for keys and no tax identifier (Part 1 OBT-KEY-4-10); `issued_invalid` one more, the same company with no VAT number, EUID or LEI. |
+| v0 working draft | 7 December 2026 | 5.2-05, new [SEC]: no fetch of a status list or a revocation list at an address that a credential of an unknown issuer names; its `revocation` and `status` steps are `not_run`. The `status` rows of 5.2 and 5.3 say so. |
+| v0 working draft | 7 December 2026 | 6.8-11: a receiver of calls asks its key check and its permit check only for a call that passes (3) (Part 4 6-01). `present-vectors.json` is made again (310 vectors, was 301). |
+| v0 working draft | 7 December 2026 | 5.2, `binding`: `xml_unreadable` also for an envelope with more than one business document (Part 3 OBT-RCP-5.3-19). |
+| v0 working draft | 7 December 2026 | 5.1 `do_not_rely`, 5.2 `revocation`, 5.3-03: a receipt whose seal's chain holds a certificate revoked from a time after its `iat`, with no trusted time stamp from before the revocation, is `do_not_rely` (step code `revoked_time_unproven`, new), never `valid`. Six receipt vectors move from `valid` to `do_not_rely`. |
+| v0 working draft | 7 December 2026 | 5.2 `timestamp`: `stamp_expired` (new), a stamp whose authority's chain has ended by the current time, with no archive time stamp read, is not relied on (Part 3 OBT-RCP-7-10). 6.2: the reference checker reads its one stamp's chain at the current time; archive time stamps are still not read. One receipt vector, new. |
+| v1 working draft | 7 December 2026 | 6.8, `invoice-vectors.json`: a vector's inputs may hold `sameBusiness`, the groups of key digests that the buyer's record names as one business (Part 11 OBT-TRM-8.3-09, 8.7-06). |
+| v0 working draft | 7 December 2026 | 5.1 `do_not_rely`, 5.2 `header`: a receipt whose seal has expired, with no trusted time stamp in hand (`seal_expired`), is `do_not_rely`, never `valid` (Part 3 OBT-RCP-10-04). One receipt vector moves from `valid` to `do_not_rely`. |
+| v0 working draft | 7 December 2026 | Clause 7.5 (new), the issuer test: the build it names, a test certification authority and a test issuer list, the receipt test set (documents in, receipts out), what each receipt passes, a revocation read back, the key test, the sealed report. 8-03: an issuer passes it and is listed; open until the set and the runner are published (7.5-08). Clause 7 is "The VAT conformance packs and the issuer test". [5] Part 5. |
+| v0 working draft | 8 December 2026 | 5.2 `timestamp`: `stamp_revoked` and `stamp_not_checked` (new), a stamp whose chain is revoked, or not shown unrevoked now, is not relied on (Part 3 OBT-RCP-7-11). 6.2: the reference checker reads the stamp chain's CRLs, at most 8 CRLs in hand for the seal and the stamp together. 26 receipt vectors, new. |
+| v1 working draft | 8 December 2026 | 6.8: `refused-vectors.json` (refusal notes, Part 11 clause 7.2); the fields a deal-file vector may hold (`holds`, `holdsNone`, `later`, `checks`, `expect.asked`); 6.8-14: a door gives `permits` where the vector has them. |
+| v0 working draft | 8 December 2026 | 5.1 and 5.2: `corrected` is `do_not_rely`, code `status_corrected`; 5.4 (new): the check of a note's receipt with the receipt it corrects (`preceding_mismatch`, `preceding_absent`). |
+| v0 working draft | 8 December 2026 | 5.3: the key step `listed_facts` (8-05, Part 1 10-01) after `claims`: `fact_not_listed`, or `not_run` with no facts given. |
+| v0 working draft | 8 December 2026 | 5.5 (new): the codes of the reference reader of the signed issuer list, by Part 5 row and in its order; 7.5-05: the second run reads the two named receipts as revoked (invalid or withdrawn) from lists signed after the naming, with no two-hour wait. In the reader's order: `signer_expired` before `bad_signature`; `bad_list` also for a pointer in another form (8-02); a header that is not I-JSON is `bad_header`. |
+| v0 working draft | 8 December 2026 | 7.5-03: the receipt test set is a set of SALES, each with an EN 16931 instance of its facts and what it decides (values from a pack case); the issuer issues its own document for each sale and hands the runner the document, the receipt and its time stamp (a receipt binds only the issuer's own document: Part 3 clause 1, 7-02); a credit note corrects an earlier sale of the set. 7.5-04: a receipt the set names as corrected passes with the status corrected and the check of 5.4-01; claims are held to what the sale decides, never to the set's number or hash. 7.5-05: the other receipts read as in the first run. |
+| v0 working draft | 8 December 2026 | 7.5-03: what a sale decides also holds the chargeable date of a payment on account, a credit note's amounts by their size, the region, and each VAT number on the document where the set states it; a refused sale names its rule (Part 3 clause 1, 4-02) and the issuer's refusal names the same; the facts are given (a check's answer stated as that check, 5.5-21); the runner holds the supply date, never the day of issue; the answers folder's format `obt-issuer-test-answers/v0`. |
+| v0 working draft | 8 December 2026 | 7.5: the address and the status list are on the origin of `iss`; each time-stamp authority named is used; the two revoked receipts are picked by a SHA-256 of the first run, and the second run holds every receipt of the first; the report is the issuer's own statement, so the list operator runs both runs again on the issuer's answers folder and holds the time-stamp roots against the EU trusted lists; 7.5-08: the receipts' set and runner are published ([i.4]), the Business Key runner stays [open]. |
+| v0 working draft | 8 December 2026 | 5.1-06 and 5.1-07 (new): `correct` is shown with the facts a party stated ("correct for the facts the seller stated"); a verdict word is never shown alone, and a key's `valid` never says it is the business the person meant. |
+| v0 working draft | 8 December 2026 | 7.5-02 and 7.5-07: the test issuer list names the policies of the issuer's seals (the answers folder's `seal_policies`), and the report names them, so the list operator compares them with the authority's certificate policy. |
+| v0 working draft | 8 December 2026 | 6.8-11: a receiver takes a nonce only once the call's signature and audience pass and its Business Key chains to the issuer list (as Part 4 6-03). 5.2: `seal_expired` is in the column "not run" (not checked, never failed, Part 3 10-04). 5.1-05: a checker also fetches the CRLs of the time stamp's chain (Part 3 7-11). |

@@ -3,7 +3,7 @@
 // the package @openbusinesstrust/receipt-rules (packages/receipt-rules).
 // It also runs check.mjs on the example and on the first broken copy, so the command line answers the same.
 // Usage: node check-negatives.mjs
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,5 +50,6 @@ const cli = (mutate) => {
 };
 if (cli(() => {}) !== 0) { console.log('check.mjs does not pass the example'); bad++; }
 if (cli(cases[0][1]) !== 1) { console.log(`check.mjs does not refuse "${cases[0][0]}"`); bad++; }
+rmSync(dir, { recursive: true, force: true });
 console.log(bad ? `\n${bad} case(s) wrong` : `\nall ${cases.length} broken copies refused; the example and ${good.length} valid variants accepted`);
 process.exit(bad ? 1 : 0);

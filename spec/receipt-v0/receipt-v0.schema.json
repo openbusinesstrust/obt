@@ -232,6 +232,16 @@
             }
           }
         },
+        "deal_steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+          }
+        },
         "line_count": {
           "type": "integer",
           "minimum": 1,
@@ -914,7 +924,8 @@
           "items": {
             "enum": [
               "proof_of_exit_pending",
-              "proof_of_transport_pending"
+              "proof_of_transport_pending",
+              "recapitulative_statement_pending"
             ]
           }
         },

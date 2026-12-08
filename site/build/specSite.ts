@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type RenderContext } from './specMarkdown.js';
 import { PACKS_DIR, testPackPages, testsIndexMd, type TestedEngine } from './testsSite.js';
 import type { LegalRefHref } from './legalRefLinks.js';
+import { flowSvg, READING_PATHS, shortHtml, SPEC_GUIDE } from './specGuide.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
 export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
@@ -26,9 +27,12 @@ export const SPEC_PAGES = [
   { slug: 'part-0', file: 'spec/obt-part0-overview.md', menu: 'Part 0 · Overview and principles' },
   { slug: 'part-1', file: 'spec/obt-part1-business-key.md', menu: 'Part 1 · Business Key' },
   { slug: 'part-2', file: 'spec/obt-part2-agent-permit.md', menu: 'Part 2 · Agent Permit' },
+  { slug: 'part-2-mandate-profile', file: 'spec/agent-permit-v0/mandate-profile-conformance.md', menu: 'Part 2 · The mandate profile and the ODRL practices' },
   { slug: 'part-3', file: 'spec/obt-part3-compliance-receipt.md', menu: 'Part 3 · Compliance Receipt' },
   { slug: 'part-4', file: 'spec/obt-part4-present-outline.md', menu: 'Part 4 · Present (minimum)' },
+  { slug: 'part-5', file: 'spec/obt-part5-trust-registry.md', menu: 'Part 5 · Trust registry' },
   { slug: 'part-6', file: 'spec/obt-part6-checking-and-tests.md', menu: 'Part 6 · Checking and tests' },
+  { slug: 'part-7', file: 'spec/obt-part7-country-annexes.md', menu: 'Part 7 · Country annexes' },
   { slug: 'part-7-pt', file: 'spec/obt-part7-pt-annex.md', menu: 'Part 7 · Portugal annex' },
   { slug: 'part-8', file: 'spec/obt-part8-privacy-and-security.md', menu: 'Part 8 · Privacy and security' },
   { slug: 'part-9', file: 'spec/obt-part9-governance.md', menu: 'Part 9 · Governance' },
@@ -54,6 +58,17 @@ const VCT_FILES: Record<string, string> = {
   // `obt_schema#integrity` pins them).
   'schema/receipt/v0.json': 'spec/receipt-v0/receipt-v0.schema.json',
   'spec/business-key-v0/business-key-v0.schema.json': 'spec/business-key-v0/business-key-v0.schema.json',
+  // The mandate's closed ODRL profile (Part 2 OBT-PMT-11.2-28), and its three schemas at their own `$id`. Published for
+  // people and tools; a check fetches none. The host sets a file's media type from its ending only, so the profile IRI
+  // is a folder whose page is for people (one anchor per term, so `…/v0/terms#amount` lands too), and the profile
+  // document and the context have their endings: text/turtle and application/ld+json.
+  'ns/mandate/v0/index.html': 'spec/agent-permit-v0/mandate-profile-v0.html',
+  'ns/mandate/v0/terms.html': 'spec/agent-permit-v0/mandate-profile-v0.html',
+  'ns/mandate/v0.ttl': 'spec/agent-permit-v0/mandate-profile-v0.ttl',
+  'ns/mandate/v0.jsonld': 'spec/agent-permit-v0/mandate-v0.jsonld',
+  'spec/agent-permit-v0/mandate-v0.schema.json': 'spec/agent-permit-v0/mandate-v0.schema.json',
+  'spec/agent-permit-v0/mandate-record-entry-v0.schema.json': 'spec/agent-permit-v0/mandate-record-entry-v0.schema.json',
+  'spec/agent-permit-v0/mandate-export-v0.schema.json': 'spec/agent-permit-v0/mandate-export-v0.schema.json',
 };
 /** The note the export drops at the top of a part; a tree that still holds one is this repository's, not the public one. */
 const PRIVATE_NOTE = /^> \*\*For us (?:only)/m;
@@ -68,6 +83,56 @@ const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: tru
   const p = path.join(dir, e.name);
   return e.isDirectory() ? walk(p) : [p];
 });
+
+/** The glossary's terms (its clause 2 table): each row's words, its variants (a row may name several, split by ", "), and its anchor. */
+interface GlossaryTerm { anchor: string; words: string; variants: string[] }
+export function glossaryTermsOf(md: string): GlossaryTerm[] {
+  const start = md.indexOf('\n## 2 Terms\n');
+  if (start < 0) throw new Error('the glossary has no clause 2 Terms');
+  const rest = md.slice(start + 1);
+  const body = rest.slice(0, rest.search(/\n## /));
+  const rows = body.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| ---')).slice(1);
+  const seen = new Set<string>();
+  return rows.map((l) => {
+    const words = plain(l.slice(2).split(' | ')[0]);
+    const anchor = `term-${words.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+    if (seen.has(anchor)) throw new Error(`two glossary rows have one anchor: ${anchor}`);
+    seen.add(anchor);
+    return { anchor, words, variants: words.split(', ').map((v) => v.trim()).filter(Boolean) };
+  });
+}
+
+/** The glossary page with an anchor on each row of its terms table, in the order of the table's rows. */
+function anchorGlossary(html: string, terms: readonly GlossaryTerm[]): string {
+  const at = html.indexOf('id="clause-2"');
+  const open = html.indexOf('<tbody>', at);
+  const close = html.indexOf('</tbody>', open);
+  if (at < 0 || open < 0 || close < 0) throw new Error('the glossary page has no terms table under clause 2');
+  let n = 0;
+  const body = html.slice(open, close).replace(/<tr>/g, () => {
+    const t = terms[n++];
+    if (!t) throw new Error('the glossary page has more term rows than its text');
+    return `<tr id="${t.anchor}">`;
+  });
+  if (n !== terms.length) throw new Error(`the glossary page has ${n} term rows, its text ${terms.length}`);
+  return html.slice(0, open) + body + html.slice(close);
+}
+
+/** The glossary terms a page uses, each once, in the glossary's order. A term counts as a whole word, in any case. */
+function termsUsed(md: string, terms: readonly GlossaryTerm[]): GlossaryTerm[] {
+  const text = plain(md);
+  return terms.filter((t) => t.variants.some((v) => new RegExp(`(?<![\\w-])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'i').test(text)));
+}
+
+/** What a page shows between its title and its text: the "In short" box, its drawing, the terms it uses, the print button. */
+function leadHtml(slug: string, used: readonly GlossaryTerm[]): string {
+  const guide = SPEC_GUIDE[slug];
+  if (!guide) throw new Error(`the page ${slug} has no entry in specGuide.ts SPEC_GUIDE`);
+  const terms = used.length
+    ? `<details class="terms"><summary>Terms used on this page (${used.length})</summary><p>${used.map((t) => `<a href="/spec/glossary#${t.anchor}">${esc(t.words)}</a>`).join(', ')}</p></details>`
+    : '';
+  return `<p class="tools"><button type="button" id="print" hidden>Print or save as PDF</button></p>${shortHtml(guide)}${guide.flow ? flowSvg(guide.flow, slug) : ''}${terms}`;
+}
 
 const BRAND = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
 
@@ -128,6 +193,35 @@ a.rid{font-family:var(--mono);font-size:.86em}
 .q-out span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .q-out p{margin:0;padding:10px 12px;color:var(--muted);font-size:14px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.short{margin:8px 0 18px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--paper)}
+.short-h{margin:0 0 4px;font-weight:650}
+.short ul{margin:0;padding-left:20px}
+.flow{margin:0 0 18px}
+.flow svg{display:block;width:100%;height:auto;max-width:860px}
+.fl-box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.fl-box-t{font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--fg)}
+.fl-arrow{stroke:var(--muted);stroke-width:1.5}
+.fl-head{fill:var(--muted)}
+.fl-arrow-t{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--muted)}
+.flow figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.terms{margin:0 0 18px;font-size:14px}
+.terms summary{cursor:pointer;color:var(--muted)}
+.terms p{margin:6px 0 0}
+.tools{margin:0 0 12px}
+.tools button{font:inherit;font-size:14px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--fg);cursor:pointer}
+@media print{
+  .top,.side,.menu-small,.tools,.search,.self,.terms{display:none!important}
+  body{background:#fff;font-size:11pt}
+  .layout{display:block;max-width:none;padding:0}
+  main{max-width:none;padding:0}
+  .table{overflow:visible;border:0}
+  table{font-size:9.5pt}
+  pre{white-space:pre-wrap}
+  tr,figure,.short,pre{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+  main a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em}
+}
 @media (max-width:900px){
   .search{flex-basis:100%}
   .search input{width:100%}
@@ -150,6 +244,7 @@ a.rid{font-family:var(--mono);font-size:.86em}
  * words. Every word of the query must match. It writes only text (textContent), never markup.
  */
 export const SPEC_SCRIPT = `(function(){
+var pr=document.getElementById('print');if(pr&&window.print){pr.hidden=false;pr.addEventListener('click',function(){window.print();});}
 var wrap=document.getElementById('search'),box=document.getElementById('q'),out=document.getElementById('q-out'),data=null,pending=null;
 if(!wrap||!box||!out||!window.fetch)return;
 wrap.hidden=false;
@@ -176,6 +271,8 @@ export const SPEC_CSP = `default-src 'none'; style-src 'sha256-${sha256b64(SPEC_
 
 interface PageIn {
   slug: string; title: string; description: string; body: string; mdPath: string;
+  /** What comes between the title and the text: the "In short" box, the drawing, the terms (specGuide.ts). */
+  lead?: string;
   jsonLd: Record<string, unknown> | null; source: string | null; canonical: string | null;
   /** The VAT test sets' pages have their own menu and their own place in the top bar. */
   section?: 'spec' | 'tests'; menu?: string;
@@ -226,7 +323,7 @@ ${p.canonical ? `<link rel="canonical" href="${p.canonical}">\n` : ''}<link rel=
 <main>
 <details class="menu-small"><summary>${tests ? 'The test sets' : 'The parts and clauses'}</summary>${menu}</details>
 <h1>${p.title}</h1>
-${p.body}
+${p.lead ?? ''}${p.body}
 <div class="meta">
 <p>For agents and programs: <a href="${esc(p.mdPath)}">this page in Markdown</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">the whole spec in one file</a></p>
 <p>Text CC BY 4.0. Code, schemas and test vectors Apache 2.0. Editor: LJ, Tytle.${p.source ? ` <a href="${REPOSITORY}/blob/main/${esc(p.source)}" rel="noopener">Source on GitHub</a>.` : ''}</p>
@@ -272,7 +369,12 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const served = new Set<string>();
   for (const f of specFiles) if (!f.endsWith('.md')) served.add(`/${f}`);
   for (const f of SITE_ROOT_FILES) served.add(`/${f}`);
-  for (const v of Object.keys(VCT_FILES)) served.add(`/${v}`);
+  for (const v of Object.keys(VCT_FILES)) {
+    served.add(`/${v}`);
+    // The host answers a folder by its index.html (`/a` and `/a/`) and a page without its ending (`/a/b` for b.html).
+    if (v.endsWith('/index.html')) { served.add(`/${v.slice(0, -'/index.html'.length)}`); served.add(`/${v.slice(0, -'index.html'.length)}`); }
+    else if (v.endsWith('.html')) served.add(`/${v.slice(0, -'.html'.length)}`);
+  }
   for (const p of SPEC_PAGES) { served.add(`/spec/${p.slug}`); served.add(`/spec/${p.slug}.md`); }
   served.add('/spec/'); served.add('/spec/index.md'); served.add('/spec/search.json'); served.add('/llms-full.txt'); served.add('/sitemap.xml');
   // The VAT test sets: a page per set, its Markdown twin and its JSON; their start page.
@@ -314,6 +416,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const indexRows: Array<{ slug: string; title: string; version: string }> = [];
   /** The search index: a page, each of its clause headings, each of its rules with its words. */
   const search: Array<{ i?: string; t?: string; x?: string; h: string; p: string }> = [];
+  const glossary = glossaryTermsOf(read('spec/obt-glossary.md'));
   for (const p of SPEC_PAGES) {
     const md = read(p.file);
     const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file), hrefOfLegalRef: opts.legalRefHref };
@@ -328,7 +431,11 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
       isPartOf: { '@type': 'CreativeWork', name: 'Open Business Trust', url: `${ORIGIN}/spec/` },
       encoding: { '@type': 'MediaObject', contentUrl: `${ORIGIN}/spec/${p.slug}.md`, encodingFormat: 'text/markdown' },
     };
-    add(`spec/${p.slug}.html`, pageHtml({ slug: p.slug, title: esc(plain(doc.title)), description, body: doc.html, mdPath: `/spec/${p.slug}.md`, jsonLd, source: p.file, canonical: `${ORIGIN}/spec/${p.slug}` }, doc.headings));
+    const isGlossary = p.file === 'spec/obt-glossary.md';
+    const body = isGlossary ? anchorGlossary(doc.html, glossary) : doc.html;
+    const lead = leadHtml(p.slug, isGlossary ? [] : termsUsed(md, glossary));
+    add(`spec/${p.slug}.html`, pageHtml({ slug: p.slug, title: esc(plain(doc.title)), description, body, lead, mdPath: `/spec/${p.slug}.md`, jsonLd, source: p.file, canonical: `${ORIGIN}/spec/${p.slug}` }, doc.headings));
+    if (isGlossary) for (const t of glossary) search.push({ t: t.words, h: `/spec/glossary#${t.anchor}`, p: p.menu });
     add(`spec/${p.slug}.md`, md);
     sitemap.push(`${ORIGIN}/spec/${p.slug}`, `${ORIGIN}/spec/${p.slug}.md`);
     full.push(`<!-- ${ORIGIN}/spec/${p.slug}.md -->\n\n${md.trim()}\n`);
@@ -345,11 +452,17 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     '',
     'Open proof that a business, its AI agent and its invoice are what they claim: OBT adds three credentials to the EU\'s digital identity tools, a Business Key, an Agent Permit and a Compliance Receipt, and a way to present them. Each part is its own specification, with its own version and its own tests.',
     '',
-    '| Part | Version |',
-    '| --- | --- |',
-    ...indexRows.map((r) => `| [${r.title}](${ORIGIN}/spec/${r.slug}) | ${r.version} |`),
+    '| Part | What it proves | Version |',
+    '| --- | --- | --- |',
+    ...indexRows.map((r) => `| [${r.title}](${ORIGIN}/spec/${r.slug}) | ${SPEC_GUIDE[r.slug]?.proves ?? ''} | ${r.version} |`),
     '',
-    'Part 5 (the trust registry) is not written yet.',
+    '## Where to start',
+    '',
+    'Read the parts in this order, for what you do.',
+    '',
+    '| You | Read, in this order |',
+    '| --- | --- |',
+    ...READING_PATHS.map((r) => `| ${r.who} | ${r.pages.map((s) => { const pg = SPEC_PAGES.find((x) => x.slug === s); if (!pg) throw new Error(`a reading path names no page: ${s}`); return `[${pg.menu.split(' · ')[0]}](${ORIGIN}/spec/${s})`; }).join(' → ')} |`),
     '',
     '## Machine-readable files',
     '',

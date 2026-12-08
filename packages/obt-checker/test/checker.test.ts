@@ -14,14 +14,27 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const F = (name: string) => path.join(HERE, '../fixtures', name);
 const bytes = (name: string) => new Uint8Array(fs.readFileSync(F(name)));
 const text = (name: string) => fs.readFileSync(F(name), 'utf8');
-const FX = JSON.parse(text('fixtures.json')) as { now: string; statusUri: string; idx: number; crlUri: string };
+const FX = JSON.parse(text('fixtures.json')) as { now: string; statusUri: string; idx: number; crlUri: string; tsaCrlUri: string };
 const TYPE_METADATA = bytes('type-metadata.json');
+
+// Part 3 OBT-RCP-10-08: the example authority's seal certificates have the policy 2.999.1 (a stand-in under the example
+// arc), and the example list names it for each example issuer. The pins (trustAnchorIssuers) still say who is listed.
+const SEAL_POLICIES = [{ 'VATPT-000000000': ['2.999.1'], 'VATPT-000000001': ['2.999.1'], 'VATPT-000000002': ['2.999.1'], 'VATPT-999999991': ['2.999.1'] }];
+// A fetcher of these tests: `seal` is the file served at every address but the example time-stamp authority's own,
+// which serves `tsa` (the authority publishes its CRL at an address of its own, OBT-RCP-7-11). null: not reached.
+const fetching = (seal: string | null, tsa: string | null = 'crl-tsa-valid.der') => async (uri: string): Promise<Uint8Array> => {
+  const file = uri === FX.tsaCrlUri ? tsa : seal;
+  if (file === null) throw new Error('the distribution point cannot be reached');
+  return bytes(file);
+};
 
 // The checker fetches the authority's current CRL at the certificate's distribution point (OBT-RCP-10-07).
 const full = (over: Partial<CheckOptions> = {}): CheckOptions => ({
   trustAnchors: [bytes('example-root.der')],
+  trustAnchorIssuers: [['VATPT-000000000']], // the issuers the example list names under the example authority (10-06)
+  trustAnchorPolicies: SEAL_POLICIES, // and the certificate policy of the seals of each example issuer (10-08)
   revocationLists: [bytes('crl-valid.der')],
-  fetchCrl: async () => bytes('crl-valid.der'),
+  fetchCrl: fetching('crl-valid.der'),
   now: new Date(FX.now),
   checkClaims: checkReceiptClaims,
   typeMetadata: TYPE_METADATA,
@@ -62,9 +75,24 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     expect(r.complete).toBe(true);
     expect(r.timeStamp).toEqual({ at: '2027-01-14T11:00:05.000Z', tsa: 'OBT Example Time-Stamp Authority (not real)' });
   });
-  it('🔴 OBT-RCP-10-04: a seal expired since it sealed: not checked with no stamp (never not valid), valid with the stamp from its time', async () => {
+  it('🔴 OBT-RCP-10-04: a seal expired since it sealed: not relied on with no stamp (do_not_rely, never not valid), valid with the stamp from its time', async () => {
+    // With no trusted time stamp only the receipt says when it sealed, and whoever holds the key of an expired seal
+    // writes any `iat` inside its old validity: the chain is not checked (never failed), and the verdict is not `valid`.
     const without = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full());
-    expect([without.verdict, without.complete, codes(without).header, codes(without).revocation]).toEqual(['valid', false, 'seal_expired', 'not_run']);
+    expect([without.verdict, without.complete, codes(without).header, codes(without).revocation]).toEqual(['do_not_rely', false, 'seal_expired', 'not_run']);
+    expect(without.steps.filter((s) => s.ok === false)).toEqual([]);
+    // 🔴 No CRL shows that an expired seal was NOT revoked, but a CRL in hand still SHOWS a revocation (10-07: "Every
+    // CRL that counts may show a revocation"): a hold from before the time the receipt states is not valid, with no
+    // stamp as with one. The lists are read, not passed over.
+    for (const lists of [['crl-expiring-seal-hold.der', 'crl-after-seal-expiry.der'], ['crl-expiring-seal-held-after-sealing.der']]) {
+      const held = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full({ revocationLists: lists.map(bytes), fetchCrl: undefined }));
+      expect([held.verdict, codes(held).header, codes(held).revocation], lists.join(' + ')).toEqual(['not_valid', 'seal_expired', 'seal_revoked']);
+    }
+    // The controls: a CRL with no entry for it, and a hold that a later CRL took back, leave it as with no CRL.
+    for (const lists of [['crl-expiring-seal-kept.der'], ['crl-expiring-seal-hold.der', 'crl-expiring-seal-released.der', 'crl-after-seal-expiry.der']]) {
+      const clean = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full({ revocationLists: lists.map(bytes), fetchCrl: undefined }));
+      expect([clean.verdict, codes(clean).header, codes(clean).revocation], lists.join(' + ')).toEqual(['do_not_rely', 'seal_expired', 'not_run']);
+    }
     // With the stamp, the chain holds at its time; whether it was revoked then needs a CRL issued between the stamp and
     // the expiry (10-07): the one the issuer kept.
     const withStamp = await checkReceipt(text('receipt-seal-expired.sd-jwt'), { ...stamped('stamp-seal-expired.tsr'), revocationLists: [bytes('crl-expiring-seal-kept.der')] });
@@ -111,9 +139,152 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     expect(read.ok).toBe(true);
     if (read.ok) expect(read.nonce?.length).toBeGreaterThan(0);
   });
+  it('🔴 the reader gives no answer when it is given no receipt to compare the stamp with: a TypeError', async () => {
+    const { readTimeStamp } = await import('../src/timestamp.mjs');
+    const opts = { anchors: [bytes('example-tsa-root.der')], now: new Date(FX.now) };
+    // Without it the stamp was compared with the empty text, and the rule on the receipt's `iat` was not read.
+    await expect(readTimeStamp(bytes('stamp-valid.tsr'), opts as never)).rejects.toThrow(TypeError);
+    await expect(readTimeStamp(bytes('stamp-valid.tsr'), { ...opts, issuerJwt: '' })).rejects.toThrow(TypeError);
+    await expect(readTimeStamp(bytes('stamp-valid.tsr'), { ...opts, issuerJwt: 7 } as never)).rejects.toThrow(TypeError);
+  });
   it('no time-stamp anchors at all: the same as an unlisted authority', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { timeStampAnchors: [] }));
     expect(r.steps.find((s) => s.id === 'timestamp')).toMatchObject({ ok: null, code: 'unknown_tsa' });
+  });
+  it('🔴 a stamp whose authority\'s chain has ended by the current time is not relied on: the last stamp\'s chain holds now (OBT-RCP-7-10)', async () => {
+    const { readTimeStamp } = await import('../src/timestamp.mjs');
+    const jwt = text('receipt-valid.sd-jwt').split('~')[0];
+    const readAt = (now: string) => readTimeStamp(bytes('stamp-valid.tsr'), { issuerJwt: jwt, anchors: [bytes('example-tsa-root.der')], now: new Date(now) });
+    // The example unit's certificate ends on 1 January 2041. Up to that second the stamp holds; after it, it is not
+    // relied on (this reader reads no archive time stamp). It is never called broken.
+    expect((await readAt('2041-01-01T00:00:00Z')).ok).toBe(true);
+    expect(await readAt('2041-01-01T00:00:01Z')).toMatchObject({ ok: null, code: 'stamp_expired' });
+    // The check then reads the chain at the current time, as with no stamp: it gives no time-stamp time.
+    const r = await checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { now: new Date('2041-06-01T00:00:00Z') }));
+    expect(r.steps.find((s) => s.id === 'timestamp')).toMatchObject({ ok: null, code: 'stamp_expired' });
+    expect(r.timeStamp).toBeNull();
+    expect(r.steps.find((s) => s.id === 'header')).toMatchObject({ ok: null, code: 'seal_expired' });
+  });
+  it('a unit whose certificate ended since it stamped, the receipt still in its time: the stamp is not relied on (stamp_expired)', async () => {
+    const r = await checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-unit-ended-since.tsr', { timeStampAnchors: [bytes('example-tsa-root-2.der')] }));
+    expect([r.verdict, r.complete, r.timeStamp]).toEqual(['valid', false, null]);
+    expect(r.steps.find((s) => s.id === 'timestamp')).toMatchObject({ ok: null, code: 'stamp_expired' });
+  });
+  const stampStep = (r: Awaited<ReturnType<typeof checkReceipt>>) => r.steps.find((s) => s.id === 'timestamp');
+  const inHand = (...lists: string[]) => ({ revocationLists: lists.map(bytes) });
+  it('🔴 a time-stamping unit that a CRL of its authority lists: RFC 3161 clause 4 says which stamps stay (OBT-RCP-7-11)', async () => {
+    const withList = (list: string) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', inHand('crl-valid.der', list)));
+    // Kept: no unit listed; the unit superseded (reason code 4) 15 minutes after it stamped; a CRL under the
+    // authority's name that another key signed (it does not count).
+    for (const list of ['crl-tsa-valid.der', 'crl-tsa-unit-superseded.der', 'crl-tsa-unit-revoked-other-signer.der']) {
+      const r = await withList(list);
+      expect([r.verdict, r.complete, codes(r).timestamp], list).toEqual(['valid', true, 'ok']);
+    }
+    // Not kept: no reason code (whatever the dates); a key compromise; superseded from before it stamped; superseded
+    // after it stamped with an invalidity date from before; a hold. Whoever holds the key of such a unit writes any
+    // time, so the stamp gives no time. It is never called broken: the receipt keeps its seal's answer of now.
+    for (const list of ['crl-tsa-unit-revoked.der', 'crl-tsa-unit-compromised-earlier.der', 'crl-tsa-unit-superseded-earlier.der', 'crl-tsa-unit-superseded-invalid-earlier.der', 'crl-tsa-unit-held.der']) {
+      const r = await withList(list);
+      expect([r.verdict, r.complete, r.timeStamp], list).toEqual(['valid', false, null]);
+      expect(stampStep(r), list).toMatchObject({ ok: null, code: 'stamp_revoked' });
+      expect(r.steps.filter((s) => s.ok === false), list).toEqual([]);
+    }
+    expect(stampStep(await withList('crl-tsa-unit-revoked.der'))?.detail).toContain('with no reason code');
+    expect(stampStep(await withList('crl-tsa-unit-superseded-earlier.der'))?.detail).toMatch(/revoked from 2027-01-14T10:50:00.000Z.*not before that time/);
+    expect(stampStep(await withList('crl-tsa-unit-superseded-invalid-earlier.der'))?.detail).toMatch(/revoked from 2027-01-14T10:50:00.000Z/);
+    // What the stamp was needed for is then not proved. A seal revoked after the stamp's time: with the stamp it
+    // sealed before (valid), also when the unit was superseded since; with a unit that keeps no stamp only the receipt
+    // says so (do_not_rely, as with no stamp).
+    const sealRevoked = (...lists: string[]) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { ...inHand(...lists), fetchCrl: fetching('crl-seal-revoked.der') }));
+    expect((await sealRevoked('crl-seal-revoked.der')).verdict).toBe('valid');
+    expect((await sealRevoked('crl-seal-revoked.der', 'crl-tsa-unit-superseded.der')).verdict).toBe('valid');
+    const both = await sealRevoked('crl-seal-revoked.der', 'crl-tsa-unit-revoked.der');
+    expect([both.verdict, codes(both).timestamp, codes(both).revocation]).toEqual(['do_not_rely', 'stamp_revoked', 'revoked_time_unproven']);
+    // An expired seal: valid with its stamp, also of a unit superseded since; with a unit that keeps no stamp it has
+    // no trusted time stamp (10-04).
+    const expired = (list: string) => checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr', inHand('crl-expiring-seal-kept.der', list)));
+    const kept = await expired('crl-tsa-unit-superseded.der');
+    expect([kept.verdict, kept.complete]).toEqual(['valid', true]);
+    const lost = await expired('crl-tsa-unit-revoked.der');
+    expect([lost.verdict, codes(lost).header, codes(lost).timestamp]).toEqual(['do_not_rely', 'seal_expired', 'stamp_revoked']);
+  });
+  it('🔴 no CRL shows that the unit is not revoked now: the stamp is not relied on (stamp_not_checked), never broken', async () => {
+    const run = (over: Partial<CheckOptions>) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', over));
+    // A checker that fetches, and the authority's address does not answer: a CRL passed along shows a revocation,
+    // never the absence (as for the seal, 10-07). A current seal stays valid; the check is not complete.
+    for (const lists of [['crl-valid.der'], ['crl-valid.der', 'crl-tsa-valid.der']]) {
+      const r = await run({ fetchCrl: fetching('crl-valid.der', null), ...inHand(...lists) });
+      expect([r.verdict, r.complete, r.timeStamp, codes(r).timestamp], lists.join(' + ')).toEqual(['valid', false, null, 'stamp_not_checked']);
+      expect(r.steps.filter((s) => s.ok === false), lists.join(' + ')).toEqual([]);
+    }
+    const listed = await run({ fetchCrl: fetching('crl-valid.der', null), ...inHand('crl-valid.der', 'crl-tsa-unit-revoked.der') });
+    expect(codes(listed).timestamp).toBe('stamp_revoked');
+    // A checker that fetches none: the authority's CRL passed along shows the absence while it is current now.
+    const offline = (...lists: string[]) => run({ fetchCrl: undefined, ...inHand(...lists) });
+    const held = await offline('crl-after-stamp.der', 'crl-tsa-valid.der');
+    expect([held.verdict, codes(held).timestamp, codes(held).revocation]).toEqual(['valid', 'ok', 'ok']);
+    for (const lists of [['crl-after-stamp.der'], ['crl-after-stamp.der', 'crl-tsa-valid-past-next-update.der']]) {
+      const r = await offline(...lists);
+      expect([r.verdict, r.complete, codes(r).timestamp, codes(r).revocation], lists.join(' + ')).toEqual(['valid', false, 'stamp_not_checked', 'not_checked']);
+    }
+    // What the stamp was needed for is then not proved: an expired seal, and a seal revoked after the stamp's time.
+    const expired = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr', { fetchCrl: undefined, ...inHand('crl-expiring-seal-kept.der') }));
+    expect([expired.verdict, codes(expired).header, codes(expired).timestamp]).toEqual(['do_not_rely', 'seal_expired', 'stamp_not_checked']);
+    const revoked = await run({ fetchCrl: fetching('crl-seal-revoked.der', null), ...inHand('crl-seal-revoked.der') });
+    expect([revoked.verdict, codes(revoked).timestamp, codes(revoked).revocation]).toEqual(['do_not_rely', 'stamp_not_checked', 'revoked_time_unproven']);
+  });
+  it('🔴 the unit\'s CRL is asked where its certificate says, once, and only for a receipt that a listed issuer sealed', async () => {
+    const asked: string[] = [];
+    const counting = (tsa: string | null, seal = 'crl-valid.der') => async (uri: string) => { asked.push(uri); return fetching(seal, tsa)(uri); };
+    const askedTsa = () => asked.filter((u) => u === FX.tsaCrlUri).length;
+    const run = (tsa: string | null, over: Partial<CheckOptions> = {}) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { fetchCrl: counting(tsa), ...over }));
+    const listed = await run('crl-tsa-unit-revoked.der');
+    expect([listed.verdict, listed.complete, codes(listed).timestamp, askedTsa()]).toEqual(['valid', false, 'stamp_revoked', 1]);
+    asked.length = 0;
+    const superseded = await run('crl-tsa-unit-superseded.der');
+    expect([superseded.verdict, superseded.complete, codes(superseded).timestamp, askedTsa()]).toEqual(['valid', true, 'ok', 1]);
+    // An unknown issuer: nothing is asked and no CRL in hand is read for the stamp (a receipt and its stamp are
+    // public, so anyone sends them). The answer is "unknown issuer" whatever the stamp.
+    asked.length = 0;
+    for (const over of [{ trustAnchors: [] }, { trustAnchors: [], ...inHand('crl-tsa-unit-revoked.der') }, { trustAnchorIssuers: [['VATPT-999999991']] }] as Partial<CheckOptions>[]) {
+      const unknown = await run('crl-tsa-unit-revoked.der', over);
+      expect([unknown.verdict, codes(unknown).timestamp, asked]).toEqual(['unknown_issuer', 'ok', []]);
+    }
+    // A receipt that was changed, with a TRUE stamp over the changed text (anyone gets a stamp over any text): the
+    // signature does not hold, so nothing is asked.
+    const changed = await checkReceipt(text('receipt-changed.sd-jwt'), stamped('stamp-changed-receipt.tsr', { fetchCrl: counting('crl-tsa-unit-revoked.der') }));
+    expect([changed.verdict, codes(changed).signature, asked]).toEqual(['not_valid', 'bad_signature', []]);
+    // A stamp from after the seal expired speaks against the receipt: not valid, with no check of its unit and
+    // nothing asked (also when the authority lists the unit: the answer cannot get worse).
+    for (const over of [{}, { fetchCrl: undefined, ...inHand('crl-expiring-seal-kept.der') }, { fetchCrl: counting('crl-tsa-unit-revoked.der') }] as Partial<CheckOptions>[]) {
+      const late = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired-after-expiry.tsr', over));
+      expect([late.verdict, codes(late).header, asked]).toEqual(['not_valid', 'bad_chain', []]);
+    }
+  });
+  it('🔴 a trusted list that names the unit and the certificate that issued it: the issuer\'s CRL is read for the unit', async () => {
+    const { readTimeStamp } = await import('../src/timestamp.mjs');
+    const issuerJwt = text('receipt-valid.sd-jwt').split('~')[0]!;
+    const chainOf = async (...anchors: Uint8Array[]) => {
+      const r = await readTimeStamp(bytes('stamp-valid.tsr'), { issuerJwt, anchors, now: new Date(FX.now) });
+      return r.ok === true ? r.certificates.length : r.code;
+    };
+    const unit = (await readTimeStamp(bytes('stamp-valid.tsr'), { issuerJwt, anchors: [bytes('example-tsa-root.der')], now: new Date(FX.now) }) as { certificates: Uint8Array[] }).certificates[0]!;
+    // The chain that holds: the unit and its root; the unit alone when only the unit is on the list.
+    expect([await chainOf(bytes('example-tsa-root.der')), await chainOf(unit), await chainOf(unit, bytes('example-tsa-root.der')), await chainOf(bytes('example-tsa-root.der'), unit)]).toEqual([2, 1, 2, 2]);
+    const both = (list: string) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { timeStampAnchors: [unit, bytes('example-tsa-root.der')], ...inHand('crl-valid.der', list) }));
+    expect(codes(await both('crl-tsa-unit-revoked.der')).timestamp).toBe('stamp_revoked');
+    expect(codes(await both('crl-tsa-valid.der')).timestamp).toBe('ok');
+    // Only the unit on the list: nothing below the anchor, the list itself vouches for it.
+    const alone = await checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { timeStampAnchors: [unit], fetchCrl: fetching('crl-valid.der', null) }));
+    expect([alone.verdict, alone.complete, codes(alone).timestamp]).toEqual(['valid', true, 'ok']);
+  });
+  it('an expired seal that a CRL lists from AFTER the time its receipt states, no stamp: not relied on (revoked_time_unproven), never not valid', async () => {
+    const without = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full({ ...inHand('crl-expiring-seal-revoked-after-iat.der'), fetchCrl: undefined }));
+    expect([without.verdict, codes(without).header, codes(without).revocation]).toEqual(['do_not_rely', 'seal_expired', 'revoked_time_unproven']);
+    expect(without.steps.filter((s) => s.ok === false)).toEqual([]);
+    // With its stamp (5 seconds after it sealed, before the revocation) it sealed before: valid.
+    const withStamp = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr', { ...inHand('crl-expiring-seal-revoked-after-iat.der', 'crl-tsa-valid.der'), fetchCrl: undefined }));
+    expect([withStamp.verdict, codes(withStamp).timestamp, codes(withStamp).revocation]).toEqual(['valid', 'ok', 'ok']);
   });
   it('bytes that are not a stamp (BER, empty), a truncated stamp, a stamp with a flipped byte: not valid, never a throw', async () => {
     const good = bytes('stamp-valid.tsr');
@@ -136,11 +307,33 @@ describe('🔴 what is never valid', () => {
     expect(r.verdict).toBe('not_valid');
     expect(codes(r).signature).toBe('bad_signature');
   });
-  it('no trust anchor: "signed by an unknown issuer", never valid (8-02); every other step still runs', async () => {
+  it('no trust anchor: "signed by an unknown issuer", never valid (8-02); every step that reads no network still runs', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchors: [] }));
     expect(r.verdict).toBe('unknown_issuer');
     expect(codes(r).header).toBe('unknown_issuer');
     expect(codes(r).binding).toBe('ok');
+  });
+  it('🔴 an unknown issuer: the checker fetches no status list and no CRL at an address that the receipt names', async () => {
+    const asked: string[] = [];
+    const unlisted = (over: Partial<CheckOptions> = {}) => full({
+      fetchStatusList: async (uri) => { asked.push(uri); return text('status-valid.jwt'); },
+      fetchCrl: async (uri) => { asked.push(uri); return bytes('crl-valid.der'); },
+      revocationLists: [],
+      ...over,
+    });
+    // No authority at all, an authority that names another issuer, and the authorities with the issuers of none.
+    const cases: Partial<CheckOptions>[] = [{ trustAnchors: [] }, { trustAnchorIssuers: [['VATPT-999999991']] }, { trustAnchorIssuers: undefined }];
+    for (const over of cases) {
+      const r = await checkReceipt(text('receipt-valid.sd-jwt'), unlisted(over));
+      expect(r.verdict).toBe('unknown_issuer');
+      expect(r.steps.find((s) => s.id === 'status')).toMatchObject({ ok: null, code: 'not_run' });
+      expect(r.status).toBeNull();
+    }
+    expect(asked).toEqual([]);
+    // The control: for a listed issuer the same checker reads both.
+    expect((await checkReceipt(text('receipt-valid.sd-jwt'), unlisted())).verdict).toBe('valid');
+    expect(asked).toContain(FX.statusUri);
+    expect(asked).toContain(FX.crlUri);
   });
   it('a cancelled document: do not rely', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ fetchStatusList: async () => text('status-cancelled.jwt') }));
@@ -244,9 +437,19 @@ describe('🔴 the header and the issuer\'s names (OBT-RCP-6.1-04, 5.2-02)', () 
 
 describe('🔴 the status list (Part 3 clauses 9.2 and 9.3)', () => {
   it('signed by another issuer under the same authority: refused (9.3-03)', async () => {
-    const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ fetchStatusList: async () => text('status-other-issuer.jwt') }));
-    expect(r.verdict).toBe('not_valid');
-    expect(r.steps.find((s) => s.id === 'status')).toMatchObject({ code: 'bad_status_list', detail: 'the status list\'s certificate names another issuer (organizationIdentifier VATPT-000000001) than the receipt\'s' });
+    const otherIssuer = (over: Partial<CheckOptions> = {}) => checkReceipt(text('receipt-valid.sd-jwt'), full({ fetchStatusList: async () => text('status-other-issuer.jwt'), ...over }));
+    // The authority's entry names BOTH issuers: the list's chain reaches the OBT issuer list, and the list is refused
+    // because its certificate names another issuer than the receipt's.
+    const both = await otherIssuer({ trustAnchorIssuers: [['VATPT-000000000', 'VATPT-000000001']] });
+    expect(both.verdict).toBe('not_valid');
+    expect(both.steps.find((s) => s.id === 'status')).toMatchObject({ code: 'bad_status_list', detail: 'the status list\'s certificate names another issuer (organizationIdentifier VATPT-000000001) than the receipt\'s' });
+    // The entry names the receipt's issuer only (the pin, 10-06): the other issuer's seal reaches no listed issuer
+    // under this entry, and the list is refused for that.
+    const pinned = await otherIssuer();
+    expect(pinned.verdict).toBe('not_valid');
+    const step = pinned.steps.find((s) => s.id === 'status')!;
+    expect(step.code).toBe('bad_status_list');
+    expect(step.detail).toContain('does not reach the OBT issuer list under this receipt\'s issuer');
   });
   it('no exp: refused (9.3-01)', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ fetchStatusList: async () => text('status-no-exp.jwt') }));
@@ -294,7 +497,7 @@ describe('🔴 the binding: the PDF, the e-invoice or the GOBL envelope (Part 3 
 });
 
 describe('🔴 OBT-RCP-10-06: a listed authority vouches only for the issuers its entry names', () => {
-  it('pinned to this issuer: valid; pinned to another or to none: an unknown issuer, never valid; no pin: as before', async () => {
+  it('pinned to this issuer: valid; pinned to another, to none, or no names given: an unknown issuer, never valid', async () => {
     const pinned = await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [['VATPT-000000000']] }));
     expect(pinned.verdict).toBe('valid');
     expect(pinned.issuer).toMatchObject({ id: 'VATPT-000000000', anchored: true, anchorIndex: 0 });
@@ -306,7 +509,15 @@ describe('🔴 OBT-RCP-10-06: a listed authority vouches only for the issuers it
     expect(other.steps.find((s) => s.id === 'header')?.detail).toMatch(/does not name this issuer under it \(VATPT-000000000\)/);
 
     expect((await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [[]] }))).verdict).toBe('unknown_issuer');
-    expect((await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [null] }))).verdict).toBe('valid');
+    // The authority alone vouches for no one: an entry that names no issuer, and a checker given the issuers of none.
+    const unnamed = await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [null] }));
+    expect(unnamed.verdict).toBe('unknown_issuer');
+    expect(unnamed.issuer).toMatchObject({ id: 'VATPT-000000000', anchored: false, anchorIndex: -1 });
+    const none = await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: undefined }));
+    expect(none.verdict).toBe('unknown_issuer');
+    expect(none.steps.find((s) => s.id === 'header')?.detail).toMatch(/was given the issuers of no authority/);
+    // A list of names beside another authority's place gives this one none.
+    expect((await checkReceipt(text('receipt-valid.sd-jwt'), full({ trustAnchorIssuers: [undefined, ['VATPT-000000000']] }))).verdict).toBe('unknown_issuer');
   });
 });
 
@@ -343,22 +554,26 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
     const valid = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-valid.der')], fetchCrl: offline }));
     expect([valid.verdict, valid.complete, rev(valid)?.code]).toEqual(['valid', false, 'not_checked']);
     const stamp = { timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')] };
-    const afterStamp = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der')], fetchCrl: offline }));
-    expect([afterStamp.verdict, rev(afterStamp)?.code]).toEqual(['valid', 'not_checked']);
+    // (The time-stamp authority's own address answers, so the stamp is relied on and the time checked is its time.)
+    const afterStamp = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der')], fetchCrl: fetching(null) }));
+    expect([afterStamp.verdict, codes(afterStamp).timestamp, rev(afterStamp)?.code]).toEqual(['valid', 'ok', 'not_checked']);
     const revoked = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-compromised-earlier.der')], fetchCrl: offline }));
     expect([revoked.verdict, rev(revoked)?.code]).toEqual(['not_valid', 'seal_revoked']);
   });
   it('🔴 a checker that fetches none: a CRL given shows the absence only when issued at or after the time checked (OBT-RCP-10-07)', async () => {
     const stamp = { timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')], fetchCrl: undefined };
-    const after = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der')] }));
-    expect([after.verdict, rev(after)?.code]).toEqual(['valid', 'ok']);
-    const before = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-valid.der')] }));
-    expect([before.verdict, rev(before)?.code]).toEqual(['valid', 'not_checked']);
+    // (The time-stamp authority's CRL is passed along too, current now, so the stamp is relied on.)
+    const after = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der'), bytes('crl-tsa-valid.der')] }));
+    expect([after.verdict, codes(after).timestamp, rev(after)?.code]).toEqual(['valid', 'ok', 'ok']);
+    const before = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-valid.der'), bytes('crl-tsa-valid.der')] }));
+    expect([before.verdict, codes(before).timestamp, rev(before)?.code]).toEqual(['valid', 'ok', 'not_checked']);
   });
-  it('🔴 revoked after it sealed: with no stamp not checked (never not valid), valid with the stamp from before the revocation', async () => {
+  it('🔴 revoked after it sealed: with no stamp do not rely (the step `revoked_time_unproven`, never not valid), valid with the stamp from before the revocation', async () => {
     const now = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-revoked.der')] }));
-    expect([now.verdict, now.complete]).toEqual(['valid', false]);
-    expect(rev(now)).toMatchObject({ ok: null, code: 'not_checked' });
+    // Whoever holds a revoked key writes any `iat`: with no trusted time stamp the receipt is not shown as valid.
+    expect([now.verdict, now.complete, now.status]).toEqual(['do_not_rely', false, null]);
+    // A code of its own: `not_checked` (no CRL settles it) leaves the receipt valid, this one does not.
+    expect(rev(now)).toMatchObject({ ok: null, code: 'revoked_time_unproven' });
     expect(rev(now)?.detail).toMatch(/revoked from 2027-01-14T11:15:00.000Z.*only a time stamp proves/);
     // A key compromise counts from its invalidity date: one at or before the receipt's iat stays not valid.
     const compromised = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-compromised-earlier.der')] }));
@@ -374,7 +589,7 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
   });
   it('a CRL past its next update still counts, and the answer says it is past it (OBT-RCP-10-07)', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({
-      timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')], revocationLists: [], fetchCrl: async () => bytes('crl-after-stamp-stale.der'),
+      timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')], revocationLists: [], fetchCrl: fetching('crl-after-stamp-stale.der'),
     }));
     expect(rev(r)).toMatchObject({ ok: true, code: 'ok' });
     expect(rev(r)?.detail).toMatch(/past its next update, so a revocation published since is not seen/);

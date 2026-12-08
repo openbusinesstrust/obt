@@ -15,10 +15,12 @@
 
 ## 1 Scope
 
-Clauses 1 to 5 and Annexes A to D apply to a receipt whose governing State (Part 3 clause 3.1, Directive Art. 219a) is
-Portugal: in version 0, a seller established in Portugal that issues through certified invoicing software, selected by
-`seller.country` = `PT`. Clause 6 applies to a Business Key (Part 1) whose `business.country` is `PT`. Clause 7 is
-informative: the invoices of a session (Part 11 clause 12) under Portuguese invoicing rules.
+This annex fills, for Portugal, the slots that Part 7 lists (`obt-part7-country-annexes.md`, clause 5); its twin
+passes the schema of every country's twin (OBT-ANX-4-02). Clauses 1 to 5 and Annexes A to D apply to a receipt whose
+governing State (Part 3 clause 3.1, Directive Art. 219a) is Portugal: in version 0, a seller established in Portugal
+that issues through certified invoicing software, selected by `seller.country` = `PT`. Clause 6 applies to a Business
+Key (Part 1) whose `business.country` is `PT`. Clause 7 is informative: the invoices of a session (Part 11 clause 12)
+under Portuguese invoicing rules.
 
 | Id | Requirement |
 | --- | --- |
@@ -103,7 +105,7 @@ The buyer withholds IRS on many services of an individual seller (CIRS Art. 101.
 | Event | Status (Part 3 clause 9.7) |
 | --- | --- |
 | The document is cancelled (anulado) | invalid |
-| A credit note (NC) or debit note (ND) corrects it; a correction of the taxable value or the VAT needs a note, not a new invoice (CIVA Art. 29.º n.º 7; OC 25094/2025) | stays valid; the note gets its own receipt with `preceding` |
+| A credit note (NC) or debit note (ND) corrects it; a correction of the taxable value or the VAT needs a note, not a new invoice (CIVA Art. 29.º n.º 7; OC 25094/2025) | corrected (Part 3 OBT-RCP-5.3-14, clause 9.7), when the same issuer sealed both; the note gets its own receipt, whose `preceding` names this one's `address` |
 | A cancellation for a formal error, then a new document (OC 25120/2026, point 6) | invalid; the new receipt names the old document in `preceding` |
 | The stored PDF copy is made again after a change of AT's QR code (allowed once) | replaced |
 | A credit note in the seller's favour: the buyer's knowledge of the correction is needed first (CIVA Art. 78.º n.º 5) | the check `buyer_acknowledged_correction` is reserved for a later version |
@@ -256,7 +258,8 @@ carries is **[open]**.
 ## Annex C (normative): CIUS-PT category words
 
 CIUS-PT lets BT-118 hold Portuguese words beside UNTDID 5305: "valores admitidos: AA, S, E, RED, INT, NOR, ISE, OUT, NA,
-Z, AE, IC, G e O".
+Z, AE, IC, G e O". In the twin, these words are `national.cius_pt_bt118` and their CIUS-PT version
+`national.cius_pt_source`: members only Portugal has (Part 7 OBT-ANX-4-03).
 
 | CIUS-PT BT-118 | Its meaning in CIUS-PT | The receipt's `vat_category` |
 | --- | --- | --- |
@@ -278,6 +281,47 @@ Z, AE, IC, G e O".
 rule ids Annex A cites are of that text. The register of Portugal's acts for a legal reference is LexPin's (LexPin v0, https://github.com/lexpin-standard/lexpin; its text is not published yet). It was
 this annex until 30 November 2026. It holds the kinds of act, the rule that makes a key from an act's official number,
 the codes cited by a name, and the worked examples. Annex A of this part gives the act key of each act code.
+
+## Annex E (informative): example
+
+The `pt` blocks of the receipt of Part 3 Annex B (a Portuguese seller, a German business buyer, a service
+reverse-charged), as a person reads them and as software reads them.
+
+<!-- begin example pt: made by spec/examples-in-text.mjs; never edit by hand -->
+
+**As a person reads it.** Try it: [the Receipt tab](https://openbusinesstrust.eu/#try-receipt) of the OBT page.
+
+| Field | Value |
+| --- | --- |
+| ATCUD | `ABCD1234-118` |
+| Signature characters | `Xk3p` |
+| Certified program number | `0000` |
+| Document kind | `FT` |
+| VAT decisions: AT exemption code | `M40` |
+| VAT decisions: Mention on the document | "IVA - autoliquidação" |
+
+**As software reads it** (the `pt` blocks only; the whole receipt is in Part 3 Annex B; from `receipt-v0/example-claims.json`).
+
+```json fold
+{
+  "pt": {
+    "atcud": "ABCD1234-118",
+    "hash_chars": "Xk3p",
+    "certified_program": "0000",
+    "kind": "FT"
+  },
+  "decisions": [
+    {
+      "pt": {
+        "saft_exemption_code": "M40",
+        "mention": "IVA - autoliquidação"
+      }
+    }
+  ]
+}
+```
+
+<!-- end example pt -->
 
 ## History
 
@@ -310,3 +354,6 @@ the codes cited by a name, and the worked examples. Annex A of this part gives t
 | v0 working draft | 4 December 2026 | Clause 7 by way of payment (Part 11 OBT-TRM-12-09): the tax point is at the invoice (Art. 8.º n.º 1 a) and b)) or at a payment before it (c)); Art. 36.º n.º 1 c) quoted whole, with its condition (a payment for a supply not yet made, or one that coincides with the moment of Art. 7.º); `before` is only a payment for this order (Ofício-Circulado 25094/2025, point 17); `after` with Art. 7.º n.º 3 and Art. 36.º n.º 1 a). Open: money locked in a payment channel; one monthly invoice for a business customer in another Member State; the invoice of a payment made before such a service. The version line says 4 December. |
 | v0 working draft | 5 December 2026 | Clause 7: Art. 8.º n.º 1 applies without prejudice to the regime do IVA de caixa (Decreto-Lei n.º 71/2013), whose tax point this clause does not cover; a factura global changes the invoice only, and each payment keeps its tax point; in `after`, each taking of money is the moment of Art. 7.º, so its invoice is due that day (Art. 36.º n.º 1 c)). The clause cites Part 11 OBT-TRM-12-04 for who applies it. The summary names clause 7. 1-01 says euro in prose. |
 | v0 working draft | 5 December 2026 | Clause 7, `after`: the last period, when the money is taken after the order's `until`, has its invoice by the 5th working day after the period's end (Art. 36.º n.º 1 a)). `each_unit` cites Part 11 OBT-TRM-12-09. |
+| v0 working draft | 7 December 2026 | Annex E, new: the `pt` blocks of the example receipt as a card and as JSON; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| v0 working draft | 7 December 2026 | Clause 1: this annex fills the slots of Part 7 (`obt-part7-country-annexes.md`), and its twin passes the one schema of every twin. The twin's CIUS-PT category words (Annex C) move into its `national` block (`national.cius_pt_bt118`, `national.cius_pt_source`); no value changes. |
+| v0 working draft | 8 December 2026 | Clause 5: a credit or debit note makes the receipt it corrects `corrected` (Part 3 5.3-14 and 9.7), no longer "stays valid". |

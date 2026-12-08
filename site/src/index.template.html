@@ -53,6 +53,12 @@ code,pre{font-family:var(--mono);font-size:.88em}
 section.band{padding-block:96px}
 section.band h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 14px;max-width:28ch}
 .intro{color:var(--muted);max-width:56ch;margin:0 0 36px}
+.not{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;margin:0 0 24px;background:var(--paper);max-width:68ch}
+.not h3{margin:0 0 6px;font-size:17px}
+.not ul{margin:0;padding-left:20px}
+.faq{border-bottom:1px solid var(--line);padding:12px 0;max-width:68ch}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--muted)}
 /* the four parts */
 .pillars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
 .pillars a{display:block;color:inherit;text-decoration:none;border-top:1px solid var(--line-strong);padding-top:22px}
@@ -560,6 +566,20 @@ footer.site .links{display:flex;gap:20px;flex-wrap:wrap}
     <p class="intro">{{t:engines.intro}}</p>
     {{TESTED_ENGINES}}
     <p><a href="/tests/">{{t:engines.sets}}</a></p>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <h2 id="faq-title">{{t:faq.title}}</h2>
+    <div class="not"><h3>{{t:faq.not.title}}</h3><ul><li>{{t:faq.not.1}}</li><li>{{t:faq.not.2}}</li><li>{{t:faq.not.3}}</li><li>{{t:faq.not.4}}</li><li>{{t:faq.not.5}}</li><li>{{t:faq.not.6}}</li></ul></div>
+    <details class="faq"><summary>{{t:faq.q1}}</summary><p>{{t:faq.a1}}</p></details>
+    <details class="faq"><summary>{{t:faq.q2}}</summary><p>{{t:faq.a2}}</p></details>
+    <details class="faq"><summary>{{t:faq.q3}}</summary><p>{{t:faq.a3}}</p></details>
+    <details class="faq"><summary>{{t:faq.q4}}</summary><p>{{t:faq.a4}}</p></details>
+    <details class="faq"><summary>{{t:faq.q5}}</summary><p>{{t:faq.a5}}</p></details>
+    <details class="faq"><summary>{{t:faq.q6}}</summary><p>{{t:faq.a6}}</p></details>
+    <details class="faq"><summary>{{t:faq.q7}}</summary><p>{{t:faq.a7}}</p></details>
   </div>
 </section>
 </main>

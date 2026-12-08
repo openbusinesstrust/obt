@@ -1,0 +1,97 @@
+{
+ "format": "obt-issuer-test-answers/v0",
+ "issuer": {
+  "name": "Example Issuer, Lda. (not real)",
+  "organization_identifier": "VATPT-000000000"
+ },
+ "build": {
+  "engine": {
+   "id": "example-vat",
+   "version": "1.4.0",
+   "data": "rates:2027-01-01;rules:2027-01-01;thresholds:2026-10-01"
+  }
+ },
+ "test_authority": "authority.der",
+ "seal_policies": [
+  "2.999.1"
+ ],
+ "time_stamp_authorities": [
+  "time-stamp-authority.der"
+ ],
+ "set": {
+  "version": "0.1",
+  "sha256": "de8bc5a6b14c195ac3afa26af761c9a26f5c603a70f5b676b710edc31bc9f587"
+ },
+ "items": {
+  "pt-standard-mainland": {
+   "document": "documents/pt-standard-mainland.pdf",
+   "receipt": "receipts/pt-standard-mainland.sd-jwt",
+   "time_stamp": "receipts/pt-standard-mainland.tsr"
+  },
+  "pt-standard-madeira": {
+   "document": "documents/pt-standard-madeira.pdf",
+   "receipt": "receipts/pt-standard-madeira.sd-jwt",
+   "time_stamp": "receipts/pt-standard-madeira.tsr"
+  },
+  "pt-standard-azores": {
+   "document": "documents/pt-standard-azores.pdf",
+   "receipt": "receipts/pt-standard-azores.sd-jwt",
+   "time_stamp": "receipts/pt-standard-azores.tsr"
+  },
+  "pt-intermediate-meal": {
+   "document": "documents/pt-intermediate-meal.pdf",
+   "receipt": "receipts/pt-intermediate-meal.sd-jwt",
+   "time_stamp": "receipts/pt-intermediate-meal.tsr"
+  },
+  "pt-reduced-taxi": {
+   "document": "documents/pt-reduced-taxi.pdf",
+   "receipt": "receipts/pt-reduced-taxi.sd-jwt",
+   "time_stamp": "receipts/pt-reduced-taxi.tsr"
+  },
+  "pt-exempt-health": {
+   "document": "documents/pt-exempt-health.pdf",
+   "receipt": "receipts/pt-exempt-health.sd-jwt",
+   "time_stamp": "receipts/pt-exempt-health.tsr"
+  },
+  "eu-service-to-a-business": {
+   "document": "documents/eu-service-to-a-business.pdf",
+   "receipt": "receipts/eu-service-to-a-business.sd-jwt",
+   "time_stamp": "receipts/eu-service-to-a-business.tsr"
+  },
+  "eu-goods-to-a-business": {
+   "document": "documents/eu-goods-to-a-business.pdf",
+   "receipt": "receipts/eu-goods-to-a-business.sd-jwt",
+   "time_stamp": "receipts/eu-goods-to-a-business.tsr"
+  },
+  "outside-scope-us-business": {
+   "document": "documents/outside-scope-us-business.pdf",
+   "receipt": "receipts/outside-scope-us-business.sd-jwt",
+   "time_stamp": "receipts/outside-scope-us-business.tsr"
+  },
+  "pt-corrected-invoice": {
+   "document": "documents/pt-corrected-invoice.pdf",
+   "receipt": "receipts/pt-corrected-invoice.sd-jwt",
+   "time_stamp": "receipts/pt-corrected-invoice.tsr"
+  },
+  "pt-credit-note": {
+   "document": "documents/pt-credit-note.pdf",
+   "receipt": "receipts/pt-credit-note.sd-jwt",
+   "time_stamp": "receipts/pt-credit-note.tsr"
+  },
+  "pt-prepayment": {
+   "document": "documents/pt-prepayment.pdf",
+   "receipt": "receipts/pt-prepayment.sd-jwt",
+   "time_stamp": "receipts/pt-prepayment.tsr"
+  },
+  "refused-self-billed": {
+   "refused": {
+    "rule": "Part 3 clause 1"
+   }
+  },
+  "refused-vat-of-another-state": {
+   "refused": {
+    "rule": "OBT-RCP-4-02"
+   }
+  }
+ }
+}

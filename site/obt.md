@@ -1,7 +1,8 @@
 # Open Business Trust
 
-Open proof that a business, its AI agent and its invoice are what they claim. Built on the EU wallet standards. Free
-to use, free to check.
+Before an AI agent relies on a deal, it needs three answers: who is this business, may this agent act for it, and
+is the VAT on this sale right? OBT gives each answer as open proof that a business, its AI agent and its invoice are
+what they claim. Built on the EU wallet standards. Free to use, free to check.
 
 Status: v0 working draft, 5 Dec 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
 
@@ -78,7 +79,7 @@ The page lets a visitor try five parts on purpose and run the real check on each
   signed a part note for the seller with the holder key of its own Business Key (example keys under the same example
   authority), and the seller gives the buyer a parts file: each note with the presentation of the key it names. The
   buyer checks the deliver, then each part by the rules of row 9-13, in their order. Then break the first part: send
-  no parts file, address the note to its own signer, write it for another seller, let it end, put another view of the
+  no parts file, address the note to its own key, write it for another seller, let it end, put another view of the
   key beside it, name another signer, cancel the subcontractor's key, let the seller write the note, or let the seller
   name itself with a second key of its own. The deliver still passes: a part never changes a step. The answer names
   each part's code and its rule of row 9-13.
@@ -144,7 +145,8 @@ An issuer seals receipts under its own certificate. A checker trusts an issuer o
 
 Public VAT test sets: EU core, honesty, the European Commission's own worked examples, and Portugal. Each case cites the law it comes from. A company runs
 them on its engine and signs the report: its own word that it ran them (the sets and their answers are public, so a report
-cannot prove a run). A checked receipt says whether its engine version was tested.
+cannot prove a run). The checker on this page shows whether a receipt's engine version is on the list, and at which level. At Level 1 a
+listing is the maker's own word.
 
 The list of tested engines is a file in the spec repository (`implementations.json`): a pull request proposes an
 engine version with its signed report, and the editors decide (Part 9). No engine is listed yet.
@@ -161,6 +163,7 @@ import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 const result = await checkReceipt(receipt, {
   trustAnchors,                 // the OBT issuer list's certification authorities
   trustAnchorIssuers,           // for each, the issuers the list names under it (Part 3, OBT-RCP-10-06)
+  trustAnchorPolicies,          // for each, the policies of each issuer's seals (Part 3, OBT-RCP-10-08): none, no seal
   checkClaims: checkReceiptClaims,
   typeMetadata,                 // the file the receipt's type names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
@@ -177,7 +180,7 @@ What each version holds (Part 0, clause 9).
 
 | Version | Holds |
 | --- | --- |
-| v0 | Parts 0 to 3, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets |
+| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets |
 | v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
 | v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
 
@@ -188,6 +191,38 @@ What each version holds (Part 0, clause 9).
   stays checkable.
 - A neutral home: once two companies run it, the name and the spec move to a neutral body, as OpenID moved to the
   OpenID Foundation.
+
+## Questions
+
+What OBT is not:
+
+- A payment system. It moves no money.
+- A rating or a credit score. It states facts, never a rating.
+- A tax authority. A receipt does not bind one.
+- A register of your deals. Your signed steps go only to the other business.
+- A new format. It is a profile of the EU wallet standards.
+- A blockchain. It puts no personal data on a chain.
+
+**Who can use it?** Anyone, free of charge. The text is CC BY 4.0; the code, schemas and tests are Apache 2.0. No
+contributor charges for a patent that OBT needs.
+
+**What does a check cost?** Nothing. Anyone checks a credential with the open checker, and the issuer is never asked
+about the credential being checked.
+
+**Does a receipt replace the invoice?** No. The invoice stays the legal document. The receipt states the VAT decision on
+it, the law behind it and what the tax authority answered.
+
+**What does the other side see of my business?** Only the facts you choose to show. Tax numbers stay hidden until you
+show them, and what your agent may agree never leaves your business.
+
+**Do I need an EU wallet?** No. Your software can hold the credentials. They follow the EU wallet standards, so an EU
+wallet and an EU checker read them too, without new code.
+
+**Which countries?** The rules name no country. Each country's values sit in its own annex. Portugal has one today;
+Spain and France come next.
+
+**Is it finished?** No. It is a working draft, open for comment on GitHub. The checker and the test sets on this page
+run today.
 
 Started by Tytle: https://tytle.io
 

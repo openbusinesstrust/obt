@@ -7,11 +7,15 @@
 //     (RFC 3161 2.3); the signed attributes name the content type, the content's digest, and the signer's certificate by
 //     its hash (signingCertificateV2, RFC 5816, or signingCertificate, RFC 2634); the signature over them is valid;
 //   - the signer's certificate chains to a time-stamp anchor the caller passes (a qualified TSA root from the EU trusted
-//     list), each certificate valid at genTime.
+//     list), each certificate valid at genTime;
+//   - that chain still holds at the current time (OBT-RCP-7-10: "the last one's chain at the current time"). This
+//     reader reads one stamp and no archive time stamp, so the one stamp is the last one.
 // A reply that fails a check answers ok: false (the receipt is then not valid: its stamp is broken or another
-// receipt's). A good stamp from an authority that is not an anchor answers ok: null (the time cannot be relied on: the
-// checker checks the chain at the current time, as with no stamp). Only DER is read (definite lengths): a BER reply is
-// refused, never guessed.
+// receipt's). A good stamp from an authority that is not an anchor, or one whose chain has ended since it stamped
+// (`stamp_expired`), answers ok: null (the time cannot be relied on: the checker checks the chain at the current time,
+// as with no stamp). Only DER is read (definite lengths): a BER reply is refused, never guessed.
+// This reader reads no revocation list. A good answer carries the chain that holds now (`certificates`), and
+// checkReceipt reads the CRLs of that chain (index.mjs: a listed certificate is `stamp_revoked`, not relied on).
 
 import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
@@ -121,8 +125,10 @@ const MAX_DEPTH = 5;
  * never a root (only the caller's anchors are), and an anchor may be the certificate itself (a trusted list that names
  * the authority's own certificate). Duplicates are dropped, each signature is checked once, and the whole search checks at most
  * MAX_SIGNATURE_CHECKS signatures: a token built to make it explore every path is "not read", never hours of work.
- * `mode`: 'strict' (each certificate valid at `at`, no unknown critical extension), 'any_time' (time ignored, critical
- * extensions still refused), 'any' (both ignored). The three passes share one budget and one signature cache.
+ * `mode`: 'strict' (each certificate valid at `when`, no unknown critical extension), 'any_time' (time ignored, critical
+ * extensions still refused), 'any' (both ignored). `when` is `at` unless the caller gives another time. Every pass
+ * shares one budget and one signature cache. `found`, when given, takes the chain that holds: the signer first, the
+ * trusted anchor last (one certificate when the anchor is the signer's own and no other anchor issued it).
  */
 function chainSearch(subtle, pool, anchors, at) {
   const verdicts = new Map(); // child certificate -> Map(parent certificate -> signed)
@@ -137,21 +143,33 @@ function chainSearch(subtle, pool, anchors, at) {
     known.set(parent, ok);
     return ok;
   };
-  const holds = (c, mode) => (mode === 'any' || !c.unknownCritical.length) && (mode !== 'strict' || (at >= c.notBefore && at <= c.notAfter));
-  const reaches = async (chain, mode) => {
+  const holds = (c, mode, when) => (mode === 'any' || !c.unknownCritical.length) && (mode !== 'strict' || (when >= c.notBefore && when <= c.notAfter));
+  const reaches = async (chain, mode, when = at, found = null) => {
     const c = chain[chain.length - 1];
-    if (!holds(c, mode)) return false;
-    if (anchors.some((a) => sameBytes(a.der, c.der))) return true;
+    if (!holds(c, mode, when)) return false;
+    if (anchors.some((a) => sameBytes(a.der, c.der))) {
+      // The list names this certificate itself. When it also names the certificate that issued it, the chain found
+      // ends at that one, so its CRL is read for this certificate: an entry of the list never hides a revocation
+      // that another entry of the same list publishes.
+      if (found) {
+        let above = null;
+        for (const a of anchors) {
+          if (!sameBytes(a.der, c.der) && sameBytes(c.issuerRaw, a.subjectRaw) && maySignCertificates(a) && holds(a, mode, when) && (await signs(c, a))) { above = a; break; }
+        }
+        found.push(...chain, ...(above ? [above] : []));
+      }
+      return true;
+    }
     for (const a of anchors) {
-      if (sameBytes(c.issuerRaw, a.subjectRaw) && maySignCertificates(a) && holds(a, mode)
-        && (a.pathLen === null || chain.length - 1 <= a.pathLen) && (await signs(c, a))) return true;
+      if (sameBytes(c.issuerRaw, a.subjectRaw) && maySignCertificates(a) && holds(a, mode, when)
+        && (a.pathLen === null || chain.length - 1 <= a.pathLen) && (await signs(c, a))) { found?.push(...chain, a); return true; }
     }
     if (chain.length >= MAX_DEPTH) return false;
     for (const up of pool) {
       if (chain.includes(up) || !sameBytes(c.issuerRaw, up.subjectRaw) || sameBytes(up.issuerRaw, up.subjectRaw)) continue;
       if (!maySignCertificates(up) || (up.pathLen !== null && chain.length - 1 > up.pathLen)) continue;
       if (!(await signs(c, up))) continue;
-      if (await reaches([...chain, up], mode)) return true;
+      if (await reaches([...chain, up], mode, when, found)) return true;
     }
     return false;
   };
@@ -191,13 +209,19 @@ function readableAnchors(anchors) {
  *   opts: { issuerJwt (the receipt's first part), anchors (DER certificates of trusted time-stamp authorities), now (a
  *           Date, default the current time), subtle }
  * For an authority on the trusted list, genTime may not be before the receipt's own `iat` (5 minutes of clock skew) nor
- * after `now` (the same skew). An authority not on it is not relied on, its time included: ok null.
+ * after `now` (the same skew). An authority not on it is not relied on, its time included: ok null. The same for one
+ * whose chain held at genTime and does not hold at `now` (`stamp_expired`, OBT-RCP-7-10).
  * ok false is a stamp that is broken (or a trusted authority's chain that does not hold at genTime); ok null is one this
  * reader cannot rely on or cannot read (an unknown authority, an algorithm, a key or a size it does not read).
- * Answers { ok: true, genTime, tsa, nonce } | { ok: false, code, detail } | { ok: null, code, detail }:
- * nonce is the TSTInfo's nonce (its INTEGER content bytes) or null, for the requester's own check.
+ * Answers { ok: true, genTime, tsa, nonce, certificates } | { ok: false, code, detail } | { ok: null, code, detail }:
+ * nonce is the TSTInfo's nonce (its INTEGER content bytes) or null, for the requester's own check; certificates is the
+ * chain that holds at `now` (DER, the signer first, the trusted anchor last), for the caller's own revocation check.
+ * A call with no `issuerJwt` (or an empty one) is the caller's fault: a TypeError, no answer.
  */
 export async function readTimeStamp(reply, opts) {
+  // The stamp is over the receipt's issuer-signed JWT. With none given there is nothing to compare it with: it would be
+  // read as the empty text, a stamp over the empty text would pass, and the `iat` rule below would not be read.
+  if (typeof opts?.issuerJwt !== 'string' || opts.issuerJwt === '') throw new TypeError('readTimeStamp needs the receipt\'s issuer-signed JWT (opts.issuerJwt)');
   const subtle = opts.subtle ?? globalThis.crypto.subtle;
   const bytes = reply instanceof Uint8Array ? reply : new Uint8Array(reply);
   const bad = (detail) => ({ ok: false, code: 'bad_timestamp', detail });
@@ -306,8 +330,20 @@ export async function readTimeStamp(reply, opts) {
     const g = genTime.getTime() / 1000;
     const iat = iatOf(opts.issuerJwt);
     if (iat !== null && g < iat - CLOCK_SKEW_S) return bad('the stamp is older than the receipt it stamps');
-    if (g > ((opts.now ?? new Date()).getTime() / 1000) + CLOCK_SKEW_S) return bad('the stamp is dated in the future');
-    return { ok: true, genTime, tsa, nonce };
+    const nowMs = (opts.now ?? new Date()).getTime();
+    if (g > (nowMs / 1000) + CLOCK_SKEW_S) return bad('the stamp is dated in the future');
+    // OBT-RCP-7-10: "the last one's chain at the current time". A chain that held when it stamped and has ended since
+    // proves nothing now: whoever holds the key of a time-stamping unit that is no longer in use writes any genTime.
+    // An archive time stamp from before the end would carry it on, and this reader reads none. Not broken: not
+    // relied on. (A stamp inside the clock skew is compared at its own time, so it is never "ended" before it began.)
+    const current = new Date(Math.max(nowMs, genTime.getTime()));
+    const chain = [];
+    if (!(await reaches([signerCert], 'strict', current, chain))) {
+      return { ok: null, code: 'stamp_expired', detail: `a certificate of the time-stamp authority has ended since it stamped (it does not hold at ${current.toISOString()}), and this checker reads no archive time stamp (OBT-RCP-7-10): the chain is checked at the current time` };
+    }
+    // `certificates`: the chain that holds at the current time, as DER, the signer first and the trusted anchor last.
+    // This reader reads no revocation list: checkReceipt reads the chain's CRLs (index.mjs, OBT-RCP-7-11 and 10-07).
+    return { ok: true, genTime, tsa, nonce, certificates: chain.map((c) => c.der) };
   } catch (err) {
     if (err instanceof Unsupported) return { ok: null, code: 'unsupported_timestamp', detail: `${err.message}: the chain is checked at the current time` };
     return bad(`the time stamp cannot be read: ${err instanceof Error ? err.message : String(err)}`);

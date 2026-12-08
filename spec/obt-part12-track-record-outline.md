@@ -29,9 +29,9 @@ Track Record of the business in key obt-key:sha256:...      period: 1 December 2
 - **A buyer's agent can choose a seller by facts.** Its private mandate (Part 2) holds its own rule, such as "at least
   10 different buyers and at least 90 in 100 delivered by the agreed date". The software checks the record against the
   rule. No person and no list scores the seller.
-- **It is hard to fake.** Each counted sale is an invoice the tax law governs, with a receipt; where the country reports
+- **Each count rests on sealed invoices.** Each counted sale is an invoice the tax law governs, with a receipt; where the country reports
   invoices to its tax authority and the report came first, the receipt says so (Part 3). A made-up sale is a made-up invoice, a tax act of its
-  own, and often costs real tax. The record counts different buyers, each with a VAT number that the register said was
+  own. A count does not show that a sale was real: two businesses that invoice each other on purpose are counted. The record counts different buyers, each with a VAT number that the register said was
   valid when the receipt was sealed, so many sales to one friend count as one buyer.
 - **The seller cannot leave out a bad sale this issuer sealed.** The issuer counts every receipt it sealed for the
   business in the period, not a choice of them. A sale it sealed no receipt for is not in the record, and the record
@@ -149,3 +149,4 @@ Part 11 version 0 (clause 8.7):
 | outline | 4 December 2026 | Clause 2: the receipt says that an invoice was reported only when the report came before the receipt (Part 3). |
 | outline | 4 December 2026 | Clause 3: counting a delivery by the agreed date from the seller's steps alone is marked open. |
 | outline | 5 December 2026 | Clause 3: a part of a delivery (Part 11 clause 8.8) counts in no Track Record in version 0; open for later. The days from the agreement to the delivery are marked open: the seller does not always hold the agreement's time. |
+| outline | 7 December 2026 | 2: "It is hard to fake" is withdrawn, as is "often costs real tax": a count rests on sealed invoices and does not show that a sale was real; two businesses that invoice each other on purpose are counted. |

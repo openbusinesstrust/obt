@@ -1,0 +1,34 @@
+/** DRAFT. The check of a got note: the receiver's signed word that it got one step, and when. See got.mjs. */
+export type GotSigner = { keyDigest: string; publicKey: JsonWebKey } | { permitDigest: string; publicKey: JsonWebKey; subId: string; acts: string[] };
+export interface GotCheckOptions {
+  /** The compact form of the step the note is for. */
+  step?: string;
+  signer?: GotSigner;
+  /** When the checker sent the step, and when it got the answer that carried the note. Leave both out for a third party. */
+  sentAt?: number; answeredAt?: number;
+  subtle?: SubtleCrypto;
+}
+export type GotCode = 'ok' | 'not_compact' | 'bad_base64url' | 'not_json' | 'bad_header' | 'bad_payload' | 'step_missing' | 'note_of_another' | 'wrong_parties'
+  | 'no_key' | 'wrong_key' | 'no_permit' | 'wrong_permit' | 'permit_of_another' | 'act_not_permitted' | 'bad_signature' | 'at_outside_call';
+export type GotCheckResult =
+  | { ok: true; code: 'ok'; got: string; at: number; complete: boolean; notChecked: Array<'at'> }
+  | { ok: false; code: Exclude<GotCode, 'ok'>; rule: string; detail: string };
+export const GOT_TYP: 'obt-got+jwt';
+/** Each code with the row of Part 11 clause 7.1 it comes from; `ok` has none. */
+export const GOT_CODES: Readonly<Record<GotCode, string | null>>;
+export function checkGot(note: unknown, options?: GotCheckOptions): Promise<GotCheckResult>;
+/**
+ * The one check of the two notes of clause 7 (the got note, and the refusal note of refused.mjs). Not for a caller:
+ * use checkGot, or checkRefused.
+ */
+export function checkNote(note: unknown, options: GotCheckOptions, form: Readonly<{ typ: string; member: string; more: readonly string[]; codes: Readonly<Record<string, string | null>>; also?: (payload: Record<string, unknown>, fail: (code: string, detail: string) => object) => object | null; says?: (payload: Record<string, unknown>) => object }>): Promise<{ ok: boolean; code: string } & Record<string, unknown>>;
+/** The act of an Agent Permit that lets its key sign a got note. */
+export const GOT_ACT: 'got';
+/** A note of clause 7 in its compact form, read: its parts, or the refusal that `fail` builds. Not for a caller. */
+export type NoteParts = { ok: true; signingInput: string; signature: Uint8Array; header: Record<string, unknown>; payload: Record<string, unknown> };
+export function readNote<R>(compact: unknown, fail: (code: string, detail: string) => R): NoteParts | R;
+/**
+ * OBT-TRM-7-10: the key that signed a note: the holder key of `from`, or a permit of `from` with the act `got`. A
+ * refusal, or null. The one check for the three notes of clause 7 (got, refusal, payment). Not for a caller.
+ */
+export function signerFails<R>(payload: Record<string, unknown>, signer: GotSigner | undefined, note: NoteParts, subtle: SubtleCrypto, fail: (code: string, detail: string) => R, /** The act that lets a permit's key sign this note. Left out: `got`. */ act?: string): Promise<R | null>;

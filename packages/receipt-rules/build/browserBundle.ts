@@ -14,7 +14,9 @@
  * `src/stepCheck.ts`, a deal step's data rules (OBT Part 11 row 9-02), with its schema; and the permit rules bundle
  * `packages/obt-checker/rules/permit-rules.mjs`: `src/permitCheck.ts`, an Agent Permit's data rules (OBT Part 2 clause 5
  * and Annex A.1), with its schema; and the part rules bundle `packages/obt-checker/rules/part-rules.mjs`:
- * `src/partCheck.ts`, the data rules of a part note and of a parts file (OBT Part 11 clause 8.8), with their two schemas.
+ * `src/partCheck.ts`, the data rules of a part note and of a parts file (OBT Part 11 clause 8.8), with their two schemas;
+ * and the mandate rules bundle `packages/obt-checker/rules/mandate-rules.mjs`: `src/mandateCheck.ts`, the data rules of
+ * a mandate version, a record entry and an export (OBT Part 2 clauses 11.2 and 11.3), with their three schemas.
  */
 import path from 'node:path';
 import { build, type Format } from 'esbuild';
@@ -31,6 +33,8 @@ export const PERMIT_RULES_ENTRY = path.join(RECEIPT_RULES_DIR, 'src/permitCheck.
 export const PERMIT_RULES_BUNDLE = path.join(PACKAGES_DIR, 'obt-checker/rules/permit-rules.mjs');
 export const PART_RULES_ENTRY = path.join(RECEIPT_RULES_DIR, 'src/partCheck.ts');
 export const PART_RULES_BUNDLE = path.join(PACKAGES_DIR, 'obt-checker/rules/part-rules.mjs');
+export const MANDATE_RULES_ENTRY = path.join(RECEIPT_RULES_DIR, 'src/mandateCheck.ts');
+export const MANDATE_RULES_BUNDLE = path.join(PACKAGES_DIR, 'obt-checker/rules/mandate-rules.mjs');
 const HEADER = /^\/\* obt-checker rules bundle; inputs sha256 ([0-9a-f]{64})\./;
 
 /** One entry bundled for a browser, and every file the bundle read (absolute paths). */
@@ -72,6 +76,11 @@ export async function bundlePermitRules(): Promise<{ text: string; inputsSha256:
 /** The part rules bundle's text (its header first) and the sha256 of its inputs. */
 export async function bundlePartRules(): Promise<{ text: string; inputsSha256: string }> {
   return bundleRulesOf(PART_RULES_ENTRY);
+}
+
+/** The mandate rules bundle's text (its header first) and the sha256 of its inputs. */
+export async function bundleMandateRules(): Promise<{ text: string; inputsSha256: string }> {
+  return bundleRulesOf(MANDATE_RULES_ENTRY);
 }
 
 async function bundleRulesOf(entry: string): Promise<{ text: string; inputsSha256: string }> {

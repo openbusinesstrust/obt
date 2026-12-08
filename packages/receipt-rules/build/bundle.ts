@@ -10,10 +10,10 @@
  * With `--check` it writes nothing and fails when a committed bundle was not built from today's inputs.
  */
 import fs from 'node:fs';
-import { bundleKeyRules, bundlePartRules, bundlePermitRules, bundleReceiptRules, bundleStepRules, inputsSha256Of, KEY_RULES_BUNDLE, PART_RULES_BUNDLE, PERMIT_RULES_BUNDLE, RULES_BUNDLE, STEP_RULES_BUNDLE } from './browserBundle.js';
+import { bundleKeyRules, bundleMandateRules, bundlePartRules, bundlePermitRules, bundleReceiptRules, bundleStepRules, inputsSha256Of, KEY_RULES_BUNDLE, MANDATE_RULES_BUNDLE, PART_RULES_BUNDLE, PERMIT_RULES_BUNDLE, RULES_BUNDLE, STEP_RULES_BUNDLE } from './browserBundle.js';
 
 let stale = false;
-for (const [file, make] of [[RULES_BUNDLE, bundleReceiptRules], [KEY_RULES_BUNDLE, bundleKeyRules], [STEP_RULES_BUNDLE, bundleStepRules], [PERMIT_RULES_BUNDLE, bundlePermitRules], [PART_RULES_BUNDLE, bundlePartRules]] as const) {
+for (const [file, make] of [[RULES_BUNDLE, bundleReceiptRules], [KEY_RULES_BUNDLE, bundleKeyRules], [STEP_RULES_BUNDLE, bundleStepRules], [PERMIT_RULES_BUNDLE, bundlePermitRules], [PART_RULES_BUNDLE, bundlePartRules], [MANDATE_RULES_BUNDLE, bundleMandateRules]] as const) {
   const { text, inputsSha256 } = await make();
   if (process.argv.includes('--check')) {
     const committed = fs.existsSync(file) ? inputsSha256Of(fs.readFileSync(file, 'utf8')) : null;

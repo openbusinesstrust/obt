@@ -82,6 +82,7 @@ describe('🔒 what the checker refuses to read, and why', () => {
     ['refused-windows-1252.xml', 'the encoding windows-1252 (UTF-8, ISO-8859-1 and US-ASCII are read)'],
     ['refused-undeclared-prefix.xml', 'the prefix cbc is not declared'],
     ['refused-not-an-invoice.xml', 'no EN 16931 invoice (the business document is {urn:oasis:names:specification:ubl:schema:xsd:Order-2}Order)'],
+    ['refused-envelope-two-documents.xml', 'an envelope with 2 business documents (a receipt names one e-invoice by one hash)'],
   ])('%s', (file, why) => {
     expect(readEinvoice(X(file))).toEqual({ ok: false, why });
   });
@@ -102,6 +103,20 @@ describe('🔒 step 9 with an e-invoice (Part 3 clause 8.2 step 9)', () => {
   const entry = { sha256: sha(read(X('ubl-invoice.xml')).canonical), syntax: 'ubl-2.1', specification: 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0', process: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0' };
   it('the invoice alone and in its envelope are the document the receipt names', async () => {
     expect(await bindingOf({ einvoices: [entry] }, X('ubl-invoice.xml'))).toMatchObject({ ok: true, code: 'ok' });
+    expect(await bindingOf({ einvoices: [entry] }, X('ubl-invoice-in-envelope.xml'))).toMatchObject({ ok: true, code: 'ok' });
+  });
+  it('🔴 an envelope with a second business document is not the document the receipt names, whichever comes first', async () => {
+    // The first element is the invoice of the receipt, byte for byte; the second names another account to pay.
+    const two = X('refused-envelope-two-documents.xml');
+    expect(await bindingOf({ einvoices: [entry] }, two)).toMatchObject({ ok: false, code: 'xml_unreadable', detail: 'an envelope with 2 business documents (a receipt names one e-invoice by one hash)' });
+    // The same two elements in the other order.
+    const t = new TextDecoder().decode(two);
+    const open = '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">';
+    const [head, first, second] = t.split(open);
+    const cut = second!.lastIndexOf('</sh:StandardBusinessDocument>');
+    const swapped = `${head}${open}${second!.slice(0, cut)}${open}${first}${second!.slice(cut)}`;
+    expect(readEinvoice(new TextEncoder().encode(swapped))).toEqual({ ok: false, why: 'an envelope with 2 business documents (a receipt names one e-invoice by one hash)' });
+    // The control: the envelope with the one invoice is the document.
     expect(await bindingOf({ einvoices: [entry] }, X('ubl-invoice-in-envelope.xml'))).toMatchObject({ ok: true, code: 'ok' });
   });
   it('the file\'s raw bytes are not the hash: a hash over them names no e-invoice', async () => {

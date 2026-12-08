@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sh:StandardBusinessDocument xmlns:sh="http://www.unece.org/cefact/namespaces/StandardBusinessDocumentHeader" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:unused="urn:example:unused">
+  <sh:StandardBusinessDocumentHeader><sh:HeaderVersion>1.0</sh:HeaderVersion></sh:StandardBusinessDocumentHeader>
+  <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
+  <cbc:ProfileID> urn:fdc:peppol.eu:2017:poacc:billing:01:1.0 </cbc:ProfileID>
+  <cbc:ID>FT 2027/14</cbc:ID>
+  <!-- a comment: dropped -->
+  <cbc:IssueDate>2027-01-14</cbc:IssueDate>
+  <cbc:Note languageID='pt' xml:lang="pt">Serviços &amp; apoio &#x41;&#65; &apos;x&apos; &lt;b&gt; <![CDATA[<cdata> & more]]></cbc:Note>
+  <cbc:Note/>
+  <cac:AccountingSupplierParty><cac:Party><cbc:EndpointID schemeID="9946" >500000001</cbc:EndpointID></cac:Party></cac:AccountingSupplierParty>
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="H87" listID="x	y&#9;z&#xA;w">2</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount></cac:InvoiceLine>
+</Invoice>
+  <!-- A second business document. The receipt names the first by its hash; a reader that takes the last element of the envelope would read this one. -->
+  <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
+  <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
+  <cbc:ID>FT 2027/14</cbc:ID>
+  <cbc:IssueDate>2027-01-14</cbc:IssueDate>
+  <cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>an account that the first document does not name</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans>
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="H87">2</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="EUR">100.00</cbc:LineExtensionAmount></cac:InvoiceLine>
+</Invoice>
+</sh:StandardBusinessDocument>

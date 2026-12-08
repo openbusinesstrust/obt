@@ -6,7 +6,7 @@
     {
       "locale": "en",
       "name": "VAT compliance receipt",
-      "description": "The issuer's sealed statement of the VAT treatment of one invoice or note. The invoice stays the legal document."
+      "description": "The issuer's sealed statement of the VAT treatment of one invoice or note. It does not bind a tax authority. The invoice stays the legal document."
     }
   ],
   "claims": [
@@ -601,6 +601,19 @@
     {
       "path": [
         "document",
+        "deal_steps"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Deal steps"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "document",
         "line_count"
       ],
       "display": [
@@ -905,7 +918,7 @@
       "display": [
         {
           "locale": "en",
-          "label": "Document kind"
+          "label": "How it was issued"
         }
       ],
       "sd": "never"
@@ -1216,7 +1229,7 @@
       "display": [
         {
           "locale": "en",
-          "label": "Withholding basis"
+          "label": "Directive article"
         }
       ],
       "sd": "never"
@@ -1384,7 +1397,7 @@
       "display": [
         {
           "locale": "en",
-          "label": "Withholding basis"
+          "label": "What the decision rests on"
         }
       ],
       "mandatory": true,
@@ -1400,7 +1413,7 @@
       "display": [
         {
           "locale": "en",
-          "label": "Rate"
+          "label": "How the rate was found"
         }
       ],
       "sd": "never"
@@ -1433,7 +1446,7 @@
       "display": [
         {
           "locale": "en",
-          "label": "Document kind"
+          "label": "Kind of fact"
         }
       ],
       "sd": "never"
@@ -2094,7 +2107,7 @@
     }
   ],
   "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0.schema.json",
-  "obt_schema#integrity": "sha256-TdcGub3ONyarEB6FbCJ6IIl/qT47OnGCgMtFBJu13g8=",
+  "obt_schema#integrity": "sha256-2d+kM6sYAVYLjbQD+9ftx2Hnca5skjzubJCATo+7xlU=",
   "obt_statements": {
     "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",
     "promise": "assurance.treatment \"correct\": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. \"provisional\": at least one decision rests on a rate or a rule the issuer's engine marks as provisional, and the issuer states the decision and its basis only. With conditions: right if the condition is met. When the buyer's business status rests on the customer's word only, the treatment is \"provisional\". The issuer's terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.",
@@ -2103,11 +2116,12 @@
     "after_exp": "After exp the receipt cannot be checked: a checker refuses it.",
     "unknown_status": "A status value a checker does not know means: do not rely on the receipt.",
     "status_values": {
-      "0": "valid: rely on it. Not cancelled, not withdrawn, not replaced, as far as the issuer knows.",
+      "0": "valid: not cancelled, not withdrawn, not replaced, not corrected, as far as the issuer knows. The issuer stands behind its statement, which does not bind a tax authority. If the seller left the issuer, as of that day.",
       "1": "invalid: the document was cancelled. Do not rely on it.",
       "2": "suspended: do not rely on it for now. It is under review.",
       "3": "withdrawn: the issuer's VAT statement was wrong. The document still stands until a credit or debit note corrects it. A buyer waits for that note.",
-      "12": "replaced: a newer receipt for the same document exists, and its \"replaces\" names this one. This one was true for its time."
+      "12": "replaced: a newer receipt for the same document exists, and its \"replaces\" names this one. This one was true for its time.",
+      "13": "corrected: a credit or debit note corrects the document, and the note's receipt names this one in \"preceding\". The document stands. Do not rely on its amounts or its VAT alone: read the note's receipt."
     },
     "end_of_life": "If the issuer stops, the OBT standby key, authorised in advance by the issuer, signs fresh copies of the issuer's status lists with their last values. After the last list, a checker treats a receipt as \"valid as of the last list\" and says so. A checker that does not accept the standby key cannot read the status, and does not rely on the receipt.",
     "seller_leaves": "When the seller leaves the issuer, the status of its receipts no longer changes: their status meaning freezes at that day.",

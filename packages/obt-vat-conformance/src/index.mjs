@@ -356,6 +356,59 @@ export function repeatedJsonMember(text) {
   return null;
 }
 
+const LONE_SURROGATE = /\p{Cs}/u;
+const NONCHARACTER = /\p{Noncharacter_Code_Point}/u;
+const strayIn = (s) => (LONE_SURROGATE.test(s) ? 'a surrogate that is no half of a pair' : NONCHARACTER.test(s) ? 'a noncharacter' : null);
+/**
+ * What a parsed JSON value holds that I-JSON does not take (RFC 7493 clause 2.1), in a member name or a text value at
+ * any depth: 'a surrogate that is no half of a pair', 'a noncharacter', or null. `JSON.parse` reads both, and two
+ * readers do not agree on what such a text is (one replaces the code point, one keeps it, one stops), so a pack
+ * file and a signed report with one are refused, and no report with one is signed. No recursion.
+ * This package stands alone, so these are its own lines: the same as the OBT checker's (`src/iJson.mjs`) and the OBT
+ * rules package's (`src/iJson.ts`). One table of cases, the checker's `fixtures/i-json-vectors.json`, holds the three
+ * copies to one answer.
+ */
+export function strayCodePointOf(value) {
+  const stack = [value];
+  while (stack.length > 0) {
+    const v = stack.pop();
+    if (typeof v === 'string') { const stray = strayIn(v); if (stray !== null) return stray; continue; }
+    if (v === null || typeof v !== 'object') continue;
+    if (Array.isArray(v)) { for (const x of v) stack.push(x); continue; }
+    for (const name of Object.keys(v)) { const stray = strayIn(name); if (stray !== null) return stray; stack.push(v[name]); }
+  }
+  return null;
+}
+
+const PLAIN_NAME = /^[A-Za-z_][A-Za-z0-9_#-]*$/;
+/**
+ * `strayCodePointOf`, with the place: `{ holds, at, inName }` for the FIRST member, in the order of the value's own
+ * members, whose name or text holds one; null when none does. `at` is the member's path from the top
+ * (`results[3].differences[0].got`); with `inName` it is the path of the OBJECT whose member name holds the code
+ * point (the name itself cannot be shown). No recursion.
+ */
+export function strayMemberOf(value) {
+  const stack = [{ v: value, at: '' }];
+  while (stack.length > 0) {
+    const { v, at } = stack.pop();
+    if (typeof v === 'string') { const holds = strayIn(v); if (holds !== null) return { holds, at, inName: false }; continue; }
+    if (v === null || typeof v !== 'object') continue;
+    // The children go on the stack last first, so the first member is read first.
+    if (Array.isArray(v)) { for (let i = v.length - 1; i >= 0; i -= 1) stack.push({ v: v[i], at: `${at}[${i}]` }); continue; }
+    const names = Object.keys(v);
+    for (const name of names) { const holds = strayIn(name); if (holds !== null) return { holds, at, inName: true }; }
+    for (let i = names.length - 1; i >= 0; i -= 1) {
+      const name = names[i];
+      stack.push({ v: v[name], at: PLAIN_NAME.test(name) ? (at === '' ? name : `${at}.${name}`) : `${at}[${JSON.stringify(name)}]` });
+    }
+  }
+  return null;
+}
+/** One line for a refusal: `company.name holds a noncharacter`, `a member name of results[0] holds ...`. */
+const strayText = (stray) => (stray.inName
+  ? `a member name ${stray.at === '' ? 'at the top' : `of ${stray.at}`} holds ${stray.holds}`
+  : `${stray.at === '' ? 'the value' : stray.at} holds ${stray.holds}`);
+
 /**
  * One pack file, checked, with the SHA-256 of its bytes. For a pack that `loadPacks` does not read: an earlier version
  * in `packs/archive/`, or a pack of your own. `runConformance(adapter, { packs: [loadPack(file)] })` runs it.
@@ -366,6 +419,8 @@ export function loadPack(file) {
   const pack = JSON.parse(text);
   const twice = repeatedJsonMember(text);
   if (twice !== null) throw new Error(`${basename(file)}: the member "${twice}" is written twice in one object`);
+  const stray = strayMemberOf(pack);
+  if (stray !== null) throw new Error(`${basename(file)}: ${strayText(stray)} (not I-JSON, RFC 7493 clause 2.1)`);
   const bad = validatePack(pack);
   if (bad.length) throw new Error(`${basename(file)}: ${bad.join('; ')}`);
   return { ...pack, sha256: sha256Of(bytes) };
@@ -662,9 +717,15 @@ export async function newReportKey() {
   return { privateJwk, publicJwk: { kty, crv, x, y } };
 }
 
-/** Signs a report with the company's private key (a P-256 JWK with `d`): the compact JWS. */
+/**
+ * Signs a report with the company's private key (a P-256 JWK with `d`): the compact JWS. It signs no report that
+ * `verifyReport` refuses to read for a text of it: a member name or a text with a surrogate that is no half of a pair,
+ * or a noncharacter, is a TypeError that names the member.
+ */
 export async function signReport(report, privateJwk) {
   if (!isObj(report) || report.format !== REPORT_FORMAT) throw new Error(`a report of format ${REPORT_FORMAT}`);
+  const stray = strayMemberOf(report);
+  if (stray !== null) throw new TypeError(`the report: ${strayText(stray)}: not I-JSON (RFC 7493 clause 2.1), so it is not signed`);
   if (!isObj(privateJwk) || typeof privateJwk.d !== 'string') throw new Error('a private P-256 key (a JWK with d)');
   const { kty, crv, x, y } = privateJwk;
   const header = { alg: 'ES256', typ: REPORT_JWS_TYPE, kid: await jwkThumbprint({ kty, crv, x, y }) };
@@ -677,7 +738,8 @@ export async function signReport(report, privateJwk) {
 /**
  * Checks a signed report against the public key its company listed: `{ ok: true, report }`, or `{ ok: false, reason }`.
  * Only ES256, only this `typ`, and the header's `kid` must be the listed key's thumbprint. A header or a report that
- * writes a member twice in one object is refused (`repeatedJsonMember`).
+ * writes a member twice in one object is refused (`repeatedJsonMember`), and so is one with a member name or a text
+ * that I-JSON does not take (`strayMemberOf`).
  */
 export async function verifyReport(jws, publicJwk) {
   try {
@@ -687,6 +749,8 @@ export async function verifyReport(jws, publicJwk) {
     const headerText = utf8.dec(b64u.dec(parts[0]));
     const header = JSON.parse(headerText);
     if (repeatedJsonMember(headerText) !== null) return { ok: false, reason: 'the header writes a member twice' };
+    const strayHeader = strayMemberOf(header);
+    if (strayHeader !== null) return { ok: false, reason: `the header: ${strayText(strayHeader)} (not I-JSON, RFC 7493 clause 2.1)` };
     if (header.alg !== 'ES256') return { ok: false, reason: 'the algorithm is not ES256' };
     if (header.typ !== REPORT_JWS_TYPE) return { ok: false, reason: `the type is not ${REPORT_JWS_TYPE}` };
     if (header.kid !== await jwkThumbprint(publicJwk)) return { ok: false, reason: 'signed with another key than the one listed' };
@@ -699,6 +763,9 @@ export async function verifyReport(jws, publicJwk) {
     // A member written twice reads one way to a person and the other way to JSON.parse: such a report says nothing.
     const twice = repeatedJsonMember(text);
     if (twice !== null) return { ok: false, reason: `the report writes the member "${twice}" twice in one object` };
+    // A text that two readers do not read as one text: such a report says nothing either.
+    const stray = strayMemberOf(report);
+    if (stray !== null) return { ok: false, reason: `the report: ${strayText(stray)} (not I-JSON, RFC 7493 clause 2.1)` };
     if (!isObj(report) || report.format !== REPORT_FORMAT) return { ok: false, reason: `the payload is not a report of format ${REPORT_FORMAT}` };
     return { ok: true, report };
   } catch (e) {

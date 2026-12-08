@@ -344,9 +344,11 @@ export function decodeXml(bytes) {
 }
 
 /**
- * Reads an e-invoice file: its business document (the root, or the business document of a Peppol envelope: the
- * first element after the StandardBusinessDocumentHeader), its syntax, BT-24 and BT-23, and the business document's
- * canonical bytes. `{ ok: false, why }` when the bytes are not an XML this reads, or carry no EN 16931 invoice.
+ * Reads an e-invoice file: its business document (the root, or the business document of a Peppol envelope: the one
+ * element beside the StandardBusinessDocumentHeader), its syntax, BT-24 and BT-23, and the business document's
+ * canonical bytes. `{ ok: false, why }` when the bytes are not an XML this reads, carry no EN 16931 invoice, or are
+ * an envelope with more than one business document. The hash is over `canonical`: whoever reads a field of the
+ * invoice after the check reads it there, or in that one element, never in another part of the file.
  */
 export function readEinvoice(bytes) {
   let root;
@@ -356,8 +358,12 @@ export function readEinvoice(bytes) {
   }
   let doc = root;
   if (root.uri === SBDH_NS && root.local === 'StandardBusinessDocument') {
-    doc = root.children.find((c) => c.local !== undefined && !(c.uri === SBDH_NS && c.local === 'StandardBusinessDocumentHeader'));
-    if (!doc) return { ok: false, why: 'an envelope with no business document' };
+    const docs = root.children.filter((c) => c.local !== undefined && !(c.uri === SBDH_NS && c.local === 'StandardBusinessDocumentHeader'));
+    if (docs.length === 0) return { ok: false, why: 'an envelope with no business document' };
+    // One e-invoice has one hash, and the hash is over one element. An envelope with a second element beside its
+    // header is two documents in one file: the receipt would name one, and another reader could read the other.
+    if (docs.length > 1) return { ok: false, why: `an envelope with ${docs.length} business documents (a receipt names one e-invoice by one hash)` };
+    [doc] = docs;
   }
   const syntax = syntaxOf(doc);
   if (!syntax) return { ok: false, why: `no EN 16931 invoice (the business document is {${doc.uri}}${doc.local})` };

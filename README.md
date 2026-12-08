@@ -16,6 +16,7 @@ and their source, never a rating. Anyone can check an OBT credential for free, a
 | `packages/obt-checker` | `@openbusinesstrust/checker`: the checker of receipts (Part 3 clause 8.2) and of Business Keys (Part 1), for browsers and Node, with their signed test vectors, the check of a person's passkey approval of a deal step (Part 2 clause 12), the check of a deal step (Part 11 clause 9), of the parts of a delivery (Part 11 clause 9.1) and of an Agent Permit (Part 2 clause 8.3), each with its signed vectors, and the OBT host's upload check |
 | `packages/receipt-rules` | `@openbusinesstrust/receipt-rules`: the data rules of the receipt, of the Business Key, of a deal step, of a part note and of an Agent Permit (what an issuer or a signer runs before it signs) and the receipt in words |
 | `packages/obt-vat-conformance` | `@openbusinesstrust/vat-conformance`: the VAT test sets for a VAT engine, and their runner |
+| `packages/obt-issuer-test` | `@openbusinesstrust/issuer-test`: the issuer test's set of sales (Part 6 clause 7.5), each with an EN 16931 instance and what its receipt holds, and the reader of a set |
 | `site/` | The site openbusinesstrust.eu: the landing page with the checker in it (its sources, its build, the built page) and the build of the whole site, with a page and a Markdown twin for each part of the specification |
 
 The legal references (Part 10) use LexPin, a standard of its own: `github.com/lexpin-standard/lexpin`. The receipt
@@ -26,8 +27,9 @@ rules depend on its package.
 Node.js 22 or later.
 
 ```bash
-(cd packages/obt-checker && npm ci && npm test)
+(cd packages/obt-checker && npm ci --ignore-scripts && npm test)
 (cd packages/obt-vat-conformance && npm ci && npm test)
+(cd packages/obt-issuer-test && npm ci && npm test)
 (cd packages/receipt-rules && npm ci && npm run build && npm test)
 (cd packages/receipt-rules && npm run bundle -- --check)                    # the checker's rules bundle is today's
 (cd packages/receipt-rules && npx tsx ../../site/build/build.ts --check)    # the landing page is today's
@@ -35,6 +37,7 @@ node spec/receipt-v0/make-vectors.mjs --check                              # the
 node spec/business-key-v0/make-vectors.mjs --check                         # the Business Key's claim vectors are today's
 node spec/signed-terms-v0/make-examples.mjs --check                       # the deal step examples are today's; the permit example is valid
 node spec/agent-permit-v0/check-example-mandate.mjs                        # the example mandate gives each case its answer
+node spec/agent-permit-v0/mandate-profile.mjs --check                      # the mandate's profile document and context are today's
 node spec/agent-permit-v0/type-metadata.mjs --check                        # the permit's type metadata is today's
 node spec/present-v0/make-example.mjs --check                              # the Present example is today's
 (cd packages/receipt-rules && npx tsx ../../site/build/pages.ts --out /tmp/obt-site)   # the whole site builds

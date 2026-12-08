@@ -1,0 +1,5142 @@
+{
+ "$comment": "Vectors of the reader of the OBT issuer list (OBT Part 5; packages/obt-checker/src/issuerList.mjs). Each vector: `list` (a file: the compact JWS), `anchor` (a file: the list operator's certificate that the checker holds, DER), `now` (the time of the read), `last_sequence` (the sequence number that the checker read before; left out for a first read), `fetched_from` (the address that the checker read the list from; left out for the OBT host's address of version 0) and `expect`. For a list that is read, `expect` holds `code` \"ok\", `sequence`, `issued`, `next_update`, `next_anchor` (null, or the certificate file, the location and the operator name that the list hands over), and where given `anchors` (for a time and a kind: each certificate file with the organizationIdentifiers it vouches for, and for keys the facts of each) and `statuses` (for an issuer, a kind and a time: granted, withdrawn or null). For a list that is not read, `expect` holds the `code` and the requirement of Part 5 (`rule`). Another reader compares the `code`: the row of a `bad_list` is the row of the table that THIS reader finds broken first, and a reader that holds the list to the ETSI JSON schema first can name another. A row of `anchors` may give `now`: the current time of the question, when it is not the time of the read (a checker keeps a list until its NextUpdate). `own_errors`: calls that are a TypeError. The signed files are made with new keys at each run of the maker; the list operator and the issuers are examples. Every expectation is written by hand.",
+ "format": 1,
+ "vectors": [
+  {
+   "name": "the example list: two issuers, one of them withdrawn; the header names the certificate by x5c",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-10T08:59:59.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-10T09:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-05T09:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-05T08:59:59.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-01T10:00:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-01T09:59:59.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2026-12-01T09:59:59.000Z",
+      "kind": "key",
+      "expect": []
+     },
+     {
+      "at": "2026-12-05T09:00:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-10T08:59:59.999Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-05T08:59:59.999Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-05T09:00:00.001Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "now": "2027-02-10T08:00:00.000Z",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "now": "2027-02-10T08:00:00.001Z",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "now": "2027-02-10T08:00:00.001Z",
+      "expect": []
+     },
+     {
+      "at": "2026-12-10T00:00:00.000Z",
+      "kind": "receipt",
+      "now": "2029-01-01T00:00:00.000Z",
+      "expect": []
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2026-12-01T09:59:59.000Z",
+      "expect": null
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2026-12-01T10:00:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2027-01-10T09:00:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2027-01-10T08:59:59.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2026-12-05T09:00:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2026-12-05T08:59:59.000Z",
+      "expect": null
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2026-12-05T08:59:59.999Z",
+      "expect": null
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2027-01-10T08:59:59.999Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "NTRPT-000000001",
+      "kind": "receipt",
+      "at": "2027-01-10T09:00:00.001Z",
+      "expect": "withdrawn"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the header names the certificate by x5t#S256 only",
+   "list": "issuer-list-002.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the header names the certificate by x5c and by x5t#S256",
+   "list": "issuer-list-003.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "header parameters that the reader does not use (typ, kid, cty, sigT) are not refused",
+   "list": "issuer-list-004.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "x5c with the certificate of the authority that issued the signing certificate after it",
+   "list": "issuer-list-005.jws",
+   "anchor": "issuer-list-operator-under-ca.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "x5c of eight certificates: a whole chain",
+   "list": "issuer-list-006.jws",
+   "anchor": "issuer-list-operator-in-chain.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "x5c of three certificates of a chain",
+   "list": "issuer-list-007.jws",
+   "anchor": "issuer-list-operator-in-chain.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the operator's certificate names a key usage: digitalSignature",
+   "list": "issuer-list-008.jws",
+   "anchor": "issuer-list-operator-usage-sign.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read at the second that the operator's certificate starts",
+   "list": "issuer-list-009.jws",
+   "anchor": "issuer-list-operator-starts-now.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read at the second that the operator's certificate ends",
+   "list": "issuer-list-010.jws",
+   "anchor": "issuer-list-operator-ends-now.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a list with no issuer: TrustedEntitiesList is left out",
+   "list": "issuer-list-011.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": []
+     }
+    ],
+    "statuses": []
+   }
+  },
+  {
+   "name": "a list that hands over the next anchor (8-02)",
+   "list": "issuer-list-012.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": {
+     "certificate": "issuer-list-operator-next.der",
+     "location": "https://next-operator.example/lists/issuers.jws",
+     "operator_name": [
+      {
+       "lang": "en",
+       "value": "Example Next List Operator"
+      }
+     ]
+    },
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the first list of the new operator, read from the location and with the anchor that the last list handed over",
+   "list": "issuer-list-013.jws",
+   "anchor": "issuer-list-operator-next.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 7,
+   "fetched_from": "https://next-operator.example/lists/issuers.jws",
+   "expect": {
+    "code": "ok",
+    "sequence": 8,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the first list of the new operator, read with the OLD anchor",
+   "list": "issuer-list-014.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 7,
+   "fetched_from": "https://next-operator.example/lists/issuers.jws",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the list of the new operator, which a checker says it read from the OBT host: its DistributionPoints is another address",
+   "list": "issuer-list-015.jws",
+   "anchor": "issuer-list-operator-next.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 7,
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the example list, which a checker says it read from another address than its DistributionPoints",
+   "list": "issuer-list-016.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "fetched_from": "https://mirror.example/lists/issuers.jws",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the address that the checker read from differs from DistributionPoints by a last slash",
+   "list": "issuer-list-017.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "fetched_from": "https://openbusinesstrust.eu/lists/issuers.jws/",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the checker gives the OBT host's address itself",
+   "list": "issuer-list-018.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "fetched_from": "https://openbusinesstrust.eu/lists/issuers.jws",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the checker read this sequence number before: the same list again is read",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 7,
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the checker read an older list before",
+   "list": "issuer-list-020.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 6,
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the checker read no list before, and says so with 0",
+   "list": "issuer-list-021.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 0,
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read at the second of NextUpdate: it has not passed",
+   "list": "issuer-list-022.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-02-10T08:00:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read at the second of ListIssueDateTime",
+   "list": "issuer-list-023.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T08:00:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read one millisecond before the list was issued: inside the 300 seconds for clocks",
+   "list": "issuer-list-024.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:59:59.999Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read 300 seconds before the list was issued: the edge of the allowance",
+   "list": "issuer-list-025.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:55:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read 300 seconds and one millisecond before the list was issued",
+   "list": "issuer-list-026.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:54:59.999Z",
+   "expect": {
+    "code": "not_yet_issued",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "read one hour before the list was issued",
+   "list": "issuer-list-027.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:00:00.000Z",
+   "expect": {
+    "code": "not_yet_issued",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "a list issued in the year 9999, read in 2027: its NextUpdate would bound nothing",
+   "list": "issuer-list-028.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_yet_issued",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "an older list that is also issued after the time of the read: the sequence comes first",
+   "list": "issuer-list-029.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:00:00.000Z",
+   "last_sequence": 9,
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "NextUpdate exactly 31 days after ListIssueDateTime",
+   "list": "issuer-list-030.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-12T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "names in two languages, and a second address of each kind",
+   "list": "issuer-list-031.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a key service whose facts changed: two granted statuses, each with its own facts",
+   "list": "issuer-list-032.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-05T09:59:59.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": []
+   }
+  },
+  {
+   "name": "two issuers under one authority: one anchor, two pins",
+   "list": "issuer-list-033.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000",
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ],
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": []
+   }
+  },
+  {
+   "name": "one issuer under two authorities: a service for each (4-04)",
+   "list": "issuer-list-034.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": []
+   }
+  },
+  {
+   "name": "times to the second, and a status that starts at the second that the list is signed (6-02)",
+   "list": "issuer-list-035.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:07.000Z",
+    "next_update": "2027-02-10T08:00:09.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2026-12-01T10:00:42.999Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2026-12-01T10:00:43.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-12T08:00:06.999Z",
+      "kind": "key",
+      "expect": []
+     },
+     {
+      "at": "2027-01-12T08:00:07.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "now": "2027-02-10T08:00:09.000Z",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "now": "2027-02-10T08:00:09.001Z",
+      "expect": []
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-12T08:00:07.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-12T08:00:06.999Z",
+      "expect": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "an authority that renewed its certificate: the history names its certificate of that time",
+   "list": "issuer-list-036.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "issuer-list-authority-renewed.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2026-12-20T00:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "issuer-list-authority.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-05T08:59:59.999Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "issuer-list-authority.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-05T09:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "issuer-list-authority-renewed.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": []
+   }
+  },
+  {
+   "name": "the organizationIdentifier in two languages: one issuer, one identifier",
+   "list": "issuer-list-037.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "read one millisecond after NextUpdate",
+   "list": "issuer-list-038.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-02-10T08:00:00.001Z",
+   "expect": {
+    "code": "expired",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "two parts",
+   "list": "issuer-list-039.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_compact",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "four parts",
+   "list": "issuer-list-040.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_compact",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a part with base64 padding",
+   "list": "issuer-list-041.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_base64url",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "an empty signature",
+   "list": "issuer-list-042.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_base64url",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a payload that is no JSON",
+   "list": "issuer-list-043.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_json",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "a payload that is a list",
+   "list": "issuer-list-044.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_json",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "a payload that writes a member twice (not I-JSON)",
+   "list": "issuer-list-045.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_json",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "a payload with a surrogate that is no half of a pair (not I-JSON)",
+   "list": "issuer-list-046.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_json",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "a header that writes alg twice",
+   "list": "issuer-list-047.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a header that is a list",
+   "list": "issuer-list-048.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a header that is no JSON",
+   "list": "issuer-list-049.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "no signature of the operator, and a payload that is no JSON: the signature comes first",
+   "list": "issuer-list-050.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "a header with no key named, and a payload that is no JSON: the header comes first",
+   "list": "issuer-list-051.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a signature whose last character holds a bit that its 64 bytes do not use",
+   "list": "issuer-list-052.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_base64url",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "alg ES384",
+   "list": "issuer-list-053.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "alg none",
+   "list": "issuer-list-054.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "no alg",
+   "list": "issuer-list-055.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "no iat",
+   "list": "issuer-list-056.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "iat with a fraction",
+   "list": "issuer-list-057.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "iat as a text",
+   "list": "issuer-list-058.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "iat below zero",
+   "list": "issuer-list-059.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a crit header parameter",
+   "list": "issuer-list-060.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "b64 false (a payload that is not base64url)",
+   "list": "issuer-list-061.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "sigD (a payload apart from the JWS)",
+   "list": "issuer-list-062.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "no x5c and no x5t#S256",
+   "list": "issuer-list-063.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c that is one text, no list",
+   "list": "issuer-list-064.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c that is an empty list",
+   "list": "issuer-list-065.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c in base64url (the certificate has a \"-\" or a \"_\" there)",
+   "list": "issuer-list-066.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c of nine certificates",
+   "list": "issuer-list-067.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c whose second entry is no text",
+   "list": "issuer-list-068.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5t#S256 of 42 characters",
+   "list": "issuer-list-069.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5t#S256 that is a list",
+   "list": "issuer-list-070.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "a header that is wrong and names another certificate: the header comes first",
+   "list": "issuer-list-071.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "signed by another key, whose own certificate (with the operator's subject) is in x5c",
+   "list": "issuer-list-072.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "signed by another key, whose certificate is named by x5t#S256",
+   "list": "issuer-list-073.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "x5c names the anchor and x5t#S256 another certificate",
+   "list": "issuer-list-074.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "a certificate that the operator's certificate issued signs the list: x5c holds the anchor in the second place",
+   "list": "issuer-list-075.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "x5t#S256 names the anchor and x5c another certificate",
+   "list": "issuer-list-076.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "x5c: a second certificate that does not certify the first",
+   "list": "issuer-list-077.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c: the anchor, then the anchor again in the place of its issuer (it certifies itself: self-signed)",
+   "list": "issuer-list-078.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "x5c: a second entry that is no certificate",
+   "list": "issuer-list-079.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c: two certificates of a chain in the wrong order",
+   "list": "issuer-list-080.jws",
+   "anchor": "issuer-list-operator-under-ca.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "x5c: an entry whose base64 holds a bit that its bytes do not use",
+   "list": "issuer-list-081.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: x5t",
+   "list": "issuer-list-082.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: x5t#o",
+   "list": "issuer-list-083.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: sigX5ts",
+   "list": "issuer-list-084.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: x5u",
+   "list": "issuer-list-085.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: jwk",
+   "list": "issuer-list-086.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the header also names a key another way that the reader does not compare: jku",
+   "list": "issuer-list-087.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "iat after the year 9999",
+   "list": "issuer-list-088.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_header",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "iat 0: the reader holds the claimed signing time to no other time (Part 5 has no rule on it)",
+   "list": "issuer-list-089.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same key in another certificate (the expired one) is named: not the certificate that the checker holds",
+   "list": "issuer-list-090.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "wrong_signer",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the checker holds a certificate that ended before the time of the read",
+   "list": "issuer-list-091.jws",
+   "anchor": "issuer-list-operator-expired.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the checker holds a certificate that has not started at the time of the read",
+   "list": "issuer-list-092.jws",
+   "anchor": "issuer-list-operator-not-yet.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "read one second after the end of the certificate",
+   "list": "issuer-list-093.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2028-01-01T00:00:01.000Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "an expired certificate and a signature of another key: the certificate comes first",
+   "list": "issuer-list-094.jws",
+   "anchor": "issuer-list-operator-expired.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the header names the anchor, and another key signed",
+   "list": "issuer-list-095.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the payload was changed after the signature (a higher sequence number)",
+   "list": "issuer-list-096.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the header was changed after the signature",
+   "list": "issuer-list-097.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "a signature of 63 bytes",
+   "list": "issuer-list-098.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "a signature of 65 bytes",
+   "list": "issuer-list-099.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the checker holds a certificate with a P-384 key: ES256 does not verify with it",
+   "list": "issuer-list-100.jws",
+   "anchor": "issuer-list-operator-p384.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the LoTEType of another list",
+   "list": "issuer-list-101.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "the LoTEType of another list, and a form that the profile refuses: the type comes first",
+   "list": "issuer-list-102.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "the LoTEType of another list, and a member more beside LoTE: the type comes first",
+   "list": "issuer-list-103.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "the LoTEType of another list, and a member of LoTE that the binding does not have: the type comes first",
+   "list": "issuer-list-104.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "the LoTEType with one letter in another case",
+   "list": "issuer-list-105.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "a second member beside LoTE",
+   "list": "issuer-list-106.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "a member of LoTE that the binding does not have",
+   "list": "issuer-list-107.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "no ListAndSchemeInformation",
+   "list": "issuer-list-108.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "no LoTEType: not the OBT issuer list",
+   "list": "issuer-list-109.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "a LoTEType that is a list holding the right text",
+   "list": "issuer-list-110.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "not_the_list",
+    "rule": "4-06"
+   }
+  },
+  {
+   "name": "ListAndSchemeInformation is a list",
+   "list": "issuer-list-111.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "LoTE is a list",
+   "list": "issuer-list-112.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "TrustedEntitiesList is an empty list",
+   "list": "issuer-list-113.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "TrustedEntitiesList is an object",
+   "list": "issuer-list-114.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-01"
+   }
+  },
+  {
+   "name": "LoTEVersionIdentifier 2",
+   "list": "issuer-list-115.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "LoTESequenceNumber 0",
+   "list": "issuer-list-116.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "LoTESequenceNumber as a text",
+   "list": "issuer-list-117.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "LoTESequenceNumber with a fraction",
+   "list": "issuer-list-118.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "no SchemeOperatorName",
+   "list": "issuer-list-119.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeOperatorName as one text",
+   "list": "issuer-list-120.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name with a member more",
+   "list": "issuer-list-121.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name with an empty value",
+   "list": "issuer-list-122.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the operator's address with no email address",
+   "list": "issuer-list-123.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the operator's address with no web page",
+   "list": "issuer-list-124.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the operator's web page over plain http",
+   "list": "issuer-list-125.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with no country",
+   "list": "issuer-list-126.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with a country in small letters",
+   "list": "issuer-list-127.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with a member more",
+   "list": "issuer-list-128.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeName in Portuguese only",
+   "list": "issuer-list-129.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeName with another country code than SchemeTerritory",
+   "list": "issuer-list-130.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeName with other words",
+   "list": "issuer-list-131.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeInformationURI without the folder of the lists issued before",
+   "list": "issuer-list-132.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeInformationURI with one address",
+   "list": "issuer-list-133.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "another StatusDeterminationApproach",
+   "list": "issuer-list-134.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTypeCommunityRules without the rules of this list",
+   "list": "issuer-list-135.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTerritory in small letters",
+   "list": "issuer-list-136.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTerritory of three letters",
+   "list": "issuer-list-137.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "PolicyOrLegalNotice as a legal notice text",
+   "list": "issuer-list-138.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "PolicyOrLegalNotice empty",
+   "list": "issuer-list-139.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "HistoricalInformationPeriod 5",
+   "list": "issuer-list-140.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "ListIssueDateTime with a fraction of a second",
+   "list": "issuer-list-141.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "ListIssueDateTime with an offset",
+   "list": "issuer-list-142.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "ListIssueDateTime with no time",
+   "list": "issuer-list-143.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "ListIssueDateTime as a number",
+   "list": "issuer-list-144.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "NextUpdate on 31 February",
+   "list": "issuer-list-145.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "NextUpdate at hour 24",
+   "list": "issuer-list-146.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "NextUpdate at the time of ListIssueDateTime",
+   "list": "issuer-list-147.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "NextUpdate before ListIssueDateTime",
+   "list": "issuer-list-148.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "NextUpdate 31 days and one second after ListIssueDateTime",
+   "list": "issuer-list-149.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "no NextUpdate",
+   "list": "issuer-list-150.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "another distribution point",
+   "list": "issuer-list-151.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "two distribution points",
+   "list": "issuer-list-152.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeExtensions",
+   "list": "issuer-list-153.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a component that Table 1 does not have",
+   "list": "issuer-list-154.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "LoTESequenceNumber above the whole numbers that a reader can hold (2^53 + 1)",
+   "list": "issuer-list-155.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTerritory in small letters, and the SchemeName with it",
+   "list": "issuer-list-156.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTerritory of three letters, and the SchemeName with it",
+   "list": "issuer-list-157.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeName: a second name with no value",
+   "list": "issuer-list-158.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeInformationURI: a third entry with no language",
+   "list": "issuer-list-159.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeInformationURI: the folder of the lists twice, and no other address",
+   "list": "issuer-list-160.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeTypeCommunityRules: a second address over plain http",
+   "list": "issuer-list-161.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a policy address over plain http",
+   "list": "issuer-list-162.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a policy address with an empty language",
+   "list": "issuer-list-163.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a policy address in Portuguese only",
+   "list": "issuer-list-164.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a member beside LoTEPolicy",
+   "list": "issuer-list-165.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name whose language tag is in capital letters",
+   "list": "issuer-list-166.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name whose language tag is no tag",
+   "list": "issuer-list-167.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name with an empty language",
+   "list": "issuer-list-168.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the operator's name in Portuguese only",
+   "list": "issuer-list-169.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name that is one space",
+   "list": "issuer-list-170.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name with a control character in it",
+   "list": "issuer-list-171.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a second name whose language tag is in capital letters",
+   "list": "issuer-list-172.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeName: the right words in Portuguese, and other words in English",
+   "list": "issuer-list-173.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a second policy address whose language is no tag",
+   "list": "issuer-list-174.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a name that ends in a line end",
+   "list": "issuer-list-175.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an address with a space in it",
+   "list": "issuer-list-176.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an address with characters that a URI does not have",
+   "list": "issuer-list-177.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an address that is https:// and no more",
+   "list": "issuer-list-178.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an address with an empty language",
+   "list": "issuer-list-179.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an email address with no \"@\"",
+   "list": "issuer-list-180.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an email address with nothing after the \"@\"",
+   "list": "issuer-list-181.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "an email address with a space",
+   "list": "issuer-list-182.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a third electronic address that is no email address and no https address",
+   "list": "issuer-list-183.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with a country of three letters",
+   "list": "issuer-list-184.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with no street",
+   "list": "issuer-list-185.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with an empty locality",
+   "list": "issuer-list-186.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address with an empty language",
+   "list": "issuer-list-187.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a postal address in Portuguese only",
+   "list": "issuer-list-188.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "two pointers",
+   "list": "issuer-list-189.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "no pointer in the list of pointers",
+   "list": "issuer-list-190.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer to a list of another type",
+   "list": "issuer-list-191.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer with another MimeType",
+   "list": "issuer-list-192.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer with two certificates",
+   "list": "issuer-list-193.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer with two identities",
+   "list": "issuer-list-194.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer with two qualifiers",
+   "list": "issuer-list-195.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer whose location is plain http",
+   "list": "issuer-list-196.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer with no new SchemeOperatorName",
+   "list": "issuer-list-197.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer whose certificate is no certificate",
+   "list": "issuer-list-198.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer to the certificate that signed this list: it hands over nothing",
+   "list": "issuer-list-199.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer whose certificate has a P-384 key: no list could be read with it",
+   "list": "issuer-list-200.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer whose certificate names another organization than the pointer's SchemeOperatorName",
+   "list": "issuer-list-201.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "a pointer whose certificate may sign certificates only (its key usage)",
+   "list": "issuer-list-202.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "8-02"
+   }
+  },
+  {
+   "name": "an entry with a member more",
+   "list": "issuer-list-203.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an entry with no services",
+   "list": "issuer-list-204.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TEInformationExtensions",
+   "list": "issuer-list-205.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "no TETradeName",
+   "list": "issuer-list-206.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TETradeName with no organizationIdentifier",
+   "list": "issuer-list-207.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TETradeName with two organizationIdentifiers",
+   "list": "issuer-list-208.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an organizationIdentifier with another prefix",
+   "list": "issuer-list-209.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an organizationIdentifier with a space",
+   "list": "issuer-list-210.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "one issuer in two entries",
+   "list": "issuer-list-211.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an issuer's address with no email address",
+   "list": "issuer-list-212.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TEInformationURI with one address",
+   "list": "issuer-list-213.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TEInformationURI over plain http",
+   "list": "issuer-list-214.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TEName as one text",
+   "list": "issuer-list-215.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "TEName in Portuguese only",
+   "list": "issuer-list-216.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an organizationIdentifier of more than 64 characters after the \"-\"",
+   "list": "issuer-list-217.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an organizationIdentifier with text before VAT",
+   "list": "issuer-list-218.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an organizationIdentifier with the country in small letters",
+   "list": "issuer-list-219.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-03"
+   }
+  },
+  {
+   "name": "an entry with an empty list of services",
+   "list": "issuer-list-220.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a service with a member more",
+   "list": "issuer-list-221.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "another service type",
+   "list": "issuer-list-222.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "no service type",
+   "list": "issuer-list-223.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a service name in Portuguese only",
+   "list": "issuer-list-224.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a service with two certificates",
+   "list": "issuer-list-225.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a service identified by a subject name",
+   "list": "issuer-list-226.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate entry with a member more",
+   "list": "issuer-list-227.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate that is no certificate",
+   "list": "issuer-list-228.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate in base64url",
+   "list": "issuer-list-229.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "another status",
+   "list": "issuer-list-230.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that is a list holding \"granted\"",
+   "list": "issuer-list-231.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that is a list in a list",
+   "list": "issuer-list-232.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that is an object with a member toString",
+   "list": "issuer-list-233.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that is the text \"constructor\"",
+   "list": "issuer-list-234.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that is a number",
+   "list": "issuer-list-235.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history status that is a list holding \"granted\"",
+   "list": "issuer-list-236.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a service certificate that is no certification authority (the operator's own certificate)",
+   "list": "issuer-list-237.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate in base64 with no padding",
+   "list": "issuer-list-238.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a member beside X509Certificates",
+   "list": "issuer-list-239.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate whose outer length is not in its shortest form (BER, not DER)",
+   "list": "issuer-list-240.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate with an inner length of 10 written in the long form (81 0a)",
+   "list": "issuer-list-241.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate with a fourth part after its signature",
+   "list": "issuer-list-242.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a certificate with a byte after its end",
+   "list": "issuer-list-243.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "one authority shown by two certificates (a renewed one) in two services of one kind",
+   "list": "issuer-list-244.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a status that starts after the list was issued",
+   "list": "issuer-list-245.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a StatusStartingTime with an offset",
+   "list": "issuer-list-246.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a receipt service with OBTFacts in the place of OBTSealPolicies",
+   "list": "issuer-list-247.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a receipt service with OBTFacts after OBTSealPolicies: only a Business Key service names facts",
+   "list": "issuer-list-248.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a key service with no extension",
+   "list": "issuer-list-249.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a key service with OBTSealPolicies and no OBTFacts",
+   "list": "issuer-list-250.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a key service with OBTFacts before OBTSealPolicies",
+   "list": "issuer-list-251.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a receipt service with no extension: it names no seal policy",
+   "list": "issuer-list-252.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a receipt service whose extensions are an empty list",
+   "list": "issuer-list-253.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies that is empty",
+   "list": "issuer-list-254.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with nine OIDs",
+   "list": "issuer-list-255.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an OID twice",
+   "list": "issuer-list-256.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with anyPolicy",
+   "list": "issuer-list-257.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with anyPolicy beside a policy",
+   "list": "issuer-list-258.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an arc that has a zero first",
+   "list": "issuer-list-259.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an OID of one arc",
+   "list": "issuer-list-260.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with a first arc of 3",
+   "list": "issuer-list-261.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with a second arc of 40 under the first arc 1",
+   "list": "issuer-list-262.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with a dot at the end",
+   "list": "issuer-list-263.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with a space",
+   "list": "issuer-list-264.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an OID that is a number",
+   "list": "issuer-list-265.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an OID as a URN",
+   "list": "issuer-list-266.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies that is a text",
+   "list": "issuer-list-267.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies that is null",
+   "list": "issuer-list-268.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with an arc of 40 digits",
+   "list": "issuer-list-269.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies of 129 characters",
+   "list": "issuer-list-270.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTSealPolicies with a member more in its extension",
+   "list": "issuer-list-271.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance of a receipt service with no OBTSealPolicies",
+   "list": "issuer-list-272.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTFacts that is empty",
+   "list": "issuer-list-273.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTFacts with a name that Annex A.3 does not have",
+   "list": "issuer-list-274.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTFacts with a fact named without its group",
+   "list": "issuer-list-275.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "OBTFacts with a name twice",
+   "list": "issuer-list-276.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "the OBTFacts extension with a member more",
+   "list": "issuer-list-277.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "three extensions",
+   "list": "issuer-list-278.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "an extension with a member more",
+   "list": "issuer-list-279.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a component of the binding that Table 3 does not have (ServiceSupplyPoints)",
+   "list": "issuer-list-280.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "two services of one kind under one authority",
+   "list": "issuer-list-281.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history that is an empty list",
+   "list": "issuer-list-282.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance at the time of the current status",
+   "list": "issuer-list-283.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history that is oldest first",
+   "list": "issuer-list-284.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance under another authority",
+   "list": "issuer-list-285.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance of another type",
+   "list": "issuer-list-286.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance with no status",
+   "list": "issuer-list-287.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance with a member more",
+   "list": "issuer-list-288.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "a history instance of a key service with no OBTFacts",
+   "list": "issuer-list-289.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds names another country than SchemeTerritory",
+   "list": "issuer-list-290.jws",
+   "anchor": "issuer-list-operator-other-country.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds names another organization than the scheme operator",
+   "list": "issuer-list-291.jws",
+   "anchor": "issuer-list-operator-other-organization.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds names no organization",
+   "list": "issuer-list-292.jws",
+   "anchor": "issuer-list-operator-no-organization.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds names two countries, one of them the territory",
+   "list": "issuer-list-293.jws",
+   "anchor": "issuer-list-operator-two-countries.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds names two organizations, one of them the operator",
+   "list": "issuer-list-294.jws",
+   "anchor": "issuer-list-operator-two-organizations.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the names of the scheme are in the ISSUER of the certificate, and its subject has others",
+   "list": "issuer-list-295.jws",
+   "anchor": "issuer-list-operator-names-in-issuer.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds may sign certificates only (its key usage): it signs no list",
+   "list": "issuer-list-296.jws",
+   "anchor": "issuer-list-operator-usage-cert-sign.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "the certificate that the checker holds has a critical extension that the reader does not know",
+   "list": "issuer-list-297.jws",
+   "anchor": "issuer-list-operator-unknown-critical.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_signature",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "read one second before the operator's certificate starts",
+   "list": "issuer-list-298.jws",
+   "anchor": "issuer-list-operator-starts-now.der",
+   "now": "2027-01-14T11:29:59.000Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "read one millisecond after the operator's certificate ends",
+   "list": "issuer-list-299.jws",
+   "anchor": "issuer-list-operator-ends-now.der",
+   "now": "2027-01-14T11:30:00.001Z",
+   "expect": {
+    "code": "signer_expired",
+    "rule": "5-01"
+   }
+  },
+  {
+   "name": "a service certificate whose base64 holds a bit that its bytes do not use",
+   "list": "issuer-list-300.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "the list names another territory than the certificate",
+   "list": "issuer-list-301.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the list names another operator than the certificate",
+   "list": "issuer-list-302.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the operator's name in small letters",
+   "list": "issuer-list-303.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  },
+  {
+   "name": "the checker read a newer list before",
+   "list": "issuer-list-304.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 8,
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "one second after NextUpdate",
+   "list": "issuer-list-305.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-02-10T08:00:01.000Z",
+   "expect": {
+    "code": "expired",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "a year after NextUpdate",
+   "list": "issuer-list-306.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-12-31T00:00:00.000Z",
+   "expect": {
+    "code": "expired",
+    "rule": "5-02"
+   }
+  },
+  {
+   "name": "an older list that has also expired: the sequence comes first",
+   "list": "issuer-list-307.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-03-01T00:00:00.000Z",
+   "last_sequence": 9,
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "a list of another operator that has also expired: the operator comes first",
+   "list": "issuer-list-308.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-03-01T00:00:00.000Z",
+   "expect": {
+    "code": "signer_not_operator",
+    "rule": "4-05"
+   }
+  }
+ ],
+ "own_errors": [
+  {
+   "name": "no anchor",
+   "list": "issuer-list-001.jws",
+   "anchor": null
+  },
+  {
+   "name": "an anchor that is no certificate",
+   "list": "issuer-list-001.jws",
+   "anchor_text": "no certificate"
+  },
+  {
+   "name": "lastSequence below zero",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "last_sequence": -1
+  },
+  {
+   "name": "lastSequence with a fraction",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "last_sequence": 6.5
+  },
+  {
+   "name": "lastSequence as a text",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "last_sequence": "7"
+  },
+  {
+   "name": "now that holds no time",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "no date"
+  },
+  {
+   "name": "fetchedFrom over plain http",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "fetched_from": "http://openbusinesstrust.eu/lists/issuers.jws"
+  },
+  {
+   "name": "fetchedFrom that is no text",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "fetched_from": 7
+  },
+  {
+   "name": "fetchedFrom that is empty",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "fetched_from": ""
+  }
+ ]
+}

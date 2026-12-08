@@ -1,6 +1,6 @@
 # OBT Part 3: Compliance Receipt
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 7 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -94,16 +94,22 @@ The receipt is not a qualified electronic attestation of attributes. Clause 10.4
   credit note", and CEN/TS 16931-3-3:2020: "Electronic invoicing - Part 3-3: Syntax binding for UN/CEFACT XML
   Industry Invoice D16B".
 - [18] W3C Recommendation, 18 July 2002: "Exclusive XML Canonicalization Version 1.0".
+- [19] IETF RFC 9110: "HTTP Semantics" (clause 8.3).
 
 ### 2.2 Informative references
 
 - [i.1] Regulation (EU) 2016/679 (GDPR).
 - [i.2] OBT Parts 0, 1, 2, 4, 5, 6, 7, 8 and 9; the OBT glossary.
 - [i.3] GOBL (Go Business Language): the envelope, its `head` (`uuid`, `dig`) and the digest of its body, https://github.com/invopop/gobl.
-- [i.4] ETSI TS 119 602 (trusted lists of issuers); ETSI TS 119 412-6; ETSI EN 319 422 (time-stamp profiles).
+- [i.4] ETSI TS 119 602 (lists of trusted entities: the OBT issuer list, Part 5); ETSI TS 119 412-6; ETSI EN 319 422 (time-stamp profiles).
 - [i.5] Peppol BIS Billing 3.0; the EN 16931 validation artefacts (CEN/TC 434).
 - [i.6] Council Directive (EU) 2025/516 (VAT in the Digital Age, ViDA).
-- [i.7] Regulation (EU) 2024/1624, Art. 22(6)(b) (AML: an attestation is not an identification).
+- [i.7] Regulation (EU) 2024/1624 (the AML Regulation), Art. 22(6): the two means through which an obliged entity
+  obtains what it needs to verify the identity of a customer: an identity document, passport or equivalent, with
+  information from reliable and independent sources where relevant (point (a)), or "the use of electronic
+  identification means which meet the requirements of Regulation (EU) No 910/2014 with regard to the assurance levels
+  'substantial' or 'high' and relevant qualified trust services as set out in that Regulation" (point (b)). A receipt
+  is neither.
 - [i.8] Directive (EU) 2022/2555 (NIS2).
 
 
@@ -125,7 +131,8 @@ The receipt is not a qualified electronic attestation of attributes. Clause 10.4
   annex defines.
 - **status list:** a Token Status List [4] published by the issuer.
 - **type metadata:** the file the `vct` names, which states the receipt type's members, promise and limits.
-- **OBT host:** the neutral server under `https://openbusinesstrust.eu` that stores and serves status lists.
+- **OBT host:** the server under `https://openbusinesstrust.eu` that stores and serves status lists. The editors run it
+  until the spec has a neutral home (Part 9, clause 11).
 - **standby key:** a key of the OBT host that an issuer authorises in advance to sign fresh copies of its lists if it
   stops (clause 9.6).
 - **attested check:** a check whose answer a trusted execution environment signed (clause 5.7.3).
@@ -221,7 +228,7 @@ that means the same in every Member State is in the EU layer; a code of one Stat
 | OBT-RCP-5.1-06 | Every VATEX code, currency code and country code shall be a member of the EN 16931 code-list edition named in `code_lists.en16931`. Version 0's editions, as data: `receipt-v0/en16931-code-lists.json` (each edition's VATEX, currency and country codes, taken from the Commission's genericode files). |
 | OBT-RCP-5.1-07 | Every date shall be a real calendar date. |
 | OBT-RCP-5.1-08 | A string member that is not a code (a document number, an article, a country block value) shall match its pattern in Annex A.1. No member holds free text. [SEC] |
-| OBT-RCP-5.1-09 | The claims, each disclosure, each JOSE header (the issuer-signed JWT's, the KB-JWT's, the status list token's) and the KB-JWT's payload shall be I-JSON (RFC 7493 [8] clause 2.3): a member name appears once in its object, at any depth. Each is also UTF-8 with no byte order mark (RFC 7493 clause 2.1). A checker shall refuse a duplicate name at the step that reads that text (Part 6: `parse` for the issuer-signed JWT, `disclosures` for a disclosure, `status` for a status list token), never read it: two parsers would read two values (two `x5c`, two issuers, two lists), and two checkers could match two different businesses. [SEC] |
+| OBT-RCP-5.1-09 | The claims, each disclosure, each JOSE header (the issuer-signed JWT's, the KB-JWT's, the status list token's) and the KB-JWT's payload shall be I-JSON (RFC 7493 [8] clause 2.3): a member name appears once in its object, at any depth. Each is also UTF-8 with no byte order mark, and holds no lone surrogate and no noncharacter in a member name or a text, as it is or as an escape (RFC 7493 clause 2.1); an issuer seals no such text, and a checker refuses one at the step that reads it, as for a duplicate name. A checker shall refuse a duplicate name at the step that reads that text (Part 6: `parse` for the issuer-signed JWT, `disclosures` for a disclosure, `status` for a status list token), never read it: two parsers would read two values (two `x5c`, two issuers, two lists), and two checkers could match two different businesses. [SEC] |
 
 ### 5.2 The frame
 
@@ -261,10 +268,11 @@ that means the same in every Member State is in the EU layer; a code of one Stat
 | `cash_accounting` | C | OBT-RCP-5.3-16 | `true` when the document carries the mention "Cash accounting" (Art. 226(7a)): the buyer's deduction may wait for payment (Art. 167a). |
 | `simplified` | C | OBT-RCP-5.3-17 | `true` for a simplified invoice (Arts. 220a, 226b). |
 | `einvoices` | C | OBT-RCP-5.3-18 | One entry for each EN 16931 XML instance of the document, at most four (a document sent in two forms, such as UBL over Peppol and CII to a public buyer, has two): `sha256` (5.3-19); `syntax`, `ubl-2.1` (CEN/TS 16931-3-2 [17]) or `cii-d16b` (CEN/TS 16931-3-3 [17]); `specification`, the specification identifier (BT-24); and `process`, the business process (BT-23), only when the XML has one. `specification` and `process` are written as the XML states them, without the white space at their ends. No two entries have the same `sha256`. A checker that holds the XML compares all four with it (clause 8.2 step 9). |
-| `einvoices[].sha256` | - | OBT-RCP-5.3-19 | The SHA-256 (lower-case hex) of the business document alone: the root element of the XML, or the business document inside an envelope (the Peppol Standard Business Document, then AS4), never the envelope. It is taken over that element written in Exclusive XML Canonicalization [18] without comments and with no InclusiveNamespaces prefix list (the node set: the element, its descendants, their attributes and namespace nodes), in UTF-8. So one invoice has one hash, alone or in its envelope, whatever the encoding of its file (UTF-8, ISO-8859-1 or US-ASCII) or its XML declaration. White space between elements is content and stays. An XML with a DOCTYPE is not bound by this member. |
+| `einvoices[].sha256` | - | OBT-RCP-5.3-19 | The SHA-256 (lower-case hex) of the business document alone: the root element of the XML, or the business document inside an envelope (the Peppol Standard Business Document, then AS4), never the envelope. It is taken over that element written in Exclusive XML Canonicalization [18] without comments and with no InclusiveNamespaces prefix list (the node set: the element, its descendants, their attributes and namespace nodes), in UTF-8. So one invoice has one hash, alone or in its envelope, whatever the encoding of its file (UTF-8, ISO-8859-1 or US-ASCII) or its XML declaration. White space between elements is content and stays. An XML with a DOCTYPE is not bound by this member. An envelope that holds more than one business document is not an e-invoice of a receipt: a checker does not read it (clause 8.2 step 9), whichever document the receipt names. |
 | a file with an XML inside | - | OBT-RCP-5.3-20 | When the bound file (`file_sha256`) carries an EN 16931 XML attached inside it (a PDF/A-3 as Factur-X and ZUGFeRD make it), the receipt shall bind both: `file_sha256` over the whole file, and an `einvoices` entry for the attached XML. Both shall come from the same issue of the document. |
 | a signed file | - | OBT-RCP-5.3-21 | A file that carries its own signature or seal (a PAdES seal on a PDF, an XAdES signature in an XML) is bound as signed: the receipt is made after the file's last signature, and its hash covers that signature. |
-| `preceding` | C | OBT-RCP-5.3-14 | Required for 381 and 383; allowed for 380 and 386. Each entry: the preceding document's `number` and `issue_date` (BG-3), and its receipt's `address` when one exists. |
+| `preceding` | C | OBT-RCP-5.3-14 | Required for 381 and 383; allowed for 380 and 386. Each entry: the preceding document's `number` and `issue_date` (BG-3), and its receipt's `address` when one exists; the issuer gives it whenever it sealed the receipt of the preceding document. When the document is a credit or debit note (381, 383), the issuer then sets that receipt's status to corrected, unless it is invalid, withdrawn or replaced (9.7): a new invoice that names a cancelled one in `preceding` leaves that one invalid, and a withdrawn receipt keeps saying that the issuer's statement was wrong. A suspended receipt becomes corrected when its review ends well. |
+| `deal_steps` | O | OBT-RCP-5.3-22 | The deal steps (Part 11) the document is issued under, as the seller names them: a list of 1 to 32 step digests (Part 11 OBT-TRM-6.2-01: `sha256:` and 43 base64url characters), no two equal. An agreement the document bills is named by the step that made it, and an invoice of units used also names each statement it bills (Part 11 8.6-01, 8.6-04). When a bound e-invoice holds a step digest in its contract reference (BT-12) or its purchase order reference (BT-13), that digest is in the list. The issuer seals what the seller names and checks no deal: the receipt shows which steps the document names, not that it agrees with them (Part 11 8.6-03). It is not selectively disclosable (6.3-01): a step digest shows nothing of a deal to one who does not hold its steps. |
 
 ### 5.4 The parties
 
@@ -272,7 +280,7 @@ that means the same in every Member State is in the EU layer; a code of one Stat
 | --- | --- | --- | --- |
 | `seller.country`, `buyer.country` | M | OBT-RCP-5.4-01 | ISO 3166-1 alpha-2. |
 | `buyer.establishment_country` | C | OBT-RCP-5.4-02 | When the buyer receives the supply at a fixed establishment in another country (Reg. 282/2011 Art. 21, Art. 22). |
-| `buyer.is_business`, `buyer.business_proof` | M, C | OBT-RCP-5.4-03 | Whether the issuer treated the buyer as a taxable person, and, when it did, on which proof: `vies_confirmed`, `vies_number_valid`, `other_proof`, `non_eu_tax_certificate`, `non_eu_tax_number`, `customer_word`. They mean: VIES confirmed the number and the name and address (`vies_confirmed`, Reg. 282/2011 Art. 18(1)(a)); VIES found the number valid and gave no name and address (`vies_number_valid`); other proof that the buyer applied for a number (`other_proof`, Art. 18(1)(b)); a certificate of the buyer's tax authority (`non_eu_tax_certificate`, Art. 18(3)(a)); a VAT or similar number of a buyer outside the Union (`non_eu_tax_number`, Art. 18(3)(b)); the buyer's own word alone, for example when VIES could not answer (`customer_word`, 5.7-03 and 5.9-01). A checker does not compare the word with the checks; the issuer states which proof it relied on. `business_proof` shall be absent for a consumer. |
+| `buyer.is_business`, `buyer.business_proof` | M, C | OBT-RCP-5.4-03 | Whether the issuer treated the buyer as a taxable person, and, when it did, on which proof: `vies_confirmed`, `vies_number_valid`, `other_proof`, `non_eu_tax_certificate`, `non_eu_tax_number`, `customer_word`. They mean: VIES confirmed the number and the name and address (`vies_confirmed`, Reg. 282/2011 Art. 18(1)(a)); VIES found the number valid and gave no name and address (`vies_number_valid`: not the proof of Art. 18(1)(a), which asks the name and address too, 5.9-06); other proof that the buyer applied for a number (`other_proof`, Art. 18(1)(b)); a certificate of the buyer's tax authority (`non_eu_tax_certificate`, Art. 18(3)(a)); a VAT or similar number of a buyer outside the Union (`non_eu_tax_number`, Art. 18(3)(b)); the buyer's own word alone, for example when VIES could not answer (`customer_word`, 5.7-03 and 5.9-01). A checker does not compare the word with the checks; the issuer states which proof it relied on. `business_proof` shall be absent for a consumer. |
 | `seller.vat_id_on_document`, `buyer.vat_id_on_document` | M | OBT-RCP-5.4-04 | Whether the document states that party's VAT identifier (BT-31, BT-48). A document with category G, K or AE shall state the seller's; one with category K or a reverse charge under Directive Art. 196 shall state the buyer's (Art. 226(3) and (4)). AE requires `buyer.is_business` = true. |
 | `seller.tax_id`, `buyer.tax_id` | C | OBT-RCP-5.4-05 | The tax identifiers, in canonical form (country prefix, upper case, no spaces or separators). Each shall be selectively disclosable (clause 6.3). `seller.tax_id` shall always be issued; `buyer.tax_id` shall be issued whenever the buyer has one. [PRIV] |
 | `made_by` | C | OBT-RCP-5.4-06 | When an application acting for the seller made the document: `kind` = `connected_app`, the issuer's identifier of the application (`app`), and `may_issue` = true, which the issuer checked (`checks[app_may_issue]`). Absent for a document a person made. Replaced by `permit` once OBT Agent Permits (Part 2) exist, for a document an agent outside the business's software made. |
@@ -280,7 +288,13 @@ that means the same in every Member State is in the EU layer; a code of one Stat
 The receipt shall contain no name, address or line description of any party. [PRIV]
 
 For an intra-Community supply of goods (category K) the receipt states the supply only. The buyer's intra-Community
-acquisition is its own taxable transaction (Directive Arts. 2(1)(b), 200), which the buyer accounts for.
+acquisition is its own taxable transaction (Directive Arts. 2(1)(b), 200), which the buyer accounts for. The supply's
+exemption (Art. 138(1)) also rests on a filing that comes after issue. In force today, it "shall not apply where the
+supplier has not complied with the obligation provided for in Articles 262 and 263 to submit a recapitulative
+statement or the recapitulative statement submitted by him does not set out the correct information concerning this
+supply" (Art. 138(1a)). A receipt does not check that statement: its decision is the treatment at issue, and the
+supplier keeps the exemption by filing it. So a decision under Art. 138(1) states the statement as its condition,
+`recapitulative_statement_pending` (5.5-28): the treatment is right if the statement is filed and correct.
 
 Not in version 0: new means of transport (Art. 226(12)); a tax representative (Art. 226(15)); and a transfer of own
 goods to another Member State (Art. 17), which has one taxable person on both sides, also when Art. 17a(4) or (7)
@@ -326,7 +340,7 @@ The members of an entry:
 | `scheme` | C | OBT-RCP-5.5-25 | `oss_union`, `oss_non_union` or `ioss` when the VAT is declared through that scheme; `margin_scheme` (Arts. 306 to 343); `sme` or `sme_cross_border` (Art. 284(1), (2); `sme_cross_border` is not in version 0: OBT-RCP-4-02). |
 | `treatment` | M | OBT-RCP-5.5-26 | `taxable`, `exempt_no_credit`, `zero_rated_credit` or `out_of_scope`. The split between the two exempt words is the supplier's right of deduction (Art. 169): `zero_rated_credit` for an exemption with deduction (Arts. 98(2), 105a, 138 to 153, 169(b)), `exempt_no_credit` for one without (Arts. 132, 135, 136, 284). An exemption under Art. 135(1) that the supplier opted to tax (Art. 137) is `taxable`. The reverse charge is not a treatment: it is `liability`. An engine that cannot name the exempting provision shall not have a receipt made (Art. 226(11)). |
 | `liability` | M | OBT-RCP-5.5-27 | `who`: `supplier`, `customer` (with `basis`: `art_194`, `art_195`, `art_196`, `art_197`, `art_198`, `art_199`, `art_199a`, `art_199b` or `art_395`) or `none` (an export, Art. 146; the supplier's side of an intra-Community supply, Art. 138). |
-| `conditions` | C | OBT-RCP-5.5-28 | `proof_of_exit_pending` or `proof_of_transport_pending`, when the treatment depends on proof that comes after issue. |
+| `conditions` | C | OBT-RCP-5.5-28 | `proof_of_exit_pending`, `proof_of_transport_pending` or `recapitulative_statement_pending`, when the treatment depends on proof or a filing that comes after issue. A decision whose `law` cites Directive Art. 138(1) carries `recapitulative_statement_pending` (Art. 138(1a), clause 5.4); no other decision does. |
 | `rate` | C | OBT-RCP-5.5-29 | Clause 5.5-11. The rate in force at the tax point. |
 | `vat_category` | M | OBT-RCP-5.5-30 | UNCL 5305 (BT-118): S, Z, E, AE, K, G, O, L or M. |
 | `vatex` | C | OBT-RCP-5.5-31 | Clause 5.5-07 and 5.5-12 (BT-121). |
@@ -417,7 +431,7 @@ national report. The country annex states whether a receipt shall wait for an an
 
 | Member | Id | Requirement |
 | --- | --- | --- |
-| `treatment` | OBT-RCP-5.9-04 | `correct`: the issuer states that the treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. `provisional`: at least one decision rests on a rate or a rule its engine marks as provisional, or on a fact or a rate the engine presumed (OBT-RCP-5.5-22); the issuer then states the decision and its basis only. With `conditions`: right if the condition is met. |
+| `treatment` | OBT-RCP-5.9-04 | `correct`: the issuer states that the treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. A fact whose `source` is `seller_stated` or `buyer_stated` (5.5-20) is that party's word, which the issuer did not check: a decision that rests on one is right for that word (Part 6 OBT-CHK-5.1-06). `provisional`: at least one decision rests on a rate or a rule its engine marks as provisional, or on a fact or a rate the engine presumed (OBT-RCP-5.5-22); the issuer then states the decision and its basis only. With `conditions`: right if the condition is met. |
 | `terms`, `terms#integrity` | OBT-RCP-5.9-05 | The issuer's terms for a receipt that turns out wrong, frozen and pinned by their integrity value. |
 
 | Id | Requirement |
@@ -425,6 +439,7 @@ national report. The country annex states whether a receipt shall wait for an an
 | OBT-RCP-5.9-01 | When `buyer.business_proof` is `customer_word`, `assurance.treatment` shall be `provisional`: no point of Reg. 282/2011 Art. 18(1) backs a supplier who holds only the customer's word. |
 | OBT-RCP-5.9-03 | A mention in a country block is a copy for comparison, never the mention the law requires: the document carries that. Booking from a receipt is not deducting: a deduction needs the invoice (Directive Art. 178(a)); the type metadata says so. |
 | OBT-RCP-5.9-02 | `correct` does not bind a tax authority. A place of supply that rests on a presumption stays open to the authority's rebuttal (Reg. 282/2011 Arts. 24d(2), 45a(2)); the type metadata says so. |
+| OBT-RCP-5.9-06 | `vies_number_valid` is not a proof that Reg. 282/2011 Art. 18(1) names. Point (a) lets the supplier "regard a customer established within the Community as a taxable person" where it "obtains confirmation of the validity of that identification number and of the associated name and address", and only "Unless he has information to the contrary". A receipt whose `buyer.business_proof` is `vies_number_valid` states the proof the issuer relied on; it does not state that the supplier may regard the buyer as a taxable person under that article. |
 
 The type metadata file shall state the promise and its limits in words a third party can read (eIDAS Art. 13(2)).
 
@@ -443,7 +458,7 @@ The type metadata file shall state the promise and its limits in words a third p
 | Id | Requirement |
 | --- | --- |
 | OBT-RCP-6.1-01 | A receipt shall be an SD-JWT VC [3] in the compact form of RFC 9901 [2]: the issuer-signed JWT, then each disclosure, each followed by `~`. It carries no key binding JWT. |
-| OBT-RCP-6.1-02 | The JWT header shall have `typ` = `dc+sd-jwt`, `alg` = `ES256`, and `x5c` with the seal certificate first, then each intermediate certificate, never the root ([5] clause 6.1.1). |
+| OBT-RCP-6.1-02 | The JWT header shall have `typ` = `dc+sd-jwt`, `alg` = `ES256`, and `x5c` with the seal certificate first, then each intermediate certificate, never the root ([5] clause 6.1.1). With `iat` (6.1-04) these are the header's only members: a checker shall refuse a receipt whose header holds another member. A profile that needs another member (`x5u`, `x5t#S256`) is a new receipt type (`vct`). [SEC] |
 | OBT-RCP-6.1-03 | Served by itself, a receipt's media type is `application/dc+sd-jwt`. |
 | OBT-RCP-6.1-04 | The JWT header shall carry `iat`, equal to the claims' `iat`, so the signature is a JAdES baseline B-B signature ([13]; [1] EAA-4.6.1-02, "where the syntax makes it possible"). |
 | OBT-RCP-6.1-05 | `alg` is fixed for a receipt type (`vct`): only a new type changes it, for example to a post-quantum algorithm. A receipt already issued stays checkable through its time-stamp chain (7-10). |
@@ -493,12 +508,13 @@ carries `locale`, which drafts 13 and 27 both require. A claim whose every ances
 | OBT-RCP-7-02 | The issuer shall mint the receipt's address before the document is final, print it on the document, and hash the document only after that (no circle). |
 | OBT-RCP-7-03 | The issuer shall make no receipt for a document issued before it started to make receipts, and no receipt from stored data with today's check times. |
 | OBT-RCP-7-04 | The issuer shall obtain, for each receipt, an RFC 3161 [6] time stamp over the SHA-256 of the ASCII of the issuer-signed JWT, from a qualified trust service provider (eIDAS Art. 42), and serve it at `<address>/timestamp` as `application/timestamp-reply`: the standing receipt's, or with `?for=<the lowercase hex of that SHA-256>` the stamp of that receipt of the address (a replaced one too), and 404 when no receipt of the address has it. A checker that fetches the stamp shall ask with `for`, so a replacement issued between its two reads is never paired with the receipt it holds. |
-| OBT-RCP-7-05 | At `address`, the issuer shall serve the receipt to a request that accepts `application/dc+sd-jwt`, and otherwise a page that shows the receipt only: no payment, delivery or other document fact. The receipt it serves carries no disclosure (the issuer-signed JWT followed by `~`), so the tax ids stay hidden, and the page says so. The seller and the buyer get the receipt with every disclosure from the issuer (6.3-04). The issuer shall rate-limit requests. |
+| OBT-RCP-7-05 | At `address`, the issuer shall serve the receipt to a request that accepts `application/dc+sd-jwt`, and otherwise a page that shows the receipt only: no payment, delivery or other document fact. The receipt it serves carries no disclosure (the issuer-signed JWT followed by `~`), so the tax ids stay hidden, and the page says so. The answer's body is the receipt, with nothing before or after it, a line end too: a checker reads a fetched receipt as served (8.3-02). The seller and the buyer get the receipt with every disclosure from the issuer (6.3-04). The issuer shall rate-limit requests. |
 | OBT-RCP-7-06 | Each receipt shall get a fresh status index (clause 9.4). |
 | OBT-RCP-7-07 | The issuer shall keep, for as long as it keeps the receipt's status, what a replay needs: the engine inputs, the HMAC key of `inputs_commitment`, the blindings of `proof_digest`. Erasure of these ends the replay, not the receipt. [PRIV] |
 | OBT-RCP-7-08 | An issuer shall let a holder who uses a European Digital Identity Wallet request and obtain its receipt in that wallet (eIDAS Art. 45g(1): "Providers of electronic attestations of attributes shall provide European Digital Identity Wallet users with the possibility to request, obtain, store and manage the electronic attestation of attributes"), through OpenID4VCI as ETSI TS 119 472-3 profiles it. The receipt's own format serves: since CIR (EU) 2026/1731 [15], wallets support SD-JWT VC (TS 119 472-1 clause 5) and ISO/IEC mdoc (clause 6), and an attestation issued to a wallet shall meet one of them. |
 | OBT-RCP-7-09 | The issuer shall keep the personal data of its receipt service logically separate from its other data, and shall not combine it with personal data from its other services or its partners' (eIDAS Art. 45h(1), (2)). [PRIV] |
 | OBT-RCP-7-10 | A receipt lives until `exp`, and the time-stamping unit's certificate or its algorithm can end sooner. Before the certificate of the unit that signed a receipt's latest time stamp expires, and before its algorithm stops being fit for use, the issuer shall obtain an archive time stamp (as the JAdES B-LTA level does [13]): an RFC 3161 [6] time stamp from a qualified trust service provider over the SHA-256 of the ASCII of the issuer-signed JWT followed by the DER bytes of each earlier time stamp of that receipt, in order. It serves the n-th one at `<address>/timestamp?for=<hex>&renewal=<n>` (n from 1; 404 after the last). A checker validates each time stamp's chain at the time of the next one, and the last one's chain at the current time. |
+| OBT-RCP-7-11 | A checker shall check, at the current time, that no certificate of the last time stamp's chain below its trust anchor is revoked, by the CRLs of that chain read as 10-07 reads them, the time checked being the current time; for this chain a CRL passed along also shows the absence to a checker that cannot fetch it, when it is current at the current time. A revocation leaves the stamp relied on only when its reason code is one with which RFC 3161 [6] clause 4 keeps "the tokens generated before the revocation time" (unspecified, affiliationChanged, superseded, cessationOfOperation) and the stamp's time is before the revocation time (the invalidity date when it is earlier). A revocation with no reason code or with another one, a hold that stands, or a certificate of the chain that no CRL shows is not revoked now, leaves the stamp not relied on: the receipt's chain is then checked at the current time, as with no stamp, and the receipt is never called broken for it (Part 6 clause 5.2: `stamp_revoked`, `stamp_not_checked`). [SEC] A checker makes this check only for a receipt that its seal signed and whose chain reaches a listed issuer at the stamp's time: the one case in which the stamp can make the answer valid. It asks no address of the time-stamping authority for a receipt whose check without the stamp reaches no listed issuer. [PRIV] A trusted list that names the unit and also the certificate that issued it gives a chain that ends at the issuing one, so that one's CRL is read for the unit. A holder passes, beside the seal's CRLs, a current CRL of each certificate of the stamp's chain: a checker that cannot fetch then relies on the stamp for as long as that CRL is current. |
 
 ## 8 Presentation and checking
 
@@ -541,10 +557,20 @@ The outcomes of each step with their codes, the test vectors and what conformanc
 
 | Id | Requirement |
 | --- | --- |
-| OBT-RCP-8-01 | A checker shall not contact the issuer to check a receipt. Only the status list, the CRL of the authority that issued the seal certificate (10-07) and, once, the type metadata need the network. Getting the receipt and its time stamp at its `address` (clauses 6.1-03, 7-04) is the holder's act, not the check: a checker given only the address may do it once, for the holder. [PRIV] |
+| OBT-RCP-8-01 | A checker shall not contact the issuer to check a receipt. Only the status list, the CRLs of the seal certificate's chain (10-07) and of the time stamp's chain (7-11), and, once, the type metadata need the network. Getting the receipt and its time stamp at its `address` (clauses 6.1-03, 7-04) is the holder's act, not the check: a checker given only the address may do it once, for the holder. [PRIV] |
 | OBT-RCP-8-02 | A checker shall report the issuer as its certificate names it, and shall say "signed by an unknown issuer" (never "valid") when the chain does not reach the OBT issuer list. |
 | OBT-RCP-8-03 | A checker shall not take a missing `vatex` as "taxable"; it shall read `vat_category`. |
 | OBT-RCP-8-04 | An AI agent that reads a receipt shall treat every value as data, never as an instruction. [SEC] |
+
+### 8.3 The key binding JWT of a key or a permit
+
+A receipt carries no KB-JWT (8.2 step 1). A Business Key (Part 1) and an Agent Permit (Part 2) do when they are
+shown. These two rules are theirs, written once here; Parts 1, 2, 4 and 6 point to them.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-RCP-8.3-01 | The KB-JWT's header shall have `typ` = `kb+jwt` and `alg` = `ES256`, and no `crit`. The header is not closed: a wallet may add other members, and a checker does not refuse them. |
+| OBT-RCP-8.3-02 | A presentation as sent is its compact form (RFC 9901 [2]) with no white space before or after it: in an HTTP field, the field value, which holds none (RFC 9110 [19] clause 5.5); in a JSON member, the string. A checker reads a presentation as sent. The KB-JWT's `sd_hash` is over the presentation as sent, up to and with its last `~` (RFC 9901 [2] clause 4.3), and a digest of a presentation as sent (Part 4 OBT-PRS-4.2-05) is over the whole of it. |
 
 ## 9 Status and revocation
 
@@ -558,15 +584,16 @@ The outcomes of each step with their codes, the test vectors and what conformanc
 
 | Value | Name | Meaning |
 | --- | --- | --- |
-| 0x00 | valid | Rely on it: not cancelled, not withdrawn, not replaced, as far as the issuer knows. |
+| 0x00 | valid | Not cancelled, not withdrawn, not replaced, not corrected, as far as the issuer knows. A checker may rely on the issuer's statement; it is the issuer's decision, and it does not bind a tax authority (5.9-02). For a seller that left the issuer, as of that day (9.7). |
 | 0x01 | invalid | The document was cancelled. Do not rely on it. |
 | 0x02 | suspended | Do not rely on it for now: under review. |
 | 0x03 | withdrawn | The issuer's statement was wrong. The document still stands until a credit or debit note corrects it. |
 | 0x0C | replaced | A newer receipt for the same document exists (its `replaces` names this one). This one was true for its time. |
+| 0x0D | corrected | A credit or debit note corrects the document; the note's receipt names this one in `preceding`. The document stands. Do not rely on its amounts or its VAT alone: read the note's receipt. |
 | other | reserved | A checker shall treat an unknown value as "do not rely". |
 
-Values 0x03 and 0x0C are application-specific values of [4] (in drafts 13, 14 and 21); the type metadata file defines
-them. Draft 21 asks to use a registered value where the semantics are compatible. INVALID says the receipt is no
+Values 0x03, 0x0C and 0x0D are application-specific values of [4] (in drafts 13, 14 and 21); the type metadata file
+defines them. Draft 21 asks to use a registered value where the semantics are compatible. INVALID says the receipt is no
 longer valid; WITHDRAWN says the document still stands and only the issuer's VAT statement was wrong. A buyer's agent
 has to act differently (reverse the booking, or wait for a credit or debit note), so the semantics are not compatible and
 0x03 is kept.
@@ -575,9 +602,9 @@ has to act differently (reverse the booking, or wait for a credit or debit note)
 
 | Id | Requirement |
 | --- | --- |
-| OBT-RCP-9.3-01 | A status list token shall be a JWT with `typ` = `statuslist+jwt`, `sub` = the list's URI, `iat`, `exp`, `ttl` and `status_list` (`bits` = 4, `lst`) [4]. |
-| OBT-RCP-9.3-02 | `exp` shall be after `iat`, and at most two hours after it; `ttl` should be one hour. A checker shall not read an expired list's answer: the status is not read, and the receipt is not relied on until a current list is read (9.6-02). It judges `exp` before the list's certificate, so the last list of a stopped issuer, whose seal has expired since, is not read, never a failed step. [SEC] |
-| OBT-RCP-9.3-03 | It shall be signed by the issuer's seal key, with `x5c` in its header as a receipt has (clause 6.1), or by the OBT standby key under clause 9.6. When the receipt's chain reaches the OBT issuer list, a checker shall refuse a list whose own chain does not reach it under the same pin (10-06): a listed authority whose entry names the `organizationIdentifier` of the receipt's seal, and a list certificate that names that same identifier, whatever its key, so the lists of a renewed seal count. When the list's certificate binds origins (subject alternative names of type URI), the receipt's `iss` shall be among them; a certificate that binds none rests on the identifier (10-03). So an issuer that moves to another origin shall keep its earlier origins in the certificates of the seals that sign its lists, as long as receipts naming them may be relied on (clause 9.6 for an issuer that stops). Whoever holds a stolen seal key could otherwise make a certificate for it under any authority, or under another listed identity. When the receipt's chain reaches no listed authority, the list shall be signed by the receipt's own key. |
+| OBT-RCP-9.3-01 | A status list token shall be a JWT with `typ` = `statuslist+jwt`, `sub` = the list's URI, `iat`, `exp`, `ttl` and `status_list` (`bits` = 4, `lst`) [4]. Its header shall hold exactly `alg` = `ES256`, `typ` and `x5c` (9.3-03), and no `iat`: the payload has it. A checker shall refuse a token whose header holds another member, `crit` too, before it reads the token's times. It reads a fetched list as served: the answer's body is the token, and a body with anything before or after it, a line end too, is not read. [SEC] |
+| OBT-RCP-9.3-02 | `exp` shall be after `iat`, and at most two hours after it; `ttl` should be one hour. A checker shall not read an expired list's answer: the status is not read, and the receipt is not relied on until a current list is read (9.6-02). It reads the header's form (9.3-01) first, then `exp`, before the list's certificate, so the last list of a stopped issuer, whose seal has expired since, is not read, never a failed step. [SEC] |
+| OBT-RCP-9.3-03 | It shall be signed by the issuer's seal key, with `x5c` in its header in the order of OBT-RCP-6.1-02, or by the OBT standby key under clause 9.6. When the receipt's chain reaches the OBT issuer list, a checker shall refuse a list whose own chain does not reach it under the same pin (10-06): a listed authority whose entry names the `organizationIdentifier` of the receipt's seal, and a list certificate that names that same identifier, whatever its key, so the lists of a renewed seal count, and that is a seal (10-08). When the list's certificate binds origins (subject alternative names of type URI), the receipt's `iss` shall be among them; a certificate that binds none rests on the identifier (10-03). So an issuer that moves to another origin shall keep its earlier origins in the certificates of the seals that sign its lists, as long as receipts naming them may be relied on (clause 9.6 for an issuer that stops). Whoever holds a stolen seal key could otherwise make a certificate for it under any authority, or under another listed identity. When the receipt's chain reaches no listed authority, the list shall be signed by the receipt's own key. |
 | OBT-RCP-9.3-04 | A list is relied on at the time of the check. A checker shall check, as 10-07 says and at the current time, that the certificate that signed the list was not revoked: the receipt's own seal or a renewed seal of the same issuer. A list signed by a revoked certificate gives no status: the checker shall report the status as not read, and shall not use its answer. When no CRL counts for that certificate, the checker shall report the status check as not made, never as passed. [SEC] |
 
 ### 9.4 Indexes
@@ -592,7 +619,7 @@ has to act differently (reverse the booking, or wait for a credit or debit note)
 | Id | Requirement |
 | --- | --- |
 | OBT-RCP-9.5-01 | An issuer's lists should live at `https://openbusinesstrust.eu/status/<issuer>/...`. An issuer may host them on its own domain. |
-| OBT-RCP-9.5-02 | The OBT host shall accept an upload to an issuer's folder, with no password, when the token is signed by a key registered for that folder, whose certificate names that folder's issuer (its organizationIdentifier), whose chain reaches the OBT issuer list under that issuer's pin (10-02, 10-06) and whose certificate is not revoked at the time of the upload (10-07), its `sub` equals the URI it is uploaded to, its `iat` is newer than the copy it replaces, and its `exp` is in the future. When it cannot read whether the certificate was revoked, it shall refuse the upload for now, never store it unchecked. It shall never change a token. [SEC] |
+| OBT-RCP-9.5-02 | The OBT host shall accept an upload to an issuer's folder, with no password, when the token is signed by a key registered for that folder, whose certificate names that folder's issuer (its organizationIdentifier), whose chain reaches the OBT issuer list under that issuer's pin (10-02, 10-06), which is a seal (10-08), and whose certificate is not revoked at the time of the upload (10-07), its `sub` equals the URI it is uploaded to, its `iat` is newer than the copy it replaces, and its `exp` is in the future. When it cannot read whether the certificate was revoked, it shall refuse the upload for now, never store it unchecked. It shall refuse a token whose header holds another member (9.3-01), as each checker does, before it reads the signer. It shall never change a token. [SEC] |
 | OBT-RCP-9.5-03 | A key whose certificate is revoked shall leave its folder's registry as soon as the OBT host learns of it. Until then 9.5-02 refuses its uploads. |
 
 ### 9.6 When an issuer stops
@@ -602,18 +629,22 @@ has to act differently (reverse the booking, or wait for a credit or debit note)
 | OBT-RCP-9.6-01 | An issuer shall authorise the OBT standby key in advance, by a certificate it signs. The OBT host shall use it only when the issuer has stopped, and then only to sign fresh copies of the issuer's lists with their last values. |
 | OBT-RCP-9.6-02 | After the last list, a checker shall treat a receipt as "valid as of the last list", and say so. **[open]** until checkers accept the standby key: the reference checker reads an expired list as not read today (Part 6, `list_expired`), so the receipt is not relied on until a current list is read. |
 | OBT-RCP-9.6-03 | Token Status List clause 10 lets the certification authority, not an issuer's end-entity certificate, delegate status signing. So a generic checker may refuse a list the standby key signed; it then fails closed (it cannot read the status, so it does not rely). An OBT checker accepts it by the issuer's delegation certificate. **[open]**: the reference checker does not accept the standby key yet, so it fails closed as a generic checker does (Part 1 OBT-KEY-9-03 is open for the same reason). |
+| OBT-RCP-9.6-04 | An issuer shall give a seller its records: within one month after the seller leaves it (9.7), and before the issuer stops. They are, for each receipt of the seller's documents, its issuer-signed JWT with every disclosure (so with every salt), its time stamps and archive time stamps, what a replay needs (7-07: the engine inputs, the HMAC key of `inputs_commitment`, the blindings of `proof_digest`), and the kept evidence of each check it states (5.7-06), in files the seller can read and show without the issuer. Without them, a seller whose issuer is gone could no longer show the members of a receipt that it never held, have its decisions replayed, nor prove its checks. [PRIV] |
 
 ### 9.7 Events
 
 | Event | Status | Also |
 | --- | --- | --- |
 | The document is cancelled | invalid | - |
-| A credit or debit note corrects it | stays valid | The note gets its own receipt, with `preceding` |
+| A credit or debit note corrects it | corrected, when the same issuer sealed both | The note gets its own receipt, whose `preceding` gives this receipt's `address`. A second note: it stays corrected. A receipt that another issuer sealed stays as it is: that issuer is not told |
+| Every note that corrected it is cancelled | valid again | - |
+| A corrected receipt is under review, and the review ends well | suspended, then corrected again | Never valid while a note corrects the document |
+| A corrected receipt's bound file is stored again, or its seal key leaks | replaced | As for a valid receipt: the new receipt names it in `replaces` |
 | The document is cancelled for a formal error and issued again | invalid | The new document's receipt names the old one in `preceding` |
 | The bound file is stored again (allowed by the country annex) | replaced | A new receipt with the new hash, `replaces`, a fresh index, the checks copied |
 | The issuer finds its decision wrong | suspended, then withdrawn | The seller corrects the document by a credit or debit note |
 | The invoice is paid, sold or financed | no change | These are not on the list |
-| The seller leaves the issuer | no change | The status meaning freezes at that day; the type metadata says so |
+| The seller leaves the issuer | no change | The status meaning freezes at that day; the type metadata says so. The issuer gives the seller its records (9.6-04) |
 | The seal key leaks | no change on the list | The certificate is revoked; live receipts are made again with a new key (`replaces`) |
 
 ## 10 Trust anchors
@@ -621,12 +652,13 @@ has to act differently (reverse the booking, or wait for a credit or debit note)
 | Id | Requirement |
 | --- | --- |
 | OBT-RCP-10-01 | A checker shall find the issuer's key only in `x5c`. OBT does not use `/.well-known/jwt-vc-issuer` for receipts. [SEC] |
-| OBT-RCP-10-02 | A checker shall accept a chain only to a certification authority the OBT issuer list names for receipts, and only for an issuer the entry names (10-06). In version 0 the list is `issuers.json` on the OBT host: for each entry its name, its certification authority's certificate (DER, in base64), the credentials it is listed for, and the `organizationIdentifier` of each issuer it vouches for. Part 5 gives the list the form of ETSI TS 119 602 [i.4]. |
+| OBT-RCP-10-02 | A checker shall accept a chain only to a certification authority the OBT issuer list names for receipts, and only for an issuer the entry names (10-06). In version 0 the list is `issuers.json` on the OBT host: for each entry its name, its certification authority's certificate (DER, in base64), the credentials it is listed for, the `organizationIdentifier` of each issuer it vouches for, and for each of them the policies of its seals (`seal_policies`, 10-08). Part 5 gives the list its form, a list of trusted entities of ETSI TS 119 602 [i.4] that the list operator signs and that keeps its history, and makes `issuers.json` from it (OBT-REG-9-01). |
 | OBT-RCP-10-03 | The seal certificate should bind the issuer's HTTPS origin by a subject alternative name of type URI. If it does not, the receipt shall omit `iss` (clause 5.2-01). |
-| OBT-RCP-10-04 | A checker shall validate the chain at the time-stamp time (clause 7-04), and, when the receipt has archive time stamps, each time stamp's chain at the time of the next (clause 7-10). When no trusted time stamp is in hand and a certificate of the chain has expired, the checker shall report the chain as not checked, never as failed, when the chain holds at the receipt's own `iat`: the receipt may have been sealed while the certificate was valid, and only a time stamp proves it. A generic checker that validates it at the current time will refuse a receipt once its certificate has expired; the type metadata says so |
+| OBT-RCP-10-04 | A checker shall validate the chain at the time-stamp time (clause 7-04), and, when the receipt has archive time stamps, each time stamp's chain at the time of the next (clause 7-10). When no trusted time stamp is in hand and a certificate of the chain has expired, the checker shall report the chain as not checked, never as failed, when the chain holds at the receipt's own `iat`: the receipt may have been sealed while the certificate was valid, and only a time stamp proves it. [SEC] The receipt is then not relied on until a trusted time stamp is in hand (Part 6 clause 5.1, `do_not_rely`): whoever holds the key of an expired seal writes any `iat` inside its old validity, and an authority lists no revocation after the expiry. An honest receipt has its time stamp (7-04). A generic checker that validates it at the current time will refuse a receipt once its certificate has expired; the type metadata says so |
 | OBT-RCP-10-05 | A test receipt, signed under a test certification authority, is not a receipt: HAIP forbids self-signed certificates and a checker shall refuse it. |
 | OBT-RCP-10-06 | An entry of the OBT issuer list shall name, with its certification authority, the `organizationIdentifier` of each issuer it lists. A listed authority with an identifier its entry names is that issuer's pin. One authority may be in several entries, each naming its own issuers: a chain is the issuer's when any entry of its authority names the identifier its seal certificate names. A checker shall report a chain to a listed authority whose seal certificate names an identifier no entry of that authority names, or none, as "signed by an unknown issuer" (8-02). A qualified seal often comes from a public certification authority that seals for many companies: the authority alone vouches for no one. [SEC] |
-| OBT-RCP-10-07 | A checker shall check that no certificate of the chain below the trust anchor was revoked at the time the chain is validated (10-04, the "time checked"), by the CRLs (RFC 5280 [7] clause 5) of the authority that issued it. A CRL counts for a certificate when its issuer's name is the certificate's issuer, it is signed by that authority with a key allowed to sign CRLs, its scope (issuing distribution point, RFC 5280 6.3.3 b) holds the certificate, it has no critical extension the checker does not apply, and it was issued by the current time. A holder may pass CRLs along; a checker that can fetch shall also read each certificate's CRL distribution point. Every CRL that counts may show a revocation: a certificate that it lists from a time at or before the time checked is revoked, even when a newer CRL no longer lists it (an authority may drop an entry once the certificate has expired, RFC 5280 clause 3.3). The revocation time is the CRL's, the invalidity date counting when it is earlier only for a key compromise (keyCompromise or cACompromise, RFC 5280 clause 5.3.2): the receipt is not valid. Only some CRLs may show that a certificate was NOT revoked at the time checked, and only one that speaks for the certificate (issued before it expired, or carrying the expiredCertsOnCRL extension, ITU-T X.509, with a time no later than its expiry). A CRL the checker read from the certificate's distribution point shows it when it was issued at or after the time checked, or when it is current at the current time (its `nextUpdate` not passed) while the certificate is still valid then: it is the authority's word of now, and a certificate not revoked now was not revoked before. A CRL passed along shows it only to a checker that cannot fetch it (one that fetches none, or a certificate that names no distribution point), and only when it was issued at or after the time checked: the holder chooses which CRL it passes, and one issued before the time checked may predate the revocation. When the checker can fetch and the distribution point cannot be reached, a CRL passed along shows a revocation but never its absence. So a checker that cannot fetch makes no check at the current time (it has no CRL issued then): only a time stamp, with a CRL issued after it, lets it make the check. A hold (certificateHold) is read in time order: a later CRL that speaks for the certificate and no longer lists it takes the hold back, and a hold taken back never counts; a hold of another date replaces it; a hold that a later CRL lists under another reason stands from its own time. A hold still open at the time checked stands only when the newest CRL in hand that lists it is current at the current time or was issued after the certificate expired (RFC 5280 clause 3.3: the first CRL after the expiry still lists every entry); otherwise it may have been taken back since, and the check is not made (never failed). removeFromCRL appears only in a delta CRL, which a checker does not read (its deltaCRLIndicator is critical), and is no revocation. A seal revoked after a valid time stamp leaves the receipt valid. With no trusted time stamp, the time checked is the current time, and a revocation from after the receipt's `iat` (a key compromise counted from its invalidity date when that is earlier) gives "not checked", never "not valid": the receipt states it was sealed before that time, and only a time stamp proves it; a revocation at or before `iat` makes it not valid. When no CRL counts, or none may show the absence, the checker shall report the check as not made, never as passed. An issuer should keep, beside each receipt, for each certificate of its chain, a CRL issued after the time stamp and before the certificate expires, and give it with the receipt: after the certificate expires, it keeps the check made for a checker that cannot fetch that certificate's CRL. A checker that fetches then finds only CRLs issued after the expiry, which speak for the certificate only with expiredCertsOnCRL. [SEC] A CRL that counts but is no longer current (its `nextUpdate` has passed) cannot show a revocation published after it: a checker that has only such a CRL says so in its answer |
+| OBT-RCP-10-07 | A checker shall check that no certificate of the chain below the trust anchor was revoked at the time the chain is validated (10-04, the "time checked"), by the CRLs (RFC 5280 [7] clause 5) of the authority that issued it. A CRL counts for a certificate when its issuer's name is the certificate's issuer, it is signed by that authority with a key allowed to sign CRLs, its scope (issuing distribution point, RFC 5280 6.3.3 b) holds the certificate, it has no critical extension the checker does not apply, and it was issued by the current time. A holder may pass CRLs along; a checker that can fetch shall also read each certificate's CRL distribution point. Every CRL that counts may show a revocation: a certificate that it lists from a time at or before the time checked is revoked, even when a newer CRL no longer lists it (an authority may drop an entry once the certificate has expired, RFC 5280 clause 3.3). The revocation time is the CRL's, the invalidity date counting when it is earlier only for a key compromise (keyCompromise or cACompromise, RFC 5280 clause 5.3.2): the receipt is not valid. Only some CRLs may show that a certificate was NOT revoked at the time checked, and only one that speaks for the certificate (issued before it expired, or carrying the expiredCertsOnCRL extension, ITU-T X.509, with a time no later than its expiry). A CRL the checker read from the certificate's distribution point shows it when it was issued at or after the time checked, or when it is current at the current time (its `nextUpdate` not passed) while the certificate is still valid then: it is the authority's word of now, and a certificate not revoked now was not revoked before. A CRL passed along shows it only to a checker that cannot fetch it (one that fetches none, or a certificate that names no distribution point), and only when it was issued at or after the time checked: the holder chooses which CRL it passes, and one issued before the time checked may predate the revocation. When the checker can fetch and the distribution point cannot be reached, a CRL passed along shows a revocation but never its absence. So a checker that cannot fetch makes no check at the current time (it has no CRL issued then): only a time stamp, with a CRL issued after it, lets it make the check. A hold (certificateHold) is read in time order: a later CRL that speaks for the certificate and no longer lists it takes the hold back, and a hold taken back never counts; a hold of another date replaces it; a hold that a later CRL lists under another reason stands from its own time. A hold still open at the time checked stands only when the newest CRL in hand that lists it is current at the current time or was issued after the certificate expired (RFC 5280 clause 3.3: the first CRL after the expiry still lists every entry); otherwise it may have been taken back since, and the check is not made (never failed). removeFromCRL appears only in a delta CRL, which a checker does not read (its deltaCRLIndicator is critical), and is no revocation. A seal revoked after a valid time stamp leaves the receipt valid. With no trusted time stamp, the time checked is the current time, and a revocation from after the receipt's `iat` (a key compromise counted from its invalidity date when that is earlier) gives "not checked", never "not valid": the receipt states it was sealed before that time, and only a time stamp proves it. [SEC] The receipt is then not relied on until a trusted time stamp from before the revocation is in hand (Part 6 clause 5.1, `do_not_rely`): whoever holds a revoked key writes any `iat`. A revocation at or before `iat` makes it not valid. When no CRL counts, or none may show the absence, the checker shall report the check as not made, never as passed. An issuer should keep, beside each receipt, for each certificate of its chain, a CRL issued after the time stamp and before the certificate expires, and give it with the receipt: after the certificate expires, it keeps the check made for a checker that cannot fetch that certificate's CRL. A checker that fetches then finds only CRLs issued after the expiry, which speak for the certificate only with expiredCertsOnCRL. [SEC] A CRL that counts but is no longer current (its `nextUpdate` has passed) cannot show a revocation published after it: a checker that has only such a CRL says so in its answer |
+| OBT-RCP-10-08 | A seal certificate is an issuer's only when it is a seal: its certificate policies extension (RFC 5280 [7] clause 4.2.1.4) holds an OID that this issuer's service under that authority names (Part 5 Table 3, `OBTSealPolicies`: one issuer's policies never pass for another issuer of the same authority), and its extended key usage, when it has one, holds none of `anyExtendedKeyUsage`, `id-kp-serverAuth`, `id-kp-clientAuth` and `id-kp-emailProtection` (clause 4.2.1.12). So a website or e-mail certificate that the same authority issued to the same company, whose key may sit on a web server, never seals. A checker shall report a chain whose seal certificate fails this as "signed by an unknown issuer" (8-02). The same holds for the certificate of a status list (9.3-03) and of an upload to the OBT host (9.5-02). Only the seal certificate is held to this: the listed authority is trusted for every certificate under it, a sub-authority of its own too, so the list operator lists an authority whose certificate policy binds its sub-authorities (Part 5 OBT-REG-6-01). [SEC] |
 
 ### 10.4 The qualified profile (not version 0)
 
@@ -694,7 +726,7 @@ and the example's `vct#integrity` follows.
 | `basis.facts[].kind` | seller_establishment (where the seller is established, or has the fixed establishment that supplies: Directive Arts. 44, 45, 192a; Reg. 282/2011 Arts. 10, 11, 53), seller_registration (what the seller holds or filed with a tax authority: its VAT registration, a special scheme (OSS, IOSS), the small-enterprise scheme, a threshold it passed, an option to tax or a waiver of an exemption: Directive Arts. 137, 214, 281 to 294 and Title XII Chapter 6; Reg. 282/2011 Art. 24b), seller_qualification (the kind of supplier the law ties a treatment to: a licence, a recognition, a profession, its registered activity (NACE or its national version), its legal form: Directive Arts. 132 and 199), buyer_taxable_status (whether the buyer is a taxable person acting as such, and its VAT identification: Directive Arts. 44 and 196; Reg. 282/2011 Arts. 17 to 19), buyer_qualification (any other fact about the buyer the law ties a treatment to: its legal form, its right to deduct, that it resells, a public body, a class of beneficiary), buyer_location (where the buyer is established, has its permanent address or usually resides, or uses the supply: Reg. 282/2011 Arts. 12, 13 and 20 to 24f; Directive Art. 59a), supply_location (where the goods are, go or are installed; where the property lies; where the service, the event or the journey takes place: Directive Arts. 31 to 36 and 47 to 57; Reg. 282/2011 Arts. 13b and 31a), supply_nature (what the supply is: goods or a service, its category under the place-of-supply rules, its item of a national list, its product code, an exemption or a domestic reverse charge it falls under: Directive Arts. 14 to 30, 44 to 59a, 98, 132 to 136 and 199; Reg. 282/2011 Arts. 6a to 9a), supply_condition (a condition the law sets on that treatment, true of this sale: a share of materials, a length of hire, a role in a works contract, the use of the property, an export of the goods, the mode of attendance, a deemed supply, how a dealer acquired the goods) |
 | `basis.facts[].source` | checked, evidenced, seller_stated, buyer_stated, assumed |
 | `law[].reading` | a_contrario |
-| `conditions` | proof_of_exit_pending, proof_of_transport_pending |
+| `conditions` | proof_of_exit_pending, proof_of_transport_pending, recapitulative_statement_pending |
 | `vat_category` | S, Z, E, AE, K, G, O, L, M |
 | `checks[].what` / `source` | buyer_vat_number, buyer_withholds, app_may_issue / VIES, HMRC, ISSUER |
 | `provenance.kind` / `tee` | stated, tee_attested / aws-nitro, intel-tdx, amd-sev-snp |
@@ -705,6 +737,211 @@ and the example's `vct#integrity` follows.
 `receipt-v0/example-claims.json`: a Portuguese seller, a German business buyer, a service reverse-charged under
 Directive Art. 196, made by a connected application, the buyer's VAT number checked in VIES, the document accepted by
 the Portuguese tax authority. It shows the claims after disclosure processing, with both tax ids disclosed.
+
+<!-- begin example receipt: made by spec/examples-in-text.mjs; never edit by hand -->
+
+**As a person reads it.** Try it: [the Receipt tab](https://openbusinesstrust.eu/#try-receipt) of the OBT page.
+
+| Field | Value |
+| --- | --- |
+| Document | type `380`, number `FT 2027/118` |
+| Issue date | 14 January 2027 |
+| Supply date | 13 January 2027 |
+| Net amount / VAT amount / Gross amount | €1,000.00 / €0.00 / €1,000.00 |
+| Line count | 1 |
+| File hash (SHA-256) | `sha256:3b1f8e5a…` |
+| Seller | `PT`, tax number PT123456780, on the document |
+| Buyer | `DE`, a business (`vies_number_valid`), tax number DE123456789, on the document |
+| VAT decisions | all lines: €1,000.00 net, €0.00 VAT at 0%, VAT category (EN 16931) `AE` (`VATEX-EU-AE`) |
+| Place of supply | `DE` (`general_service`) |
+| Who owes the VAT | the customer (`art_196`) |
+| Legal basis | Directive 2006/112 Art. 44; Directive 2006/112 Art. 196; `PT-CIVA` Art. 6.º n.º 6 a) (a contrario) |
+| What the decision rests on | `seller_establishment` (seller stated), `buyer_taxable_status` (checked), `buyer_location` (seller stated), `supply_nature` (seller stated) |
+| Engine | `example-vat` 1.4.0 |
+| Withholding | none (known at issue) |
+| Checks: `buyer_vat_number` | `VIES`: number valid, name_address not_returned, 14 January 2027, 10:01:03 UTC |
+| Checks: `app_may_issue` | `ISSUER`: valid, 14 January 2027, 10:00:10 UTC |
+| Reports to tax authorities: `PT-AT` | `PT-EFATURA`, by the issuer: accepted, 14 January 2027, 10:01:58 UTC |
+| Issued through | `connected_app` `app_3k9q`, may issue: yes |
+| Promise | the treatment is correct, under https://issuer.example/obt/receipt-terms/v0 |
+| Issuer | https://issuer.example (`VATPT-000000000`) |
+| Valid from / Can be checked until | 14 January 2027, 10:02 UTC to 1 January 2038 |
+| Status | place 731044 on the list at https://openbusinesstrust.eu/status/issuer-example/receipts/1 |
+
+**As software reads it** (the claims after disclosure processing, both tax numbers disclosed; the `pt` blocks are Part 7's; from `receipt-v0/example-claims.json`).
+
+```json fold
+{
+  "iss": "https://issuer.example",
+  "iss_reg_id": "VATPT-000000000",
+  "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
+  "vct#integrity": "sha256-ZODuwYucX4m/F4D7RCVrOXD16WDtiXLodBueYiVp6nY=",
+  "jti": "5QK2V8M3XJ7TFA9W4N6PB1HDQ7",
+  "iat": 1799920920,
+  "nbf": 1799920920,
+  "exp": 2145916800,
+  "status": {
+    "status_list": {
+      "idx": 731044,
+      "uri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1"
+    }
+  },
+  "rev_id": "15993721004415",
+  "code_lists": {
+    "en16931": "v17b"
+  },
+  "document": {
+    "type": "380",
+    "number": "FT 2027/118",
+    "issue_date": "2027-01-14",
+    "supply_date": "2027-01-13",
+    "currency": "EUR",
+    "net": "1000.00",
+    "vat": "0.00",
+    "gross": "1000.00",
+    "file_sha256": "3b1f8e5a0c2d4f6a8b9c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6e09a",
+    "gobl": {
+      "uuid": "01a1f0a1-f24b-7704-9063-86aebba26247",
+      "dig": {
+        "alg": "sha256",
+        "val": "8bb11092c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d1148"
+      }
+    },
+    "source": "issued_by_issuer",
+    "address": "https://issuer.example/obt/r/7Qv2Kx9LmN4pR8sT1wZ3bY",
+    "line_count": 1
+  },
+  "seller": {
+    "country": "PT",
+    "vat_id_on_document": true,
+    "tax_id": "PT123456780"
+  },
+  "buyer": {
+    "country": "DE",
+    "is_business": true,
+    "business_proof": "vies_number_valid",
+    "vat_id_on_document": true,
+    "tax_id": "DE123456789"
+  },
+  "made_by": {
+    "kind": "connected_app",
+    "app": "app_3k9q",
+    "may_issue": true
+  },
+  "decisions": [
+    {
+      "lines": "all",
+      "net": "1000.00",
+      "vat": "0.00",
+      "place_of_supply": {
+        "country": "DE",
+        "rule": "general_service"
+      },
+      "treatment": "taxable",
+      "liability": {
+        "who": "customer",
+        "basis": "art_196"
+      },
+      "rate": "0",
+      "vat_category": "AE",
+      "vatex": "VATEX-EU-AE",
+      "law": [
+        {
+          "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+          "article": "44"
+        },
+        {
+          "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+          "article": "196"
+        },
+        {
+          "act": "PT-CIVA",
+          "article": "6.º n.º 6 a)",
+          "reading": "a_contrario"
+        }
+      ],
+      "basis": {
+        "facts": [
+          {
+            "kind": "seller_establishment",
+            "source": "seller_stated"
+          },
+          {
+            "kind": "buyer_taxable_status",
+            "source": "checked"
+          },
+          {
+            "kind": "buyer_location",
+            "source": "seller_stated"
+          },
+          {
+            "kind": "supply_nature",
+            "source": "seller_stated"
+          }
+        ]
+      },
+      "engine": {
+        "id": "example-vat",
+        "version": "1.4.0",
+        "data": "rates:2027-01-01;rules:2027-01-01;thresholds:2026-10-01",
+        "decision_id": "vd01JHB2Q9W3kT7mZp4xR2sQ",
+        "inputs_commitment": "hmac-sha256:QTFjOWVkMmY0YjZhOGMwZTJkNGY2YThiMGMyZTRmNmE"
+      },
+      "pt": {
+        "saft_exemption_code": "M40",
+        "mention": "IVA - autoliquidação"
+      }
+    }
+  ],
+  "withholding": {
+    "applies": false,
+    "known_at": "issue"
+  },
+  "checks": [
+    {
+      "what": "buyer_vat_number",
+      "source": "VIES",
+      "result": {
+        "number": "valid",
+        "name_address": "not_returned"
+      },
+      "time": "2027-01-14T10:01:03Z",
+      "by": "VATPT-000000000",
+      "proof_digest": "blinded-sha256:W1sxZTU5YjFlNGQ3YzJhOGYwZTZkNGIyYzBhOGU2ZjQ",
+      "reference": "WAPIAAAAW1kFo2x7"
+    },
+    {
+      "what": "app_may_issue",
+      "source": "ISSUER",
+      "result": "valid",
+      "time": "2027-01-14T10:00:10Z",
+      "by": "VATPT-000000000"
+    }
+  ],
+  "report": [
+    {
+      "to": "PT-AT",
+      "regime": "PT-EFATURA",
+      "by": "issuer",
+      "result": "accepted",
+      "time": "2027-01-14T10:01:58Z"
+    }
+  ],
+  "assurance": {
+    "treatment": "correct",
+    "terms": "https://issuer.example/obt/receipt-terms/v0",
+    "terms#integrity": "sha256-Pq9vF3kL0mN2bR7xT4cW1yZ8aE5sD6gH9jK2lQ3uV0o="
+  },
+  "pt": {
+    "atcud": "ABCD1234-118",
+    "hash_chars": "Xk3p",
+    "certified_program": "0000",
+    "kind": "FT"
+  }
+}
+```
+
+<!-- end example receipt -->
 
 ## Annex C (normative): conformance statement
 
@@ -724,6 +961,7 @@ proves each row.
 | `deliver_to_country` | BT-80 | Art. 138 |
 | `einvoices` | the XML instance (CEN/TS 16931-3-2, -3-3); `specification` BT-24, `process` BT-23 | Arts. 217, 218 |
 | `preceding` | BG-3 | Art. 219 |
+| `deal_steps` | BT-12, BT-13, where the digest fits (Part 11 8.6-01) | - |
 | a decision | one VAT breakdown (BG-23) restricted to some lines | Art. 226(8), (9), (10), (11), (11a) |
 | `vat_category`, `vatex`, `rate` | BT-118, BT-121, BT-119 | Art. 226(9), (11) |
 | `seller/buyer.vat_id_on_document` | BT-31, BT-48 | Art. 226(3), (4) |
@@ -743,7 +981,7 @@ a valid national invoice but cannot be an EN 16931 invoice (clause 5.5-10).
 | 31 December 2026 (Directive 2022/890, not ViDA) | Arts. 199a and 199b end | Annex A.3 note |
 | 1 July 2028 | Reverse charge mandatory under Art. 194 for a non-established supplier and an identified customer; platform facilitation services placed under Art. 46a; the single VAT registration widens the OSS; platforms deemed suppliers of short-term accommodation and road passenger transport (Art. 28a, between 1 July 2028 and 1 January 2030 per State) | `art_194`, `facilitation_service` (already in v0; the rule word only from that day, OBT-RCP-5.5-38); a deemed-supplier code for Art. 28a: **v1** |
 | 30 June 2029 | Call-off stock ends: goods dispatched after 30 June 2028 no longer enter it (Art. 17a(2)(a)), and Art. 17a ceases to apply on 30 June 2029 (Art. 17a(8)); both set by Art. 2 point (2), which applies from 1 January 2027 | OBT-RCP-5.5-39: no `17a` in `law` for a tax point after that day |
-| 1 July 2030 | E-invoicing in EN 16931 the default (Arts. 217, 218); invoices within 10 days of the chargeable event (Art. 222); new Art. 226 content: "triangular transaction" (11a), the corrected invoice's number (16), the bank account; intra-EU digital reporting at issue, the buyer's within 5 days (Arts. 262 to 264); the Art. 138 exemption depends on that reporting (Art. 138(1a)); deduction may need the e-invoice (Art. 168) | `einvoices` becomes the main binding; `art_197` (already in v0); `preceding` on every correcting invoice; a second `report` entry, `regime` `EU-DRR` (5.8-07, already in v0); a `conditions` code for Art. 138(1a): **v1** |
+| 1 July 2030 | E-invoicing in EN 16931 the default (Arts. 217, 218); invoices within 10 days of the chargeable event (Art. 222); new Art. 226 content: "triangular transaction" (11a), the corrected invoice's number (16), the bank account; intra-EU digital reporting at issue, the buyer's within 5 days (Arts. 262 to 264); the Art. 138 exemption then depends on that reporting, as it depends on the recapitulative statement today (Art. 138(1a), in force; 5.4); deduction may need the e-invoice (Art. 168) | `einvoices` becomes the main binding; `art_197` (already in v0); `preceding` on every correcting invoice; a second `report` entry, `regime` `EU-DRR` (5.8-07, already in v0); a `conditions` code for Art. 138(1a): **v1** |
 | 1 January 2035 (latest) | Domestic reporting derogations end | **v1** |
 
 ## Annex E (informative): what issuing receipts means for the issuer under EU law
@@ -803,3 +1041,29 @@ a valid national invoice but cannot be an EN 16931 invoice (clause 5.5-10).
 | v0 working draft | 4 December 2026 | Two sentences of the introduction and of NOTE on the status values say "has to" in place of "must", which the present document keeps for citations. |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
 | v0 working draft | 5 December 2026 | 9.3-02: a status list's `exp` is after its `iat`. |
+| v0 working draft | 7 December 2026 | 8.3 (new): the two rules a Business Key and an Agent Permit share when they are shown: the KB-JWT's header (`typ` kb+jwt, `alg` ES256, no `crit`; not closed), moved here from Part 6 with no change, and what a presentation "as sent" is (no white space before or after it, RFC 9110 [19] clause 5.5), over which `sd_hash` and Part 4's digest of a key are made. |
+| v0 working draft | 7 December 2026 | Erratum: the header of each object an issuer seals is closed. A receipt (6.1-02), a Business Key and an issuer's permit hold exactly `typ`, `alg`, `x5c` and `iat`; an issuer's status list exactly `alg`, `typ` and `x5c` (9.3-01; 9.3-03 no longer says "as a receipt has"). A checker and the host (9.5-02) refuse another member; a list's header form is read before its `exp` (9.3-02). No maker wrote another member: no object that was issued changes its answer. New vectors: a receipt and a key with a `kid`; a list with `iat`, `crit`, `x5u`, and with a `kid` past its `exp`; a key list with a `kid`. |
+| v0 working draft | 7 December 2026 | Annex B: the example receipt as a card and as JSON; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| v0 working draft | 7 December 2026 | The type metadata (6.4, Annex A.2) labels five members by their place, not by their name alone: `made_by.kind` "How it was issued", `decisions[].liability.basis` "Directive article", `decisions[].basis` "What the decision rests on", `decisions[].basis.rate` "How the rate was found", `decisions[].basis.facts[].kind` "Kind of fact" (a wallet showed "Document kind" and "Withholding basis" for them). Its `vct#integrity` moves; the example and the vectors carry the new one. |
+| v0 working draft | 7 December 2026 | Reference [i.7]: Art. 22(6) of the AML Regulation is stated for what it says, the two means of verifying a customer's identity (an identity document, or electronic identification at level substantial or high with qualified trust services); the earlier gloss "an attestation is not an identification" is not in it. |
+| v0 working draft | 7 December 2026 | 5.4-03 and 5.9-06, new: `vies_number_valid` (VIES found the number valid and gave no name and address) is not the proof of Reg. 282/2011 Art. 18(1)(a), which asks the name and address too; a receipt with it states the proof the issuer relied on, not that the supplier may regard the buyer as a taxable person under that article. |
+| v0 working draft | 7 December 2026 | 5.4, category K: the exemption of an intra-Community supply of goods already rests on the supplier's recapitulative statement (Directive Art. 138(1a), in force), which a receipt does not check; Annex D said it would depend on a filing only from 1 July 2030. A `conditions` value for it is open. |
+| v0 working draft | 7 December 2026 | Words that promised more than a receipt gives: the OBT host is run by the editors until the neutral home (it said "the neutral server"); `valid` is the issuer's decision and does not bind a tax authority; the receipt page states the promise as the issuer's, for the facts the receipt states, and a report's acceptance as the issuer reports it. |
+| v0 working draft | 7 December 2026 | 5.3-19: an envelope that holds more than one business document is not an e-invoice of a receipt; a checker does not read it (step 9), whichever document the receipt names. |
+| v0 working draft | 7 December 2026 | 10-07 [SEC]: with no trusted time stamp, a receipt whose seal was revoked from a time after its `iat` is not relied on until a time stamp from before the revocation is in hand (Part 6 5.1 `do_not_rely`). |
+| v0 working draft | 7 December 2026 | 10-04 [SEC]: a receipt whose seal has expired, with no trusted time stamp in hand, is not relied on until one is (Part 6 5.1 `do_not_rely`), never called not valid. |
+| v0 working draft | 7 December 2026 | 10-02: Part 5 gives the issuer list its form (a signed list of trusted entities of ETSI TS 119 602 that keeps its history) and makes `issuers.json` from it. [i.4] names it. |
+| v0 working draft | 7 December 2026 | 5.3-22 (new): `document.deal_steps`, the deal steps the document is issued under as the seller names them (1 to 32 step digests, none twice), each agreement it bills and, for an invoice of units used, each statement; a step digest in BT-12 or BT-13 of a bound e-invoice is in it; sealed, not checked against the deal, not selectively disclosable. Annex A.1 and the type metadata carry it (the example's `vct#integrity` moves); Annex D maps it to BT-12 and BT-13. Four broken copies and one valid variant in the claim vectors. |
+| v0 working draft | 7 December 2026 | 5.5-28 and 5.4: a decision whose `law` cites Directive Art. 138(1) carries the new `conditions` value `recapitulative_statement_pending` (Art. 138(1a), in force since 1 January 2020, Directive (EU) 2018/1910), and no other decision does; the receipt check enforces both, the issuer writes it from the same function, and two broken copies test it. 9.2 and the type metadata: `valid` no longer reads "rely on it" alone; it is the issuer's statement, it does not bind a tax authority, and for a seller that left the issuer it holds as of that day; the type's display description says it does not bind a tax authority. |
+| v0 working draft | 8 December 2026 | 7-11 (new): a checker checks the last time stamp's chain for revocation at the current time, by 10-07's CRLs (a CRL passed along, current now, shows the absence to a checker that cannot fetch); a revocation keeps the stamp only for RFC 3161 clause 4's reasons (0, 3, 4, 5) and a stamp from before the revocation time; any other revocation, none with a reason code, a standing hold, or no CRL that shows the chain is not revoked now leaves the stamp not relied on (Part 6 `stamp_revoked`, `stamp_not_checked`), never the receipt broken; the check is made only when the stamp can make the answer valid, and no address of the authority is asked for a receipt that reaches no listed issuer without it; a list that names the unit and its issuer reads the issuer's CRL for the unit; a holder passes the stamp chain's CRLs. Closes Part 8 T19. |
+| v0 working draft | 8 December 2026 | The status value 0x0D `corrected` (9.2): a credit or debit note corrects the document; the issuer that sealed both sets it (5.3-14 gives the address), and back to valid when every correcting note is cancelled (9.7). Value 0's words add "not corrected". |
+| v0 working draft | 8 December 2026 | 5.3-14: only a credit or debit note sets the receipt it names to corrected, never one that is invalid or replaced (a new invoice that names a cancelled one leaves it invalid). |
+| v0 working draft | 8 December 2026 | 5.3-14 and 9.7: a withdrawn receipt stays withdrawn when a note corrects its document; a suspended one becomes corrected when its review ends well; a corrected receipt under review returns to corrected, never valid; a corrected receipt is replaced as a valid one is. |
+| v0 working draft | 8 December 2026 | 5.1-09: the two code point rules of RFC 7493 clause 2.1 (no lone surrogate, no noncharacter, as it is or as an escape): an issuer seals no such text, and a checker refuses one where it reads it. |
+| v0 working draft | 8 December 2026 | 10-08 (new): a seal certificate counts only when it is a seal: a certificate policy its authority's service names (Part 5 `OBTSealPolicies`), and no extended key usage for a website, a client or e-mail; also for a status list's certificate (9.3-03) and an upload to the OBT host (9.5-02). A website certificate of the same company under the same authority sealed before. |
+| v0 working draft | 8 December 2026 | 9.6-04 (new): an issuer gives a seller its records within one month after the seller leaves it, and before it stops: each receipt with every disclosure and salt, its time stamps, what a replay needs (7-07) and the evidence of its checks, readable without the issuer. 9.7's row for a seller that leaves names it. |
+| v0 working draft | 8 December 2026 | 5.9-04: a fact a party stated is that party's word, which the issuer did not check; `correct` is right for that word, and a checker says so (Part 6 5.1-06). |
+| v0 working draft | 8 December 2026 | 10-08: the policy is the one of this issuer's service under that authority, never another issuer's; `anyExtendedKeyUsage` never seals. 9.3-01: a fetched status list is read as served, with nothing before or after the token. |
+| v0 working draft | 8 December 2026 | 7-05: the answer's body at a receipt's address is the receipt with nothing before or after it; a checker reads a fetched receipt as served. |
+| v0 working draft | 8 December 2026 | 10-02: the version 0 list names each issuer's seal policies (`seal_policies`). 10-08: only the seal certificate is held to the rule; the listed authority is trusted for its sub-authorities too. |
+| v0 working draft | 8 December 2026 | 8-01: the CRLs of the time stamp's chain (7-11) also need the network. |

@@ -141,7 +141,13 @@
     "a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)": "schema: /document must have required property 'preceding'",
     "a VIES check that is unavailable but names a name-and-address result, the buyer's status not resting on it": "schema: /checks/0/result must NOT be valid",
     "E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)": "schema: /decisions/0/vat_category must be equal to constant",
-    "type 384 on a receipt Germany governs (only Peppol P0112)": "schema: /document/type must be equal to one of the allowed values"
+    "type 384 on a receipt Germany governs (only Peppol P0112)": "schema: /document/type must be equal to one of the allowed values",
+    "an empty list of deal steps": "schema: /document/deal_steps must NOT have fewer than 1 items",
+    "a deal step named by a purchase order number, not a step digest": "schema: /document/deal_steps/0 must match pattern \"^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$\"",
+    "one deal step named twice": "schema: /document/deal_steps must NOT have duplicate items (items ## 1 and 0 are identical)",
+    "33 deal steps": "schema: /document/deal_steps must NOT have more than 32 items",
+    "an Art. 138(1) exemption that does not wait for the recapitulative statement (Art. 138(1a))": "OBT-RCP-5.5-28: decision 0: Directive Art. 138(1) rests on the recapitulative statement (Art. 138(1a)), so conditions holds recapitulative_statement_pending",
+    "the recapitulative statement awaited by a decision that cites no Art. 138(1)": "OBT-RCP-5.5-28: decision 0: recapitulative_statement_pending is only for a decision that cites Directive Art. 138(1)"
   },
   "$comment_schema_rule": "For each broken copy the JSON Schema refuses, the rule of the text it breaks: the most exact one, else OBT-RCP-5.1-01 (the claims validate against Annex A.1). make-vectors.mjs writes it as the vector's `rule`, so a checker that names rules, not schema paths, is held to the same rule.",
   "schema_rule": {
@@ -203,6 +209,10 @@
     "a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)": "OBT-RCP-5.3-14",
     "a VIES check that is unavailable but names a name-and-address result, the buyer's status not resting on it": "OBT-RCP-5.7-13",
     "E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)": "OBT-RCP-5.5-12",
-    "type 384 on a receipt Germany governs (only Peppol P0112)": "OBT-RCP-5.3-01"
+    "type 384 on a receipt Germany governs (only Peppol P0112)": "OBT-RCP-5.3-01",
+    "an empty list of deal steps": "OBT-RCP-5.3-22",
+    "a deal step named by a purchase order number, not a step digest": "OBT-RCP-5.3-22",
+    "one deal step named twice": "OBT-RCP-5.3-22",
+    "33 deal steps": "OBT-RCP-5.3-22"
   }
 }

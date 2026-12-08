@@ -16,7 +16,10 @@ export function decodeXml(bytes: Uint8Array): string;
 export function parseXml(text: string): XmlElement;
 /** The element and its descendants in Exclusive XML Canonicalization, without comments. */
 export function exclusiveCanonical(apex: XmlElement): string;
-/** An e-invoice file: its business document's syntax, BT-24, BT-23 and canonical bytes (OBT-RCP-5.3-18, 5.3-19). */
+/**
+ * An e-invoice file: its business document's syntax, BT-24, BT-23 and canonical bytes (OBT-RCP-5.3-18, 5.3-19). An
+ * envelope with more than one business document is not read: the hash is over one element, and it names one invoice.
+ */
 export function readEinvoice(bytes: Uint8Array):
   | { ok: true; syntax: 'ubl-2.1' | 'cii-d16b'; specification: string | null; process: string | null; canonical: Uint8Array }
   | { ok: false; why: string };

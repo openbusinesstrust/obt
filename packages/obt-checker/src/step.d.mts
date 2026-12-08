@@ -37,6 +37,18 @@ export interface StepRecord {
   agreed?: string;
   session?: StepSessionRecord;
   otherDeliver?: boolean; otherConfirm?: boolean; dealHeld?: boolean; railRefHeld?: boolean; sealed?: string;
+  /**
+   * DRAFT, for a version 1 step only: a `decline` that the receiver got ended this deal (8.3-05); the deal already
+   * holds a `sealed` step; the key or the permit that signed the answered step was valid when this step was received.
+   * The check of a version 0 step does not read them.
+   */
+  dealDeclined?: boolean; otherSealed?: boolean; answeredSignerValid?: boolean;
+  /** Version 1 (draft): the record holds this step's signer's final refusal note for the step it answers (OBT-TRM-7-19): `answered_refused`. */
+  answeredRefused?: boolean;
+  /** DRAFT, version 1 (8.7-07): what the delivers that the deal holds state together, six decimals; the agreed quantity when one of them has no `quantity`. */
+  delivered?: string;
+  /** DRAFT, version 1 (8.9-04): the record holds the agreement that the step's `follows` names, with the receiver as a party. */
+  followsHeld?: boolean;
 }
 export interface StepCheckOptions {
   /** When the receiver got the step: a NumericDate. A step got at or after its own `until` is refused (`step_expired`: 5.3-23, 9-06). */
@@ -66,22 +78,41 @@ export type StepCode =
   | 'bad_signature'
   | 'not_for_us'
   | 'answered_missing' | 'answered_unreadable' | 'answered_mismatch' | 'wrong_answer_kind' | 'wrong_role' | 'wrong_parties'
-  | 'wrong_deal' | 'answered_expired' | 'step_expired' | 'bad_order_form' | 'order_not_as_standing' | 'deliver_by_over_standing'
+  | 'version_mixed' | 'iat_in_future' | 'wrong_deal' | 'answered_expired' | 'step_expired' | 'bad_order_form' | 'order_not_as_standing' | 'until_after_standing' | 'deliver_by_over_standing'
   | 'standing_takes_no_session' | 'settles_not_offered'
-  | 'no_record' | 'deal_reused' | 'rail_ref_reused' | 'answered_closed' | 'standing_not_in_force' | 'not_the_agreement'
-  | 'second_deliver' | 'second_confirm'
+  | 'no_record' | 'deal_reused' | 'deal_declined' | 'rail_ref_reused' | 'answered_closed' | 'answered_signer_cancelled' | 'answered_refused' | 'standing_not_in_force' | 'not_the_agreement'
+  | 'second_deliver' | 'second_confirm' | 'delivered_over' | 'quantity_not_agreed' | 'follows_not_first'
   | 'statement_missing' | 'statement_outside_session' | 'statement_not_as_agreed' | 'period_before_agreement'
   | 'period_overlap' | 'period_not_ended' | 'period_after_until' | 'total_mismatch' | 'over_cap'
   | 'terms_mismatch' | 'terms_not_clean'
-  | 'sealed_late' | 'not_in_round' | 'salt_outside_round';
+  | 'sealed_late' | 'second_sealed' | 'not_in_round' | 'salt_outside_round' | 'opened_early';
 /** A row the check did not make: the checker is no receiver ('9-05'), holds no record ('5.2-03', '9-07') or no terms document ('9-08'). */
 export type StepRowNotChecked = '9-05' | '5.2-03' | '9-07' | '9-08';
 export type StepCheckResult =
-  | { ok: true; code: 'ok'; digest: string; payload: Record<string, unknown>; complete: boolean; notChecked: StepRowNotChecked[] }
+  | { ok: true; code: 'ok'; version: 0 | 1; digest: string; payload: Record<string, unknown>; /** DRAFT, version 1 (8.9-04): for a step with `follows`: does the record hold the agreement it names? */ followsHeld?: boolean; complete: boolean; notChecked: StepRowNotChecked[] }
   | { ok: false; code: Exclude<StepCode, 'ok'>; rule: string; detail: string };
 export const STEP_TYP: 'obt-step+jwt';
+/** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. */
+export const STEP_TYP_1: 'obt-step-1+jwt';
+export const STEP_TYPS: Readonly<{ 'obt-step+jwt': 0; 'obt-step-1+jwt': 1 }>;
+/**
+ * DRAFT, version 1 (OBT-TRM-8.3-10): what a version 0 step may not carry, though the one schema of the two versions
+ * has it (an account digest in a `bank_transfer` entry): a text that says so, or null. A version 0 step is checked
+ * whole by the rules of version 0 wherever it is read: under check, held, or kept in an export.
+ */
+export function version1OnlyOf(payload: unknown): string | null;
+/** A quantity of six decimals (5.1-06) as a whole number of its millionths, and back. */
+export function isQuantity(value: unknown): value is string;
+export function quantityUnits(quantity: string): bigint;
+export function quantityText(units: bigint): string;
 /** Every code checkStep gives, with the row of clause 9 it belongs to (Part 11 9-12). */
 export const STEP_CODES: Record<StepCode, string | null>;
+/** DRAFT (Part 11 9-12, Part 4 6-06): the refusals that are not final: the same bytes may pass when the receiver is given them again. */
+export const STEP_AGAIN: readonly ['no_key', 'no_permit', 'answered_missing', 'no_record', 'period_not_ended', 'iat_in_future', 'opened_early'];
+/** `again` or `final` for the code of a refusal. `ok`, or a text that is no code, is a TypeError. */
+export function againOrFinal(code: Exclude<StepCode, 'ok'>): 'again' | 'final';
+/** DRAFT, version 1: the difference between two clocks that every check takes, in seconds. Fixed: no option sets it. */
+export const IAT_TOLERANCE: 300;
 /** Which kinds a kind may answer (OBT-TRM-5.2-02). */
 export const ANSWERS: Record<string, string[]>;
 export function checkStep(compact: unknown, options: StepCheckOptions): Promise<StepCheckResult>;

@@ -1,0 +1,283 @@
+# The closed ODRL 2.2 profile of an OBT mandate (OBT Part 2 clause 11.2).
+# Made by agent-permit-v0/mandate-profile.mjs from the tables of Part 2 clause 11.2: never edit.
+@prefix obt: <https://openbusinesstrust.eu/ns/mandate/v0/terms#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prof: <http://www.w3.org/ns/dx/prof/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix role: <http://www.w3.org/ns/dx/prof/role/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+skos:definition a owl:AnnotationProperty .
+skos:note a owl:AnnotationProperty .
+skos:member a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+dct:title a owl:AnnotationProperty .
+dct:creator a owl:AnnotationProperty .
+dct:issued a owl:AnnotationProperty .
+dct:license a owl:AnnotationProperty .
+dct:format a owl:AnnotationProperty .
+prof:hasResource a owl:AnnotationProperty .
+prof:isProfileOf a owl:AnnotationProperty .
+prof:hasToken a owl:AnnotationProperty .
+
+<https://openbusinesstrust.eu/ns/mandate/v0> a owl:Ontology, prof:Profile, skos:Collection ;
+  rdfs:label "OBT mandate, version 0"@en ;
+  dct:title "The mandate of an OBT business: a closed ODRL 2.2 profile"@en ;
+  dct:creator "The OBT editors" ;
+  dct:issued "2026-12-06" ;
+  owl:versionInfo "0" ;
+  dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+  prof:isProfileOf <http://www.w3.org/ns/odrl/2/core> ;
+  prof:hasToken "obt-mandate-v0" ;
+  prof:hasResource
+    [ a prof:ResourceDescriptor ; prof:hasRole role:specification ; prof:hasArtifact <https://openbusinesstrust.eu/spec/part-2> ; dct:format <https://www.iana.org/assignments/media-types/text/html> ],
+    [ a prof:ResourceDescriptor ; prof:hasRole role:vocabulary ; prof:hasArtifact <https://openbusinesstrust.eu/ns/mandate/v0.ttl> ; dct:format <https://www.iana.org/assignments/media-types/text/turtle> ],
+    [ a prof:ResourceDescriptor ; prof:hasRole role:guidance ; prof:hasArtifact <https://openbusinesstrust.eu/ns/mandate/v0.jsonld> ; dct:format <https://www.iana.org/assignments/media-types/application/ld+json> ],
+    [ a prof:ResourceDescriptor ; prof:hasRole role:schema ; prof:hasArtifact <https://openbusinesstrust.eu/spec/agent-permit-v0/mandate-v0.schema.json> ; dct:format <https://www.iana.org/assignments/media-types/application/json> ] ;
+  skos:note "A closed profile: a term or member Part 2 clause 11.2 does not list is refused. It changes only with a new IRI."@en ;
+  skos:member obt:Classes, obt:Properties, obt:Actions, obt:LeftOperands, obt:Individuals, obt:AdoptedTerms .
+
+obt:Classes a skos:Collection ;
+  rdfs:label "The classes of the profile"@en ;
+  skos:member obt:Mandate, obt:MandatePermission, obt:MandateProhibition, obt:MandateConstraint .
+
+obt:Properties a skos:Collection ;
+  rdfs:label "The members of a mandate and of an approver"@en ;
+  skos:member obt:replaces, obt:approvers, obt:approvalsNeeded, obt:onSilence, obt:method, obt:publicKey, obt:origin, obt:rpId .
+
+obt:Actions a skos:Collection ;
+  rdfs:label "The actions of the profile"@en ;
+  skos:member obt:sign .
+
+obt:LeftOperands a skos:Collection ;
+  rdfs:label "The left operands of the profile"@en ;
+  skos:member obt:stepKind, obt:counterparty, obt:amount, obt:unitPrice, obt:cap, obt:currency, obt:quantity, obt:unit, obt:paymentDays, obt:validity, obt:governingLaw, obt:paymentMeans, obt:payTo, obt:termsDigest, obt:termsForm, obt:checkTime, obt:quotesHeld, obt:monthTotal, obt:dayTotal, obt:monthCount, obt:dayCount, obt:hourCount, obt:outsideRule .
+
+obt:Individuals a skos:Collection ;
+  rdfs:label "The target and the own party"@en ;
+  skos:member <https://openbusinesstrust.eu/ns/mandate/v0/terms#step>, <https://openbusinesstrust.eu/ns/mandate/v0/terms#own> .
+
+obt:AdoptedTerms a skos:Collection ;
+  rdfs:label "The terms adopted from the ODRL Common Vocabulary"@en ;
+  skos:member odrl:obtainConsent, odrl:consentingParty .
+
+obt:Mandate a rdfs:Class, owl:Class, skos:Concept ;
+  rdfs:subClassOf odrl:Policy ;
+  owl:disjointWith odrl:Agreement, odrl:Offer, odrl:Privacy, odrl:Request, odrl:Ticket, odrl:Assertion ;
+  rdfs:label "Mandate"@en ;
+  skos:definition "a subclass of the ODRL Policy class, disjoint with every other subclass but Set."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:MandatePermission a rdfs:Class, owl:Class, skos:Concept ;
+  rdfs:subClassOf odrl:Permission ;
+  owl:disjointWith obt:MandateProhibition, odrl:Duty ;
+  rdfs:label "MandatePermission"@en ;
+  skos:definition "A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so \"any one of these approvers\" is one permission for each of them."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:MandateProhibition a rdfs:Class, owl:Class, skos:Concept ;
+  rdfs:subClassOf odrl:Prohibition ;
+  owl:disjointWith obt:MandatePermission, odrl:Duty ;
+  rdfs:label "MandateProhibition"@en ;
+  skos:definition "A prohibition of a mandate: it has exactly the members of 11.2-14 to 11.2-18, and no duty or remedy."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:MandateConstraint a rdfs:Class, owl:Class, skos:Concept ;
+  rdfs:subClassOf odrl:Constraint ;
+  rdfs:label "MandateConstraint"@en ;
+  skos:definition "A constraint of a mandate: exactly uid, leftOperand, operator, rightOperand, and unit for money; no dataType, status, rightOperandReference or logical operand."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:sign a odrl:Action, owl:NamedIndividual, skos:Concept ;
+  odrl:includedIn odrl:use ;
+  rdfs:label "sign"@en ;
+  skos:definition "to sign the step for the business, a profile action included in use. The check draws no inference from an action."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:replaces a rdf:Property, skos:Concept ;
+  rdfs:domain obt:Mandate ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "replaces"@en ;
+  skos:definition "the mandate digest of the version this one replaces; dct:replaces: that version's uid, read as an IRI (the profile's context gives it @type @id). Both absent in the first version, both present in every later one."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:approvers a rdf:Property, skos:Concept ;
+  rdfs:domain obt:Mandate ;
+  rdfs:range odrl:Party ;
+  rdfs:label "approvers"@en ;
+  skos:definition "A list of 1 to 16 approvers, none twice. An approver has exactly: uid, the JWK thumbprint URI (RFC 9278), with SHA-256, of its obt:publicKey; obt:method, its approval method, passkey in version 0 (clause 12); obt:publicKey, the passkey's public key as a JWK with exactly kty EC, crv P-256, x and y; obt:origin, the origin of the business's own software; and obt:rpId, its RP ID (12-07). [PRIV]"@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:approvalsNeeded a rdf:Property, skos:Concept ;
+  rdfs:domain obt:Mandate ;
+  rdfs:range xsd:integer ;
+  rdfs:label "approvalsNeeded"@en ;
+  skos:definition "1 or 2, and not more than the number of approvers: how many approvers of this version approve any later version that is not a halt (11-08)."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:onSilence a rdf:Property, skos:Concept ;
+  rdfs:domain obt:Mandate ;
+  rdfs:range xsd:string ;
+  rdfs:label "onSilence"@en ;
+  skos:definition "decline or nothing: what the software signs when no approver approves a step in time (11-02). It signs a decline only when the check answers yes for it, else nothing."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:method a rdf:Property, skos:Concept ;
+  rdfs:domain odrl:Party ;
+  rdfs:range xsd:string ;
+  rdfs:label "method"@en ;
+  skos:definition "Of an approver: its approval method, passkey in version 0 (clause 12)."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:publicKey a rdf:Property, skos:Concept ;
+  rdfs:domain odrl:Party ;
+  rdfs:range rdf:JSON ;
+  rdfs:label "publicKey"@en ;
+  skos:definition "Of an approver: the passkey's public key as a JWK with exactly kty EC, crv P-256, x and y."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:origin a rdf:Property, skos:Concept ;
+  rdfs:domain odrl:Party ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "origin"@en ;
+  skos:definition "Of an approver: the origin of the business's own software."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:rpId a rdf:Property, skos:Concept ;
+  rdfs:domain odrl:Party ;
+  rdfs:range xsd:string ;
+  rdfs:label "rpId"@en ;
+  skos:definition "Of an approver: its RP ID (12-07)."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:stepKind a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "stepKind"@en ;
+  skos:definition "The step's kind. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:counterparty a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "counterparty"@en ;
+  skos:definition "The step's to; empty for a standing step. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:amount a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  skos:closeMatch odrl:payAmount ;
+  rdfs:label "amount"@en ;
+  skos:definition "Money: the price of the terms the step binds the business to (11.2-21). The profile's own term: ODRL's payAmount is the amount of a payment, an xsd:decimal. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:unitPrice a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "unitPrice"@en ;
+  skos:definition "Money: the terms' unit_price; 0 when they carry none. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:cap a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "cap"@en ;
+  skos:definition "Money: the terms' cap; 0 when they carry none. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:currency a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "currency"@en ;
+  skos:definition "The terms' currency; empty when they carry none. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:quantity a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "quantity"@en ;
+  skos:definition "The terms' quantity, as a decimal string of six decimals; empty when they carry none. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:unit a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "unit"@en ;
+  skos:definition "The terms' unit; empty when they carry none. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:paymentDays a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "paymentDays"@en ;
+  skos:definition "The terms' payment_days; empty when they carry none. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:validity a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "validity"@en ;
+  skos:definition "The step's until minus its iat, in seconds; empty when it has no until. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:governingLaw a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "governingLaw"@en ;
+  skos:definition "The terms' governing_law; empty when they carry none. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:paymentMeans a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "paymentMeans"@en ;
+  skos:definition "The terms' payment_methods entries, each written as its means, or for a token as token, a space and its asset; empty when they carry none. Operators: isAnyOf, isNoneOf, isPartOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:payTo a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "payTo"@en ;
+  skos:definition "The pay_to of the terms' token entries; empty when they carry none. Operators: isAnyOf, isNoneOf, isPartOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:termsDigest a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "termsDigest"@en ;
+  skos:definition "The terms' terms.digest; empty when they carry none. Operators: isAnyOf, isNoneOf."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:termsForm a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "termsForm"@en ;
+  skos:definition "The terms' terms_form; empty when they carry none. The right operand is obt-text-1. Operators: eq, neq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:checkTime a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  skos:closeMatch odrl:dateTime ;
+  rdfs:label "checkTime"@en ;
+  skos:definition "The logged time of the check (11-15), compared with a right operand of the form YYYY-MM-DDThh:mm:ssZ. The profile's own term: ODRL's dateTime takes an xsd:dateTime. Operators: lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:quotesHeld a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "quotesHeld"@en ;
+  skos:definition "The number of different businesses among the senders of the quotes that the check's quotes fact lists (11.3-03), counting only a sender whose Business Key check passed (a key_check fact pass), and only a quote still open at the time of the check (its until not reached, Part 11 OBT-TRM-8.4-04). Keys that the fact's same_business names as one group are one business; with no group, each key is a business by itself. A sender that is the mandate's assigner, or in its group, is the business itself and is not counted. Operators: eq, lt, lteq, gt, gteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:monthTotal a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "monthTotal"@en ;
+  skos:definition "Money: 11.2-22. Operators: lt, lteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:dayTotal a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "dayTotal"@en ;
+  skos:definition "Money: 11.2-22. Operators: lt, lteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:monthCount a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "monthCount"@en ;
+  skos:definition "11.2-22. Operators: lt, lteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:dayCount a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "dayCount"@en ;
+  skos:definition "11.2-22. Operators: lt, lteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:hourCount a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "hourCount"@en ;
+  skos:definition "11.2-22. Operators: lt, lteq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+obt:outsideRule a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "outsideRule"@en ;
+  skos:definition "The logged answer of the outside rule whose https URI is the right operand (11.2-24). Operators: eq."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+<https://openbusinesstrust.eu/ns/mandate/v0/terms#step> a odrl:Asset, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "step"@en ;
+  skos:definition "the step the software would sign."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
+
+<https://openbusinesstrust.eu/ns/mandate/v0/terms#own> a odrl:Party, owl:NamedIndividual, skos:Concept ;
+  rdfs:label "own"@en ;
+  skos:definition "The business's own software: Its uid is a permit digest (6.4-01): the rule is read for a step signed with that permit's key, so it names the agent that holds that key; or https://openbusinesstrust.eu/ns/mandate/v0/terms#own: for a step signed with the holder key."@en ;
+  rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .

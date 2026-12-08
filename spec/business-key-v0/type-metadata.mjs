@@ -29,10 +29,11 @@ export const sri = (bytes) => `sha256-${createHash('sha256').update(bytes).diges
 // OBT-KEY-6.2-01, and 5.5-03: the entry of a disclosable member is disclosable too.
 const DISCLOSABLE = ['business.name', 'business.tax_id', 'business.vat_id', 'business.euid', 'business.lei', 'facts.invoiced_net_at_least_eur', 'facts.volume_period'];
 const SD = new Set([...DISCLOSABLE, ...DISCLOSABLE.map((p) => `checked.${p}`)]);
-// Presence M in clause 5 for members the holder may hide (5.3-03, 5.3-04), and the entries of the M members of
-// `business` (5.5-01: every stated member has its entry).
-const HIDDEN_M = new Set(['business.name', 'business.tax_id']);
-const CHECKED_M = new Set(['business.country', 'business.legal_form', 'business.name', 'business.tax_id']);
+// Presence M in clause 5 for members the holder may hide (5.3-03), and the entries of the M members of `business`
+// (5.5-01: every stated member has its entry). `business.tax_id` is C (5.3-04): a key of a business of a State with no
+// annex for keys carries none (4-10).
+const HIDDEN_M = new Set(['business.name']);
+const CHECKED_M = new Set(['business.country', 'business.legal_form', 'business.name']);
 
 const LABELS = {
   iss: 'Issuer', iss_reg_id: 'Issuer registration number', vct: 'Credential type', 'vct#integrity': 'Credential type integrity',

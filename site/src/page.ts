@@ -17,10 +17,10 @@ import { STEP_BREAKS, renderStepTry, tryDeal, type StepBreak } from './tryStepFl
 import { PART_BREAKS, renderPartsTry, tryParts, type PartBreak } from './tryPartsFlow.js';
 
 interface RawData {
-  issuers: { name: string; der: string; ids: string[] }[];
+  issuers: { name: string; der: string; ids: string[]; policies: Record<string, string[]> }[];
   timeStampAuthorities: { name: string; der: string }[];
   example: {
-    root: string; tsaRoot: string; stamp: string; crl: string; now: string; receipts: SiteData['example']['receipts']; status: SiteData['example']['status'];
+    root: string; tsaRoot: string; stamp: string; crl: string; tsaCrl: string; tsaCrlUri: string; now: string; receipts: SiteData['example']['receipts']; status: SiteData['example']['status'];
   };
   typeMetadata: string;
   engineListing: SiteData['engineListing'];
@@ -42,11 +42,11 @@ function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined; tryPerm
 
 function siteDataOf(raw: RawData): SiteData {
   return {
-    issuers: raw.issuers.map((i) => ({ name: i.name, der: fromBase64(i.der), ids: i.ids })),
+    issuers: raw.issuers.map((i) => ({ name: i.name, der: fromBase64(i.der), ids: i.ids, policies: i.policies })),
     timeStampAuthorities: raw.timeStampAuthorities.map((a) => ({ name: a.name, der: fromBase64(a.der) })),
     example: {
       ...raw.example, root: fromBase64(raw.example.root), tsaRoot: fromBase64(raw.example.tsaRoot), stamp: fromBase64(raw.example.stamp),
-      crl: fromBase64(raw.example.crl),
+      crl: fromBase64(raw.example.crl), tsaCrl: fromBase64(raw.example.tsaCrl),
     },
     typeMetadata: fromBase64(raw.typeMetadata),
     engineListing: raw.engineListing,
@@ -211,8 +211,19 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
       select(tabs[(to + tabs.length) % tabs.length], true);
     });
   });
-  const open = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+  // A link to one tab (`#try-key`, from a worked example on a spec page) opens that tab and shows it.
+  // Through `document`, never the bare globals `location` and `window`: the page runs where only `document` is given.
+  const linked = (): HTMLButtonElement | undefined => tabs.find((t) => document.location?.hash === `#${t.getAttribute('aria-controls') ?? ''}`);
+  const open = linked() ?? tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
   if (open) select(open, false);
+  const showLinked = (): void => {
+    const tab = linked();
+    if (!tab) return;
+    select(tab, false);
+    document.getElementById(tab.getAttribute('aria-controls') ?? '')?.scrollIntoView();
+  };
+  if (linked()) showLinked();
+  document.defaultView?.addEventListener('hashchange', showLinked);
   if (typeof IntersectionObserver !== 'function') return;
   const view = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return;

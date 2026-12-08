@@ -1,0 +1,1290 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    "https://openbusinesstrust.eu/ns/mandate/v0.jsonld"
+  ],
+  "@type": "obt:Mandate",
+  "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30",
+  "profile": "https://openbusinesstrust.eu/ns/mandate/v0",
+  "conflict": "prohibit",
+  "assigner": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "obt:approvers": [
+    {
+      "uid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ocNpTFPin46dG-aOtVJX7cf-hUcCpgqCCQBqGWsuQP0",
+      "obt:method": "passkey",
+      "obt:publicKey": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "4ZfGX4Qx7xc7EHzShmffRVV_IFStT8ckyzQ10CUX9Yk",
+        "y": "tdHceBQ1O-9KBzqfPpUjaIRunGlChFWa2YfbFeW3JNo"
+      },
+      "obt:origin": "https://app.buyer.example",
+      "obt:rpId": "app.buyer.example"
+    },
+    {
+      "uid": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:r4xNVfl0WvfN-Ub3Oe3V3pe-hCp4k4yUWWKjE905lyg",
+      "obt:method": "passkey",
+      "obt:publicKey": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "JX9glRbaKu-lJY3TQgOgvCt5qGCH839DS0bbcphb-Rs",
+        "y": "js6AJtJYXy72r17GDC82ikWxCXKcCc_9bMCCFihiWu8"
+      },
+      "obt:origin": "https://app.buyer.example",
+      "obt:rpId": "app.buyer.example"
+    }
+  ],
+  "obt:approvalsNeeded": 1,
+  "obt:onSilence": "decline",
+  "permission": [
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#no-money",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#no-money.free-kinds",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "request",
+              "decline",
+              "confirm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.offer",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "offer"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-alone.clean-text",
+          "leftOperand": "obt:termsForm",
+          "operator": "eq",
+          "rightOperand": "obt-text-1"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.target",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1000.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target.clean-text",
+          "leftOperand": "obt:termsForm",
+          "operator": "eq",
+          "rightOperand": "obt-text-1"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.quotes",
+          "leftOperand": "obt:quotesHeld",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes.clean-text",
+          "leftOperand": "obt:termsForm",
+          "operator": "eq",
+          "rightOperand": "obt-text-1"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.session-kind",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.session",
+          "leftOperand": "obt:cap",
+          "operator": "gt",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.unit",
+          "leftOperand": "obt:unit",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "MIN"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.unit-price",
+          "leftOperand": "obt:unitPrice",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "0.150000",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.sellers",
+          "leftOperand": "obt:counterparty",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              {
+                "@id": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg"
+              }
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.terms",
+          "leftOperand": "obt:termsDigest",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "sha256:DVUNO_O7E18TgDrxiKV7yhGVSnz8ZOIO72DPKAvVDdE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.session-cap",
+          "leftOperand": "obt:cap",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "30.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.month",
+          "leftOperand": "obt:monthTotal",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "50.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-alone.clean-text",
+          "leftOperand": "obt:termsForm",
+          "operator": "eq",
+          "rightOperand": "obt-text-1"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.offer",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "offer"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-owner.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ocNpTFPin46dG-aOtVJX7cf-hUcCpgqCCQBqGWsuQP0"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.offer",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "offer"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#offer-ask-second.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:r4xNVfl0WvfN-Ub3Oe3V3pe-hCp4k4yUWWKjE905lyg"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.target",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1000.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-owner.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ocNpTFPin46dG-aOtVJX7cf-hUcCpgqCCQBqGWsuQP0"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.target",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1000.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-target-ask-second.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:r4xNVfl0WvfN-Ub3Oe3V3pe-hCp4k4yUWWKjE905lyg"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.quotes",
+          "leftOperand": "obt:quotesHeld",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-owner.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ocNpTFPin46dG-aOtVJX7cf-hUcCpgqCCQBqGWsuQP0"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.deal",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "accept",
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.not-session",
+          "leftOperand": "obt:cap",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.price",
+          "leftOperand": "obt:amount",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "1100.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.quotes",
+          "leftOperand": "obt:quotesHeld",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.days",
+          "leftOperand": "obt:paymentDays",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "14",
+            "@type": "xsd:integer"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#deal-quotes-ask-second.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:r4xNVfl0WvfN-Ub3Oe3V3pe-hCp4k4yUWWKjE905lyg"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.session-kind",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.session",
+          "leftOperand": "obt:cap",
+          "operator": "gt",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.unit",
+          "leftOperand": "obt:unit",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "MIN"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.unit-price",
+          "leftOperand": "obt:unitPrice",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "0.150000",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-owner.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:ocNpTFPin46dG-aOtVJX7cf-hUcCpgqCCQBqGWsuQP0"
+        }
+      ]
+    },
+    {
+      "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second",
+      "target": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step",
+      "action": "obt:sign",
+      "constraint": [
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.session-kind",
+          "leftOperand": "obt:stepKind",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "order"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.session",
+          "leftOperand": "obt:cap",
+          "operator": "gt",
+          "rightOperand": {
+            "@value": "0.00",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.currency",
+          "leftOperand": "obt:currency",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "EUR"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.law",
+          "leftOperand": "obt:governingLaw",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "PT",
+              "DE"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.means",
+          "leftOperand": "obt:paymentMeans",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "card",
+              "bank_transfer",
+              "token eip155:1/erc20:0x00000000000000000000000000000000000000e1"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.unit",
+          "leftOperand": "obt:unit",
+          "operator": "isAnyOf",
+          "rightOperand": {
+            "@list": [
+              "MIN"
+            ]
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.unit-price",
+          "leftOperand": "obt:unitPrice",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "0.150000",
+            "@type": "xsd:decimal"
+          },
+          "unit": "http://publications.europa.eu/resource/authority/currency/EUR"
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.dates-from",
+          "leftOperand": "obt:checkTime",
+          "operator": "gteq",
+          "rightOperand": {
+            "@value": "2027-01-01T00:00:00Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        {
+          "uid": "urn:uuid:5f0c3a9e-8d21-4b7e-9c4a-2e6f1d8b7a30#session-ask-second.dates-until",
+          "leftOperand": "obt:checkTime",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "2027-12-31T23:59:59Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": "obtainConsent",
+          "consentingParty": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:r4xNVfl0WvfN-Ub3Oe3V3pe-hCp4k4yUWWKjE905lyg"
+        }
+      ]
+    }
+  ]
+}

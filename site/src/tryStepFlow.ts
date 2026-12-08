@@ -11,6 +11,7 @@ import { checkKey, keyDigestOf } from '@openbusinesstrust/checker';
 import { checkStep, stepDigestOf, type StepCheckOptions, type StepCheckResult, type StepKeySigner } from '@openbusinesstrust/checker/step';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
+import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { STEP_TRY_WORDS, type StepTryWords } from './tryStepWords.js';
@@ -123,7 +124,7 @@ export async function tryDeal(kind: StepBreak, keyData: TryKeyData, extra: { par
 
   // The seller's Business Key, checked as the key tab checks it: the caller of checkStep holds a valid key (9-03).
   const key = await checkKey(shownKey(keyData.key, extra.sellerShows ?? ['name']), {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [null], now: at,
+    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: at,
     checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
     fetchStatusList: async () => keyData.status.valid, revocationLists: [], fetchCrl: async () => keyData.crl.valid,
   });

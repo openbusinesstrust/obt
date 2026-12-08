@@ -7,11 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { checkStep, cleanText, stepDigestOf, STEP_CODES } from '../src/step.mjs';
+import * as stepModule from '../src/step.mjs';
+import { checkStep, cleanText, stepDigestOf, STEP_CODES, STEP_TYPS } from '../src/step.mjs';
+import { runAgainCheck } from './dealRunners.mjs';
 import type { StepCheckOptions } from '../src/step.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-interface Vector { name: string; about: string; step: unknown; options: StepCheckOptions & { terms_b64url?: string }; expect: { code: string; rule?: string; digest?: string; complete?: boolean; notChecked?: string[] } }
+interface Vector { name: string; about: string; step: unknown; options: StepCheckOptions & { terms_b64url?: string }; expect: { code: string; rule?: string; digest?: string; complete?: boolean; notChecked?: string[]; /** Version 1 (draft), 8.9-04: for a step with `follows`. */ followsHeld?: boolean } }
 interface CleanVector { name: string; step: number; in_b64url: string; out_b64url: string | null }
 const file = JSON.parse(fs.readFileSync(path.join(HERE, '../fixtures/step-vectors.json'), 'utf8')) as { vectors: Vector[]; clean_text: CleanVector[] };
 const inputsOf = (v: Vector): StepCheckOptions => {
@@ -26,6 +28,14 @@ describe('🔴 OBT-TRM-9-12: each step vector gets its code and its row', () => 
     for (const code of Object.keys(STEP_CODES)) expect(codes, code).toContain(code);
     expect(file.vectors.filter((v) => v.expect.code === 'ok').length).toBeGreaterThanOrEqual(23);
   });
+  it('🔴 each vector\'s code is a code of the list, and its row is a row the list names for that code', () => {
+    for (const v of file.vectors) {
+      expect(Object.keys(STEP_CODES), v.name).toContain(v.expect.code);
+      if (v.expect.code === 'ok') continue;
+      const rows = (STEP_CODES[v.expect.code as keyof typeof STEP_CODES] ?? '').split(/, | or /).map((r) => `OBT-TRM-${r}`);
+      expect(rows, v.name).toContain(v.expect.rule);
+    }
+  });
   it.each(file.vectors.map((v) => [v.name, v] as const))('%s', async (_name, v) => {
     const got = await checkStep(v.step, inputsOf(v));
     expect(got.code, v.about).toBe(v.expect.code);
@@ -36,6 +46,8 @@ describe('🔴 OBT-TRM-9-12: each step vector gets its code and its row', () => 
     if (got.ok) {
       expect(got.notChecked, v.about).toEqual(v.expect.notChecked);
       expect(got.complete, v.about).toBe(v.expect.complete);
+      // 8.9-04: only a step with `follows` gets `followsHeld`; every other answer names none.
+      expect(got.followsHeld, v.about).toBe(v.expect.followsHeld);
     }
   });
   it('a valid step changed in one byte of its signature fails; its digest is over the signing input only', async () => {
@@ -51,11 +63,41 @@ describe('🔴 OBT-TRM-9-12: each step vector gets its code and its row', () => 
     const v = file.vectors.find((x) => x.expect.code === 'ok')!;
     await expect(checkStep(v.step, { ...inputsOf(v), receivedAt: undefined as unknown as number })).rejects.toThrow(/receivedAt/);
   });
+  it('🔴 DRAFT, 6.1-06: a step that passes names the version of its typ, and both versions have steps that pass', async () => {
+    const seen = [0, 0];
+    for (const v of file.vectors.filter((x) => x.expect.code === 'ok')) {
+      const { typ } = JSON.parse(Buffer.from((v.step as string).split('.')[0], 'base64url').toString('utf8')) as { typ: keyof typeof STEP_TYPS };
+      expect(await checkStep(v.step, inputsOf(v)), v.name).toMatchObject({ ok: true, version: STEP_TYPS[typ] });
+      seen[STEP_TYPS[typ]] += 1;
+    }
+    expect(seen[0]).toBeGreaterThanOrEqual(23);
+    expect(seen[1]).toBeGreaterThanOrEqual(23);
+  });
+  it('🔴 DRAFT, version 0 stays: a version 0 vector that is no "version 0:" vector gives the check none of the three facts of version 1', () => {
+    // The three facts are inputs of the rules of version 1. A version 0 vector (its header names the `typ` of version
+    // 0) with one of them is a vector that says so in its name: the step of a version 1 rule as a version 0 step,
+    // which gets the answer of version 0. A step with a `typ` that no version has is refused before any fact is read.
+    const facts = ['dealDeclined', 'otherSealed', 'answeredSignerValid'];
+    const typOf = (step: unknown) => { try { return (JSON.parse(Buffer.from((step as string).split('.')[0], 'base64url').toString('utf8')) as { typ: unknown }).typ; } catch { return undefined; } };
+    const withFact = file.vectors.filter((v) => typOf(v.step) === 'obt-step+jwt' && facts.some((f) => Object.hasOwn(v.options.record ?? {}, f)));
+    expect(withFact.length).toBeGreaterThan(0);
+    for (const v of withFact) expect(v.name).toMatch(/^version 0: /);
+  });
+  it('🔴 DRAFT: no option sets the 300 seconds between two clocks: a checker that names a tolerance gets its own error, never an answer', async () => {
+    expect(stepModule.IAT_TOLERANCE).toBe(300);
+    for (const v of [file.vectors.find((x) => x.expect.code === 'ok')!, file.vectors.find((x) => x.expect.code === 'iat_in_future')!]) {
+      for (const tolerance of [0, 300, 3600, -1, 1.5, Number.NaN, '300']) await expect(checkStep(v.step, { ...inputsOf(v), tolerance } as never)).rejects.toThrow(TypeError);
+      expect((await checkStep(v.step, inputsOf(v))).code).toBe(v.expect.code);
+    }
+  });
   it('🔴 an `own` that is no list, or a `sameBusiness` that is no list of lists, is the caller\'s error, never a third party', async () => {
     const v = file.vectors.find((x) => x.expect.code === 'ok' && typeof x.step === 'string' && x.options.own !== undefined)!;
     const own = v.options.own!;
     await expect(checkStep(v.step, { ...inputsOf(v), own: own[0] as unknown as string[] })).rejects.toThrow(TypeError);
     await expect(checkStep(v.step, { ...inputsOf(v), record: { ...v.options.record, sameBusiness: [own[0]] as unknown as string[][] } })).rejects.toThrow(TypeError);
+  });
+  it('🔴 DRAFT, Part 4 6-06: seven codes are refusals that are not final; the vectors show that their bytes pass with more knowledge or a later clock, and that no other code\'s do, but for an opening before the close', () => {
+    expect(runAgainCheck(file.vectors, stepModule)).toEqual([]);
   });
 });
 

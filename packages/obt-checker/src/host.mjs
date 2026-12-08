@@ -26,7 +26,7 @@
 // A replay of the stored token is "unchanged" (idempotent), never an error; another token with an `iat` that is not
 // newer is refused (409), so a stale copy can never replace a fresh one.
 
-import { decodeJws, verifyEs256, inflate, bytesToB64url, b64urlToBytes, checkSignerNow } from './index.mjs';
+import { decodeJws, verifyEs256, inflate, bytesToB64url, b64urlToBytes, checkSignerNow, hasExactly, STATUS_LIST_HEADER } from './index.mjs';
 import { parseCertificate, nameValue } from './x509.mjs';
 
 export const OBT_STATUS_BASE = 'https://openbusinesstrust.eu/status/';
@@ -72,7 +72,10 @@ export function folderOf(uri, base = OBT_STATUS_BASE) {
  *   body: the request body, as text, exactly as it came.
  *   registry: [{ folder, keys: [base64url SHA-256 of an SPKI] }] - the keys registered for each folder.
  *   current: the copy stored at `uri` now ({ token, iat }), or null.
- *   trustAnchors, trustAnchorIssuers: the OBT issuer list, as a checker takes it (required).
+ *   trustAnchors, trustAnchorIssuers: the OBT issuer list, as a checker takes it (both required: the authorities,
+ *     and for each, by its place, the issuers the list names under it; OBT-RCP-10-06).
+ *   trustAnchorPolicies: for each authority, by its place, { <organizationIdentifier>: the certificate policy OIDs of
+ *     that issuer's seals } (required; OBT-RCP-10-08: the signer of an upload is a seal).
  *   revocationLists, fetchCrl: CRLs the host holds, and how it fetches an authority's own.
  *   now: a Date. base: the host's status base. subtle: WebCrypto.
  * Answers { ok: true, outcome: 'stored' | 'unchanged', token, iat, exp }
@@ -80,10 +83,15 @@ export function folderOf(uri, base = OBT_STATUS_BASE) {
  */
 export async function acceptStatusListUpload({
   uri, body, registry, current = null, now, base = OBT_STATUS_BASE, subtle = globalThis.crypto.subtle,
-  trustAnchors, trustAnchorIssuers, revocationLists, fetchCrl,
+  trustAnchors, trustAnchorIssuers, trustAnchorPolicies, revocationLists, fetchCrl,
 }) {
   const refuse = (status, code, detail) => ({ ok: false, status, code, detail });
   if (!Array.isArray(trustAnchors) || trustAnchors.length === 0) return refuse(500, 'no_issuer_list', 'the host was given no OBT issuer list');
+  // The authorities with the issuers of none are no issuer list (10-06): no signer could be listed, and the fault is
+  // the host's own, so it says 500 and not "not listed" to an honest issuer.
+  if (!Array.isArray(trustAnchorIssuers) || !trustAnchorIssuers.some((x) => Array.isArray(x))) return refuse(500, 'no_issuer_list', 'the host was given the authorities of the OBT issuer list and the issuers of none (trustAnchorIssuers)');
+  // The same for the certificate policies of the seals (10-08): with those of no service, no certificate is a seal.
+  if (!Array.isArray(trustAnchorPolicies) || !trustAnchorPolicies.some((x) => x !== null && typeof x === 'object' && !Array.isArray(x))) return refuse(500, 'no_issuer_list', 'the host was given the OBT issuer list and the seal policies of no service (trustAnchorPolicies)');
   if (typeof body !== 'string') return refuse(400, 'malformed', 'the body is not text');
   if (body.length > MAX_TOKEN_CHARS) return refuse(413, 'too_large', `the token is larger than ${MAX_TOKEN_CHARS} characters`);
   // "It shall never change a token": a body that is not exactly one compact JWS (a space, a line end) is refused,
@@ -104,6 +112,9 @@ export async function acceptStatusListUpload({
   if (h.typ !== 'statuslist+jwt' || h.alg !== 'ES256' || !Array.isArray(h.x5c) || h.x5c.length === 0 || !h.x5c.every((c) => typeof c === 'string')) {
     return refuse(422, 'bad_header', 'the header is not typ statuslist+jwt, alg ES256, with x5c (OBT-RCP-9.3-01, 9.3-03)');
   }
+  // Closed, as a checker reads it: the host stores no list that every checker refuses. It is a fault of the form,
+  // so it is answered here, with the other faults of the header, before the signer is read.
+  if (!hasExactly(h, STATUS_LIST_HEADER)) return refuse(422, 'bad_header', 'the header holds a member other than alg, typ and x5c (OBT-RCP-9.3-01, 9.3-03)');
   let leaf;
   try { leaf = parseCertificate(Uint8Array.from(atob(h.x5c[0]), (c) => c.charCodeAt(0))); } catch (err) {
     return refuse(422, 'bad_certificate', `the signing certificate cannot be read: ${err.message}`);
@@ -113,7 +124,7 @@ export async function acceptStatusListUpload({
   const named = nameValue(leaf.subject, 'organizationIdentifier');
   if (named !== entry.issuer) return refuse(403, 'other_issuer', `the signing certificate names ${named ?? 'no organizationIdentifier'}, not the folder's issuer ${entry.issuer}`);
   if (now < leaf.notBefore || now > leaf.notAfter) return refuse(422, 'certificate_not_valid', 'the signing certificate is not valid now');
-  const signer = await checkSignerNow(h.x5c, { trustAnchors, trustAnchorIssuers, revocationLists, fetchCrl, now, subtle });
+  const signer = await checkSignerNow(h.x5c, { trustAnchors, trustAnchorIssuers, trustAnchorPolicies, revocationLists, fetchCrl, now, subtle });
   if (!signer.ok) {
     if (signer.code === 'revoked') return refuse(403, 'key_revoked', `the signing certificate was revoked: ${signer.detail}`);
     if (signer.code === 'not_checked') return refuse(503, 'revocation_not_checked', `whether the signing certificate was revoked could not be read: try again (${signer.detail})`);

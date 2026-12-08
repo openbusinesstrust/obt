@@ -165,7 +165,7 @@ export function testsIndexMd(root: string, origin: string, repository: string, e
   return [
     '# VAT test sets',
     '',
-    `Public test sets for VAT engines: ${packs.length} sets, ${total} cases. Each case cites the law it comes from and quotes its words. A company runs them on its engine and signs the report; a checked receipt says whether its engine version was tested ([Part 6](${origin}/spec/part-6)).`,
+    `Public test sets for VAT engines: ${packs.length} sets, ${total} cases. Each case cites the law it comes from and quotes its words. A company runs them on its engine and signs the report; the checker on the OBT page shows whether a receipt's engine version is on the list, and at which level; at Level 1 a listing is the maker's own word ([Part 6](${origin}/spec/part-6)).`,
     '',
     '| Set | What it tests | Version | Cases | The law as read on |',
     '| --- | --- | --- | --- | --- |',

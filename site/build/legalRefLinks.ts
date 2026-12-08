@@ -12,10 +12,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /**
- * THE SWITCH. Off until the LexPin site answers at its address: a link to a site that does not answer is a dead link
- * on every page. To turn it on, set it to true. The site's tests run the links either way.
+ * THE SWITCH. On since 8 December 2026: the LexPin site answers at https://lexpin.org/ (its check page, the spec, the
+ * registers and the vectors). Off, a page shows each LexPin as plain code. The site's tests run the links either way.
  */
-export const LEXPIN_LINKS_LIVE = false;
+export const LEXPIN_LINKS_LIVE = true;
 
 /** The address of the check of a code span, or null when the span is not a LexPin that names its edition. */
 export type LegalRefHref = (text: string) => string | null;

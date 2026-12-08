@@ -25,6 +25,8 @@ export interface KeyTryWords {
     sealedBy: string; proof: string; proofOk: string; proofNone: string; proofBad: string; proofNotReached: string;
     status: string; statusValid: string; statusInvalid: string; statusNotRead: string;
     title: string; hidden: string; yes: string; no: string; years: string;
+    /** Under the facts: why the tax and VAT numbers can be equal, and where a company number is (OBT Part 1 clause 4.4). */
+    idsNote: string;
     labels: Record<KeyCardFact, string>;
     legalForm: Record<'sole_trader' | 'company' | 'other_legal_person', string>;
   };
@@ -41,6 +43,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       revocation: 'Check the seal was not revoked',
       disclosures: 'Check each shown fact against the seal',
       claims: 'Check the facts against the key rules',
+      listed_facts: 'Check the issuer is listed for each fact',
       type: 'Check the key type',
       time: 'Check it is in force',
       status: 'Read the status list',
@@ -79,6 +82,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       statusInvalid: 'cancelled ✗',
       statusNotRead: 'not read',
       title: 'What the key shows',
+      idsNote: 'In Portugal the VAT number is the tax number with PT in front. In many countries the two are different numbers. A company\'s key can also show its EUID, which holds its company number. A sole trader has none.',
       hidden: 'hidden',
       yes: 'yes',
       no: 'no',
@@ -116,6 +120,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       revocation: 'Confirmar que o selo não foi revogado',
       disclosures: 'Confirmar cada dado mostrado contra o selo',
       claims: 'Confirmar os dados contra as regras da chave',
+      listed_facts: 'Confirmar que o emitente está na lista para cada dado',
       type: 'Verificar o tipo de chave',
       time: 'Confirmar que está em vigor',
       status: 'Ler a lista de estado',
@@ -154,6 +159,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       statusInvalid: 'anulada ✗',
       statusNotRead: 'não lido',
       title: 'O que a chave mostra',
+      idsNote: 'Em Portugal, o número de IVA é o número fiscal com PT à frente. Em muitos países, são dois números diferentes. A chave de uma sociedade pode também mostrar o seu EUID, que contém o número da sociedade no registo. Um empresário em nome individual não tem EUID.',
       hidden: 'escondido',
       yes: 'sim',
       no: 'não',
@@ -191,6 +197,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       revocation: 'Confirmar que el sello no se revocó',
       disclosures: 'Confirmar cada dato mostrado contra el sello',
       claims: 'Confirmar los datos contra las reglas de la clave',
+      listed_facts: 'Confirmar que el emisor está en la lista para cada dato',
       type: 'Verificar el tipo de clave',
       time: 'Confirmar que está en vigor',
       status: 'Leer la lista de estado',
@@ -229,6 +236,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       statusInvalid: 'anulada ✗',
       statusNotRead: 'no leído',
       title: 'Lo que muestra la clave',
+      idsNote: 'En Portugal, el número de IVA es el número fiscal con PT delante. En muchos países son dos números distintos. La clave de una sociedad puede mostrar también su EUID, que contiene su número en el registro mercantil. Un empresario individual no tiene EUID.',
       hidden: 'oculto',
       yes: 'sí',
       no: 'no',

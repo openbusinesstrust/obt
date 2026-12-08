@@ -53,6 +53,12 @@ jobs:
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for f in llms.txt robots.txt sitemap.xml spec/part-3.md vct/receipt/v0 .well-known/security.txt; do
+          for f in llms.txt robots.txt sitemap.xml spec/part-3.md vct/receipt/v0 ns/mandate/v0/ ns/mandate/v0.ttl ns/mandate/v0.jsonld .well-known/security.txt; do
             curl -fsS -o /dev/null "${SITE%/}/$f" || { echo "not served: $f"; exit 1; }
+          done
+          # The mandate's profile files carry the media types its profile document names (Part 2 OBT-PMT-11.2-28).
+          for pair in "ns/mandate/v0/ text/html" "ns/mandate/v0.ttl text/turtle" "ns/mandate/v0.jsonld application/ld+json"; do
+            set -- $pair
+            type=$(curl -fsSL -o /dev/null -w '%{content_type}' "${SITE%/}/$1")
+            case "$type" in "$2"|"$2;"*) ;; *) echo "wrong media type for $1: $type"; exit 1 ;; esac
           done

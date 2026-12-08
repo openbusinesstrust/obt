@@ -1,0 +1,23 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "obt": "https://openbusinesstrust.eu/ns/mandate/v0/terms#",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "unit": {
+      "@id": "odrl:unit",
+      "@type": "@id"
+    },
+    "obt:replaces": {
+      "@type": "@id"
+    },
+    "dct:replaces": {
+      "@type": "@id"
+    },
+    "obt:approvers": {
+      "@container": "@set"
+    },
+    "obt:publicKey": {
+      "@type": "@json"
+    }
+  }
+}

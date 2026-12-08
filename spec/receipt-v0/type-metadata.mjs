@@ -48,6 +48,15 @@ const LABELS = {
   basis: 'Withholding basis', waiver: 'Withholding waiver', mention: 'Mention on the document',
 };
 const labelOf = (name) => LABELS[name] ?? (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, ' ');
+// A member whose name means something else where it sits: its label by its path, so a wallet never shows a word of
+// another member (`basis` is a withholding's basis only under `withholding`; `kind` a document's kind only under `pt`).
+const PATH_LABELS = {
+  'made_by.kind': 'How it was issued',
+  'decisions[].liability.basis': 'Directive article',
+  'decisions[].basis': 'What the decision rests on',
+  'decisions[].basis.rate': 'How the rate was found',
+  'decisions[].basis.facts[].kind': 'Kind of fact',
+};
 
 const resolve = (node) => {
   let n = node;
@@ -59,7 +68,7 @@ const claims = [];
 function add(path, name, mandatory) {
   const key = path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]');
   const sd = SD.get(key) ?? 'never';
-  claims.push({ path, display: [{ locale: 'en', label: labelOf(name) }], ...(mandatory ? { mandatory: true } : {}), sd });
+  claims.push({ path, display: [{ locale: 'en', label: PATH_LABELS[key] ?? labelOf(name) }], ...(mandatory ? { mandatory: true } : {}), sd });
 }
 
 // Walks an object node: each member, then its members. `chainRequired`: every ancestor is required, so a required
@@ -102,11 +111,12 @@ const S = {
   after_exp: 'After exp the receipt cannot be checked: a checker refuses it.',
   unknown_status: 'A status value a checker does not know means: do not rely on the receipt.',
   status_values: {
-    0: 'valid: rely on it. Not cancelled, not withdrawn, not replaced, as far as the issuer knows.',
+    0: 'valid: not cancelled, not withdrawn, not replaced, not corrected, as far as the issuer knows. The issuer stands behind its statement, which does not bind a tax authority. If the seller left the issuer, as of that day.',
     1: 'invalid: the document was cancelled. Do not rely on it.',
     2: 'suspended: do not rely on it for now. It is under review.',
     3: 'withdrawn: the issuer\'s VAT statement was wrong. The document still stands until a credit or debit note corrects it. A buyer waits for that note.',
     12: 'replaced: a newer receipt for the same document exists, and its "replaces" names this one. This one was true for its time.',
+    13: 'corrected: a credit or debit note corrects the document, and the note\'s receipt names this one in "preceding". The document stands. Do not rely on its amounts or its VAT alone: read the note\'s receipt.',
   },
   end_of_life: 'If the issuer stops, the OBT standby key, authorised in advance by the issuer, signs fresh copies of the issuer\'s status lists with their last values. After the last list, a checker treats a receipt as "valid as of the last list" and says so. A checker that does not accept the standby key cannot read the status, and does not rely on the receipt.',
   seller_leaves: 'When the seller leaves the issuer, the status of its receipts no longer changes: their status meaning freezes at that day.',
@@ -121,13 +131,16 @@ export const typeMetadata = {
   display: [{
     locale: 'en',
     name: 'VAT compliance receipt',
-    description: 'The issuer\'s sealed statement of the VAT treatment of one invoice or note. The invoice stays the legal document.',
+    description: 'The issuer\'s sealed statement of the VAT treatment of one invoice or note. It does not bind a tax authority. The invoice stays the legal document.',
   }],
   claims,
   obt_schema: SCHEMA_URL,
   'obt_schema#integrity': sri(schemaBytes),
   obt_statements: S,
 };
+
+const unused = Object.keys(PATH_LABELS).filter((k) => !claims.some((c) => c.path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]') === k));
+if (unused.length) throw new Error(`PATH_LABELS names no member of the schema: ${unused.join(', ')}`);
 
 export const fileText = `${JSON.stringify(typeMetadata, null, 2)}\n`;
 

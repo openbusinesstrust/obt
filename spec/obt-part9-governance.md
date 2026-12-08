@@ -41,7 +41,7 @@ the company that started it.
 
 The present document specifies the licences of OBT (clause 4), its patent policy (clause 5), contributions (clause 6),
 the change process and versions (clause 7), the editors (clause 8), the use of the name (clause 9), conformance claims
-(clause 10) and the path to a neutral home (clause 11). It covers OBT only: LexPin, the standard for legal
+(clause 10), the path to a neutral home (clause 11) and the rules of the OBT issuer list (clause 12). It covers OBT only: LexPin, the standard for legal
 references, has its own home and its own governance.
 
 ## 2 References
@@ -52,6 +52,7 @@ references, has its own home and its own governance.
 - [2] Apache License, Version 2.0.
 - [3] Developer Certificate of Origin, Version 1.1.
 - [4] OBT Part 6: "Checking and tests" (`obt-part6-checking-and-tests.md`).
+- [5] OBT Part 5: "Trust registry" (`obt-part5-trust-registry.md`).
 
 ### 2.2 Informative references
 
@@ -122,10 +123,11 @@ references, has its own home and its own governance.
 | Id | Requirement |
 | --- | --- |
 | OBT-GOV-10-01 | Only a VAT engine version, or an issuer, that passes the published tests and lists its signed test report may say "OBT conformant". |
-| OBT-GOV-10-02 | A VAT engine version passes when the list of tested engines holds it at a level (Part 6 clause 7.4). It says its level, and the version of the packs it passed. |
-| OBT-GOV-10-03 | An issuer passes when it meets Part 6 OBT-CHK-8-03 and its engine is listed. **[open]**: the issuer's own public test and its listing are not built (Part 6). Until then no issuer may say "OBT conformant". |
+| OBT-GOV-10-02 | A VAT engine version passes when the list of tested engines holds it at a level (Part 6 clause 7.4). It says its level, and the version of the packs it passed. At Level 1 it says "listed at Level 1 (the maker's own run)", never "tested" alone: a Level 1 entry is the maker's own word that it ran the packs. |
+| OBT-GOV-10-03 | An issuer passes when it meets Part 6 OBT-CHK-8-03: its engine is listed, it passed the issuer test (Part 6 clause 7.5), and the OBT issuer list names it (Part 5). **[open]**: the runner of the Business Key test is not published (Part 6 OBT-CHK-7.5-08). Until then no issuer of Business Keys may say "OBT conformant" for them. |
 | OBT-GOV-10-04 | A checker may say that it passes the OBT test vectors of a version, naming the version (Part 6 OBT-CHK-8-01). It does not say "OBT conformant". |
 | OBT-GOV-10-05 | A claim names what it rests on: the part, the version, and the report or the test run. A claim with nothing to check is not allowed. |
+| OBT-GOV-10-06 | A checker of mandates, or a replay checker, may say that it passes the OBT mandate vectors of a version, naming the version (Part 6 OBT-CHK-6.10-01, 6.10-02). A software that signs for a business and is replayable may say the same when it meets Part 6 OBT-CHK-6.10-03. Neither says "OBT conformant". |
 
 ## 11 The path to a neutral home
 
@@ -134,6 +136,21 @@ references, has its own home and its own governance.
 | OBT-GOV-11-01 | Once two companies run OBT (each issues or checks OBT credentials in its products), the editors move the spec, its repository and its name to a neutral home: a body that no single company controls. |
 | OBT-GOV-11-02 | Until then, the editors' company keeps OBT open as clauses 4 to 10 say, and publishes every decision in the public repository. |
 | OBT-GOV-11-03 | The move keeps the licences of clause 4 and the promise of clause 5 for everything published before it. |
+
+## 12 The OBT issuer list
+
+Part 5 gives the list's form and how a checker reads it. This clause gives the rules that keep it fair.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-GOV-12-01 | The criteria to be listed are public: Part 5 clause 6 [5]. The list operator applies no criterion that Part 5 does not state. A criterion changes only by a new version of Part 5 (clause 7), with its history row. |
+| OBT-GOV-12-02 | A change of the criteria applies to an issuer already listed no sooner than 90 days after the version that makes it is published. A withdrawal at once (Part 5 OBT-REG-6-03) needs no notice. |
+| OBT-GOV-12-03 | The list operator publishes a dated log of its decisions beside the archive of the lists (Part 5 OBT-REG-7-01): for each, its date, the issuer (its name and `organizationIdentifier`), the kind and the facts, the decision (listed, refused, withdrawn, an entry changed), the criterion it rests on, and the sequence number of the list in which it took effect. A refusal is logged without the applicant's name, unless the applicant asks for it. No line of the log is removed. |
+| OBT-GOV-12-04 | Until the move of clause 11, the list operator is the editors' company, which is also an issuer. It lists itself only as Part 5 clause 6 lists any issuer, with its report public as every other one, and each decision about itself says so (8-03). |
+| OBT-GOV-12-05 | At the move of clause 11, the list moves with the spec, as Part 5 OBT-REG-8-02 says: announced 90 days before, with a pointer to the new list in the last old one. Its sequence numbers and history continue. |
+| OBT-GOV-12-06 | The list operator and the OBT host keep no record that ties a fetch of the issuer list, a status list or a type metadata file to the one who made it, beyond the logs a server needs against abuse, which they keep at most 7 days. So the host learns no more than the issuer would (Part 8 T9). [PRIV] |
+| OBT-GOV-12-07 | The list operator rules that an issuer has stopped (Part 3 OBT-RCP-9.6-01): on the issuer's own notice, or when the issuer no longer serves current status lists and does not answer the list operator in writing within 30 days. The ruling is a decision of 12-03, logged with its reason. |
+| OBT-GOV-12-08 | An issuer may ask for a review of a decision about it. The list operator answers in writing within 30 days, naming the criterion it rests on (Part 5 OBT-REG-6-06), and logs the review and its answer (12-03). **[open]**: the list operator's liability for a wrong decision, and a review by a body other than the list operator before the move of clause 11. |
 
 ## History
 
@@ -144,3 +161,8 @@ references, has its own home and its own governance.
 | v0 working draft | 3 December 2026 | Editorial: the patent sentence names no date of decision. |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
 | v0 working draft | 6 December 2026 | OBT-GOV-7-05: a version is published with what it holds and each part's history; it names no event that opens it. |
+| v0 working draft | 6 December 2026 | OBT-GOV-10-06 (new): who may say it passes the OBT mandate vectors (Part 6 clause 6.10). |
+| v0 working draft | 7 December 2026 | 10-02: an engine at Level 1 says "listed at Level 1 (the maker's own run)", never "tested" alone. |
+| v0 working draft | 7 December 2026 | Clause 12 (new), the OBT issuer list: public criteria and no other (12-01), 90 days' notice of a change of the criteria (12-02), a dated public log of each decision (12-03), the operator's own company listed as any other (12-04), the list's move to the neutral home (12-05). 10-03: an issuer passes the issuer test and is listed. |
+| v0 working draft | 8 December 2026 | 10-03: the issuer test of receipts is published (Part 6 7.5-08); only the Business Key runner stays [open]. |
+| v0 working draft | 8 December 2026 | 12-06 to 12-08 (new): no record ties a fetch to its maker beyond 7 days of abuse logs; the list operator rules that an issuer has stopped, on its notice or after 30 days without current lists or an answer; an issuer may ask for a review, answered within 30 days and logged; the operator's liability and an outside review stay [open]. |

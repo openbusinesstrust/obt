@@ -1,7 +1,8 @@
 /**
  * For a browser bundle: swaps this package's schema modules (`src/receiptSchemaValidator.ts`, the receipt's,
  * `src/keySchemaValidator.ts`, the Business Key's, `src/stepSchemaValidator.ts`, the deal step's, `src/permitSchemaValidator.ts`, the Agent Permit's, and `src/partNoteSchemaValidator.ts` and
- * `src/partsFileSchemaValidator.ts`, the part note's and the parts file's) for the same schema compiled AHEAD of time by ajv's standalone code,
+ * `src/partsFileSchemaValidator.ts`, the part note's and the parts file's, and the three of `src/mandateCheck.ts`, a
+ * mandate version's, a record entry's and an export's) for the same schema compiled AHEAD of time by ajv's standalone code,
  * with the same `AJV_OPTIONS`, so the bundle never makes a function from a string (a page with a strict Content
  * Security Policy refuses that). ajv is this package's own (its `package.json`), on every machine.
  */
@@ -24,6 +25,12 @@ export const PART_NOTE_SCHEMA_FILE = path.join(RECEIPT_RULES_DIR, 'src/data/part
 export const PART_NOTE_SEAM_FILE = path.join(RECEIPT_RULES_DIR, 'src/partNoteSchemaValidator.ts');
 export const PARTS_FILE_SCHEMA_FILE = path.join(RECEIPT_RULES_DIR, 'src/data/parts-file-v0.schema.json');
 export const PARTS_FILE_SEAM_FILE = path.join(RECEIPT_RULES_DIR, 'src/partsFileSchemaValidator.ts');
+export const MANDATE_SCHEMA_FILE = path.join(RECEIPT_RULES_DIR, 'src/data/mandate-v0.schema.json');
+export const MANDATE_SEAM_FILE = path.join(RECEIPT_RULES_DIR, 'src/mandateSchemaValidator.ts');
+export const MANDATE_ENTRY_SCHEMA_FILE = path.join(RECEIPT_RULES_DIR, 'src/data/mandate-record-entry-v0.schema.json');
+export const MANDATE_ENTRY_SEAM_FILE = path.join(RECEIPT_RULES_DIR, 'src/mandateRecordEntrySchemaValidator.ts');
+export const MANDATE_EXPORT_SCHEMA_FILE = path.join(RECEIPT_RULES_DIR, 'src/data/mandate-export-v0.schema.json');
+export const MANDATE_EXPORT_SEAM_FILE = path.join(RECEIPT_RULES_DIR, 'src/mandateExportSchemaValidator.ts');
 
 /** One schema module a browser build swaps: its file, its schema, and the function it exports. */
 export interface SchemaSeam { seam: string; schemaFile: string; id: string; exportName: string; withOptions: boolean }
@@ -38,6 +45,9 @@ export const SCHEMA_SEAMS: readonly SchemaSeam[] = [
   { seam: PERMIT_SEAM_FILE, schemaFile: PERMIT_SCHEMA_FILE, id: 'permit', exportName: 'permitSchemaValidator', withOptions: false },
   { seam: PART_NOTE_SEAM_FILE, schemaFile: PART_NOTE_SCHEMA_FILE, id: 'partNote', exportName: 'partNoteSchemaValidator', withOptions: false },
   { seam: PARTS_FILE_SEAM_FILE, schemaFile: PARTS_FILE_SCHEMA_FILE, id: 'partsFile', exportName: 'partsFileSchemaValidator', withOptions: false },
+  { seam: MANDATE_SEAM_FILE, schemaFile: MANDATE_SCHEMA_FILE, id: 'mandate', exportName: 'mandateSchemaValidator', withOptions: false },
+  { seam: MANDATE_ENTRY_SEAM_FILE, schemaFile: MANDATE_ENTRY_SCHEMA_FILE, id: 'mandateRecordEntry', exportName: 'mandateRecordEntrySchemaValidator', withOptions: false },
+  { seam: MANDATE_EXPORT_SEAM_FILE, schemaFile: MANDATE_EXPORT_SCHEMA_FILE, id: 'mandateExport', exportName: 'mandateExportSchemaValidator', withOptions: false },
 ];
 /** This file: an input of every bundle it takes part in. */
 export const STANDALONE_SCHEMA_SCRIPT = path.join(RECEIPT_RULES_DIR, 'build/standaloneSchema.ts');

@@ -166,7 +166,8 @@ published packs, and refuses an entry when one of these does not hold:
 - the entry shows no private key (the list is public);
 - the report names the entry's engine, one engine for the whole run, and a run time in the format's own form that
   exists, is not still to come, and is not before a pack it names existed (`law_read_on`);
-- the report has the members of its format and no other, and writes no member twice;
+- the report has the members of its format and no other, writes no member twice, and holds no member name and no
+  text that I-JSON does not take (RFC 7493 clause 2.1: a surrogate that is no half of a pair, a noncharacter);
 - each pack it names is a published version of these packs by its name, version and SHA-256 (`publishedPacks()`: the
   versions that are run, and the earlier ones the code pins), and is named once;
 - its `results` hold every case of each pack once, and the counts are those of the results

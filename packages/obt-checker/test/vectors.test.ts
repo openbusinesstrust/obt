@@ -20,8 +20,9 @@ describe('🔴 the signed-receipt vectors say what the checker does', () => {
     const names = file.vectors.map((v) => v.name);
     expect(new Set(names).size).toBe(names.length);
     const named = new Set<string>();
-    const add = (x: unknown) => { if (typeof x === 'string') named.add(x); else if (Array.isArray(x)) x.forEach(add); };
-    for (const v of [file.defaults, ...file.vectors]) for (const [k, x] of Object.entries(v)) if (k !== 'name' && k !== 'now' && k !== 'expect' && k !== 'trust_anchor_issuers') add(x);
+    // A list of files, or a map from an address to the file served there (crl_at_distribution_points).
+    const add = (x: unknown) => { if (typeof x === 'string') named.add(x); else if (Array.isArray(x)) x.forEach(add); else if (x && typeof x === 'object') Object.values(x).forEach(add); };
+    for (const v of [file.defaults, ...file.vectors]) for (const [k, x] of Object.entries(v)) if (k !== 'name' && k !== 'now' && k !== 'expect' && k !== 'trust_anchor_issuers' && k !== 'trust_anchor_policies') add(x);
     expect([...named].filter((n) => !fs.existsSync(path.join(FIXTURES, n)))).toEqual([]);
   });
   it('the type metadata beside the vectors is the file the receipts\' vct#integrity names', () => {
@@ -34,5 +35,20 @@ describe('🔴 the signed-receipt vectors say what the checker does', () => {
     const r = await checkReceipt(receiptOf(v), optionsOf(v, file.defaults, checkReceiptClaims));
     expect({ verdict: r.verdict, complete: r.complete, steps: Object.fromEntries(r.steps.filter((s) => s.ok !== true).map((s) => [s.id, s.code])) })
       .toEqual(v.expect);
+  });
+  it('🔴 no vector makes the checker read the network for a receipt whose chain reaches no listed issuer', async () => {
+    const read: string[] = [];
+    for (const v of file.vectors) {
+      const o = optionsOf(v, file.defaults, checkReceiptClaims);
+      const { fetchStatusList, fetchCrl } = o;
+      let n = 0;
+      const r = await checkReceipt(receiptOf(v), {
+        ...o,
+        ...(fetchStatusList ? { fetchStatusList: async (uri: string) => { n += 1; return fetchStatusList(uri); } } : {}),
+        ...(fetchCrl ? { fetchCrl: async (uri: string) => { n += 1; return fetchCrl(uri); } } : {}),
+      });
+      if (r.issuer?.anchored !== true && n > 0) read.push(v.name);
+    }
+    expect(read).toEqual([]);
   });
 });

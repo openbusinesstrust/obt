@@ -1,6 +1,6 @@
 # OBT Part 11: Signed Terms
 
-**Version:** v0 working draft, 5 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 7 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -51,6 +51,9 @@ sent and kept (clause 7), when steps make an agreement, how a delivery is stated
 seller's standing step (clause 10), sealed offers (clause 11), pay per use sessions (clause 12), the clean text form
 of a terms document (Annex C) and, informatively, how a payment names its deal (Annex I).
 
+Version 1 (draft): It also specifies the got note (7.1), the refusal note (7.2), the payment note (7.3) and the deal
+file (Annex J).
+
 Version 0 covers steps between two businesses that each hold a Business Key (Part 1), signed with the holder key of
 that key or with the key of an Agent Permit (Part 2). Version 0 does not cover:
 
@@ -84,6 +87,8 @@ that key or with the key of an Agent Permit (Part 2). Version 0 does not cover:
   electronic invoice".
 - [11] The Unicode Standard, and Unicode Standard Annex #15: "Unicode Normalization Forms" (Annex C).
 - [12] Council Directive 2006/112/EC, Art. 223 (a summary invoice) and Art. 230 (the VAT in the national currency).
+- [13] CEN/TS 16931-3-2:2020 (the syntax binding for UBL 2.1) and CEN/TS 16931-3-3:2020 (the syntax binding for
+  UN/CEFACT Cross Industry Invoice D16B).
 
 ### 2.2 Informative references
 
@@ -98,6 +103,14 @@ that key or with the key of an Agent Permit (Part 2). Version 0 does not cover:
   (`EndToEndId`) and 2.165 (`Ustrd`).
 - [i.7] x402 Protocol Specification, protocol version 2, in the x402 repository since 11 December 2025, and its scheme
   files `scheme_exact.md` and `scheme_batch_settlement_evm.md`, as read on 4 December 2026.
+- [i.8] GOBL (Go Business Language), `bill.Invoice`: its `ordering` with `contracts` and `purchases` (lists of
+  document references, each with its `code`), https://github.com/invopop/gobl.
+- [i.9] CIUS-PT 2.1.1, the Portuguese use of EN 16931 for public buyers: rules DT-CIUS-PT-011 and DT-CIUS-PT-012
+  (BT-12 and BT-13 hold 1 to 20 characters) and BR-CIUS-PT-29 (BT-12 is always filled).
+- [i.10] Regulation (EU) No 260/2012, Art. 5c(1) (verification of the payee), inserted by Regulation (EU) 2024/886.
+- [i.11] ISO 13616-1:2020, Financial services: International bank account number (IBAN), Part 1.
+- [i.12] Council Implementing Regulation (EU) No 282/2011, Art. 45a (the presumption of an intra-Community
+  transport), inserted by Council Implementing Regulation (EU) 2018/1912.
 
 ## 3 Definition of terms, symbols and abbreviations
 
@@ -130,6 +143,22 @@ that key or with the key of an Agent Permit (Part 2). Version 0 does not cover:
 - **sealed round:** a request whose answers come first as digests and are opened after a close (clause 11).
 - **step digest, terms digest:** the names of a step and of a terms document by SHA-256 (clause 6).
 - **received:** the time a step reached its receiver, as the receiver records it.
+- **receive time (version 1, draft):** in a version 1 deal, the time of the call in which the receiver took a step
+  (7-11, 7-15). A step that the receiver refused has none. The words "receive time" of version 0 (8.2-03, clause 13)
+  keep their meaning: when the step was received.
+- **arrival time (version 1, draft):** the time a step reached its receiver, which the receiver keeps whether it took
+  the step or refused it (7-04, 8.2-02).
+- **account digest (version 1, draft):** a salted SHA-256 digest of a bank account's IBAN in a `bank_transfer` entry,
+  in place of the account (8.3-10).
+- **got note (version 1, draft):** a receiver's signed word that it took one step, and when (7.1). It is not a step.
+- **payment note (version 1, draft):** a side's signed word that it sent, or took, money of a deal (7.3). It is not a
+  step, and it proves no payment.
+- **refusal note (version 1, draft):** a receiver's signed word that it refused one step, why, and when it arrived
+  (7.2). It is not a step.
+- **door file (version 1, draft):** a business's signed file that names where it takes steps, and what it takes there
+  (Part 4 clause 5.4). It is not a step.
+- **deal file (version 1, draft):** one business's record of one version 1 deal, in a form that a third party reads
+  (Annex J).
 - **mandate:** a business's private instruction to its own agent (Part 2).
 
 ### 3.2 Abbreviations
@@ -163,7 +192,7 @@ Sales come at three levels, and the same receipt (Part 3) serves all three:
 
 A correction is no new level. A credit note or a debit note names the document it corrects (Part 3 `preceding`) and
 gets its own receipt; the receipt of the corrected invoice stays valid. A refund moves money, which OBT does not do:
-the credit note is its record.
+the credit note is its record. Version 1 (draft): a payment note with `back` states it (7.3).
 
 ### 4.3 Flow
 
@@ -180,10 +209,10 @@ procurer (buyer's software)                              purveyor (seller's soft
 ### 4.4 What a step states, and what it does not
 
 A step states its kind, its deal, the step it answers, the business that signs it and the one it is for, the digest of
-its terms document, the plain members a machine needs, and its times. A signed price binds the business that signed
-it. Many laws make a proposal binding once it is received, unless it says otherwise; a step of the present document says
-otherwise in one way only: a later step of its signer in the same deal withdraws it once the other side gets that step
-(8.2-02).
+its terms document, the plain members a machine needs, and its times. It shows which business's key signed it; whether
+it binds that business is for the law that governs the deal (4-05). Many laws make a proposal binding once it is
+received, unless it says otherwise; a step of the present document says otherwise in one way only: a later step of its
+signer in the same deal withdraws it once the other side gets that step (8.2-02).
 A first proposal has no such later step in version 0 (each later step answers one of the other side, 8.1-01, and a
 deal starts once, 8.1-04): it stays open until its `until` passes or until an answer closes it (8.2-02), so its signer sets a short one, and no step cancels an
 agreed order. Each version of the terms is a whole document, and its digest is in the step that proposes it: showing
@@ -199,6 +228,7 @@ side sees only signed steps.
 | OBT-TRM-4-02 | A step checks no payment, and OBT moves no money. A step shall not be used as a payment instruction or as a proof of payment. A `pay_to` (5.3-20) states where the seller takes a token price, as a term of the deal: it moves no money. |
 | OBT-TRM-4-03 | A step shall carry no limit, price room or reason of its signer: only the terms it proposes or takes. [PRIV] |
 | OBT-TRM-4-04 | Signed Terms is optional. No part of OBT shall require a deal step to issue or check a receipt or a Business Key. |
+| OBT-TRM-4-05 | A step's signature is not a qualified electronic signature or seal. eIDAS [i.5] gives it this much: "An electronic seal shall not be denied legal effect and admissibility as evidence in legal proceedings solely on the grounds that it is in an electronic form or that it does not meet the requirements for qualified electronic seals" (Art. 35(1); Art. 25(1) says the same of an electronic signature). The presumption "of integrity of the data and of correctness of the origin of that data" is for a qualified seal (Art. 35(2)), and the "equivalent legal effect of a handwritten signature" for a qualified signature (Art. 25(2)): a step has neither. No rule of the present document decides whether a step binds the business it names, or whether the one who signed it could act for that business: that is for the law that governs the deal (`governing_law`, 5.3-21, where the steps state one). A power to represent a business is a qualified fact (Part 2, 10.3); holding a key shows none. |
 
 ### 4.5 Pay per use
 
@@ -277,7 +307,7 @@ NOTE: Part 12 (Track Record, an outline) counts the deliveries these two kinds s
 | `cap` | `order` | OBT-TRM-5.3-17 | Money (5.1-05): the most a session may cost before VAT (clause 12). |
 | `payer` | `order` | OBT-TRM-5.3-18 | A key digest, in the form of `from`: the business that pays a session (5.5-07). |
 | `payment_days` | 5.4 | OBT-TRM-5.3-19 | A JSON integer from 0 to 999: the days after an invoice's issue date (EN 16931 BT-2) within which it is due (BT-9). 0: due on issue. Only with `amount` or `unit_price`. |
-| `payment_methods` | 5.4 | OBT-TRM-5.3-20 | A list of 1 to 8 entries, in the order of the number of `means` (Annex E.2), then of the bytes of `asset`, then of the bytes of `pay_to`, with no entry twice. An entry has `means` (`card`, `bank_transfer`, `direct_debit` or `token`) and, for `token` only, `asset` and `pay_to`. `asset`: a CAIP-19 [7] asset type or asset id, 128 bytes at most, in which any hexadecimal address is written in lower case after its `0x`. `pay_to`: the account on which the seller takes the price, as a CAIP-10 [7] account id on the chain that `asset` names (the CAIP-2 chain before its `/`), with any hexadecimal address in lower case after its `0x`. For an `eip155` chain the address is `0x` and exactly 40 hexadecimal digits in lower case; for another chain it is the address in the form that chain writes it. It is an account the seller takes money on, which need not be a key the seller holds (a payment service's deposit address for the seller). A word that stands for an account (x402's role constant "merchant") is no `pay_to`: the schema refuses one on an `eip155` chain, and on another chain neither side's software writes or accepts one (8.3-08). Two `token` entries of one `asset` are in the order of the bytes of `pay_to`. |
+| `payment_methods` | 5.4 | OBT-TRM-5.3-20 | A list of 1 to 8 entries, in the order of the number of `means` (Annex E.2), then of the bytes of `asset`, then of the bytes of `pay_to`, with no entry twice. An entry has `means` (`card`, `bank_transfer`, `direct_debit` or `token`) and, for `token` only, `asset` and `pay_to`. `asset`: a CAIP-19 [7] asset type or asset id, 128 bytes at most, in which any hexadecimal address is written in lower case after its `0x`. `pay_to`: the account on which the seller takes the price, as a CAIP-10 [7] account id on the chain that `asset` names (the CAIP-2 chain before its `/`), with any hexadecimal address in lower case after its `0x`. For an `eip155` chain the address is `0x` and exactly 40 hexadecimal digits in lower case; for another chain it is the address in the form that chain writes it. It is an account the seller takes money on, which need not be a key the seller holds (a payment service's deposit address for the seller). A word that stands for an account (x402's role constant "merchant") is no `pay_to`: the schema refuses one on an `eip155` chain, and on another chain neither side's software writes or accepts one (8.3-08). Two `token` entries of one `asset` are in the order of the bytes of `pay_to`. Version 1 (draft): a `bank_transfer` entry may also carry `account_salt` and `account_digest`, both or neither (8.3-10). With them, a step may carry up to 4 `bank_transfer` entries, each for its own account, in the order of the bytes of `account_digest`; an entry without them is the only `bank_transfer` entry of its step. |
 | `governing_law` | 5.4 | OBT-TRM-5.3-21 | An ISO 3166-1 alpha-2 code from the list of Part 1 Annex A.1: the law the two sides state for the terms (8.5-03). |
 | `negotiable` | `standing`, `quote` | OBT-TRM-5.3-22 | `false`, and no other value: the seller takes no `offer` on these terms (8.1-05). Absent: it may take offers. |
 | `deliver_by` | 5.4 | OBT-TRM-5.3-30 | A NumericDate: the time by which the seller states it delivers what the step proposes (8.7-03). |
@@ -292,6 +322,8 @@ NOTE: Part 12 (Track Record, an outline) counts the deliveries these two kinds s
 | `period_start`, `period_end` | `deliver` | OBT-TRM-5.3-33 | NumericDates: the period a statement covers (12-10), from `period_start`, which is in it, to `period_end`, which is not. |
 | `total` | `deliver` | OBT-TRM-5.3-34 | Money (5.1-05): the sum of the `amount`s of the deal's statements so far, this one included (12-10). |
 | `parts` | `deliver` | OBT-TRM-5.3-35 | A list of 1 to 32 part digests (8.8-03), each `obt-part:sha256:` and 43 base64url characters, in the order of the bytes of their strings, with none twice: the part notes of the subcontractors the seller names (8.8-01). |
+| `document` | `deliver` | OBT-TRM-5.3-36 | Version 1 (draft): `sha256:` and 43 base64url characters: the digest of one file of the dispatch or transport of what the `deliver` states (8.7-08), the SHA-256 of its bytes as the seller holds them. |
+| `follows` | 5.4 | OBT-TRM-5.3-37 | Version 1 (draft): The step digest (6.2-01) of the step that made an earlier agreement (8.3-01) that the new deal changes, renews or takes over (8.9): `sha256:` and 43 base64url characters. |
 | `commitment` | none | OBT-TRM-5.3-29 | Reserved (5.6-01). |
 
 NOTE: `ref` is a reference for the tool only, never the digest a checker compares: a Git id is computed over Git's own
@@ -320,6 +352,8 @@ M: the kind shall carry it. O: it may. C: as the note says. -: it shall not.
 | `rail_ref` | - | - | - | - | C4 | - | - | - | - | - |
 | `period_start`, `period_end`, `total` | - | - | - | - | - | - | - | - | C9 | - |
 | `parts` | - | - | - | - | - | - | - | - | C9 | - |
+| `document` | - | - | - | - | - | - | - | - | C10 | - |
+| `follows` | - | C11 | C11 | C11 | C11 | - | - | - | - | - |
 | `currency` | C5 | - | C5 | C5 | C5 | - | - | - | C5 | - |
 | `payment_days` | C6 | - | C6 | C6 | C6 | - | - | - | - | - |
 | `payment_methods`, `governing_law` | O | - | O | O | O | - | - | - | - | - |
@@ -347,7 +381,13 @@ M: the kind shall carry it. O: it may. C: as the note says. -: it shall not.
   order over it is the agreement, so the buyer alone would set it.
 - C9: a `deliver` that is a session's statement (12-10) carries all of `period_start`, `period_end`, `quantity`,
   `unit`, `unit_price`, `currency`, `amount` and `total`, and no `parts`; any other `deliver` carries none of them, and
-  may carry `parts` (8.8-01).
+  may carry `parts` (8.8-01). Version 1 (draft): in a version 1 deal, a `deliver` that is no statement may also carry
+  `quantity` (8.7-07).
+- C10: version 1 (draft): optional in a `deliver` of a version 1 deal that is no statement (8.7-08); absent in version 0.
+- C11: version 1 (draft): optional in a version 1 step that starts a deal (7-03): a first step, or an `order` or `offer`
+  over a standing step (8.9-01); absent in version 0 and in every other step: a `request` or a `quote` that answers a
+  step and carries it is not in its form (9-02), and an `offer` or an `order` with it over a step that is no standing
+  step is refused with `follows_not_first` (9-06).
 
 | Id | Requirement |
 | --- | --- |
@@ -383,6 +423,20 @@ M: the kind shall carry it. O: it may. C: as the note says. -: it shall not.
 | OBT-TRM-6.1-03 | The signature is ECDSA over P-256 with SHA-256 (RFC 7518 clause 3.4), 64 bytes: R then S. |
 | OBT-TRM-6.1-04 | `alg` is fixed for version 0. A new algorithm comes with a new `typ` and a new version, as Part 3 OBT-RCP-6.1-05 has it for receipts. |
 | OBT-TRM-6.1-05 | Served by itself, a step's media type is `application/obt-step+jwt`. **[open]**: its registration with IANA. |
+| OBT-TRM-6.1-06 | Version 1 (draft): A step of a later version of the present document has its own `typ`: `obt-step-<n>+jwt`, where `<n>` is a whole number from 1 that the version names. A version 1 step has the `typ` `obt-step-1+jwt`; `obt-step+jwt` is a version 0 step, and stays one. A version 1 step has the header of 6.1-02 with its own `typ`, and its `alg` is `ES256` (6.1-03, 6.1-04). Served by itself, a version 1 step's media type is `application/obt-step-1+jwt` (its `typ` is the short form). **[open]**: its registration, as 6.1-05 says for a step's. |
+| OBT-TRM-6.1-07 | Version 1 (draft): A checker checks a step whole by the version that its `typ` names: the form of that version and its rules. A checker that takes version 1 checks a version 0 step by the rules of version 0, and gives it the answer of version 0. A checker shall refuse, at 9-01, a step whose `typ` it does not know, and shall read no member of it. |
+| OBT-TRM-6.1-08 | Version 1 (draft): Every step of a deal has the `typ` of the step that started the deal. An `order` or an `offer` over a standing step has the `typ` of the standing step. A version 1 step that answers a step of another `typ` is refused (`version_mixed`, 9-06). A version 0 step that answers a version 1 step is refused by the check of version 0, which cannot read the step it answers (`answered_unreadable`, 9-06). More time (8.4) or a new quote in another version is a new deal. |
+| OBT-TRM-6.1-09 | Version 1 (draft): A business that starts a deal with a first step shall use a version that the receiver takes. The receiver names them in its door file (`takes.versions`, Part 4 OBT-PRS-5.4-04). To a receiver with no door file, the business sends a version 0 step. A business that serves a door file starts a deal only in a version that its own door file also names, since every answer comes to its own door (Part 4 OBT-PRS-6-09): with no version in common, it sends that receiver no first step (so a business that takes only version 1 sends none to a receiver with no door file). A door file that the business could not read (no answer, an answer other than 404 or 410 at its address, or a file that fails its check, Part 4 clause 5.4) is not read, never "no door file": the business sends that receiver no first step until it reads the file. A step over a standing step has the version of that step (6.1-08). |
+
+NOTE (version 1, draft): `<n>` counts the forms and the rules of a step. It is not the name of a release of the present
+document: a release that changes no step keeps the `typ`.
+
+NOTE 2 (version 1, draft): With 6.1-07, the same signed bytes get the same answer from every checker that takes its
+version. The rules that version 1 adds do not hold for a version 0 step (clause 13). A seller that wants them publishes
+its standing steps with the `typ` `obt-step-1+jwt` and names only version 1 in `takes.versions` (Part 4 OBT-PRS-5.4-04).
+
+NOTE 3 (version 1, draft): A got note (7.1), a part note (8.8.2), a status list (clause 10), a door file (Part 4 clause
+5.4) and a deal file (Annex J) each have their own form. 6.1-08 is for steps.
 
 ### 6.2 The step digest
 
@@ -426,11 +480,113 @@ outlives the call.
 | OBT-TRM-7-01 | Before it signs a step, the software that signs it (the business's own, or an outside agent's with an Agent Permit) shall check it against the business's private mandate (Part 2 clause 11). A tool that makes a step never holds the business's key: it sends the step to that software (Annex B). |
 | OBT-TRM-7-02 | A step signed with an Agent Permit's key shall have its `until`, when it has one, no later than the permit's `adm_exp` (Part 2). |
 | OBT-TRM-7-03 | A business that starts a deal (with a first step, or an `order` or `offer` over a standing step) shall draw a new `deal` from a cryptographically secure random source. So two buyers of one standing step never share a deal. [SEC] |
-| OBT-TRM-7-04 | Each side shall keep every step it sent or received, as 6.2-02 says, with the time it sent or received it: the steps are the evidence of the deal. Each side keeps its own copy of each terms document; a step whose document is lost proves only its digest. |
+| OBT-TRM-7-04 | Each side shall keep every step it sent or received, as 6.2-02 says, with the time it sent or received it: the steps are the evidence of the deal. Each side keeps its own copy of each terms document; a step whose document is lost proves only its digest. Version 1 (draft): each side also keeps the Business Key or the Agent Permit it checked each step and each got note with, in the form in which it got it (without a KB-JWT), so that the signature can still be checked when the key's issuer no longer serves it. |
 | OBT-TRM-7-05 | A seller shall publish a standing step at its own address, with the Business Key that `from` names beside it (6.4-03). It shall serve at `terms_uri` the bytes whose digest is `terms.digest`, the same bytes until the step's `until` has passed, and should keep them reachable after that for as long as it keeps the deals made over the step. |
 | OBT-TRM-7-06 | `terms_uri` shall name one file for one version of the terms, never a page built again at each deploy, as its bytes would change. A seller's web page of its terms is made from that file (Annex B). |
 | OBT-TRM-7-07 | A receiver shall record when it got each step. A third party relies on that time only when the receiver holds an RFC 3161 [6] time stamp, from a qualified trust service provider, over the SHA-256 of the ASCII of the whole compact step, taken when it got the step, as Part 3 OBT-RCP-7-04 has it for a receipt. |
 | OBT-TRM-7-08 | A step signed with a Business Key's holder key shall have its `until`, when it has one, no later than that key's `exp` (Part 1), so no step outlives the key that a checker needs for it. |
+
+### 7.1 The got note (version 1, draft)
+
+**Version 1 (draft):** The rows of this sub-clause change no step and no row of version 0.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-TRM-7-09 | Version 1 (draft): A got note is the signed word of a business that it took one step, and when: the step passed its check (clause 9). It does not state that the business agrees. A got note is a JWS in compact form, as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-got+jwt`, in either order, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-got+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. It may note a step of any version. |
+| OBT-TRM-7-10 | Version 1 (draft): A got note shall be signed with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `got` (Part 2 clause 5.5). A note signed with a permit's key carries `permit`; a note signed with the holder key carries none. No other act lets a permit's key sign a got note. |
+| OBT-TRM-7-11 | Version 1 (draft): A receiver that serves a door file (Part 4 clause 5.4) shall give a got note for each step it took, and for no other. The receive time of a step is the time of the call in which the receiver took it. A step that the receiver refused is not taken: it gets no got note, and no row reads its time as a receive time. The receiver still keeps it with the time it arrived (7-04). A step that came late is refused, and its code says so (8.2-02). The note's `at` is that receive time, as the receiver's record holds it (7-04). The receiver gives the note in its answer to the call that carried the step (Part 4 OBT-PRS-6-05), and the same note when the same step comes again (Part 4 OBT-PRS-6-07); a business that collected the step at the other side's door gives the note in its next call there (Part 4 OBT-PRS-5.1-09). A standing step gets no note: it is published, never sent. |
+| OBT-TRM-7-12 | Version 1 (draft): The business that sent the step checks a got note for it, in this order: the note's form (7-09); that it holds the step that `got` names, by its step digest (6.2-01); that `from` is the step's `to`, and `to` the step's `from`; the key that signed the note, as 9-03 and 9-04 say for a step, with the Business Key or the Agent Permit it holds and checked for the time `at`, and the act `got` for a permit (7-10); and that `at` is not before the time it sent the step, and not after the time it got the answer that carried the note, by more than 300 seconds (for a step that the other side collected at its door, Part 4 OBT-PRS-5.1-09 holds `at`). It names the first that fails with a code of the table below. A third party, which holds neither time, does not make the last check, and its result names it (`at`). A sender that gets no got note for its step holds, at the end of its own call, no signed word that the receiver took it, and does not rely on that. |
+| OBT-TRM-7-13 | Version 1 (draft): In a version 1 deal, a business reads when the other side got a step it sent from the other side's got note for that step: where 8.2-03, 8.3-04, 8.7-03, 10-05, 11-03 and 11-04 read the time the other side got a step, they read the `at` of its note. A step that the other side refused as late has no receive time and no got note: its arrival time (7-04) closes what an arrival closes (8.2-02), and its sender holds no note for it and learns that it came late from the late code of the refusal (Part 4 OBT-PRS-6-06). There, a third party reads a receive time from a got note; any other receive time is the word of one business (Annex J says whose). The other side got a noted step no later than the answer that carried the note: where a row reads when the other side got a step (8.2-02, 8.2-03, 8.3-04, 8.3-05 and the rows above), it reads the earlier of the note's `at` and the time the sender got that answer, by its own record (`notedAt`, Annex J). So a note cannot date a step after the answer that carried it: a later step or a `decline` of the note's signer that the sender got after that answer never closes, for the noted step, the proposal it answers, and the note's signer cannot make its own step late by its `at`. [SEC] The time stamp of 7-07 may be taken over the SHA-256 of the ASCII of the note's compact form. |
+| OBT-TRM-7-14 | Version 1 (draft): Each side shall keep the got notes it gave and got, with the steps they note, as 7-04 says for a step. |
+| OBT-TRM-7-15 | Version 1 (draft): A receive time (7-11) is a NumericDate: the time at which the receiver got the call, in whole seconds, rounded down. For a step it collects (Part 4 OBT-PRS-5.1-08), the receive time is the time at which the collector got the answer that carried it. |
+
+The members of a got note (version 1, draft):
+
+| Member | Presence | Form |
+| --- | --- | --- |
+| `got` | M | The step digest (6.2-01) of the step the note is for. |
+| `at` | M | A NumericDate, a whole number from 0 to 253402300799: the receive time of the step (7-11), as the receiver's record holds it (7-04). |
+| `from` | M | The key digest of the receiver's Business Key: the `to` of the step. |
+| `to` | M | The key digest of the Business Key of the step's signer: the `from` of the step. Not equal to `from`. |
+| `permit` | C | The permit digest (Part 2 OBT-PMT-6.4-01) of the Agent Permit whose key signed the note. Present exactly when a permit's key signs it. |
+
+The codes of the reference check of a got note (`checkGot`, version 1, draft), by row:
+
+| Row | Codes |
+| --- | --- |
+| 7-09 | `not_compact`, `bad_base64url`, `not_json`, `bad_header`, `bad_payload` |
+| 7-10 | `no_key`, `wrong_key`, `no_permit`, `wrong_permit`, `permit_of_another`, `act_not_permitted`, `bad_signature` |
+| 7-12 | `step_missing`, `note_of_another`, `wrong_parties`, `at_outside_call` |
+
+The reference check reads in the order of 7-12: the form, the step (`step_missing`, `note_of_another`, `wrong_parties`),
+the key, then `at`. A note that passes is `ok`; its result names `got`, `at`, and the rows not made (`notChecked`: `at`
+for a third party).
+
+### 7.2 The refusal note (version 1, draft)
+
+**Version 1 (draft):** The rows of this sub-clause change no step and no row of version 0.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-TRM-7-16 | Version 1 (draft): A refusal note is the signed word of a business that it refused one step, with the code it refused it for, and when the step arrived. A receiver that serves a door file (Part 4 clause 5.4) shall give one in its answer for each step in its form (9-01, 9-02) that it refuses in a call of the step's signer and whose `to` is a key of the receiver, beside the code (Part 4 OBT-PRS-6-06); a note is from the key that the step names in `to`. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-refused+jwt`, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-refused+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step, and it does not end the deal: a `decline` does (8.3-05). |
+| OBT-TRM-7-17 | Version 1 (draft): A refusal note is signed as a got note is (7-10): with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `got` (Part 2 clause 5.5); a note signed with a permit's key carries `permit`. |
+| OBT-TRM-7-18 | Version 1 (draft): The business that sent the step checks a refusal note as 7-12 says for a got note, with `refused` in the place of `got`, and checks that `code` is a code of the table of clause 9 (9-12) or `not_taken` (Part 4 OBT-PRS-6-09). |
+| OBT-TRM-7-19 | Version 1 (draft): Of a got note and a refusal note of one step by the same receiver, the one its sender got first decides, by the sender's record (`notedAt`, `refusalNotedAt`, Annex J; with one time for both, the refusal note). A step whose `final` refusal note (9-12) its sender got first did not reach the receiver as a step it took: it made no agreement (8.3-01), makes none later, and is no proposal for that receiver (8.3-01 (b)); a got note of it that came later does not count. A got note got first is not undone by a later refusal note: the step was taken. A refusal note with a final code that is not a late code says nothing of when the step arrived: where a row reads when the other side got that step, the record holds no time for it, since no one but the receiver can check that code. A step refused with a code whose word is `again` may pass when it comes again (Part 4 OBT-PRS-6-07): a got note of it counts when its sender got it after the refusal note. So a receiver that refused an `accept` as late cannot later hold it as made in time, and one that took it cannot later refuse it. [SEC] |
+| OBT-TRM-7-20 | Version 1 (draft): Each side shall keep the refusal notes it gave and got, with the steps they note, as 7-04 says for a step. A receiver gives a kept note again when the same step comes again (Part 4 OBT-PRS-6-07). |
+
+The members of a refusal note (version 1, draft):
+
+| Member | Presence | Form |
+| --- | --- | --- |
+| `refused` | M | The step digest (6.2-01) of the step the note is for. |
+| `code` | M | The code the receiver refused the step for: a code of the table of clause 9, or `not_taken` (Part 4 OBT-PRS-6-09). |
+| `at` | M | A NumericDate, a whole number from 0 to 253402300799: the time the step arrived, as the receiver's record holds it (7-04). |
+| `from` | M | The key digest of the receiver's Business Key: the `to` of the step. |
+| `to` | M | The key digest of the Business Key of the step's signer: the `from` of the step. Not equal to `from`. |
+| `permit` | C | The permit digest (Part 2 OBT-PMT-6.4-01) of the Agent Permit whose key signed the note. Present exactly when a permit's key signs it. |
+
+The codes of the reference check of a refusal note (`checkRefused`, version 1, draft) are those of a got note (7.1),
+by the same rows, and `bad_code` (7-18).
+
+NOTE 1 (version 1, draft): A receiver that gives neither a got note nor a refusal note for a step it got breaks 7-11
+or 7-16, and its sender holds no signed word of either. A sender that wants that word in its own hands lets the other
+side collect the step at its own door (Part 4 OBT-PRS-5.1-08): the collector's signed call is in the sender's record,
+with its time. **[open]** A rule for a receiver that answers with neither note.
+
+NOTE 2 (version 1, draft): A refusal note names a step by its digest. It shows that the receiver refused that text,
+not that the step's signer signed it: a step refused with `not_taken` or `bad_signature` was not checked further.
+
+### 7.3 The payment note (version 1, draft)
+
+**Version 1 (draft):** The rows of this sub-clause change no step and no row of version 0.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-TRM-7-21 | Version 1 (draft): A payment note is the signed word of one side of a deal on money of the deal: `sent`, by the side that sent the money, or `taken`, by the side that took it. The buyer's money for the deal and the seller's money back (`back`, a refund) both have one. It is the remittance advice and the receipt of payment that businesses already give each other, in a signed form. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-payment+jwt`, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-payment+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it opens and closes no step, and makes and ends no agreement. |
+| OBT-TRM-7-22 | Version 1 (draft): A payment note is signed with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `pay` for a `sent` note and `got` for a `taken` note (Part 2 clause 5.5); a note signed with a permit's key carries `permit`. So an agent that may only say it got a step cannot say that its business sent money. |
+| OBT-TRM-7-23 | Version 1 (draft): A payment note states; it proves no payment. A checker checks its form (7-21), its signer (7-22), that its signer is the side that `said` names (`sent` by the buyer and `taken` by the seller; the other way with `back`), else `wrong_side`, and that `agreement` names an agreement that its record holds between the two sides, another key of the same business counting as that business (8.7-06), else `no_agreement`. It reads no rail, and holds no amount and no time to anything. Two notes of the two sides with the same `rail_ref` show that both said the same. |
+| OBT-TRM-7-24 | Version 1 (draft): A side gives its payment note to the other side only, and keeps the notes it gave and got, as 7-04 says for a step. No row asks a side to give one. **[open]** How a binding of Part 4 carries a payment note, and a payment note in a deal file (Annex J). |
+
+The members of a payment note (version 1, draft):
+
+| Member | Presence | Form |
+| --- | --- | --- |
+| `said` | M | `sent` or `taken`. |
+| `back` | O | `true`: the money went from the seller to the buyer (a refund). Absent otherwise. |
+| `agreement` | M | The step digest (6.2-01) of the step that made the agreement (8.3-01) that the money is for. |
+| `means` | M | `card`, `bank_transfer`, `direct_debit` or `token` (5.3-20). |
+| `amount`, `currency` | C | For every `means` but `token`: the money, as Money (5.1-05), and its currency (5.3-13). |
+| `asset`, `units` | C | For `token`: the asset, as 5.3-20 writes it, and the number of its smallest units, a whole number from 1 written as a JSON string of 1 to 78 digits with no leading zero. |
+| `withheld` | O | In a `sent` note of the buyer with `amount`: the money the buyer withheld from the payment for a tax, under the law of the deal, as Money in the same currency. The price it paid is `amount` and `withheld` together. |
+| `rail_ref` | M | The rail's own reference of the payment, 1 to 128 characters: for a `token` payment, its transaction id on its chain; for a SEPA credit transfer, its end-to-end identification [i.6]; else the payment service's reference. |
+| `refund_to` | O | In a `sent` note of the buyer for a `token` payment: an account where the buyer takes money back, as 5.3-20 writes a `pay_to`. |
+| `at` | M | A NumericDate, a whole number from 0 to 253402300799: when the side sent or took the money, as its own record holds it. |
+| `from` | M | The key digest of the Business Key of the side that signs. |
+| `to` | M | The key digest of the Business Key of the other side. Not equal to `from`. |
+| `permit` | C | As in a got note (7.1). |
+
+The codes of the reference check of a payment note (`checkPayment`, version 1, draft) are those of a got note for its
+form and its signer (rows 7-21 and 7-22), and `wrong_side` and `no_agreement` (7-23).
 
 ## 8 The agreement
 
@@ -449,22 +605,66 @@ outlives the call.
 | Id | Requirement |
 | --- | --- |
 | OBT-TRM-8.2-01 | A step counts at the time its receiver got it, whatever its `iat` says. `iat` is the signer's word. |
-| OBT-TRM-8.2-02 | A proposal is open from when it is sent until the first of: its `until` passes; its signer receives a step that answers it, other than a request for more time (8.4) or an offer that 8.1-05 refuses; a later step of its signer in the same deal reaches the other side. A step answers the other side's latest open step: an `accept` of a closed step is no agreement. |
-| OBT-TRM-8.2-03 | Whether a proposal was still open when an answer reached its signer shall be decided by two receive times, each in its receiver's record (7-04): when the signer got the answer, and when the other side got the signer's later step, if there is one. A third party relies on either only as 7-07 says. A send time or an `iat` decides nothing (8.2-01). |
+| OBT-TRM-8.2-02 | A proposal is open from when it is sent until the first of: its `until` passes; its signer receives a step that answers it, other than a request for more time (8.4) or an offer that 8.1-05 refuses; a later step of its signer in the same deal reaches the other side. A step answers the other side's latest open step: an `accept` of a closed step is no agreement. Version 1 (draft): In a version 1 deal, of two steps of one business, the later is the one with the later `iat`; with the same `iat`, the one whose step digest is later in the byte order of its text. Every key of one business counts as one signer. A proposal that reaches the other side after a later step of its signer is closed from the start. A `sealed` step is no proposal and closes no step. A proposal also closes when the Business Key or the Agent Permit that signed it is no longer valid (Part 1 clause 8.2, Part 2 OBT-PMT-8.4-01). The late codes are `answered_closed`, `answered_expired`, `step_expired`, `deal_declined` and `answered_signer_cancelled`; an order refused with `standing_not_in_force` is not of them. A step refused only because it came late (the late codes) arrived: the receiver keeps it with the time it arrived (7-04), and that arrival closes what an arrival closes (8.2-02). It is not taken: it gets no got note. |
+| OBT-TRM-8.2-03 | Whether a proposal was still open when an answer reached its signer shall be decided by two receive times, each in its receiver's record (7-04): when the signer got the answer, and when the other side got the signer's later step, if there is one. A third party relies on either only as 7-07 says. A send time or an `iat` decides nothing (8.2-01). Version 1 (draft): In a version 1 deal an `iat` orders the steps of one business (8.2-02). Receive times still decide whether a proposal was open, and the sender reads the other side's from its got note (7-13). A step refused as late has no receive time and no got note: its arrival time (7-04) closes what an arrival closes (8.2-02), and its sender learns that it came late from the late code of the refusal. |
 | OBT-TRM-8.2-04 | A standing step is open to any number of orders until its `until`. Its status may end it sooner for the orders received after (clause 10). A later standing step of the same seller does not close it. |
 
 ### 8.3 The agreement
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-8.3-01 | An agreement is one of two steps, each valid under clause 9. (a) An `accept` that names, by `answers`, a `quote`, `offer` or `order` of the other business in the same deal, and reaches that step's signer while that step is open (8.2-02, 8.2-03). (b) An `order` that answers a standing step of the other business, that the seller receives before the standing step's `until`, while its status allows (10-05) and before the order's own `until`, and that carries what 5.5-05 asks: the seller signed first, and the order takes its offer. |
+| OBT-TRM-8.3-01 | An agreement is one of two steps, each valid under clause 9. (a) An `accept` that names, by `answers`, a `quote`, `offer` or `order` of the other business in the same deal, and reaches that step's signer while that step is open (8.2-02, 8.2-03). (b) An `order` that answers a standing step of the other business, that the seller receives before the standing step's `until`, while its status allows (10-05) and before the order's own `until`, and that carries what 5.5-05 asks: the seller signed first, and the order takes its offer. Version 1 (draft): An `order` over a standing step that its seller got at or after the standing step's `until` is refused with the late code `answered_expired` (9-06): the seller keeps it as late, and its arrival closes what an arrival closes (8.2-02). It is no agreement, it is not open in the seller's record, and no `accept` of it is made. It stays in the buyer's record as its proposal until its own `until`, or until the buyer holds the seller's refusal note for it with a `final` code (7-19). A buyer that still wants the deal sends an order over a standing step in force, or an `offer`. |
 | OBT-TRM-8.3-02 | The agreed terms are the `terms` and the plain members of the step the `accept` names, or of the `order`. An `accept` carries no terms of its own. |
 | OBT-TRM-8.3-03 | A deal shall have at most one agreement: the first one, as the business that receives it records it. No later step of the same deal makes a second one. |
-| OBT-TRM-8.3-04 | Of two accepts that cross, each of the other side's step, the one its receiver got first makes the agreement when the step it names was still open then (8.2-02); the other names a step that closed when the first accept reached its receiver. When both were got at the same recorded time, neither makes one, and the two sides start again with a new step. |
+| OBT-TRM-8.3-04 | Of two accepts that cross, each of the other side's step, the one its receiver got first makes the agreement when the step it names was still open then (8.2-02); the other names a step that closed when the first accept reached its receiver. When both were got at the same recorded time, neither makes one, and the two sides start again with a new step. Version 1 (draft): A `decline` and an `accept` of one deal got at the same recorded time make no agreement, as two accepts do not. |
 | OBT-TRM-8.3-05 | A `decline` ends the deal: once its receiver got it, no step of the deal makes an agreement. It may answer any step of the other side in the deal that 5.2 lets it answer, open or closed. A decline received after the agreement changes nothing. |
 | OBT-TRM-8.3-06 | In a session, a payment for units past its `cap` (the units paid for, times `unit_price`, above `cap`: both before VAT, 5.5-01), or for units used after the order's `until`, is outside the agreement. A payment is counted by the units it pays, not by when it moves: in `after`, a taking after `until` for units used before it is within the agreement (12-09). The seller shall take none, and the buyer's software shall send none (Part 2). |
-| OBT-TRM-8.3-07 | The buyer's software shall send, or lock, a token payment of a deal only to the `pay_to` of the agreed terms (8.3-02), for the `asset` of that entry, and only after an agreement it checked (clause 9): its own order over a standing step, with that standing step; the seller's `accept` of its own step; or its own `accept` of the seller's quote or offer, sent while that step was open by its own record (8.2-02), the risk that the accept came late being the buyer's. A payment that a rail sends in part to another receiver (a split of the price) is not a payment to `pay_to`. A `bank_transfer` names no account in a step (the account of a sole trader is personal data): the buyer's software sends one only to the payee account (EN 16931 BT-84) of an invoice of the deal's seller (the receipt's seller is the business that the seller's Business Key shows, matched by an identifier both carry as 8.7-06 says: an equal VAT number alone does not match them when a `tax_id`, `euid` or `lei` that both show differs) whose receipt it checked (Part 3 clause 8.2), so a prepayment invoice with its receipt comes first where the money comes before the units (12-04). A `card` or `direct_debit` payment goes where the payment service sends it, which no step states (clause 13). |
+| OBT-TRM-8.3-07 | The buyer's software shall send, or lock, a token payment of a deal only to the `pay_to` of the agreed terms (8.3-02), for the `asset` of that entry, and only after an agreement it checked (clause 9): its own order over a standing step, with that standing step; the seller's `accept` of its own step; or its own `accept` of the seller's quote or offer, sent while that step was open by its own record (8.2-02), the risk that the accept came late being the buyer's (in a version 1 deal, 8.3-09 asks for the agreement as made). A payment that a rail sends in part to another receiver (a split of the price) is not a payment to `pay_to`. In either version, the buyer's software pays a `token` entry only when its own record of the deal holds a step of the seller signed with the holder key of the seller's Business Key, with no `permit`, that carries the same `asset` and the same `pay_to`, as 8.3-09 says which steps count: an outside agent may quote and accept for the seller, and only the holder key names where money goes. [SEC] A `bank_transfer` names no account in a step (the account of a sole trader is personal data): the buyer's software sends one only to the payee account (EN 16931 BT-84) of an invoice of the deal's seller (the receipt's seller is the business that the seller's Business Key shows, matched by an identifier both carry as 8.7-06 says: an equal VAT number alone does not match them when a `tax_id`, `euid` or `lei` that both show differs) whose receipt it checked (Part 3 clause 8.2), and it reads that account only from the very document whose binding to that receipt it checked and found `ok` (Part 6 clause 5.2, `binding`): a copy that the receipt does not bind, or a receipt checked with no document, names no account the buyer pays [SEC]; so a prepayment invoice with its receipt comes first where the money comes before the units (12-04). Before it sends a transfer to an account that no step names (8.3-10), the buyer's software has a person of the buyer's business approve it when the receipt names `made_by` (an application, not a person, made the document: Part 3 OBT-RCP-5.4-06), or when the buyer's record holds no earlier transfer of the buyer to that account for that seller: a changed account is the usual fraud (clause 13). [SEC] Version 1 (draft): In a version 1 deal, a transfer may also go to an account that a `bank_transfer` entry of the agreed terms names by its digest, where a step of the seller's holder key carries that entry (8.3-10), wherever the buyer's software read the account and with no invoice first, once the record shows the agreement as made (8.3-09); it needs no person's approval for that account. A `card` or `direct_debit` payment goes where the payment service sends it, which no step states (clause 13). |
 | OBT-TRM-8.3-08 | The seller's software shall accept a step, or take an order, that names a `pay_to` only when that account is one the seller takes money on: a `pay_to` that the buyer wrote in an `offer` or an `order` becomes the agreed account once the seller accepts it (8.3-02). [SEC] |
+| OBT-TRM-8.3-09 | Version 1 (draft): In a version 1 deal, before it sends a bank transfer to the payee account of an invoice (8.3-07), the buyer's software holds the invoice to these, in this order: it holds the invoice's checked receipt (Part 3 clause 8.2) and the seller's checked Business Key (Part 1 clause 8.2); that key is the deal's seller's: its digest, or another Business Key that the buyer's record names as the same business (8.7-06), so a seller that renewed its key is still the seller; the document asks for money (its type is 380, 383 or 386); it names an agreement (8.6-01), in its receipt's `document.deal_steps` or in the contract reference (BT-12) or purchase order reference (BT-13) the buyer's software read in the document the receipt binds; when the receipt has `deal_steps`, a step digest read in BT-12 or BT-13 is in it (Part 3 OBT-RCP-5.3-22); one agreement it names is this deal's; the receipt shows the seller's tax identifier, and the key shows a `tax_id` or a `vat_id`; the receipt's identifier matches the key, compared by value (NOTE 2); when the receipt shows the buyer's tax identifier, it matches the buyer's own Business Key, or another key its record names as the same business (8.7-06), compared by value as NOTE 2 says, so an invoice to a sister company or to another VAT number of the buyer is not paid as this deal's; a receipt that says the document shows the buyer's VAT number (`buyer.vat_id_on_document`) and hides the buyer's tax identifier does not match; and when the agreed terms carry a `currency`, the invoice is in it; and it read the invoice's fields from the document whose binding passed, and holds the account to 8.3-07 (a person's approval) or 8.3-10 (an account digest). No rule holds the invoice's amount: a final invoice after a prepayment invoice states the rest or the whole (Part 3 OBT-RCP-5.5-03), so the buyer's software holds what it pays in all to its own limit (Part 2 clause 11). Before it sends, or locks, a token payment, the buyer's software pays a `token` entry of the agreed terms only when its own record of the deal holds a step of the seller with no `permit` (signed with the holder key of the seller's Business Key, 9-03) that carries the same `asset` and the same `pay_to`: the standing step the deal is over, or any step of the seller in the deal, one that came late included. A standing step of the seller that the deal is not over does not count, and an `accept` carries no terms (8.3-02). So an outside agent can quote and accept for the seller, and only the holder key names where money goes, as 8.8-06 has it for a part note. In a version 1 deal, the buyer's software sends, or locks, a token payment only when its record of the deal shows the agreement as made: by the seller's got note for its own `accept` or `order` (7-11, 7-12), whose receive time it holds to the answered step as 9-07 says, the key of that step included; or by the seller's `deliver` over that step (9-07). Its own accept or order that the seller has not said it got is not enough, and a record that holds a decline does not show the agreement as made until one of these does (8.3-05): the late accept's risk of 8.3-07 is the buyer's in version 0 only. Neither check refuses a step. |
+| OBT-TRM-8.3-10 | Version 1 (draft): A `bank_transfer` entry (5.3-20) may name a bank account the seller takes the price on by its digest, never by the account itself (clause 14): `account_salt`, 16 bytes from a cryptographically secure random source in base64url (22 characters), drawn anew for each entry; and `account_digest`, the text `sha256:` and the base64url (43 characters) of the SHA-256 of the ASCII bytes of `account_salt`, a `.`, and the account's IBAN in its electronic form (ASCII upper-case letters and digits, no spaces; its check digits from 02 to 98) [i.11]. No two entries of one step share a salt. An entry with an account digest counts only where a step of the seller signed with the holder key of its Business Key, with no `permit`, carries the same entry, as 8.3-09 says which steps count for a `token` entry: so an outside agent, and an application that issues invoices for the seller, never name where a bank transfer goes. The buyer's software computes the digest of the account it read, with the entry's salt, and compares it with `account_digest`. **[open]** An account with no IBAN. [SEC] |
+
+NOTE (version 1, draft): A business that answered a step with its own proposal, and then accepts that same step, makes
+the agreement only when the other side got the accept before it got that proposal (8.2-02). The order in which the other
+side got the two decides: the sender knows it when it holds the other side's got notes.
+
+NOTE 2 (how OBT-TRM-8.3-07 is read, in both versions): The identifiers are compared by value. A receipt shows one
+identifier of the seller, `seller.tax_id` (Part 3 OBT-RCP-5.4-05), which may hold a tax number or a VAT number. It
+matches when its value is equal to the key's `tax_id` or to its `vat_id`. A version 0 receipt shows no `euid` and no
+`lei` of its seller (Part 3 Annex A.1): they are not compared.
+
+NOTE 3 (version 1, draft): Compared by value, the invoice of another member of the seller's VAT group that shows only
+the group's VAT number matches a key that shows that VAT number: the members of a VAT group share one VAT number
+(8.7-06).
+
+The codes of the checks of 8.3-09 and 8.3-10 (version 1, draft):
+
+| Check | Codes |
+| --- | --- |
+| A bank transfer (`matchInvoice`) | `no_receipt`, `not_bound`, `no_key`, `key_of_another`, `nothing_to_pay`, `names_no_agreement`, `names_differ`, `names_another`, `seller_id_hidden`, `key_id_hidden`, `invoice_not_of_seller`, `invoice_not_to_buyer`, `wrong_currency` |
+| A bank account (`bankPayTo`) | `not_the_buyer`, `no_agreement`, `no_account_entry`, `account_not_by_holder`, `account_differs` |
+| A token payment (`tokenPayTo`) | `not_the_buyer`, `no_agreement`, `no_token_entry`, `pay_to_not_by_holder` |
+
+Version 1 (draft): An invoice or an entry that passes is `ok`. `tokenPayTo` also names the entries it may pay, each with
+the step of the holder key that carries it, and the entries that no such step carries (`notByHolder`): the buyer's
+software pays none of those. It answers `ok` only for an agreement that the record shows as made, and it holds the
+accounts first: agreed terms with no `token` entry are `no_token_entry`, and terms none of whose accounts the holder
+key signed are `pay_to_not_by_holder`, whether the agreement is made or not; then an agreement that is not made is
+`no_agreement`.
+
+Version 1 (draft): `matchInvoice` takes whether the caller read the invoice from the document whose binding passed
+(`not_bound` when not), and whether the buyer's record holds an earlier transfer to the account for that seller. An
+invoice that passes names what a person approves first (8.3-07): `made_by` when the receipt names it, `new_account`
+for a first transfer; none when `bankPayTo` passed for that account. `bankPayTo` takes the record of the deal and the
+account the buyer's software read. It holds the accounts first, as `tokenPayTo` does: agreed terms with no
+`bank_transfer` entry that carries an account digest are `no_account_entry`; entries no step of the holder key carries
+are `account_not_by_holder`; an account whose digest is none of them is `account_differs`; then an agreement that is
+not made is `no_agreement`.
+
+NOTE 4 (version 1, draft): Where the payer's payment service provider verifies the payee (Regulation (EU) No 260/2012
+Art. 5c(1) [i.10]), it compares the payee's name, or another identifier such as a tax number, an EUID or an LEI, with
+the account before the payer authorises the transfer. It shows whose account it is, not that the seller named it for
+this deal: it adds to 8.3-07 and 8.3-10, and replaces neither.
 
 ### 8.4 More time
 
@@ -487,20 +687,29 @@ outlives the call.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-8.6-01 | An invoice of a deal with an agreement shall name the agreement by the step digest of the step that made it (the `accept`, or the `order` over a standing step), in its contract reference (EN 16931 BT-12), or, when BT-12 holds another reference, in its purchase order reference (BT-13). That digest names the deal, the agreed step and its terms. |
+| OBT-TRM-8.6-01 | An invoice of a deal with an agreement shall name the agreement by the step digest of the step that made it (the `accept`, or the `order` over a standing step). That digest names the deal, the agreed step and its terms. The invoice's receipt names it in `document.deal_steps` (Part 3 OBT-RCP-5.3-22). An EN 16931 invoice also names it in its contract reference (BT-12), or, when BT-12 holds another reference, in its purchase order reference (BT-13), where the rules the invoice follows let a step digest fit: in UBL `cac:ContractDocumentReference/cbc:ID` and `cac:OrderReference/cbc:ID`; in CII `ram:ContractReferencedDocument/ram:IssuerAssignedID` and `ram:BuyerOrderReferencedDocument/ram:IssuerAssignedID` in `ram:ApplicableHeaderTradeAgreement` [13]; in GOBL the `code` of an entry of `ordering.contracts` or `ordering.purchases` [i.8]. A step digest has 50 characters; CIUS-PT allows 20 in BT-12 and BT-13 and asks BT-12 for the buyer's own contract [i.9]: such an invoice, a PDF and a GOBL invoice without these entries name the agreement in their receipt alone. One invoice may name several agreements (a summary invoice, Directive Art. 223 [12]): BT-12 and BT-13 hold one each, `deal_steps` every one. |
 | OBT-TRM-8.6-02 | Each invoice of the deal (a deposit, a milestone, the last one) names the agreement, and each gets its receipt (Part 3). A credit or debit note names the document it corrects (Part 3 `preceding`). |
 | OBT-TRM-8.6-03 | Version 0 does not check that an invoice agrees with the agreement: the receipt seals the invoice, and the invoice names the agreement. Clause 12 says what a session's invoice agrees with: its statement (12-05). |
+| OBT-TRM-8.6-04 | An invoice of units used names, beside the agreement, each statement it bills (12-10), by its step digest, in its receipt's `deal_steps`. |
 
 ### 8.7 Delivery
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-8.7-01 | After the agreement, the seller may sign one `deliver`: it states that the seller delivered what the agreement names. It answers the step that made the agreement (8.3-01), whoever signed that step; its `from` is the seller and its `to` the buyer. A deal that is no session holds at most one `deliver`; a receiver refuses a second. A session's `deliver`s are its statements, one for each period (12-10). |
+| OBT-TRM-8.7-01 | After the agreement, the seller may sign one `deliver`: it states that the seller delivered what the agreement names. It answers the step that made the agreement (8.3-01), whoever signed that step; its `from` is the seller and its `to` the buyer. A deal that is no session holds at most one `deliver`; a receiver refuses a second. Version 1 (draft): except the parts of a delivery in parts (8.7-07). A session's `deliver`s are its statements, one for each period (12-10). |
 | OBT-TRM-8.7-02 | The buyer may answer the `deliver` with one `confirm`: it states that the buyer received what the `deliver` states. It states receipt only: nothing of quality, and it waives no right the law of the sale gives. Each `deliver` has at most one `confirm`. |
 | OBT-TRM-8.7-03 | When the agreed terms carry `deliver_by` (8.3-02), the delivery was in time when the buyer got the `deliver` at or before `deliver_by`, as the buyer's record holds it (8.2-01, 7-04); the `deliver`'s `iat` decides nothing. |
 | OBT-TRM-8.7-04 | A session's (5.5-06) `deliver` is its statement of one period (12-10): the units used in the period, their price and the total so far. |
 | OBT-TRM-8.7-05 | A `deliver` and a `confirm` propose nothing: they open and close no step (8.2-02), and a `decline` does not answer them. A buyer who disputes a delivery does so outside the steps in version 0. |
 | OBT-TRM-8.7-06 | In a `deliver` and a `confirm`, the seller and the buyer are the businesses: the step may be from, or to, another Business Key of the same business, which the receiver checked under Part 1 and matched as that business by an identifier both keys carry (Part 1 clause 4.4, OBT-KEY-4-09); a `vat_id` of one key equal to a `vat_id` or a `tax_id` of the other joins them only when no `tax_id`, `euid` or `lei` that both show differs, since the members of a VAT group share one VAT number (9-13 rule 7). The receiver's record names the keys it matched as one group: no key is one business with another, the receiver's own keys included, unless the record names them so. So a statement or a confirm signed after a key was renewed still holds. Every other kind compares key digests. |
+| OBT-TRM-8.7-07 | Version 1 (draft): In a version 1 deal whose agreed terms carry `quantity` (a purchase by quantity, C4), the seller may deliver in parts: it signs one `deliver` for each part, each with `quantity`, the units of the agreed `unit` that this step states it delivered. Their quantities together are at most the agreed `quantity`: a receiver refuses a `deliver` that takes them over it (`delivered_over`), and a `deliver` after they reach it (`second_deliver`). A `deliver` with no `quantity` states that the seller delivered what the agreement names, or the rest of it, and is the last one: a receiver refuses a `deliver` after it (`second_deliver`). A receiver refuses a `deliver` with `quantity` in a deal whose agreed terms carry none (`quantity_not_agreed`). Each `deliver` has its own `confirm` (8.7-02). A return of goods is no step: a credit note states it (Part 3 OBT-RCP-5.3-14). Two parts with the same members and the same `iat` are one step (one step digest): the seller signs each part with its own `iat`. |
+| OBT-TRM-8.7-08 | Version 1 (draft): A `deliver` that is no statement may carry `document`: the digest of one file of the dispatch or transport of what it states, as the seller holds it, such as a signed CMR note, a bill of lading, an air waybill or the carrier's invoice (Implementing Regulation (EU) No 282/2011, Art. 45a(3)(a)) [i.12]. The step names the file and does not carry it: the file stays with the two businesses, and the seller shows it to whom it chooses. A reader holds a file to the step by its digest. The step shows that the seller named this file for this delivery, not that the transport took place. |
+
+NOTE (version 1, draft): A `confirm` states receipt only. It is not the acquirer's written statement of Implementing
+Regulation (EU) No 282/2011, Art. 45a(1)(b)(i) [i.12]: it states no date and place of arrival and no person who
+accepted the goods. A receipt's `proof_of_transport_pending` (Part 3 OBT-RCP-5.5-28) is the issuer's word at issue; a
+`deliver` with `document`, and its `confirm`, are evidence the seller holds, and the receipt does not change when the
+seller gets them. **[open]** A `confirm` that carries the members of that statement.
 
 ### 8.8 The parts of a delivery
 
@@ -530,9 +739,10 @@ of a step.
 | --- | --- |
 | OBT-TRM-8.8-05 | A part note is a JWS in compact form (RFC 7515), as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-part+jwt`, in either order, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-part+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. |
 | OBT-TRM-8.8-06 | A part note shall be signed with the holder key of the Business Key that its `from` names, and with no other key: to let a third business see who it is, is the business's own act. So a part note carries no permit, an outside agent cannot give one, and its check fetches nothing at an address the subcontractor chose. [SEC] |
-| OBT-TRM-8.8-07 | The subcontractor's software shall sign a part note only after a person approved it (Part 2 clause 11), and only when `to` is a key digest of a Business Key of the buyer of the `deliver` that `for` is made over: so a business above the seller cannot get a note that names it in the seller's place. It chooses `exp` not after the `exp` of its own Business Key, and never at a fixed span after the signing, which would tell the day of signing: the end of a month, or the last day of its key, tells nothing of that day. A signed note cannot be taken back: it has no status, and `exp` is its bound. A new note has a new part digest, so it helps only before the seller signs its `deliver` (8.7-01). It draws the salt of `for` and gives it to the seller with the note. A subcontractor whose deal with the seller has no deal steps has no `deliver` for `for`, and gives no note in version 0. |
+| OBT-TRM-8.8-07 | The subcontractor's software shall sign a part note only after a person approved it (Part 2 clause 11), and only when `to` is a key digest of a Business Key of the buyer of the `deliver` that `for` is made over: so a business above the seller cannot get a note that names it in the seller's place. It chooses `exp` not after the `exp` of its own Business Key, and never at a fixed span after the signing, which would tell the day of signing: the end of a month, or the last day of its key, tells nothing of that day. It should choose the nearest such day that covers its work: until `exp`, the seller can name the note in any of its deliveries (8.8-10). A signed note cannot be taken back: it has no status, and `exp` is its bound. A new note has a new part digest, so it helps only before the seller signs its `deliver` (8.7-01). It draws the salt of `for` and gives it to the seller with the note. A subcontractor whose deal with the seller has no deal steps has no `deliver` for `for`, and gives no note in version 0. |
 | OBT-TRM-8.8-08 | The seller shall give its buyer, with a `deliver` that carries `parts`, one parts file: I-JSON with exactly the member `parts`, a list of 1 to 32 entries, each with exactly `note` (a part note in its compact form) and `key` (the presentation of the subcontractor's Business Key whose digest is the note's `shown`). A note finds its entry of `parts` by its part digest; a note that no entry names is not read. A parts file that does not validate (Annex E.1), or that holds one part digest twice, is not read. It travels in the call that carries the `deliver`, never among its steps, and a call carries at most one `deliver` with `parts` (Part 4 OBT-PRS-5.1-05, 5.2-04, 5.3-05; over HTTP the parts file is the request's content, so that `deliver` travels in a request of its own); beside a file, as a sidecar (6.5, Annex B), it is `<file>.obt-parts.json` next to the step's `<file>.obt.jws`; carried as a JSON value in an MCP or A2A call, it is I-JSON as the whole request is (Part 4 OBT-PRS-6-01); its media type is `application/obt-parts+json` (**[open]**: its registration). A part that fails, or a note that arrives after its `exp`, is never mended: the `deliver` holds its `parts` for good. |
 | OBT-TRM-8.8-09 | The seller and the subcontractor shall keep the part note and the salt of its `for`; the buyer shall keep the parts file, and each part's code with its moment (9-13), as 7-04 says for a step. A third party relies on that moment only with the time stamp of 7-07, taken over the SHA-256 of the parts file's JCS form (RFC 8785), whichever binding carried it; the receiver keeps the parts file in that form. |
+| OBT-TRM-8.8-10 | **[open]** A part note binds the subcontractor's own delivery to the seller (`for`), not a delivery of the seller: the seller can name one note in each of its deliveries, to any buyer, until the note's `exp` (clause 13). A later version may bind a note to one deal of the seller by a member that holds the SHA-256 of a salt and that deal's `deal` value, which the seller gives the subcontractor before it signs, with the salt in the parts file's entry: the subcontractor learns nothing of the deal, and a checker holds the value against the `deliver`. Its cost: an approved note for each deal of the seller (8.8-07). |
 
 The members of a part note:
 
@@ -544,6 +754,18 @@ The members of a part note:
 | `shown` | M | `sha256:` and the base64url, 43 characters, of the SHA-256 over the ASCII of one presentation of the subcontractor's Business Key in the form of RFC 9901 with no key binding (the issuer-signed JWT, then each disclosure, each followed by `~`): the facts of itself that the subcontractor lets the seller pass on. |
 | `for` | M | `sha256:` and the base64url, 43 characters, of the SHA-256 over the ASCII of a salt (22 base64url characters that encode 128 bits from a cryptographically secure random source, drawn for this one note), a full stop, and the step digest of the subcontractor's `deliver` to the seller. No checker opens it: either of the two may, in a dispute, to show which delivery the note was for. Whoever is shown the opening sees that `deliver`, with its deal value and the digest of its agreement. |
 
+### 8.9 What follows an agreement (version 1, draft)
+
+| Id | Requirement |
+| --- | --- |
+| OBT-TRM-8.9-01 | Version 1 (draft): A step that starts a version 1 deal may carry `follows`: the step digest of the step that made an earlier agreement that the new deal changes, renews or takes over: a new price, a new period, or the same supply from a business that took over the activity of the earlier one. The new deal is a deal of its own, with its own terms (6.1-08: a new quote is a new deal); `follows` names the link, and nothing more. |
+| OBT-TRM-8.9-02 | Version 1 (draft): `follows` ends nothing and changes nothing of the earlier agreement: what stays of it is for its terms and the law of the deal (4-05). A business that wants the earlier agreement to end when the new one is made says so in the terms document of the new deal (8.5). |
+| OBT-TRM-8.9-03 | Version 1 (draft): The earlier agreement may be one of another business: the one whose activity the sender took over (a sole trader that became a company). The receiver's `accept`, or its own step that makes the agreement, is its consent to deal with the new business; it does not move the earlier agreement to that business, which is for the law of the deal (4-05). |
+| OBT-TRM-8.9-04 | Version 1 (draft): A checker does not refuse a step for its `follows`. It says whether its record holds the agreement that `follows` names with the receiver as a party (`followsHeld`: `true` or `false`); a reader shows the link only when it is held. [SEC] |
+
+NOTE (version 1, draft): Ending an agreement early, cancelling an order and a notice of termination are not steps
+(clause 13): a business says them under the terms and the law of the deal.
+
 ## 9 Checking a step
 
 A receiver, and any checker that holds a step, shall take the steps 9-01 to 9-12, and shall rely on the step only when
@@ -552,18 +774,18 @@ clause 8.2. The parts of a `deliver` (9.1) have codes of their own and never cha
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-9-01 | Parse the compact form (6.1-01). The header and the payload are I-JSON (5.1-01), and the header is as 6.1-02 says. |
+| OBT-TRM-9-01 | Parse the compact form (6.1-01). The header and the payload are I-JSON (5.1-01), and the header is as 6.1-02 says. Version 1 (draft): A header with the `typ` `obt-step-1+jwt` is the header of a version 1 step (6.1-06), and the rest of the check is the check of version 1 (6.1-07). A header with any other `typ` than the two is refused here (`bad_header`), and no member of the step is read. |
 | OBT-TRM-9-02 | The payload validates against Annex E.1, and meets the rules of clause 5 (5.1, 5.2, 5.4, 5.5) that the step shows alone (those that need the step it answers are 9-06's), 11-01, and the rules of 12-10 and 12-11 that a statement shows alone (a period that is not empty, an `amount` that is `quantity` times `unit_price`, a `total` not below `amount`, a `period_end` not after its `iat`). It reads `parts` for its form only (8.8-04). |
-| OBT-TRM-9-03 | With no `permit`: the checker holds the Business Key whose key digest is `from`; that key was valid when the step was received (Part 1 clause 8.2, with OBT-KEY-8-04 only when the key carries a KB-JWT); the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after that key's `exp` (7-08); a checker that does not hold that `exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it. |
-| OBT-TRM-9-04 | With a `permit`: the checker holds the permit whose permit digest is `permit`; it was valid when the step was received (Part 2 OBT-PMT-8.4-01); its `sub_id` is `from`; its `acts` hold the step's kind; the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after its `adm_exp`; a checker that does not hold that `adm_exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it. |
+| OBT-TRM-9-03 | With no `permit`: the checker holds the Business Key whose key digest is `from`; that key was valid when the step was received, by a check that made every step of Part 1 clause 8.2 but the key binding. Beside a deal step a KB-JWT the key carries is read for its form only, and OBT-KEY-8-04 is not applied to it: the step is signed with the key's own holder key, which already binds it (Part 6 OBT-CHK-5.3-02). A checker that holds no such key refuses the step (`no_key`); the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after that key's `exp` (7-08); a checker that does not hold that `exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it. |
+| OBT-TRM-9-04 | With a `permit`: the checker holds the permit whose permit digest is `permit`; it was valid when the step was received (Part 2 OBT-PMT-8.4-01), by a check that made every step of Part 2 clause 8.3 but the key binding (OBT-PMT-8.3-06), since the step is signed with the permit's own `cnf` key, and the act (OBT-PMT-8.3-04), which this row reads. A checker that holds no such permit refuses the step (`no_permit`); its `sub_id` is `from`; its `acts` hold the step's kind; the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after its `adm_exp`; a checker that does not hold that `adm_exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it: the permit's status list token that the receiver read and kept with the step (Part 2 OBT-PMT-8.4-01). |
 | OBT-TRM-9-05 | A receiver checks that `to` is the key digest of a Business Key of its own business. A standing step has no `to`. |
-| OBT-TRM-9-06 | The checker holds the step `answers` names. Its kind may be answered by this one (5.2-02), the roles hold (5.2-03), 8.1-01 (for an `order` or `offer` over a standing step, 8.1-02) and 8.1-03 hold, and, unless this step is a `decline`, a `deliver` or a `confirm` (8.3-05, 8.7), this step was received before that step's `until`, when it has one; for a `deliver`, 8.7-01 holds in place of 8.1-01. Every step, a first step too, was received before its own `until`, when it has one (5.3-23): a step got at that time or later is closed, so a late order makes no agreement and a late proposal proposes nothing; a third party reads the receiver's time (9-03). 5.5-05 and C4 hold for an `order`. For a `deliver` and a `confirm`, the roles and the parties compare businesses, as 8.7-06 says. For an `order` over a standing step: it carries no `deliver_by` (5.4 C8), and a session order names in `settles` one of the standing step's (5.5-08). The checker reads the answered step as it holds it: it checked that step's signature when it got it, and does not check it again. It holds that step to 9-01 and 9-02 again (its compact form, its header and its form), and so the steps a record holds (the agreed terms, the last statement and the step that the receiver's own order answers, for 9-07; the sealed step, for 9-10). When one fails them, the reference checker answers `answered_unreadable` under 9-06 for the answered step, `no_record` under 9-07 for the first three, and `not_in_round` under 9-10 for the sealed step. |
-| OBT-TRM-9-07 | When the answered step is the receiver's own proposal (a `quote`, `offer` or `order`) and this step is not a `decline`, a `deliver` or a `confirm` (8.7-05), it was open when this step was received (8.2-02, 8.2-03); a step over the receiver's own `request`, or over its own sealed call, asks nothing here (9-06 holds the `until`, 9-10 the round). For an order over its own standing step that names a status entry, a list of its own that shows the entry 0x00 was in force when the order was received (10-05). For a `deliver`: the step it names made the deal's agreement. When that step is the receiver's own `accept`, the `deliver` is the seller's statement that it made the agreement; when it is the receiver's own `order`, the receiver holds the standing step that order answers (8.3-01 b), and the `deliver` is the seller's statement that the order reached it in time; in both, the agreement's time is when the receiver sent that step; otherwise the receiver's record holds that it did (8.3-03) and when it got that step; in a deal that is no session, the deal holds no other `deliver` (8.7-01); in a session, it is a statement (5.4 C9) that holds 12-10, with the agreed terms read from the step that holds them (8.3-02), and the agreement's time (as above) and the last statement the receiver holds read from its record. Whether a deal is a session is read from the agreed terms: an order with a `cap`. For a `confirm`: the `deliver` it answers holds no other `confirm` (8.7-02). For a session order with a `rail_ref`: the receiver holds no other deal with that `rail_ref` (12-13). For a step that starts a deal (a first step, or an `order` or `offer` over a standing step): the receiver does not already hold its `deal` (8.1-04). A receiver that lacks a fact of its record that this row needs has not checked the step; a third party relies on the receiver's record of it (9-03). |
+| OBT-TRM-9-06 | The checker holds the step `answers` names. Its kind may be answered by this one (5.2-02), the roles hold (5.2-03), 8.1-01 (for an `order` or `offer` over a standing step, 8.1-02) and 8.1-03 hold, and, unless this step is a `decline`, a `deliver` or a `confirm` (8.3-05, 8.7), this step was received before that step's `until`, when it has one; for a `deliver`, 8.7-01 holds in place of 8.1-01. Every step, a first step too, was received before its own `until`, when it has one (5.3-23): a step got at that time or later is closed, so a late order makes no agreement and a late proposal proposes nothing; a third party reads the receiver's time (9-03). 5.5-05 and C4 hold for an `order`. For a `deliver` and a `confirm`, the roles and the parties compare businesses, as 8.7-06 says. For an `order` over a standing step: it carries no `deliver_by` (5.4 C8), and a session order names in `settles` one of the standing step's (5.5-08). The checker reads the answered step as it holds it: it checked that step's signature when it got it, and does not check it again. It holds that step to 9-01 and 9-02 again (its compact form, its header and its form), and so the steps a record holds (the agreed terms, the last statement and the step that the receiver's own order answers, for 9-07; the sealed step, for 9-10). When one fails them, the reference checker answers `answered_unreadable` under 9-06 for the answered step, `no_record` under 9-07 for the first three, and `not_in_round` under 9-10 for the sealed step. Version 1 (draft): Before the checker reads the step that `answers` names, a version 1 step's `iat` is not later than the time it was received by more than 300 seconds (`iat_in_future`). This holds for a first step and a standing step too: the reader of a standing step takes the time it read the step as its receive time. A step with an old `iat` passes (8.2-01). The step has the `typ` of the step it answers (6.1-08, `version_mixed`); the checker reads this after it found that the step it holds is the one `answers` names (`answered_mismatch`). The checker reads the step it answers by the form of that step's own version, and the steps a record holds by the form of the version of this step: a held step of another version fails 9-01 and 9-02 as this row says. An `order` over a standing step has its `until`, when it has one, not after the standing step's `until` (`until_after_standing`); the checker reads this after `order_not_as_standing`. |
+| OBT-TRM-9-07 | When the answered step is the receiver's own proposal (a `quote`, `offer` or `order`) and this step is not a `decline`, a `deliver` or a `confirm` (8.7-05), it was open when this step was received (8.2-02, 8.2-03); a step over the receiver's own `request`, or over its own sealed call, asks nothing here (9-06 holds the `until`, 9-10 the round). For an order over its own standing step that names a status entry, a list of its own that shows the entry 0x00 was in force when the order was received (10-05). For a `deliver`: the step it names made the deal's agreement. When that step is the receiver's own `accept`, the `deliver` is the seller's statement that it made the agreement; when it is the receiver's own `order`, the receiver holds the standing step that order answers (8.3-01 b), and the `deliver` is the seller's statement that the order reached it in time; in both, the agreement's time is when the receiver sent that step; otherwise the receiver's record holds that it did (8.3-03) and when it got that step; in a deal that is no session, the deal holds no other `deliver` (8.7-01), except, in a version 1 deal, the parts of 8.7-07 up to the agreed quantity (the record gives what the parts it holds state together, `delivered`); in a session, it is a statement (5.4 C9) that holds 12-10, with the agreed terms read from the step that holds them (8.3-02), and the agreement's time (as above) and the last statement the receiver holds read from its record. Whether a deal is a session is read from the agreed terms: an order with a `cap`. For a `confirm`: the `deliver` it answers holds no other `confirm` (8.7-02). For a session order with a `rail_ref`: the receiver holds no other deal with that `rail_ref` (12-13). For a step that starts a deal (a first step, or an `order` or `offer` over a standing step): the receiver does not already hold its `deal` (8.1-04). A receiver that lacks a fact of its record that this row needs has not checked the step; a third party relies on the receiver's record of it (9-03). Version 1 (draft): Two more facts of the receiver's record. (1) For a step that answers a step of the deal other than a standing step: no `decline` that the receiver got ended the deal (8.3-05, `deal_declined`). The checker reads this after `deal_reused`. A decline that the receiver got after the agreement ended nothing (8.3-05), and gives no `deal_declined`. (2) Where this row reads that the receiver's own proposal was open, and for a step over the receiver's own standing step: the Business Key or the Agent Permit that signed the step answered was valid when this step was received, as 9-03 and 9-04 say for a step's own signer (`answered_signer_cancelled`). The checker reads this after `answered_closed`, or after `standing_not_in_force`. A receiver that does not say a fact gets `no_record`; a third party relies on the receiver's record (9-03). An agreement that rests on fact (2) is undecided until the record holds that fact: a check that could not be made has not passed. Version 1 (draft): (3) The step answered was not refused for good by this step's own signer: a step that answers a step its signer refused with a `final` refusal note that the receiver's record holds (7-19) is refused with `answered_refused`, so a seller does not deliver over an `accept` it refused, nor a buyer confirm a `deliver` it refused. |
 | OBT-TRM-9-08 | When the checker holds the terms document: its digest is `terms.digest`. When the step names `obt-text-1`: the file is its own clean form, byte for byte (Annex C); a step whose file is not, or whose file the cleaner refuses, is refused. |
 | OBT-TRM-9-09 | Before it signs an order over a standing step with a `status`, the buyer's software reads the whole status list and orders only over a step in force (10-06). |
-| OBT-TRM-9-10 | In a sealed round, 11-03 and 11-04 hold. A `salt` appears only in a step that opens a sealed step (5.4 C7). |
+| OBT-TRM-9-10 | In a sealed round, 11-03 and 11-04 hold. A `salt` appears only in a step that opens a sealed step (5.4 C7). Version 1 (draft): A deal holds one `sealed` step. For a version 1 `sealed` step received before the close, the checker says whether the deal already holds a sealed step: when it does, the step is refused (`second_sealed`); a checker that does not say, the receiver or a third party, gets `no_record`. A version 1 `quote` or `offer` that carries a `salt`, whose step digest is the `seal` of the sealed step that counts, and that was received before `sealed_until`, is refused with `opened_early`: the same step passes when it comes again at or after the close and before the end of the round (11-04). Every other step that is not in the round is `not_in_round`. |
 | OBT-TRM-9-11 | No step of the check reads a clause, or holds an amount to any limit: that is each business's own mandate (Part 2). The members of a request for more time and of its answer (8.4-01, 8.4-03) are the receiver's to read: no row of this clause checks them. Before it accepts or orders, the business's software compares the plain members with the terms document (8.5-01). |
-| OBT-TRM-9-12 | The reference checker names the first row of this clause that did not pass with one code of the table below; another checker may use its own words. When the step passes, its result also says whether it made every row that applies (`complete`) and names the rows it did not make: 9-05, 5.2-03 and 9-07 for a third party, which relies on the receiver's record (9-03), and 9-08 when it holds no terms document. 9-10 is never a row not made: a checker that does not hold the sealed step that counts in the round (11-03), the receiver or a third party, gets `no_record`. A receiver whose record lacks a fact that a row of 9-06 or 9-07 reads gets `no_record` too: it never skips a row. Within 9-07, for a `deliver`, the rule of the agreement comes first (a receiver without the record it reads gets `no_record`; a third party does not make it); then, for a statement, the rules that read signed steps only, then those that read the record, so a third party gets the first of them too. What conformance means for a checker of deal steps, and its test vectors, are in Part 6 clause 6.8 and Annex E.3. The codes of a part (9-13) are a list of their own, beside the step's code. |
+| OBT-TRM-9-12 | The reference checker names the first row of this clause that did not pass with one code of the table below; another checker may use its own words. When the step passes, its result also says whether it made every row that applies (`complete`) and names the rows it did not make: 9-05, 5.2-03 and 9-07 for a third party, which relies on the receiver's record (9-03), and 9-08 when it holds no terms document. 9-10 is never a row not made: a checker that does not hold the sealed step that counts in the round (11-03), the receiver or a third party, gets `no_record`. A receiver whose record lacks a fact that a row of 9-06 or 9-07 reads gets `no_record` too: it never skips a row. Within 9-07, for a `deliver`, the rule of the agreement comes first (a receiver without the record it reads gets `no_record`; a third party does not make it); then, for a statement, the rules that read signed steps only, then those that read the record, so a third party gets the first of them too. What conformance means for a checker of deal steps, and its test vectors, are in Part 6 clause 6.8 and Annex E.3. The codes of a part (9-13) are a list of their own, beside the step's code. Version 1 (draft): 9-10 stays a row that is never "not made": a checker that cannot say whether the deal holds another sealed step gets `no_record`. |
 
 The codes of the reference checker, by row (9-12):
 
@@ -574,10 +796,19 @@ The codes of the reference checker, by row (9-12):
 | 9-03 | `no_key`, `wrong_key`, `bad_signature`, `until_after_key` |
 | 9-04 | `no_permit`, `wrong_permit`, `permit_of_another`, `act_not_permitted`, `bad_signature`, `until_after_permit` |
 | 9-05 | `not_for_us` |
-| 9-06 | `answered_missing`, `answered_unreadable`, `answered_mismatch`, `wrong_answer_kind`, `wrong_role`, `wrong_parties`, `wrong_deal`, `answered_expired`, `step_expired`, `bad_order_form`, `order_not_as_standing`, `deliver_by_over_standing`, `standing_takes_no_session`, `settles_not_offered`, `no_record` (the deal's seller) |
-| 9-07 | `no_record`, `deal_reused`, `rail_ref_reused`, `answered_closed`, `standing_not_in_force`, `not_the_agreement`, `second_deliver`, `second_confirm`, `statement_missing`, `statement_outside_session`, `statement_not_as_agreed`, `period_before_agreement`, `period_overlap`, `period_not_ended`, `period_after_until`, `total_mismatch`, `over_cap` |
+| 9-06 | `answered_missing`, `answered_unreadable`, `answered_mismatch`, `wrong_answer_kind`, `wrong_role`, `wrong_parties`, `wrong_deal`, `answered_expired`, `step_expired`, `bad_order_form`, `order_not_as_standing`, `deliver_by_over_standing`, `standing_takes_no_session`, `settles_not_offered`, `no_record` (the deal's seller), `iat_in_future` (version 1, draft), `version_mixed` (version 1, draft), `until_after_standing` (version 1, draft), `follows_not_first` (version 1, draft) |
+| 9-07 | `no_record`, `deal_reused`, `rail_ref_reused`, `answered_closed`, `standing_not_in_force`, `not_the_agreement`, `answered_refused` (version 1, draft), `second_deliver`, `delivered_over` (version 1, draft), `quantity_not_agreed` (version 1, draft), `second_confirm`, `statement_missing`, `statement_outside_session`, `statement_not_as_agreed`, `period_before_agreement`, `period_overlap`, `period_not_ended`, `period_after_until`, `total_mismatch`, `over_cap`, `deal_declined` (version 1, draft), `answered_signer_cancelled` (version 1, draft) |
 | 9-08 | `terms_mismatch`, `terms_not_clean` |
-| 9-10 | `sealed_late`, `not_in_round`, `salt_outside_round`, `no_record` (the sealed step that counts) |
+| 9-10 | `sealed_late`, `not_in_round`, `salt_outside_round`, `no_record` (the sealed step that counts), `second_sealed` (version 1, draft), `opened_early` (version 1, draft) |
+
+Version 1 (draft): A refusal is `final` (the same step will not pass later), except these codes, which are `again` (the
+same step may pass later with no change, at a later time or when the checker can say a fact it cannot say now), for a
+step of either version: `no_key`, `no_permit`, `answered_missing`, `no_record`, `period_not_ended`, `iat_in_future` and
+`opened_early` (the reference checker's `STEP_AGAIN`).
+
+NOTE (version 1, draft): A version 0 step refused with `not_in_round` because it came before the close passes when it
+comes again after the close (11-04). Version 0 answers do not move, so the word of `not_in_round` stays `final`; version
+1 names that case `opened_early`, whose word is `again`.
 
 9-09 is a duty of the buyer's software before it signs, and 9-11 a statement: neither checks a received step.
 
@@ -620,7 +851,7 @@ whose key shows one.
 | OBT-TRM-10-04 | Part 3 OBT-RCP-9.4-01 and -02 apply: each standing step gets a fresh index, chosen at random. The list lives at an https address its seller chooses. [PRIV] |
 | OBT-TRM-10-05 | An order over a standing step whose seller names a status entry is an agreement only when, at the time the seller got it, a list of that seller that shows the entry 0x00 was in force (its `iat` passed, its `exp` not). A list in force binds its seller until its `exp`, whatever later list the seller publishes: the life of a list is the seller's risk. |
 | OBT-TRM-10-06 | The buyer's software shall read the whole list, never ask about one entry, and order only over a step whose entry is 0x00 on a list whose `exp` has not passed. A list it cannot read gives no answer: it does not order. [PRIV] |
-| OBT-TRM-10-07 | A seller that names no status entry is bound by each standing step until its `until`. |
+| OBT-TRM-10-07 | A seller that names no status entry is bound by each standing step until its `until`. Version 1 (draft): In a version 1 deal, the seller is bound by a standing step only while the Business Key or the Agent Permit that signed it is valid (8.2-02, 9-07). |
 
 NOTE: A seller that changes its price before the `until` sets the old step's entry to 0x0C and publishes a new
 standing step; an order names the step it took. A short `ttl` keeps short the time between a change and the orders it
@@ -646,7 +877,7 @@ caller (buyer)                                         each seller called
 | --- | --- |
 | OBT-TRM-11-01 | A sealed call is a first `request` with `sealed_until` (the close) and `until` (the end of the round). `sealed_until` shall be before `until`. |
 | OBT-TRM-11-02 | A business that takes part shall answer the call, before `sealed_until`, with a `sealed` step whose `seal` is the step digest of the `quote` (to a buyer's call) or the `offer` (to a seller's call) that will open it. That step answers the call, carries a `salt`, and is made and signed before the sealed step. |
-| OBT-TRM-11-03 | Of the sealed steps of one deal, only the latest one that its receiver got before `sealed_until` counts. |
+| OBT-TRM-11-03 | Of the sealed steps of one deal, only the latest one that its receiver got before `sealed_until` counts. Version 1 (draft): A version 1 deal holds one `sealed` step (9-10): it is the sealed step that counts when its receiver got it before `sealed_until`. |
 | OBT-TRM-11-04 | A quote or an offer opens the sealed step that counts when its step digest is that step's `seal` and its receiver got it at or after `sealed_until` and before the call's `until`. A quote or an offer that answers a sealed call and opens no sealed step of its deal is not in the round: it is closed from the start, and an `accept` of it is no agreement. |
 | OBT-TRM-11-05 | A `salt` shall be drawn from a cryptographically secure random source for that one step, and never used again. Without it, a reader could test guessed terms against the `seal`. [SEC] |
 
@@ -662,7 +893,7 @@ opening, answer it with an offer, or decline it.
 | OBT-TRM-12-01 | A session is an order of the form "a session" (5.4 C4). Over a standing step it is the agreement (8.3-01 b); otherwise an `accept` of the seller makes it one. |
 | OBT-TRM-12-02 | Each payment of a session names the deal (its `deal` value), or goes over the channel or authorisation the order names in `rail_ref` (12-13); it names nothing else of OBT. A payment may use any means the terms allow, a token among them. OBT checks no payment (4-02). |
 | OBT-TRM-12-03 | A session's payments count for the units used from the agreement until the order's `until`, and up to its `cap`, counted before VAT (8.3-06). A payment carries the price of its units as the terms say, with VAT where the terms add it; the cap counts the units, never the VAT. |
-| OBT-TRM-12-04 | The seller shall issue the invoices that the invoicing rules of the supply ask (Directive 2006/112/EC Art. 219a), each with its receipt (Part 3), each naming the agreement (8.6-01), and each invoice of units used with its statement (12-10). Directive Art. 223 has each Member State allow one summary invoice for supplies whose VAT becomes chargeable in the same calendar month, and lets it allow a longer period; the conditions are that State's (Part 7 clause 7 for Portugal). Or a prepayment invoice first, with its receipt. |
+| OBT-TRM-12-04 | The seller shall issue the invoices that the invoicing rules of the supply ask (Directive 2006/112/EC Art. 219a), each with its receipt (Part 3), each naming the agreement (8.6-01), and each invoice of units used with its statement (12-10). Directive Art. 223 has each Member State allow one summary invoice for supplies whose VAT becomes chargeable in the same calendar month, and lets it allow a longer period until Directive (EU) 2025/516 Art. 5 applies, on 1 July 2030 (from then, Art. 223 has no longer period, and the summary invoice of a supply of Art. 222 is issued no later than 10 days after the end of its month); the conditions are that State's (Part 7 clause 7 for Portugal). Or a prepayment invoice first, with its receipt. |
 | OBT-TRM-12-05 | An invoice of units used agrees with its statement (12-10): its lines for the session state the statement's `unit` (EN 16931 BT-130), `unit_price` (BT-146) and `quantity` (BT-129), and their net amount is the statement's `amount`. |
 | OBT-TRM-12-06 | Where the payment means has the payer sign, with each payment, the most the seller may take so far (a ceiling, such as a voucher of a payment channel), the session's invoices together, with VAT (EN 16931 BT-112), shall be at most the last ceiling the payer signed, counted in the invoice's currency (8.5-02), but for the rounding of the payments one by one: at most one minor unit of that currency for each payment. What the seller took is the seller's or the rail's number, not the payer's. OBT checks no payment; a checker given the invoices and that ceiling may compare them. |
 | OBT-TRM-12-07 | The invoice and its receipt are in an ISO 4217 currency (Part 3), with the VAT in the national currency where the law asks it (Directive Art. 230). A token worth one euro by law (an e-money token in euro) needs no rate on a euro invoice. |
@@ -700,14 +931,16 @@ clause 7 states Portugal's.
 | Words in a terms document that instruct an AI agent | OBT reads no clause (4-01); the business's software reads a model's reading of wording as a filter only (Part 2 Annex C) |
 | A signature in its second valid form | The step digest is over the signing input (6.2-01) |
 | A header that changes the algorithm or brings its own key | The header is fixed, and no key is taken from it (6.1-02, 6.4-03) |
-| An agent signs beyond its mandate | The business's software checks each step before it signs (7-01); an outside agent acts only within its permit's acts and dates (9-04). Open in version 0: a permit names acts and dates, not amounts or accounts, so within them an outside agent that signs for the seller can name another `pay_to`; a business limits its agents by the acts it grants and by its own mandate |
+| An agent signs beyond its mandate | The business's software checks each step before it signs (7-01); an outside agent acts only within its permit's acts and dates (9-04). A permit names acts and dates, not amounts or accounts: an outside agent that signs for the seller can name another `pay_to`, and the buyer's software pays no `token` entry that a step of the seller's holder key does not carry, in either version (8.3-07); a business limits its agents by the acts it grants and by its own mandate |
 | The other side learns a business's limits | No member holds a limit or a reason (4-03); more time carries no reason (8.4-01) |
 | A caller shows one seller's terms to another | A sealed round (clause 11). Open in version 0: the round is the caller's own record, so the caller can count, leave out or re-time a sealed step, and a bidder may send more than one (11-03 counts the latest); a sealed round keeps the bids from each other, not from the caller |
+| A bidder seals several bids under several Business Keys of its own, and opens only the one that a caller in league with it says is enough | Not stopped: each key answers in a deal of its own, so the round cannot see that they are one business. A caller that wants to show that its round was fair matches the bidders' keys as businesses (by the identifiers of 8.7-06) and counts a business that sealed under two keys as one bidder that sealed twice |
 | A seller changes its price under a buyer | The status entry (clause 10); without one, the seller is bound until `until` (10-07) |
 | A status list held back or replayed | A short `exp`, and an order only on a current list (10-02, 10-06) |
 | A session's payments past its cap | Outside the agreement; neither side takes or sends them (8.3-06) |
 | A side that needs to withdraw a first proposal, end a session early or cancel an order | Open in version 0: no step does it (4.4); a first proposal closes at its `until` or when it is answered, a session at its `until` or its cap, so each side sets a short `until` |
-| An agent that is not the seller's serves the seller's public standing step, takes the order and names its own account for the payments | The seller signs where it takes a token price (`pay_to`, 5.3-20), the order repeats it (5.5-05), and the buyer's software pays only there, after an agreement it checked (8.3-07); a bank transfer goes only to the account of an invoice of the deal's seller whose receipt it checked (8.3-07). Open: a `card` or `direct_debit` payment goes where the payment service sends it, which no step states; and a seller whose holder key is stolen |
+| An agent that is not the seller's serves the seller's public standing step, takes the order and names its own account for the payments | The seller signs where it takes a token price (`pay_to`, 5.3-20), the order repeats it (5.5-05), and the buyer's software pays only there, after an agreement it checked (8.3-07); a bank transfer goes only to the account of an invoice of the deal's seller whose receipt it checked, read from the document the receipt binds (8.3-07), or to an account that a step of the seller's holder key names by its digest (8.3-10). Open: a `card` or `direct_debit` payment goes where the payment service sends it, which no step states; and a seller whose holder key is stolen |
+| A party in the middle changes the account in an invoice file, or an application that issues invoices for the seller names its own account | The buyer's software reads an account only from the document whose binding to the checked receipt passed (8.3-07). A document an application made (`made_by`), or a first transfer to an account, waits for a person of the buyer, unless a step of the seller's holder key names the account by its digest (8.3-10). A payment service that verifies the payee checks the name against the account (NOTE 4 of 8.3). Open in version 0: no step names an account, so a first transfer always waits for a person |
 | A buyer writes its own account as `pay_to` in an `offer` or an `order`, and the seller accepts it | The seller's software accepts only an account it takes money on (8.3-08) |
 | A seller that says it never got an order over its standing step | Open in version 0: no signed answer shows that the seller got it (8.3-01 b). With `pay_to`, a payment for such an order still reaches the seller, so it is a dispute between the two businesses, not a loss to a third party. The seller's first statement (12-10), or a receipt that names the agreement, shows that it got the order |
 | A business claims that it made a part of a deal it is not in | Nothing points up: only the seller's signed `parts` names a part (8.8) |
@@ -715,11 +948,22 @@ clause 7 states Portugal's.
 | A seller names a subcontractor that did not agree | A part note is the subcontractor's own signature, by its holder key, after a person approved it (8.8-06, 8.8-07) |
 | A seller passes on more facts of a subcontractor than it agreed to show | The part fails (`shown`, 9-13 rule 4); the facts are shown all the same: not stopped |
 | A buyer passes a part note up to its own buyer | It fails there (9-13 rule 2): one level |
-| A seller names one part note in two deliveries | Not stopped before the note's `exp`: that a part went into this delivery is the seller's signed word, and `for` lets the two settle it (8.8-05) |
+| A seller names one part note in two deliveries | Not stopped before the note's `exp`: that a part went into this delivery is the seller's signed word, and `for` lets the two settle it (8.8-05); a short `exp` bounds it (8.8-07); **[open]** a note bound to one deal of the seller (8.8-10) |
 | A seller names itself as its own subcontractor | 9-13 rule 7, as far as the keys show an identifier. Under one key of its own that hides every identifier: not stopped, and such a part names a key, not a business (the NOTE under 9-13) |
 | A part note read as a step, a status list or a permit that the same key signed | Its header is fixed, with its own `typ`, and its payload has no `kind` (8.8-05) |
 | A deal identifier that repeats | 128 random bits (7-03), and a receiver refuses a known one at the start of a deal (8.1-04) |
 | A salt that a reader guesses | 128 random bits, one per step (11-05) |
+| Version 1 (draft): A receiver that says it took a step at another time than it did, or never took it | The got note (version 1): the receiver signs when it took each step, in its answer to the call that carried it, and the sender holds that time against its own call (7-11, 7-12), so both sides and a third party read one time (7-13). Open: a receiver that gives no note, which its sender sees at the end of its own call; a version 0 deal stays as the row "An accept of an old version, or two accepts that cross" says |
+| Two buyers send the same amount to one `pay_to`, or a buyer withholds a tax and pays less than the invoice | Version 1 (draft): the buyer's payment note names the agreement, the rail's reference and what it withheld; the seller's note names what it took (7.3). They state; nobody checks them against the rail. Version 0: the rail's own reference only |
+| Where a refund goes | Version 1 (draft): a buyer's payment note for a `token` payment may name `refund_to` (7.3); a bank transfer shows the seller the account it came from. Open: a refund to another account |
+| A price change, a renewal, or a business that takes over the activity of another | Version 1 (draft): `follows` names the earlier agreement (8.9); the new deal has its own terms, and the earlier one stays as its terms and the law say |
+| Goods delivered in parts, or with a transport document | Version 1 (draft): one `deliver` per part, with `quantity`, up to the agreed one, and a `document` digest (8.7-07, 8.7-08). Open: the acquirer's statement of Implementing Regulation (EU) No 282/2011, Art. 45a (NOTE of 8.7) |
+
+Version 1 (draft): A version 0 deal has none of the rules that version 1 adds: a step after a `decline` that ended the
+deal, a second `sealed` step, an answer to a step whose key or permit was cancelled, an order that ends after its
+standing step, and a step dated after the time its receiver got it are not refused by the check of a version 0 step. A
+business that wants those rules names only version 1 in its door file, and publishes its standing steps as version 1
+steps (6.1-09, NOTE 2 of 6.1).
 
 ## 14 Privacy considerations [PRIV]
 
@@ -742,8 +986,23 @@ clause 7 states Portugal's.
   (8.8-02): no object tells it, and the check fetches nothing at its address (8.8-06). Shown the `deliver`, it also
   sees the step digest of the agreement it answers; over a public standing step, the order's quantity and amount can
   then be found by trying, so a buyer shows a `deliver` with `parts` only to whom 8.8-02 names.
+- Version 1 (draft): An account digest (8.3-10) of a sole trader's account is personal data: a reader that holds the
+  step can test a guess of the account, and the account numbers of one bank are few enough to try them all. The salt
+  is drawn anew for each entry, so two steps do not show one account by one digest. A step goes only to the other
+  business of its deal; a standing step is public, so an account digest in it is as good as the account, and a sole
+  trader names there only an account it would publish.
+- Version 1 (draft): A payment note names amounts, a tax withheld and a rail's reference, and a token transaction id
+  links the deal to accounts on a public chain. It goes only to the other side of the deal (7-24).
+- Version 1 (draft): `follows` links two deals; a business that keeps its deals apart names none. A `document` digest
+  names a transport file, which stays with the two businesses; a digest of a file a reader can guess shows which it is.
 - A `pay_to` in a public standing step ties the business to an account on a public chain, as each payment to that
-  account already does. A seller that wants its standing steps apart uses an account for each.
+  account already does. A seller that wants its standing steps apart uses an account for each. Every buyer of that
+  step pays to that one account, so the chain shows who paid it, how much and when: a public `pay_to` publishes the
+  seller's customers. A seller should therefore name a `pay_to` on a public chain in a `quote` or an `offer` to one
+  buyer, an account for each buyer, and leave it out of a standing step.
+- Version 1 (draft): A got note and a deal file hold times and the key digests of both sides of a deal (7.1, Annex J). A
+  business gives a deal file only to a party it chooses, and to no register (J-06). A door file is public by design
+  (Part 4 clause 5.4): it names a business's key digest, its addresses and what it takes, and no person.
 
 ## Annex A (informative): eight deals
 
@@ -753,7 +1012,7 @@ agent with an Agent Permit. Each step's payload is in `signed-terms-v0/examples.
 step digest and its field form, all made by `signed-terms-v0/make-examples.mjs`, which checks each payload against
 Annex E.1. The keys, the permit, the deal identifiers and the salt are placeholders computed over stated sentences;
 each document's digest is over its stated bytes. A.5 and A.6 show clauses 11 and 8.4; A.4 and A.7 show clause 12;
-A.8 shows clause 8.8, with two subcontractors whose keys are placeholders too.
+A.8 shows clause 8.8, with two subcontractors whose keys are placeholders too. Under each deal, a table gives its steps in words; A.9 gives each kind of step as JSON.
 
 **A.1 An instant purchase.** The seller's shop publishes a `standing` step for its standard terms (version 2027-01, a
 clean text): a report at €49.00 (`unit_price` `49.000000`, `unit` `C62`), `governing_law` `PT`, `negotiable` `false`,
@@ -761,12 +1020,33 @@ a status entry, `until` the end of the year. The buyer's procurer reads the term
 law and €100 a purchase, so its software signs an `order` that answers the standing step with `quantity` `1.000000`
 and `amount` `49.00`: that is the agreement, with no second step. The invoice names the order's digest.
 
+<!-- begin example deal A.1: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| S1 | seller | `standing` | 2 January 2027, 09:00 UTC | terms: A.1 standard terms, version 2027-01; a clean text; published at https://shop.seller.example/terms/standard-2027-01.txt; "Standard terms of sale"; version 2027-01; a status entry; €49.00 a unit; paid at once; by card or bank transfer; law `PT`; not negotiable; open until 31 December 2027, 23:59:59 UTC |
+| O1 | buyer | `order` | 15 February 2027, 10:00 UTC | answers S1; terms: A.1 standard terms, version 2027-01; a clean text; €49.00 a unit; 1 unit; amount €49.00; paid at once; by card or bank transfer; law `PT`; open until 15 February 2027, 11:00 UTC |
+
+<!-- end example deal A.1 -->
+
 **A.2 A price and payment days.** The procurer, an outside agent with a permit, sends a `request` for a consulting
 service. The purveyor answers a `quote`: €1,200.00, pay in 14 days. The procurer's private mandate allows up to €1,100
 and asks for 14 days or more, so it answers an `offer`: €900.00, pay in 60 days. The purveyor's mandate is not under
 €950 and at most 30 days, so it answers a new `quote`: €1,000.00, pay in 30 days. Both terms are inside the procurer's
 mandate: it signs an `accept` that names that quote. Neither side ever saw the other's limits. Each step of the buyer
 names the permit, and its `until` is inside the permit's `adm_exp`.
+
+<!-- begin example deal A.2: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| R1 | buyer | `request` | 1 February 2027, 08:00 UTC | signed by an outside agent with a permit; terms: A.2 the request: what the buyer asks for; a clean text |
+| Q1 | seller | `quote` | 1 February 2027, 09:00 UTC | answers R1; terms: A.2 consulting terms, version 1; a clean text; amount €1,200.00; paid in 14 days; by bank transfer; law `PT`; open until 8 February 2027, 09:00 UTC |
+| F1 | buyer | `offer` | 2 February 2027, 10:00 UTC | answers Q1; signed by an outside agent with a permit; terms: A.2 consulting terms, version 2; a clean text; amount €900.00; paid in 60 days; by bank transfer; law `PT`; open until 9 February 2027, 10:00 UTC |
+| Q2 | seller | `quote` | 3 February 2027, 11:00 UTC | answers F1; terms: A.2 consulting terms, version 3; a clean text; amount €1,000.00; paid in 30 days; by bank transfer; law `PT`; open until 10 February 2027, 11:00 UTC |
+| A1 | buyer | `accept` | 4 February 2027, 12:00 UTC | answers Q2; signed by an outside agent with a permit |
+
+<!-- end example deal A.2 -->
 
 **A.3 A statement of work, redlined twice, paid in two invoices.** The purveyor's `quote` carries a statement of work
 (version 1, a PDF): a website for €12,000.00, the seller keeps the rights and gives a licence. Intellectual property is
@@ -778,6 +1058,19 @@ rest on delivery; each names the `accept`'s digest, and each gets its receipt. T
 April. When the site is live, the purveyor signs a `deliver` that answers the `accept`, and the procurer's software
 answers a `confirm`: the record shows a delivery in time, confirmed (8.7). The chain of four steps shows who
 proposed each version, and which one both sides signed. Q1 and F1 carry a `ref`, the version's id in the tool; a `ref` is optional, and Q2 has none.
+
+<!-- begin example deal A.3: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| Q1 | seller | `quote` | 1 March 2027, 09:00 UTC | terms: A.3 statement of work, version 1 (the seller keeps the rights and gives a licence; €12,000.00); amount €12,000.00; law `PT`; open until 31 March 2027, 23:59:59 UTC; reference `3f9c2e1a…` |
+| F1 | buyer | `offer` | 5 March 2027, 14:00 UTC | answers Q1; terms: A.3 statement of work, version 2 (the rights pass to the buyer; €12,000.00); amount €12,000.00; law `PT`; open until 5 April 2027, 23:59:59 UTC; reference `sow-v2-b…` |
+| Q2 | seller | `quote` | 10 March 2027, 09:30 UTC | answers F1; terms: A.3 statement of work, version 3 (the rights pass once the last invoice is paid; €13,500.00); amount €13,500.00; law `PT`; deliver by 30 April 2027, 23:59:59 UTC; open until 10 April 2027, 23:59:59 UTC |
+| A1 | buyer | `accept` | 12 March 2027, 16:00 UTC | answers Q2 |
+| D1 | seller | `deliver` | 28 April 2027, 17:00 UTC | answers A1 |
+| C1 | buyer | `confirm` | 29 April 2027, 10:00 UTC | answers D1 |
+
+<!-- end example deal A.3 -->
 
 **A.4 Pay per use: a stream paid by the minute.** The buyer's agent watches a training stream that the seller sells at
 €0.10 a minute (`unit_price` `0.100000`, `unit` `MIN`), on its standing terms. At the start, the buyer's software shows
@@ -792,14 +1085,47 @@ its receipt are in euro, with no rate. The buyer is a business in another Member
 account for (reverse charge, Directive 2006/112/EC Art. 196), and the law of a seller in Portugal asks its invoice by the 15th day of the next month; Part 7
 clause 7 marks open whether one invoice may hold the month's minutes there.
 
+<!-- begin example deal A.4: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| S1 | seller | `standing` | 5 January 2027, 08:00 UTC | terms: A.4 stream terms, version 1; a clean text; published at https://stream.seller.example/terms/stream-1.md; "Training stream terms"; version 1; €0.10 a minute; settles `each_unit`, `after`; by card or token `eip155:1/erc20:0x000000…`; law `PT`; open until 31 December 2027, 23:59:59 UTC |
+| O1 | buyer | `order` | 1 February 2027, 18:00 UTC | answers S1; terms: A.4 stream terms, version 1; a clean text; €0.10 a minute; at most €30.00; paid by the buyer; settles `each_unit`; by card or token `eip155:1/erc20:0x000000…`; law `PT`; open until 28 February 2027, 23:59:59 UTC |
+| D1 | seller | `deliver` | 1 March 2027, 09:00 UTC | answers O1; for 1 February 2027, 18:00:01 UTC to 28 February 2027, 23:59:59 UTC; 214 minutes; €0.10 a minute; amount €21.40; total €21.40 |
+| C1 | buyer | `confirm` | 1 March 2027, 12:00 UTC | answers D1 |
+
+<!-- end example deal A.4 -->
+
 **A.5 A sealed round.** The buyer asks for a German translation with a sealed call: `sealed_until` 8 April, `until` 9
 April. The seller makes and signs its quote (€640.00, with a `salt`), keeps it, and sends a `sealed` step whose `seal`
 is that quote's step digest. After the close it sends the quote; its digest is the seal, so it is in the round, and
 the buyer accepts it.
 
+<!-- begin example deal A.5: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| R1 | buyer | `request` | 1 April 2027, 09:00 UTC | terms: A.5 the call: what the buyer asks for; a clean text; open until 9 April 2027, 12:00 UTC; sealed until 8 April 2027, 12:00 UTC |
+| Q1 | seller | `quote` | 3 April 2027, 10:00 UTC | answers R1; terms: A.5 the seller's translation terms; a clean text; amount €640.00; paid in 30 days; by bank transfer; law `PT`; open until 30 April 2027, 23:59:59 UTC; a salt |
+| S1 | seller | `sealed` | 3 April 2027, 10:00:05 UTC | answers R1; opens the sealed Q1 |
+| A1 | buyer | `accept` | 10 April 2027, 09:00 UTC | answers Q1 |
+
+<!-- end example deal A.5 -->
+
 **A.6 More time.** The seller's quote is open for two days. The buyer's person is away, so the buyer's software sends a
 `request` that names the quote and asks for 12 May, with no reason. The seller answers with the same quote and the new
 `until`, which closes the old one. The person approves, and the software accepts the new quote.
+
+<!-- begin example deal A.6: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| Q1 | seller | `quote` | 3 May 2027, 09:00 UTC | terms: A.6 design terms; a clean text; amount €2,500.00; paid in 30 days; by bank transfer; law `PT`; open until 5 May 2027, 09:00 UTC |
+| R1 | buyer | `request` | 4 May 2027, 07:00 UTC | answers Q1; open until 12 May 2027, 09:00 UTC |
+| Q2 | seller | `quote` | 4 May 2027, 08:00 UTC | answers R1; terms: A.6 design terms; a clean text; amount €2,500.00; paid in 30 days; by bank transfer; law `PT`; open until 12 May 2027, 09:00 UTC |
+| A1 | buyer | `accept` | 10 May 2027, 15:00 UTC | answers Q2 |
+
+<!-- end example deal A.6 -->
 
 **A.7 Pay per use over a payment channel.** The seller sells calls to its API at €0.002 a call (`unit` `C62`), paid
 after use only (`settles` `after`). The buyer's software makes a payment channel on the rail whose receiver is the
@@ -812,6 +1138,19 @@ to 14 March (9,000 calls, €18.00, `total` €18.00) and invoices it; the buyer
 covers the rest of March (6,500 calls, €13.00, `total` €31.00), with its invoice and a `confirm`. The two invoices
 together are at most the last voucher (12-06).
 
+<!-- begin example deal A.7: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| S1 | seller | `standing` | 5 January 2027, 08:00 UTC | terms: A.7 API terms, version 1; a clean text; published at https://api.seller.example/terms/api-1.txt; "API terms"; version 1; €0.002 a unit; settles `after`; by token `eip155:1/erc20:0x000000…`; law `PT`; open until 31 December 2027, 23:59:59 UTC |
+| O1 | buyer | `order` | 1 March 2027, 08:00 UTC | answers S1; terms: A.7 API terms, version 1; a clean text; €0.002 a unit; at most €50.00; paid by the buyer; settles `after`; the payment rail's reference `0x181247…`; by token `eip155:1/erc20:0x000000…`; law `PT`; open until 31 March 2027, 23:59:59 UTC |
+| D1 | seller | `deliver` | 14 March 2027, 12:00 UTC | answers O1; for 1 March 2027, 08:00:01 UTC to 14 March 2027, 12:00 UTC; 9000 units; €0.002 a unit; amount €18.00; total €18.00 |
+| C1 | buyer | `confirm` | 14 March 2027, 13:00 UTC | answers D1 |
+| D2 | seller | `deliver` | 1 April 2027, 09:00 UTC | answers O1; for 14 March 2027, 12:00 UTC to 31 March 2027, 23:59:59 UTC; 6500 units; €0.002 a unit; amount €13.00; total €31.00 |
+| C2 | buyer | `confirm` | 1 April 2027, 10:00 UTC | answers D2 |
+
+<!-- end example deal A.7 -->
+
 **A.8 The parts of a delivery.** The seller translates a product catalogue for €8,000.00 and gives the French part
 to one subcontractor and the German part to another. Each subcontractor made its own deal with the seller, with its own
 `deliver`. When it delivers to the seller, each signs a part note with the holder key of its own Business Key: `to` the
@@ -820,6 +1159,227 @@ salted digest of its own `deliver`. The seller's `deliver` D1 names the two part
 and goes to the buyer with the parts file. The buyer's checker gives each part `ok`; it sees the subcontractors' key
 digests and the facts their presentations show, and nothing of their deals with the seller. The buyer's `confirm`
 confirms the delivery, and nothing of a part. No note names the buyer: each names only the seller it delivered to.
+
+<!-- begin example deal A.8: made by spec/examples-in-text.mjs; never edit by hand -->
+
+| Step | Sent by | Kind | Signed | What it says |
+| --- | --- | --- | --- | --- |
+| Q1 | seller | `quote` | 3 May 2027, 09:00 UTC | terms: A.8 a translated product catalogue, terms version 1; amount €8,000.00; law `PT`; open until 31 May 2027, 23:59:59 UTC |
+| A1 | buyer | `accept` | 5 May 2027, 11:00 UTC | answers Q1 |
+| D1 | seller | `deliver` | 25 June 2027, 16:00 UTC | answers A1; 2 part notes |
+| C1 | buyer | `confirm` | 28 June 2027, 10:00 UTC | answers D1 |
+
+<!-- end example deal A.8 -->
+
+**A.9 Each kind of step, as software reads it.** The first step of each kind in the deals above: its payload, as
+JSON. Its signing input, its step digest and its field form are in `signed-terms-v0/examples.json`.
+
+<!-- begin example kinds: made by spec/examples-in-text.mjs; never edit by hand -->
+
+`standing`, as S1 of deal A.1:
+
+```json fold
+{
+  "kind": "standing",
+  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "terms": {
+    "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+    "media_type": "text/plain"
+  },
+  "terms_form": "obt-text-1",
+  "terms_uri": "https://shop.seller.example/terms/standard-2027-01.txt",
+  "terms_name": "Standard terms of sale",
+  "terms_version": "2027-01",
+  "status": {
+    "status_list": {
+      "idx": 7,
+      "uri": "https://shop.seller.example/obt/status/standing/1"
+    }
+  },
+  "unit_price": "49.000000",
+  "unit": "C62",
+  "currency": "EUR",
+  "payment_days": 0,
+  "payment_methods": [
+    {
+      "means": "card"
+    },
+    {
+      "means": "bank_transfer"
+    }
+  ],
+  "governing_law": "PT",
+  "negotiable": false,
+  "until": 1830297599,
+  "iat": 1798880400
+}
+```
+
+`request`, as R1 of deal A.2:
+
+```json fold
+{
+  "kind": "request",
+  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+  "terms": {
+    "digest": "sha256:1bjWKjQnX7HyTIulKyPP_gWqU6Lzd6Gp1qe260f-upA",
+    "media_type": "text/plain"
+  },
+  "terms_form": "obt-text-1",
+  "iat": 1801468800
+}
+```
+
+`quote`, as Q1 of deal A.2:
+
+```json fold
+{
+  "kind": "quote",
+  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+  "answers": "sha256:blvAZVvwmmwBkKtRgWV6WykUpxl7pbopfnF3qCOYBfw",
+  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "terms": {
+    "digest": "sha256:eoa17lT03SI23pUUXWTOpBXqVxRyyp9EWhzG0Am-OU8",
+    "media_type": "text/plain"
+  },
+  "terms_form": "obt-text-1",
+  "amount": "1200.00",
+  "currency": "EUR",
+  "payment_days": 14,
+  "payment_methods": [
+    {
+      "means": "bank_transfer"
+    }
+  ],
+  "governing_law": "PT",
+  "until": 1802077200,
+  "iat": 1801472400
+}
+```
+
+`offer`, as F1 of deal A.2:
+
+```json fold
+{
+  "kind": "offer",
+  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+  "answers": "sha256:wJquD2ZQczEoc8y27p6otpKoJeua-z8Fh6z2aUZByQs",
+  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+  "terms": {
+    "digest": "sha256:LW5xN8zuQsGSDlWL5HSE0kAcAY5OkUOPZVPyd_c3Wbs",
+    "media_type": "text/plain"
+  },
+  "terms_form": "obt-text-1",
+  "amount": "900.00",
+  "currency": "EUR",
+  "payment_days": 60,
+  "payment_methods": [
+    {
+      "means": "bank_transfer"
+    }
+  ],
+  "governing_law": "PT",
+  "until": 1802167200,
+  "iat": 1801562400
+}
+```
+
+`order`, as O1 of deal A.1:
+
+```json fold
+{
+  "kind": "order",
+  "deal": "yRegml4fSSecozgav7qcHA",
+  "answers": "sha256:RlHZWEXlxtIoqpTNagMtshtG6Epfd__v-zLhza7bOTY",
+  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "terms": {
+    "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+    "media_type": "text/plain"
+  },
+  "terms_form": "obt-text-1",
+  "unit_price": "49.000000",
+  "unit": "C62",
+  "currency": "EUR",
+  "quantity": "1.000000",
+  "amount": "49.00",
+  "payment_days": 0,
+  "payment_methods": [
+    {
+      "means": "card"
+    },
+    {
+      "means": "bank_transfer"
+    }
+  ],
+  "governing_law": "PT",
+  "until": 1802689200,
+  "iat": 1802685600
+}
+```
+
+`accept`, as A1 of deal A.2:
+
+```json fold
+{
+  "kind": "accept",
+  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+  "answers": "sha256:LfrxC1kAeIPtAnwcwMkt7yghqg42EQtw-cPRchcUHQg",
+  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+  "iat": 1801742400
+}
+```
+
+`decline`: no deal of this annex has one yet.
+`sealed`, as S1 of deal A.5:
+
+```json fold
+{
+  "kind": "sealed",
+  "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+  "answers": "sha256:uUMGbMymG7ZH5CD8szVBjwU_pcNq28bMGz-ed7apuj4",
+  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "seal": "sha256:oZEbSAVbYGbor5zIKNGXV3PJcUku4ncV9vYOwJgAu0o",
+  "iat": 1806746405
+}
+```
+
+`deliver`, as D1 of deal A.3:
+
+```json fold
+{
+  "kind": "deliver",
+  "deal": "hw9dS3brH2X5mnMcIwukpw",
+  "answers": "sha256:DNGcju0X0-_UBnAUFoBHs4FFr-Oiw0YZj6szSv2tpNA",
+  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "iat": 1808931600
+}
+```
+
+`confirm`, as C1 of deal A.3:
+
+```json fold
+{
+  "kind": "confirm",
+  "deal": "hw9dS3brH2X5mnMcIwukpw",
+  "answers": "sha256:ykTJE8UbvFT7sNr0zz1c-Pwi-Y7ZkVQLXUN596JPoq8",
+  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+  "iat": 1808992800
+}
+```
+
+<!-- end example kinds -->
 
 ## Annex B (informative): a generic adapter
 
@@ -984,6 +1544,23 @@ Business Key. The vectors of the check of a part (9-13) are `packages/obt-checke
 `deliver` of A.8 signed again with a test key, parts files, the codes the receiver kept, the answers of the key check
 they stand for, and each part's code. Part 6 clause 6.8 says what a checker does with them.
 
+Version 1 (draft): `step-vectors.json` also holds steps of version 1 (the header's `typ` is `obt-step-1+jwt`, 6.1-06):
+the steps of Annex A as version 1 steps, the vectors of the rules that version 1 adds, and, under a name that starts
+with `version 0:`, the step of the vector before it as a version 0 step, with the answer of version 0. The file's member
+`versions` says so. The other vector files of version 1 are in `packages/obt-checker/fixtures/`, each made by the
+editors' makers (not published), with every expectation written by hand:
+
+- `got-vectors.json`: got notes (7.1), the inputs of their check, and its code.
+- `deal-vectors.json`: whole version 1 deals as one business's record (clause 8), and the state the record gives.
+- `invoice-vectors.json`: an invoice's receipt held against the agreement of a deal, and the code of the check before
+  a bank transfer (8.3-09).
+- `pay-to-vectors.json`: whole deals as the buyer's record, and the `token` entries the buyer's software may pay
+  (8.3-09).
+- `deal-file-vectors.json`: deal files (Annex J), and what a third party reads from each.
+
+Version 1 (draft): `door-vectors.json`, in the same folder, holds the vectors of the door file (Part 4 clause 5.4). Part
+6 clause 6.8 says what a checker does with each file.
+
 ## Annex F (informative): edge cases
 
 | Case | Answer |
@@ -1018,7 +1595,7 @@ they stand for, and each part's code. Part 6 clause 6.8 says what a checker does
 | A quote in a sealed round sent before the close, or with no sealed step | Not in the round (11-04) |
 | A seller in a sealed round never opens its sealed step | It is out of the round (clause 11) |
 | A `deliver` before the agreement, or over a step that made no agreement | Refused (9-07) |
-| A second `deliver` in a deal that is no session, or a second `confirm` of one `deliver` | Refused (8.7-01, 8.7-02) |
+| A second `deliver` in a deal that is no session, or a second `confirm` of one `deliver` | Refused (8.7-01, 8.7-02). Version 1 (draft): a `deliver` with `quantity` may follow another, up to the agreed `quantity` (8.7-07) |
 | The buyer never confirms | The record shows a delivery the seller stated, not confirmed (8.7-02) |
 | The buyer disputes a delivery | Outside the steps in version 0 (8.7-05) |
 | A `deliver` the buyer got after `deliver_by` | A late delivery, by the buyer's receive time, never by the `deliver`'s `iat` (8.7-03) |
@@ -1046,6 +1623,9 @@ Permit's key; whether it takes part in sealed rounds and gives more time; whethe
 entry, and where the list is hosted. A checker states which steps of clause 9 it takes, and whether it checks the clean
 text form (Annex C). A tool that only carries steps states which calls of Annex B it has.
 
+Version 1 (draft): A checker also states which versions of a step it takes (6.1-07), and a business names the versions
+it takes in its door file (6.1-09).
+
 ## Annex H (informative): mapping to standards
 
 | Standard | What it gives |
@@ -1054,7 +1634,7 @@ text form (Annex C). A tool that only carries steps states which calls of Annex 
 | A2A | A step travels in an A2A extension's typed metadata (Part 4): level 3 |
 | x402 and other payment rails | A payment names the deal it pays; OBT checks no payment |
 | UCP (an agent checkout protocol), with AP2 for the payment | Level 1: the `order` travels with the checkout request (Part 4), and the payment's own mandates stay AP2's |
-| EN 16931 | An invoice names the agreement in its contract reference (BT-12) or its purchase order reference (BT-13); a session's lines in BT-129, BT-130 and BT-146 |
+| EN 16931 | An invoice names the agreement in its receipt's `deal_steps`, and in its contract reference (BT-12) or its purchase order reference (BT-13) where a step digest fits; a session's lines in BT-129, BT-130 and BT-146 |
 | CAIP-19 | A token's network and asset in `payment_methods` |
 | UN/ECE Recommendation 20 | The `unit` of a unit price |
 | Token Status List | The status of a standing step (clause 10) |
@@ -1140,6 +1720,61 @@ deal (12-13).
   remittance element of a credit transfer.
 - Whether to name a field of a payment service provider's own interface for a card.
 
+## Annex J (normative, version 1, draft): the deal file
+
+**Version 1 (draft):** A deal file changes no step.
+
+| Id | Requirement |
+| --- | --- |
+| OBT-TRM-J-01 | Version 1 (draft): A deal file is one business's record of one version 1 deal (7-04), in a form that a third party reads: the steps, when the business got or sent each, the other side's got notes and refusal notes for the steps it sent (7.1, 7.2), and the facts of its record that no step holds. It is the record that a third party relies on (9-03, 9-07). No one signs the file: each step and each note in it carries its own signature. Version 1 (draft): that a key or a permit was valid when its step was got is the business's own word: the file holds the key and the permit as got, never their status at that time. |
+| OBT-TRM-J-02 | Version 1 (draft): A deal file is a JSON object with exactly the members `form` (the text `obt-deal-file-draft-1`), `own` (a list of 1 or more texts: the key digests of the Business Keys of the business whose record it is), when there `keys` and `permits` (lists of texts: the Business Keys and the Agent Permits that the business checked the steps and the got notes of the file with, each in the form in which it got or made it, a key or a permit, each without a KB-JWT; of two texts with one digest, the first is read; 7-04) and `entries` (the record: a list of entries, each with members of the table below only, in the order of their times: no entry's `at` is before the `at` of the entry before it). It names no group of keys of one business: a reader takes those from the Business Keys it holds and checked (8.7-06). A reader refuses a file, or an entry, with a member that the present document does not name (`sameBusiness` among them), as 5.1-02 has it for a step's payload, and a file whose entries are not in the order of their times (`bad_file`). |
+| OBT-TRM-J-03 | Version 1 (draft): Every reader takes at most 1024 entries, 16 keys in `own`, 64 texts in each of `keys` and `permits`, and 65 536 characters in a step, a got note, a refusal note, a key, a permit, a `permitStatus` or a `standingStatus` (the reference reader's `DEAL_FILE_LIMITS`), so that one file reads the same everywhere. A file that is not in the form of J-02, or that is over these limits, is refused (`bad_file`), and nothing of it is read. |
+| OBT-TRM-J-04 | Version 1 (draft): A reader checks each step of the file as a third party does (clause 9): a step the business got, with the facts of its record that the file holds up to that entry, at the entry's `at` (its receive time, or, for an entry marked `refused`, its arrival time); a step the business sent, with the facts of the other side's record as far as the file shows them, at the `at` of the other side's got note, or at `reached`, or else at the send time. It finds the key or the permit that signed a step or a got note in the file's `keys` and `permits` first, then in what it holds (6.4-03). It checks each got note as 7-12 says for a third party, with that key or permit for the note's `at`, and holds the note's `at` to be not before the entry's `at` by more than 300 seconds. Version 1 (draft): it checks a refusal note the same way, as 7-18 says, and 7-19 then decides whether a got note beside it counts. It names, for each step, whose word the time of its receiver is: `record` (the business's own, for a step it got: a receive time, or the arrival time of a step it refused), `got_note` (the other side's signed note), `claimed` (the business's word, with no note), `none` (no time of the other side). For the step that made the agreement it names whose word that time rests on (`deliver`, `confirm`, `got_note`, `claimed`, `record`), the key that signed it, and what decides the agreement and is the word of the business alone (`whole`: that the file holds every step; `got_times`: when it got the other side's steps; `outside_facts`: a fact that no step holds). An agreement that rests on a fact of 9-07 that the file does not hold (`answeredSignerValid`) is undecided (9-07). |
+| OBT-TRM-J-05 | Version 1 (draft): A reader refuses no deal from a file. It names what it holds against the file, by entry, with one code of the list below; a file with none is `ok`. A file from outside never makes a reader stop with an error of its own. |
+| OBT-TRM-J-06 | Version 1 (draft): A business gives its deal file, or steps of it, only to a party it chooses, for that party's own reading. It gives it to no register, and the present document names no place where deal files are kept. The keys in a file show what each holder disclosed to the business, and no more. [PRIV] |
+| OBT-TRM-J-07 | Version 1 (draft): A deal file as a text is I-JSON (RFC 7493), as 5.1-01 says for a step's payload. **[open]**: its media type. |
+
+The entries of a deal file (version 1, draft):
+
+| Member | Presence | Value |
+| --- | --- | --- |
+| `step` | M | A step of the deal, in the compact form in which the business got it or sent it (6.2-02). |
+| `at` | M | A whole number from 0: when the business got the step, or sent it, on its own clock (7-04). For a step the business got and took, its receive time (7-11); for an entry marked `refused`, its arrival time, never a receive time. |
+| `got` | O | For a step the business sent: the other side's got note for it (7.1), in compact form. |
+| `reached` | O | For a step the business sent: when the other side got it, as the business's record holds it. With `got`, it is the note's `at`. |
+| `notedAt` | O | Version 1 (draft): With `got` only: when the business got the answer that carried the got note, on its own clock, a NumericDate not before `at` (7-13, 7-19). |
+| `refusedNote` | O | Version 1 (draft): For a step the business sent: the other side's refusal note for it (7.2), in compact form. With `got` too, the note the business got first decides (7-19). |
+| `refusalNotedAt` | O | Version 1 (draft): With `refusedNote` only: when the business got the answer that carried the refusal note, on its own clock, a NumericDate not before `at` (7-19). |
+| `refused` | O | For a step the business got: `true` when its check refused it only because it came late (the late codes, 8.2-02). The entry's `at` is then the time the step arrived (7-04). |
+| `standingInForce`, `railRefHeld`, `answeredSignerValid` | O | `true` or `false`: facts of the record that no step holds and that 9-07 reads (10-05, 12-13, and the validity of the signer of the step answered). |
+| `permitStatus` | O | Version 1 (draft): For a step signed under a permit (9-04): the permit's status list token that the receiver read in its check of the step, in compact form (Part 2 OBT-PMT-8.4-01). A reader holds the permit's status at the step's receive time to it: a list in force then binds until its `exp`, whatever later list shows, and a list issued later that shows the permit valid is read too (Part 2 OBT-PMT-9-01: an invalid permit never becomes valid again). The receive time is the business's own word, so a third party relies on it only with the step's time stamp (7-07). **[open]**: a kept list for a got note or a refusal note signed under a permit. |
+| `standingStatus` | O | Version 1 (draft): For an `order` or an `offer` over a standing step that names a status entry (10-01): the seller's status list token that was in force when the seller got it (10-05), in compact form. A reader computes 10-05 from it, and reads `standingInForce` only for an entry that holds no `standingStatus`; a list issued after that time does not count. |
+
+What a reader holds against a file (J-05; the reference reader's `REPLAY_PROBLEMS`, version 1, draft):
+
+| Code | The reader found |
+| --- | --- |
+| `bad_file` | The file is not in its form, its entries are not in the order of their times, or it is over the limits (J-02, J-03). |
+| `step_refused` | The check refuses a step of the file, and not only because it came late. |
+| `step_twice` | The file holds a step a second time: nothing of that entry is read. |
+| `signer_ended` | The key or the permit that signed a step had ended when its receiver got it (9-03, 9-04). |
+| `late_not_marked` | A step the business got came late by its check, and the entry does not say `refused`. |
+| `marked_late` | The entry says `refused`, and the check passes the step. |
+| `note_on_got_step` | A got note or a refusal note on a step the business got: a note is for a step it sent. |
+| `note_refused` | The got note does not pass 7-12, or its key or permit had ended at the note's `at`. |
+| `refusal_note_refused` | The refusal note does not pass 7-18, or its key or permit had ended at the note's `at`. |
+| `got_after_final_refusal` | The entry holds a got note beside a refusal note whose code is `final`, and the business got the refusal note first (or both at one time); or one whose code is `again`, got after the got note: the got note does not count (7-19). |
+| `reached_before_send` | The other side is said to have got a step before the business sent it. |
+| `reached_not_as_note` | `reached` is not the `at` of the got note. |
+| `not_recorded` | The record cannot hold the step (it is of another version, or comes out of the order of the deal). |
+| `standing_status_refused` | The entry's `standingStatus` is not a status list of the standing step's seller that 10-02 lets a reader read (its form, its signature by the holder key of the Business Key that the standing step's `from` names, its times): 10-05 is not computed, and `standingInForce` is not read either. |
+| `kept_list_out_of_place` | The entry holds `permitStatus` for a step that no permit signed, or `standingStatus` for a step that is not an `order` or an `offer` over a standing step that names a status entry: that member is not read, and the rest of the entry is. |
+
+NOTE (version 1, draft): A list in a deal file is the seller's own signature. In the seller's own file, a list it
+signed later with an earlier `iat` cannot be told apart from the one it served then. The buyer's proof is the list it
+read before it ordered (10-06), kept in its own file as `standingStatus`; a list that shows the standing step not in
+force makes the order no agreement (`standing_not_in_force`, a `step_refused`).
+
 ## History
 
 | Version | Date | Change |
@@ -1164,3 +1799,32 @@ deal (12-13).
 | v0 working draft | 5 December 2026 | 8.3-07: the buyer's software also pays after its own `accept` of the seller's quote or offer, sent while that step was open by its own record (a late accept is its risk). 8.3-08 (new): the seller's software accepts a step, or takes an order, that names a `pay_to` only for an account it takes money on. 8.3-06 and 12-03: a session's payment counts by the units it pays; 12-09: a taking after `until` pays only units used before it, and ends the last period. 8.7-06: an equal `vat_id` alone joins two keys only when no other identifier that both show differs. 9-02: a statement's `period_end` is not after its `iat` (12-11). 9-07: the open check reads only the checker's own proposal; a `deliver` over the receiver's own `accept`, or over its own `order` on a standing step it holds, is the seller's statement that it made the agreement, at the time the receiver sent that step. 9-12: 9-10 is never a row not made, and a receiver whose record lacks a fact gets `no_record`. 12-04: Directive Art. 223's summary invoice is told as what the Directive asks of each Member State, not as a rule of OBT. 8.3-05: a `decline` answers only a step that 5.2 lets it answer. 12-10: the receiver reads `period_end` by its own clock, with no tolerance; the seller's duty is stated with "shall". 5.3-28 names no product (the NOTE of 5.3 keeps its example). 4.5: a session over a standing step is a sale of level 1. 5.5-05: a session order over a standing step carries `settles`, and `rail_ref` when the rail has one. Annex A.4: the invoice names the agreement; A.7: the buyer locks money only after the order is the agreement. Annex I.2: a lower-case `pay_to` and an EIP-55 `payTo` compare on their hexadecimal digits. Annex I.3: which payments tie to a session's payer, a bank transfer with no `rail_ref` among them. 3.1: a plain member names the time of delivery. Annex E.3 names the part vectors. 9-13 rule 7 names the identifiers that make two sides other businesses (`tax_id`, `euid`, `lei`; two VAT numbers that differ do not), and 8.7-06 likewise; a receiver's own keys are one business only when its record names them as one group. 9-06: the answered step and the steps a record holds are held to 9-01 and 9-02 again. 9-07: a `deliver` and a `confirm` ask nothing of "open". 9-12: the order of the agreement rule and the statement rules. 8.8 has two sub-clauses, 8.8.1 (core) and 8.8.2 (a working minimum, marked Future), and 9-13 is in its own sub-clause 9.1, marked Future. |
 | v0 working draft | 5 December 2026 | Foreword: the list of the family names Part 12, Track Record. |
 | v0 working draft | 5 December 2026 | Words that say what version 0 does not stop: 4.4 (a first proposal cannot be withdrawn, and no step cancels an agreed order); clause 13 marks as open that no signed word shows when a step was got, that a permit names no amount and no account, that the caller of a sealed round holds its record, and that no step ends a session early. 8.3-07: a bank transfer goes only to an invoice of the deal's seller, matched as 8.7-06 says. The NOTE under clause 12: a replaced standing step changes no agreed order; what stops is the buyer's software. 4.4: a first proposal stays open until its `until` passes or until it is answered. Clause 9's lead names 9-01 to 9-12. 9-06: every step, a first step too, is refused when it was got at or after its own `until` (`step_expired`, in 9-12's table); the steps a checker holds are held to their header again, and the rows their codes are reported under are named. 9-07 reads the receiver's own proposal. 8.7-06: a `vat_id` of one key equal to a `tax_id` of the other, as 9-13 rule 7. 9-13: a checker that is not the receiver gives a part the receiver's kept code, and makes no rule of it. |
+| v0 working draft | 7 December 2026 | 9-03 and 9-04: the key or the permit that signed a step was checked with every step but the key binding; beside a deal step a key's KB-JWT is read for its form only and OBT-KEY-8-04 is not applied; a checker that holds no such key or permit refuses the step (`no_key`, `no_permit`). |
+| v1 working draft | 7 December 2026 | Version 1 of a step, a draft; no version 0 row changes. 6.1-06 to 6.1-09: the `typ` names the version (`obt-step+jwt` is version 0, `obt-step-1+jwt` version 1, served as `application/obt-step-1+jwt`), a step is checked whole by the rules of its version, one deal has one version (`version_mixed`), and a first step uses a version that the receiver's door file names (`takes.versions`, Part 4). 8.2-02 and 8.2-03: in a version 1 deal an `iat` orders the steps of one business (then the step digest), a proposal closes when the key or the permit that signed it ends, and a step refused only because it came late (the late codes) arrived, is kept with its arrival time, and closes what an arrival closes; it is not taken, has no receive time and no got note, and its sender learns that it came late from the late code (8.2-03, 7-13). 8.3-01: an order got at or after its standing step's `until` is refused `answered_expired`, a late code, and kept as late: no agreement, not open in the seller's record, no `accept` of it, and it stays in the buyer's record as its proposal; a NOTE on an accept after the business's own answer; 8.3-04: a decline and an accept got at one time make no agreement. Clause 9: a step dated after its receive time by more than 300 seconds (`iat_in_future`), an order that ends after its standing step (`until_after_standing`), a step after a `decline` that ended the deal (`deal_declined`), an answer to a step whose key or permit was no longer valid (`answered_signer_cancelled`; an agreement that rests on that fact is undecided until the record holds it), a second `sealed` step (`second_sealed`), and an opening before the close (`opened_early`); the seven codes join their rows of the table of 9-12; each code has the word `again` or `final`, with a NOTE on `not_in_round`. New 7.1, the got note (`obt-got+jwt`): the receiver's signed word that it took a step, and when, given by a receiver that serves a door file; a refused step, a late one included, is not taken and gets no note, and is kept with its arrival time; a receive time is the time of the call in whole seconds, rounded down, and for a collected step the time the collector got the answer (7-15); the rows that read its time; Part 2 gains the act `got`. 8.3-09: two checks before a payment that refuse no step: an invoice of the deal's seller, of this agreement and in its currency, with no amount rule; a token payment only to a `pay_to` that the seller's holder key signed. NOTE 2 under 8.3: 8.3-07 is read by value in both versions (the receipt's one seller identifier equal to the key's `tax_id` or `vat_id`; an `euid` or a `lei` that both show, equal too); NOTE 3: a VAT group. 10-07 and 11-03: a standing step binds while its signer is valid, and a deal holds one sealed step. New Annex J, the deal file (`obt-deal-file-draft-1`): exactly its members, entries in the order of their times, the same limits for every reader, I-JSON, given to a party the business chooses and to no register. Clause 13: the got note's control, and what a version 0 deal does not stop. E.3: the vectors of version 1. Annex G: a checker states the versions it takes. 3.1: the terms receive time (in a version 1 deal; the version 0 words keep their meaning), arrival time, got note, door file and deal file. Clause 1: the got note and the deal file. Clause 14: what a got note, a deal file and a door file show. |
+| v1 working draft | 7 December 2026 | Annex A: under each deal its steps in words, and A.9, each kind of step as JSON; made by `spec/examples-in-text.mjs` from the example files, so it never drifts from them. |
+| v1 working draft | 7 December 2026 | 4.4 and 4-05, new: a step shows which business's key signed it; whether it binds that business, and whether its signer could act for it, is for the law that governs the deal, not for the present document. 4-05 states what eIDAS gives a step's signature that is not qualified (Art. 25(1), 35(1)) and what it does not (Art. 25(2), 35(2)). The words "a signed price binds the business that signed it" are withdrawn: they claimed a legal effect the law decides. |
+| v1 working draft | 7 December 2026 | 12-04: a Member State may allow a summary invoice over more than one calendar month only until 1 July 2030, when Directive (EU) 2025/516 Art. 5 replaces Directive Art. 223 (one calendar month; for a supply of Art. 222, no later than 10 days after it). |
+| v1 working draft | 7 December 2026 | 8.3-09: while the buyer's record holds a decline and does not show the agreement as made (a got note of its accept or order, 7-12, or the seller's deliver over it, 9-07), the buyer's software sends no token payment (8.3-05). The reference checker answered an agreement it could not decide as payable even after a decline. |
+| v1 working draft | 7 December 2026 | 8.3-09 (version 1, draft): a token payment only on an agreement the buyer's record shows as made (the seller's got note for its accept or order, held to the answered step as 9-07 says, or the seller's `deliver` over it); a record with a decline waits for one of these (8.3-05). 8.3-07 points to it: the late accept's risk is the buyer's in version 0 only. |
+| v1 working draft | 7 December 2026 | 8.3-09: the key that the buyer holds an invoice to is the deal's seller's when its digest is the seller's, or when the buyer's record names the two keys as one business (8.7-06): a seller that renewed its key is still paid. |
+| v1 working draft | 7 December 2026 | 7-04 (version 1, draft): each side keeps the key or the permit it checked each step and got note with, as it got it. Annex J: a deal file may carry `keys` and `permits` (J-02), with their limits (J-03); a reader finds a signer there first (J-04); a signer's validity when its step was got is the business's word (J-01); the keys show only what each holder disclosed (J-06). |
+| v1 working draft | 7 December 2026 | 8.6-01: an invoice names its agreement in its receipt's `document.deal_steps`, and in BT-12 or BT-13 where a step digest (50 characters) fits, with where each sits in UBL, CII and GOBL; CIUS-PT allows 20 characters and asks BT-12 for the buyer's own contract, so such an invoice, a PDF and a GOBL invoice without these entries name it in their receipt alone; a summary invoice names every agreement it bills. 8.6-04 (new): an invoice of units used names each statement it bills. [13] the CEN syntax bindings, [i.8] GOBL `ordering`, [i.9] CIUS-PT. The EN 16931 row of the mapping names `deal_steps`. |
+| v1 working draft | 7 December 2026 | 8.3-09: the invoice names its agreement in its receipt's `document.deal_steps` or in the BT-12 or BT-13 the buyer's software read; when the receipt has `deal_steps`, a step digest read in BT-12 or BT-13 is in it, else the new code `names_differ`. NOTE 2 and NOTE 3 of 8.3: a version 0 receipt shows no `euid` and no `lei` of its seller, so the two sentences that compared them are replaced by that fact. |
+| v1 working draft | 8 December 2026 | 7.2 (new), the refusal note: a receiver that serves a door file gives a signed refusal note (`obt-refused+jwt`: `refused`, `code`, `at`, `from`, `to`, `permit`) for each step it refuses in a call of its signer (7-16 to 7-18, 7-20); a step refused with a `final` code makes no agreement then or later, and a got note of it by the same receiver does not count against the refusal note; one refused `again` counts from a got note after the refusal (7-19). NOTE: a receiver's silence, and how a sender protects itself (let the other side collect at its door); its rule is open. 7-13: a step of the note's signer that the sender got after the answer that carried the note never closes the noted step's proposal, whatever the note's `at` (K12). Annex J: an entry may carry `refusedNote`; the reader checks it (7-18, 7-19) and holds `refusal_note_refused` and `got_after_final_refusal` against a file; J-01, J-03 and the scope name the refusal note; a term for it. |
+| v1 working draft | 8 December 2026 | 8.3-07: in either version, the buyer's software pays a `token` entry only when a step of the seller's holder key (no `permit`) carries the same `asset` and `pay_to` (the rule 8.3-09 had for version 1 only); the open row of clause 13 on an agent naming another `pay_to` says so. 6.1-09: a door file that could not be read is not read, never "no door file": no first step until it is read. The refusal note's `code` may be `not_taken` (Part 4 6-09). |
+| v1 working draft | 8 December 2026 | The bank account. 8.3-07: the buyer's software reads a payee account only from the document whose binding to the checked receipt passed; a document with `made_by`, or a first transfer to an account, waits for a person of the buyer, unless a step names the account (both versions). 8.3-10 (new): a `bank_transfer` entry may carry `account_salt` and `account_digest` (SHA-256 over the salt, `.`, the IBAN); it counts only where a step of the seller's holder key carries it; with it, a version 1 transfer needs no invoice first and no person's approval. 5.3-20: up to 4 `bank_transfer` entries with digests. 8.3-09 and its codes: `not_bound`, the `approve` reasons, the check `bankPayTo`. NOTE 4: the payee verification of Regulation (EU) No 260/2012 Art. 5c adds to these and replaces neither. Clause 13: a new row (a changed account). Clause 14: an account digest is personal data, and in a public standing step it is as good as the account. A term; references [i.10], [i.11]. |
+| v1 working draft | 8 December 2026 | What follows an agreement, goods in parts, and money. 8.7-07 (new): in a deal whose agreed terms carry `quantity`, the seller may deliver in parts, one `deliver` with `quantity` per part, up to the agreed quantity (`delivered_over`, `second_deliver`; `quantity_not_agreed` where the terms carry none); a `deliver` with no `quantity` is the last; a return is a credit note. 8.7-08 (new) and 5.3-36: `document`, the digest of one transport file (Implementing Regulation (EU) No 282/2011, Art. 45a(3)(a)); a NOTE says a `confirm` is not the acquirer's statement of Art. 45a(1)(b)(i) (**[open]**). C9, C10. 8.9 (new) and 5.3-37, C11: `follows` in a step that starts a deal names an earlier agreement that the new deal changes, renews or takes over; it ends and moves nothing; a checker refuses nothing for it and says `followsHeld`; a NOTE: ending early, cancelling and termination stay outside the steps. 7.3 (new): the payment note (`obt-payment+jwt`), a side's signed word that it `sent` or `taken` money of a deal (`back` for a refund; `withheld`; `rail_ref`; `refund_to` for a token payment); it states and proves no payment; `checkPayment`. Clause 4.2: a refund with `back`. Clause 13: four rows; clause 14: two bullets; a term; reference [i.12]. |
+| v1 working draft | 8 December 2026 | 8.3-09: when the receipt shows the buyer's tax identifier, it matches the buyer's own Business Key (or another key of the same business in its record), compared by value; an invoice to a sister company or to another VAT number of the buyer is `invoice_not_to_buyer`. A receipt that shows no buyer identifier is not held to it. |
+| v1 working draft | 8 December 2026 | J-02: a deal file's `keys` and `permits` hold a key or a permit, each without a KB-JWT; of two texts with one digest, the first is read. |
+| v1 working draft | 8 December 2026 | Which note decides, and when a noted step arrived. 7-19: of a got note and a refusal note of one step, the one the sender got first decides (a refusal note on a tie); a got note in hand is not undone by a later refusal note; a step refused for good first is no proposal for that receiver. 7-13 (K12): the other side got a noted step no later than the answer that carried the note: a row that reads that time reads the earlier of the note's `at` and when the sender got the answer, for 8.2-02, 8.2-03, 8.3-04 and 8.3-05 alike. 9-07: fact (3), a step over a step its own signer refused for good is `answered_refused`. 8.3-01: a late order over a standing step stays the buyer's proposal only until the buyer holds the seller's final refusal note. Annex J: entry members `notedAt` and `refusalNotedAt`; `got_after_final_refusal` follows 7-19. |
+| v1 working draft | 8 December 2026 | 7-16: a refusal note only for a step in its form, from its signer's call, whose `to` is a key of the receiver (the note is from that key). |
+| v1 working draft | 8 December 2026 | 7-19: a non-late final refusal holds no arrival time; 7-20: a kept refusal note is given again; NOTE 2 of 7.2: a refusal note shows the text was refused, not who signed it; 8.3-09: a receipt that hides the buyer's identifier while the document shows a buyer VAT number does not match; 8.3-10: the IBAN's form and check digits, one salt per entry; 6.1-09: a business that takes only version 1 sends no first step to a receiver with no door file. |
+| v1 working draft | 8 December 2026 | 6.1-09: a business that serves a door file starts a deal only in a version its own door file also names; with no version in common it sends no first step. |
+| v1 working draft | 8 December 2026 | 8.7-01 and 9-07 name the parts of 8.7-07 (`delivered`); 8.7-07: two equal parts with one `iat` are one step; 7-22: a permit signs a `sent` payment note with the act `pay`, a `taken` one with `got`; 7-23: `wrong_side`, another key of the same business counts, no amount and no time is held; C11: `follows_not_first` (9-06). |
+| v1 working draft | 8 December 2026 | 9-04: the receiver's record of a permit's status check is the list token it read and kept with the step; a list in force then binds the business until its `exp` (Part 2 OBT-PMT-8.4-01). |
+| v1 working draft | 8 December 2026 | 8.8-07: a subcontractor should choose the nearest end of a month (or day) that covers its work as a part note's `exp`. 8.8-10 (new, [open]): a note is not bound to a delivery of the seller; a later version may bind it to one deal of the seller by a salted hash of that deal's `deal` value, at the cost of an approved note per deal. |
+| v1 working draft | 8 December 2026 | Clause 13: a bidder that seals several bids under several Business Keys and opens the one a caller in league with it tips is not stopped by a sealed round; a caller that wants to show its round was fair matches the keys as businesses. |
+| v1 working draft | 8 December 2026 | Clause 14: a `pay_to` on a public chain in a standing step publishes the seller's customers (every buyer pays the one account); a seller should name one in a quote or an offer to one buyer, an account for each buyer. |
+| v1 working draft | 8 December 2026 | Annex J (version 1, draft): an entry may carry `permitStatus` (the permit's status list token its receiver read, Part 2 8.4-01) and `standingStatus` (the seller's list in force when it got the order, 10-05), so a third party computes them; `standingInForce` is read only without `standingStatus`. |
+| v1 working draft | 8 December 2026 | Annex J (version 1, draft): J-03 limits `permitStatus` and `standingStatus` to 65 536 characters; a new problem `standing_status_refused` (a list that is not the seller's, by 10-02); a NOTE: a list in the seller's own file cannot prove its time, the buyer's kept list does, and a list showing the step not in force makes the order no agreement (P9). |
+| v1 working draft | 8 December 2026 | Annex J: `permitStatus` also reads a later list that shows the permit valid (Part 2 9-01), and binds a third party only with the step's time stamp (7-07); a kept list for a note under a permit is [open]; a kept list on a step it does not fit is the problem `kept_list_out_of_place` (the member is not read, the entry is). |

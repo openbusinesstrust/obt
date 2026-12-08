@@ -166,7 +166,7 @@ export const PARTS_TRY_WORDS: Readonly<Record<SiteLang, PartsTryWords>> = {
       other_seller: 'La nota es para otro vendedor, no para este. Una parte solo cuenta para el vendedor para el que se firmó.',
       expired: 'La nota terminó al inicio del día, antes de que la recibiera el comprador. Una nota solo cuenta hasta su fin.',
       other_presentation: 'Junto a la nota, el vendedor pone otra presentación de la clave del subcontratista, que muestra solo el nombre. La nota indica la presentación que también muestra el número fiscal, así que el comprador rechaza la parte.',
-      other_signer: 'La nota indica otra empresa como firmante, no la clave junto a ella. Así que el comprador rechaza la parte.',
+      other_signer: 'La nota indica otra empresa como firmante, no la clave junto a ella. Por eso el comprador rechaza la parte.',
       key_cancelled: 'La clave del subcontratista está anulada en su lista de estado. Una parte necesita una clave válida cuando el comprador la recibe.',
       seller_signs: 'El propio vendedor escribe la nota, en nombre del subcontratista. No está firmada con la clave del subcontratista, así que el comprador rechaza la parte.',
       seller_itself: 'El vendedor se incluye a sí mismo como parte, con una segunda clave propia. Las dos claves muestran el mismo número fiscal, así que el comprador ve una sola empresa y rechaza la parte.',

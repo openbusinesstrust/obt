@@ -12,9 +12,21 @@ export const readVectors = () => JSON.parse(text('vectors.json'));
 
 // crl_at_distribution_point: a file name (the checker fetches, and every distribution point serves that file), null (it
 // fetches, and the points cannot be reached) or false (it fetches none). Absent: the file's default.
+// crl_at_distribution_points (optional): for each address that it names, the file served THERE (null: that address
+// cannot be reached). Every other address is as crl_at_distribution_point says. A vector's own member takes the place
+// of the default whole. Read only when the checker fetches.
 const fetchCrlOf = (v) => {
-  if (v.crl_at_distribution_point === null) return { fetchCrl: async () => { throw new Error('the distribution point cannot be reached'); } };
-  return typeof v.crl_at_distribution_point === 'string' ? { fetchCrl: async () => bytes(v.crl_at_distribution_point) } : {};
+  if (v.crl_at_distribution_point !== null && typeof v.crl_at_distribution_point !== 'string') return {};
+  // Each file is read here, not inside the fetcher: a name that is not in the folder stops the vector, and is never
+  // taken for "that address cannot be reached".
+  const served = (file) => (file === null ? null : bytes(file));
+  const others = served(v.crl_at_distribution_point);
+  const each = new Map(Object.entries(v.crl_at_distribution_points ?? {}).map(([uri, file]) => [uri, served(file)]));
+  return { fetchCrl: async (uri) => {
+    const file = each.has(uri) ? each.get(uri) : others;
+    if (file === null) throw new Error('the distribution point cannot be reached');
+    return file;
+  } };
 };
 
 /** The options of one vector: its own members over the file's defaults. `checkClaims` is the caller's claim rules. */
@@ -23,6 +35,8 @@ export function optionsOf(vector, defaults, checkClaims) {
   return {
     trustAnchors: v.trust_anchors.map(bytes),
     ...(v.trust_anchor_issuers ? { trustAnchorIssuers: v.trust_anchor_issuers } : {}),
+    // Part 3 OBT-RCP-10-08: for each authority, the certificate policies of the seals of each issuer that the list names under it.
+    ...(v.trust_anchor_policies ? { trustAnchorPolicies: v.trust_anchor_policies } : {}),
     revocationLists: v.revocation_lists.map(bytes),
     // A checker that fetches gets this file at the certificates' distribution points (fetchCrlOf).
     ...fetchCrlOf(v),
@@ -50,6 +64,8 @@ export function keyOptionsOf(vector, defaults, checkClaims) {
   return {
     trustAnchors: v.trust_anchors.map(bytes),
     ...(v.trust_anchor_issuers ? { trustAnchorIssuers: v.trust_anchor_issuers } : {}),
+    // Part 3 OBT-RCP-10-08: for each authority, the certificate policies of the seals of each issuer that the list names under it.
+    ...(v.trust_anchor_policies ? { trustAnchorPolicies: v.trust_anchor_policies } : {}),
     revocationLists: v.revocation_lists.map(bytes),
     // A checker that fetches gets this file at the certificates' distribution points (fetchCrlOf).
     ...fetchCrlOf(v),
@@ -60,6 +76,10 @@ export function keyOptionsOf(vector, defaults, checkClaims) {
     ...(v.audience === null ? {} : { audience: v.audience }),
     ...(v.nonce === null ? {} : { nonce: v.nonce }),
     ...(v.require_holder_binding ? { requireHolderBinding: true } : {}),
+    // trust_anchor_facts: for each trust anchor, by its place, the facts that the list names for each issuer (10-01).
+    ...(v.trust_anchor_facts === undefined ? {} : { trustAnchorFacts: v.trust_anchor_facts }),
+    // beside: a place where the check does not read OBT-KEY-8-04. Its audience and nonce are null.
+    ...(v.beside === undefined ? {} : { beside: v.beside }),
   };
 }
 

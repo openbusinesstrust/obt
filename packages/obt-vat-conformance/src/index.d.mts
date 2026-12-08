@@ -131,6 +131,17 @@ export declare function loadPacks(dir?: string): Pack[];
 export declare function livePackFiles(dir?: string): string[];
 /** The name of the first member a JSON text writes twice in one object; null when it writes none twice. */
 export declare function repeatedJsonMember(text: string): string | null;
+/**
+ * What a parsed JSON value holds that I-JSON does not take (RFC 7493 clause 2.1), in a member name or a text value at
+ * any depth: a surrogate that is no half of a pair, or a noncharacter. null when it holds none. A pack file and a
+ * signed report with one are refused, and no report with one is signed.
+ */
+export declare function strayCodePointOf(value: unknown): 'a surrogate that is no half of a pair' | 'a noncharacter' | null;
+/**
+ * `strayCodePointOf`, with the place: the first member, in the order of the value's own members, whose name or text
+ * holds one. `at`: the member's path from the top; with `inName`, the path of the object whose member name holds it.
+ */
+export declare function strayMemberOf(value: unknown): { holds: 'a surrogate that is no half of a pair' | 'a noncharacter'; at: string; inName: boolean } | null;
 /** Every earlier published version of these packs, pinned in the code: `<pack>@<version>` to the SHA-256 of its file. */
 export declare const EARLIER_VERSIONS: Readonly<Record<string, string>>;
 /** `<pack>@<version>` when `bytes` are the exact bytes of an earlier published version's file; null when not. */

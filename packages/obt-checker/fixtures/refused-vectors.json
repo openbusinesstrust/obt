@@ -1,0 +1,1540 @@
+{
+ "about": "DRAFT. Refusal notes (Part 11 clause 7.2) with the inputs of their check and the code checkRefused gives (refused.mjs). A note that passes names the code it carries (`stepCode`) and that code's word (`word`). `again`: the codes of clause 9 whose word is `again`; every other code a note may carry is `final`. Every expectation is written by hand.",
+ "codes": {
+  "ok": null,
+  "not_compact": "7-09",
+  "bad_base64url": "7-09",
+  "not_json": "7-09",
+  "bad_header": "7-09",
+  "bad_payload": "7-09",
+  "no_key": "7-10",
+  "wrong_key": "7-10",
+  "no_permit": "7-10",
+  "wrong_permit": "7-10",
+  "permit_of_another": "7-10",
+  "act_not_permitted": "7-10",
+  "bad_signature": "7-10",
+  "step_missing": "7-12",
+  "note_of_another": "7-12",
+  "wrong_parties": "7-12",
+  "at_outside_call": "7-12",
+  "bad_code": "7-18"
+ },
+ "again": [
+  "no_key",
+  "no_permit",
+  "answered_missing",
+  "no_record",
+  "period_not_ended",
+  "iat_in_future",
+  "opened_early"
+ ],
+ "vectors": [
+  {
+   "name": "a note of the seller: it refused the buyer's accept, which came after the quote's until",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "the same note, read by a third party (no call times)",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.3XbXmTDwPdvou48eN_F_hIs92mtIPV3bU5D-fQRvQKdOPn_C4Q4A9l0jFIclAmvS95rnORTLL3je1dBoajCR3A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": [
+     "at"
+    ]
+   }
+  },
+  {
+   "name": "a third party reads a note with a time a day off: it cannot check the time",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxMzg2MDAwLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.GdHhk__q7Rs8_XMYXQijMlbi2nAjH0cwX9-hoHpG8dvcQk4C2j5Q1vHnyFF0eAgNlSuImfHr6978D4ciRo4RNw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": [
+     "at"
+    ]
+   }
+  },
+  {
+   "name": "a note with a code whose word is again: the receiver could not get the key",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoibm9fa2V5IiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.fZBN_C3y7zL2KBY2ELeVIavqnHiZoJ00BlQk6eqqVhsbnZjVWvrsJAzfKdcO3NQOcG6Bms3yUnksTJQL3hB-bA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "no_key",
+    "word": "again",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note with a code whose word is again: the receiver's record could not say a fact",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoibm9fcmVjb3JkIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.c0fbKmKBGWWQVVUZtwZ08pMwdq8tqvxsVgYg9Zxnu6YRhAUiJ53MayiDO1wV3j-9TsV9NRY52TF28i10_HaqfQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "no_record",
+    "word": "again",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note with the code of a step that is no step: bad_payload is a code of clause 9",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYmFkX3BheWxvYWQiLCJhdCI6MTgwMTQ3MjQwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OkEyTWRjamNIU1BxRWJMazF4aTNzMy1HXzhWM0VydDQ1UXVWS2duejMxUzQiLCJ0byI6Im9idC1rZXk6c2hhMjU2OjlYVlRNT1RYUGZCb0JXTzA2QnhtZFNWU3FwYjc1b1dOamxfbXJRZTRsVjAifQ.D2f83l4i5MYYxEgyAA_kt3EkKDiPNRDKe5-WiJ0Rts5tP_Em4z9J0S6KGKJH81r-L1AoDkTN-jHB9V0aU-nBOQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "bad_payload",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note with the code of a step whose signature does not verify",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYmFkX3NpZ25hdHVyZSIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.OL1cP5hmkzpaD7hJoZsWsR0oIMuIzRh6rpaSs3sSgaUZmMRMnQ0nWdN6bmGFCM0jYq0Jg6O2UVHoxH_Ko4T_xA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "bad_signature",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note with the code of a step that came after a decline",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiZGVhbF9kZWNsaW5lZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.u8R4mzo3jQIVajUiHqJxLdrMgvBrH7jRZfpygfORSk1Isye0C8Yez9F0EL-0nVQK9_nKrRUGWbSjj7LrDs5LQA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "deal_declined",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note with the code not_taken: the door takes no step of that version or kind (Part 4 6-09)",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoibm90X3Rha2VuIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.8EzBcXf_Kp1EGCfk7pwiUA6HyHRiSIGrooiH4lNaRnqdhWS6s70yrAsas9gnTd_wLpOfGb0tX_PXynIsh-72Eg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "not_taken",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note an outside agent signed, whose permit holds the act got",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.56w0vLUisPpyAGgN55fADO_Rk7M5V-yxTvvq7BE53Lc5xxDsMImyto3BA5wRa1K0ljsAx686iq4iC_OrqfCAVQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "got"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note an outside agent signed, whose permit holds the act got among others",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.VJVTpKerrlxcWyYnn6lcDREt3_w9lMo4YDo1l6jdPA_MYWIU5l0Gqw8Gn8iULof4kCSTNBbB7fBjVvOlP79w-A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "quote",
+      "got",
+      "decline"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note for a version 0 step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OkkxbHhLTHJveEpuYlVsOV9xTTZadlJ4dkVOU0dmeElJUW56SDVLb3o2dEUiLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.j2hRoSST2ZlbNsskHdxlJMlvPX6tvxSxeU_KW-Dzc5DyeHd9owiHjYT5Od08-Y6YcK-0VibW77gDgGdH4sVttA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwK2p3dCJ9.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.9Ob5V7u-0vWTm0fnrrQsgJ-AoSBQDbggPC5E6rfcDheanYewl_PuRDGllO7F1-LMxZbI2Q0Lg3skhDcWTxqRDQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a note for a version 0 step, held against the same step in version 1",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OkkxbHhLTHJveEpuYlVsOV9xTTZadlJ4dkVOU0dmeElJUW56SDVLb3o2dEUiLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.z1loXFuSeTc7tAmb1zZ9mtG6ump_yspmjDfS4w7L1k6gZw6E6s19Vvv8sUPteN1xCoR2y-ZbGgNnFM7lk0auWw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "note_of_another",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "two parts",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "not_compact",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "four parts",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.fNm9iucNja0MgPlPZgkw-DTe4I41Sa-a9FKVm1ZqckxKp4CGf5V120zWpD_I_xr06PzTNeGgFbIbJENJmN1PpA.AAAA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "not_compact",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a note that is a number",
+   "note": 7,
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "not_compact",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a signature part with a character outside base64url",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.NTArEZMynvpEGCh676i3pUvYo4yw+8wF7kSWBYFXDUTpVkaYxtUJhj_3_t2MypClm-SBBdU-W8HJo-t15WHCLg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_base64url",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a payload that is a list",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.WzFd.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "not_json",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a payload that is no JSON",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.ew.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "not_json",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "the alg of another curve",
+   "note": "eyJhbGciOiJFUzM4NCIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.DB7KifkF4DUUl9QMMnZFRzY0cXUS8uzSzQvVqN4-Wq5Sdb6IPPh3uIet9vr5532wuKoNVUz4tZ5pjyCxIwOYtQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_header",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "the typ of a got note",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.DJOPyz0TN0eL675Cr2rOooEBPuXPWggJ6_1GkXmkXN0EezoQAVmzxSG2b55rNPkczXqUMRnE4ieTzPVJj7JfSQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_header",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "the typ of a step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.p-8yFHKcTpDymhnEFvzP4e3Av7ZY4ZfPt7S-QmFdQLKTcIqR-92Ojys7lo2Ffm1KPHTCqOSAraUhWOHtkwsd3w",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_header",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a header with a kid",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCIsImtpZCI6IjEifQ.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.iK0rLyGzNf3vt11iWTfLvhJmRHX3P97LZveaQxewpXMvNYjVUGWUSMETKQQXMCTfiHDDsnHUZdZuKPiFoCpRDQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_header",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a member more: a text for a person",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInJlYXNvbiI6InlvdXIgYWNjZXB0IGNhbWUgbGF0ZSJ9.kPNlK0dBBWMEN-NatJWrwruMfVsy8YQejIc3lzBSmPHMwG9iACPTsh4gFPwdeCpqizm65CzrHUMDuCU1nzvJKg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "the members of a got note: got in the place of refused",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJnb3QiOiJzaGEyNTY6dXU2Z0NpdzgtVklITnVnelJ3dl9Cdm9LYXczZjQ4bzFoOWxMR0c2QTRFTSIsImNvZGUiOiJhbnN3ZXJlZF9leHBpcmVkIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.Szd3f2Ge_n8oWsPHe0R_ArmlwSxqXBla_BSW1w7k-qLYSdK2pZcM54BqmS2pgcW6oVSdANbCHdg_yC6biM42fQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "no code",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJhdCI6MTgwMTQ3MjQwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OkEyTWRjamNIU1BxRWJMazF4aTNzMy1HXzhWM0VydDQ1UXVWS2duejMxUzQiLCJ0byI6Im9idC1rZXk6c2hhMjU2OjlYVlRNT1RYUGZCb0JXTzA2QnhtZFNWU3FwYjc1b1dOamxfbXJRZTRsVjAifQ.DaitrYwX9MX0s3k80OV0fMWokiz58v499hKH3kkm2XCMH7VQPJevDnn3tlf5tsCijVyRpcNZJRHDGt2A9K61zg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a code that is a list of codes",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjpbImFuc3dlcmVkX2V4cGlyZWQiXSwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.b0nTjwczAoSS8diTAMI04UYmRotW0KqGBpVsxRAY-Dmcq3Z8kV1SWoPtFlecdgMaYmYCaeXEceGUd9m2qe6zSg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a code that is a number",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjo5LCJhdCI6MTgwMTQ3MjQwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OkEyTWRjamNIU1BxRWJMazF4aTNzMy1HXzhWM0VydDQ1UXVWS2duejMxUzQiLCJ0byI6Im9idC1rZXk6c2hhMjU2OjlYVlRNT1RYUGZCb0JXTzA2QnhtZFNWU3FwYjc1b1dOamxfbXJRZTRsVjAifQ.Vc8lzkmg2tcjg7uW8yrc7XH67gEHBfq-oRdH0r5FSg1YXzu-KcNCqR8RugYoNIG-I7tE1zMLMQkrlLyqX8Y0KQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a time with a fraction",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLjUsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.-sirx50o3BfN8pL8BoWHBLa20kH9S7JZS5W0IMz6l00cUS2hqymWZaNxopTkpxKDo-z9lDaSIUwhZqF-oMdZXA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a refused that is no digest",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OmFiYyIsImNvZGUiOiJhbnN3ZXJlZF9leHBpcmVkIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.8tuFoI2v92hbPUo4IzNHw4zhQKr-f__HC1CeO3PiD94HY-heDiXZ04iGXrOUT_-mDuBcBZFQUKKBRrMSdQPy-g",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a from that is no key digest",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoidGhlIHNlbGxlciIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.wCzEer6Qb-6r4wTKeUBUX3GyaY3-wgFvPbpEU_KmY9Weq0Ujdx2sCh9oIXL2YkXWvmEUYq_ISA_z6zs3NZ5B-A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a to that is no key digest",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoidGhlIGJ1eWVyIn0.Rrx5MODcO5KPaotN5Cwhe363uJu52_a460aT_u0CVeejM3X3XUGYO4H8yTpscw-WOyQsyQYE7PGlEc140zqeLg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a permit that is no permit digest",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6ImEgcGVybWl0In0.Ipvy5EnUnnSY5wv-dnXu_qdfbckT2BA4aVHWESgMISoQKgZiNX5JuK7sOxtIr8gAUydQ4vIIYhNO36k6hcaBYg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "from and to are one key",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCJ9.BsU2jg6W3jYOPXiqef3N3rH1OAs3gs0M3i5zK6YKvoK04tyuE3LRXhScjp1dU7kPFoVSGb1sK3mNQ6_Y0oGteg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_payload",
+    "rule": "7-09"
+   }
+  },
+  {
+   "name": "a code that clause 9 does not have",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoidG9vX2V4cGVuc2l2ZSIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.Wqddj-5eR5SX5b-UH2lj6J7_ykANQlzveGBNRdknbbouZhp3Ry3eoAgnOPDpHIZld78exfnd-3CHAyFQY-EuWw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "the code ok: no refusal",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoib2siLCJhdCI6MTgwMTQ3MjQwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OkEyTWRjamNIU1BxRWJMazF4aTNzMy1HXzhWM0VydDQ1UXVWS2duejMxUzQiLCJ0byI6Im9idC1rZXk6c2hhMjU2OjlYVlRNT1RYUGZCb0JXTzA2QnhtZFNWU3FwYjc1b1dOamxfbXJRZTRsVjAifQ.lRYMwtJlwXdPlkIsmW00Uzv-0PrlZOnHkh6f3z89lutAJvrbLYIyFH4Uxc_n0gT3tSHrmiZ_hiVtr29yusPosg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "a code of the check of a got note that clause 9 does not have",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYXRfb3V0c2lkZV9jYWxsIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.ulH6r4O-9MiKHCqzjmWbvFTnvoGhNdhbdN9YbwgVpBEEBZkVgLjxBis4OM_47AkkJd1hmvTBTwajMHqNiHVmGg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "a code of a call (Part 4), not of a step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYmFkX25vbmNlIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.T-vX1l38td7XeAJgpabzPxGD_WXYzST_LXmhQl5AUVPBSW4FK4LlYKorkbqE_iIRuuiY921B3bZ3BQfKSr6I4w",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "a code in capital letters",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiQU5TV0VSRURfRVhQSVJFRCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.aTWMilNnFE4WVXpJtWul-djalTtZggHJtnO0xdaCCgzw7bjNKmnHoC8w1QcuG3SNMLYwl4kLYwyN0MHLdlCnwA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "an empty code",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiIiwiYXQiOjE4MDE0NzI0MDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpBMk1kY2pjSFNQcUViTGsxeGkzczMtR184VjNFcnQ0NVF1VktnbnozMVM0IiwidG8iOiJvYnQta2V5OnNoYTI1Njo5WFZUTU9UWFBmQm9CV08wNkJ4bWRTVlNxcGI3NW9XTmpsX21yUWU0bFYwIn0.TgcB5kqxWVflV0ovX03NuiGp2v5vISSoTF2hXymqeK1zd5yfWuEFzWNLCeuswIu6OpNs9Y8_J2m9miVRtcQ8GA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "a name that every object has, as the code",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiY29uc3RydWN0b3IiLCJhdCI6MTgwMTQ3MjQwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OkEyTWRjamNIU1BxRWJMazF4aTNzMy1HXzhWM0VydDQ1UXVWS2duejMxUzQiLCJ0byI6Im9idC1rZXk6c2hhMjU2OjlYVlRNT1RYUGZCb0JXTzA2QnhtZFNWU3FwYjc1b1dOamxfbXJRZTRsVjAifQ.RUdnQAIcGeRlfi6esiL_PqMM2t02BihiRfudawkWskQP3C_blP03ysxWbbmPXCpyj-xGs8T-7ms2NVKG_-cgRw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "a code that clause 9 does not have, and the checker holds no step: the code is read first",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoidG9vX2V4cGVuc2l2ZSIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.M44LLAOro7Qr8ff8OO9TnSVQTZfE26PKcQWF3CxodCKRjzV02OZggXMLtsNtjPLYoSCM8VV54u20YreYWc--OA",
+   "options": {
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_code",
+    "rule": "7-18"
+   }
+  },
+  {
+   "name": "the checker holds no step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.98XH4zT6ImMOcRoxl9VCIWWjmQVzrBcFXutIIaz13vyhb0Y24U0Uo5hrcQGK76mBgqzIXxgxMCwXMerUNtY3Mw",
+   "options": {
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "step_missing",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a note for another step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.fpTZdAPrheeuOFsnzkQOvmbhHvpUF2-23_vgdIc7l0U634KGbxco22WtENIqbgULRjQQ6QeZe23ScvfzC3Zqeg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjQwMH0.O432cAm5FoNVqMCELZTUVq2DRwpiPgctjYw4JvhgQ9bCInMqKvDJV-sZjIow0nq3kIEv5Y-DxAbPvU1bgR7tMA",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "note_of_another",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a note from the step's own signer",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCJ9.h5D5xqdgBbfiHPotNwLXbEISxPhGlKI-H5EEd7E5oHRo4QBdm1DYW-4vcj7crBCZyfp3ykbVGm2BZkEIUC1N4A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:9XVTMOTXPfBoBWO06BxmdSVSqpb75oWNjl_mrQe4lV0",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "TtskkoCGrQhQk9-8uNirEapfpAo4I6egLGyZaqpn25w",
+      "y": "pFQEG4AA_C0G_hF9qc-Dfo8WqrYepWW_BrNPUghC1IY"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "wrong_parties",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a note from a business the step was not sent to",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6Uy1ZLWpBRjZwVUw4TTNsVm9aeVkzeDNpQjBkZjhnT2YzWmE3OG1KN3pTSSIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.kFgTyaelbMAqMwyAtXcSIaY2W3GiAfgd4shTLdphTtQWv-rWhGrymjJ5yiocacEm4GXSTnTnfV8oanTme7tQdA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:S-Y-jAF6pUL8M3lVoZyY3x3iB0df8gOf3Za78mJ7zSI",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "wrong_parties",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a note to a business that did not sign the step",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6Uy1ZLWpBRjZwVUw4TTNsVm9aeVkzeDNpQjBkZjhnT2YzWmE3OG1KN3pTSSJ9.tFo-r4IoToFfpVkFSwua2MU6MtG1ASynF3LHE12hZ3RkMB6cL8hZOh8_khqAmP96jeTB6P8Ov5biB725G7wc1w",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "wrong_parties",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "no key given",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.WZ6shzfvM2xPprDjb9_8xT0inuU2JKgQCJCpWqo3plOuaHM7uXW5Xmd1tGYLrJiTfEuN4RNQfo1mpDxSfFjXJA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "no_key",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "no permit named, and a permit given",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.qiakEj5J6ZVovpKSYGTdin25C26lWjcv4EBQJitFzMBcciYthYVkUdmVEdUBv0EUWJqexJLwvsskrF_PtpNxdg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "got"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "no_key",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "the key of another business",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9._jNjcl-x2tNjLNuqVVjaOeFiWbryzE9FVuET11nCUcIWD6Qh9RcYaayxG7yaiTy-vHQV4rumY7rUb-eD1cc7zA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:9XVTMOTXPfBoBWO06BxmdSVSqpb75oWNjl_mrQe4lV0",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "TtskkoCGrQhQk9-8uNirEapfpAo4I6egLGyZaqpn25w",
+      "y": "pFQEG4AA_C0G_hF9qc-Dfo8WqrYepWW_BrNPUghC1IY"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "wrong_key",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "signed by the buyer in the seller's name: a sender cannot refuse its own step for the receiver",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.PlA6xMO-0Mm2jlKlu11xuolUmMj79tZYpeKQ4-hCOYRabmIA1vFXOuKlaAeUuR9bTG_LjKRRDF89aqYBey8www",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "bad_signature",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a permit named, and a Business Key given",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.DjBN1hQXZw6WEsm2MQHTFxdsRWrjMkq0afMoVGru2eNEny_j_IoxR39X0-cysPXWsSUOc_AMapNlk6iP9LLkOw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "no_permit",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "the checker holds another permit",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.IL9kPSb5gkLJJpbVbx_CWmYLvXy6tcPrFabUSEc5uuOFCGCA8BfVF2oUj2uF3X53xRqiRWfIb1laAca0cc-nTQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfsA",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "got"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "wrong_permit",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a permit of another business",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.8WeYtASpW458EOBlkndHuyA7H9LBrVLNowMYI_Ln9grfTS_FlaR4Ud2eLU3XhhHZ-odWYc8f4Q5-0owlrngzGA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:9XVTMOTXPfBoBWO06BxmdSVSqpb75oWNjl_mrQe4lV0",
+     "acts": [
+      "got"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "permit_of_another",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a permit with no list of acts",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.PpHRWEHyZAq_JalBcZv-1-HhuHUTR-VnXFfan9w7jh4Ezks7S93p1_VZje-vvqO6gs1ahs-H7k-L3GwqUHNEZQ",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4"
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "act_not_permitted",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a permit that may quote and decline, and holds no act got",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.3HHmctG_7DrTnec0MjovYEKNjUiOXL5MT1O7kKuPcsKWj-Wg3rtkKTN59asahPpRwkzk4MYKopq_NJw2X_vx2A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "quote",
+      "decline"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "act_not_permitted",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a permit whose acts hold the word refused: no such act",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Omtwc3dLRE5EdmotbTJMQmFROGxGbkVKZUtLd3lpc1VQNWE3SjFubGJmczQifQ.Ew7S3sMh27RFIHsa6xcFKyu1BIM7KyDdzQhqqMew8tUKwQJZQWacVSDPP0diCIPgz_TRA-4FnQGb6_nmKQvgQA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "permitDigest": "obt-permit:sha256:kpswKDNDvj-m2LBaQ8lFnEJeKKwyisUP5a7J1nlbfs4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "85HnsOGiheEWONZC1UoIoaJWAcTVgeC21PEmgXFGmLQ",
+      "y": "fi1UwrtanoHu6-r4_PWFaEr-6ZpG4XiKJTQ-omdbsQ4"
+     },
+     "subId": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "acts": [
+      "refused"
+     ]
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "act_not_permitted",
+    "rule": "7-10"
+   }
+  },
+  {
+   "name": "a time 301 seconds before the step was sent",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyMDk5LCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.0u7sQVN5YHbfkqHETNd9mp7IvE3vBs4lAIoexzz4jvYpKgHyny57zByPDrE_zbPK6KTRsECbm-im-uvygLWZkg",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "at_outside_call",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a time 300 seconds before the step was sent",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyMTAwLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.rIPJZSlAQUA281WFTJVMScCnmv74TYqqvJtmqfVFyl802nXYdlr2VZRRnCptxGioVInZAhmBml_epFFvxUA_Rw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a time 301 seconds after the answer came",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNzA0LCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.C5iieeJKrrT9NPMq_Vd1KLo6rXDiz300bchc9OmirXO0xLaFoEK7br0Y2pIidkLOA8SGLbrja8LT4sGRovE8gw",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "at_outside_call",
+    "rule": "7-12"
+   }
+  },
+  {
+   "name": "a time 300 seconds after the answer came",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNzAzLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.3fFOIOhOmC-RZMqtlquYbziaJ3Jbd5Zxr2RDkVfQ7sgykAfMjoD1TD02L0QwewBH3KvtqnEjU00dNaCAVyNe5A",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "ok",
+    "stepCode": "answered_expired",
+    "word": "final",
+    "notChecked": []
+   }
+  },
+  {
+   "name": "a time a day after the answer came: the receiver says the step came later than the sender's call",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNTU4ODAwLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.eETqByM-ZJWxRQCnqm51_D5KT6q2JkK0Gnw2cODEx-5d_53E6Uyz00BNRWMZiHkfOxtefLt0X2v4mRnXeWn-5w",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403
+   },
+   "expect": {
+    "code": "at_outside_call",
+    "rule": "7-12"
+   }
+  }
+ ],
+ "throws": [
+  {
+   "name": "a checker that names a tolerance of 300 s: there is no such option",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403,
+    "tolerance": 300
+   }
+  },
+  {
+   "name": "a checker that names a tolerance of 0 s",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400,
+    "answeredAt": 1801472403,
+    "tolerance": 0
+   }
+  },
+  {
+   "name": "a send time and no answer time",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472400
+   }
+  },
+  {
+   "name": "an answer time before the send time",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": 1801472409,
+    "answeredAt": 1801472403
+   }
+  },
+  {
+   "name": "a send time that is a text",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1yZWZ1c2VkK2p3dCJ9.eyJyZWZ1c2VkIjoic2hhMjU2OnV1NmdDaXc4LVZJSE51Z3pSd3ZfQnZvS2F3M2Y0OG8xaDlsTEdHNkE0RU0iLCJjb2RlIjoiYW5zd2VyZWRfZXhwaXJlZCIsImF0IjoxODAxNDcyNDAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsInRvIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCJ9.yHi0jxlavfvIFvNa3bHo_i5IhT-k_wHdCeHXlKWSo-OIAJbB-XbD36vcVIWS8YgEsMRTnx6NzGEIXLHyOh2QLA",
+   "options": {
+    "step": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1zdGVwLTErand0In0.eyJraW5kIjoiYWNjZXB0IiwiZGVhbCI6IjFleHpKU3dkeUdNOFRpOGRSdWFUWlEiLCJhbnN3ZXJzIjoic2hhMjU2OmhaQ3dVdmF6dUFYU2hKMmJKdTR6MVpiR3hUSUJXSU1NOWxCcVU3bnlCXzAiLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6OVhWVE1PVFhQZkJvQldPMDZCeG1kU1ZTcXBiNzVvV05qbF9tclFlNGxWMCIsInRvIjoib2J0LWtleTpzaGEyNTY6QTJNZGNqY0hTUHFFYkxrMXhpM3MzLUdfOFYzRXJ0NDVRdVZLZ256MzFTNCIsImlhdCI6MTgwMTQ3MjM5OX0.mB5qlKvUWL_deJUc9bB1fdhQ8sMHqRY0ggupmxNRAyUbisMG_gZAbEjDM7BFjcZnV8S9IKUNWg4ELKekptO8YQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:A2MdcjcHSPqEbLk1xi3s3-G_8V3Ert45QuVKgnz31S4",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "vl9Oap-YnRa62e7zcMf6SrAww--faPfKwTtR4YiD55I",
+      "y": "nlLPby5L6kuVPAQGNAg1MOuXqR5XZ4bW-582Tc2xjXA"
+     }
+    },
+    "sentAt": "1801472400",
+    "answeredAt": 1801472403
+   }
+  }
+ ]
+}

@@ -13,7 +13,10 @@ import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 
 const result = await checkReceipt(compactSdJwt, {
   trustAnchors: [rootCertificateDer],          // the OBT issuer list (Part 3 clause 10); none: "an unknown issuer"
-  trustAnchorIssuers: [listedIssuers],        // for each anchor, the organizationIdentifiers the list names (10-06)
+  trustAnchorIssuers: [listedIssuers],        // for each anchor, the organizationIdentifiers the list names (10-06); required:
+                                              // an anchor with no names admits no seal, and without the option every chain is "an unknown issuer"
+  trustAnchorPolicies: [sealPolicies],        // for each anchor, { <organizationIdentifier>: [the certificate policy OIDs of that issuer's seals] }
+                                              // (10-08); required: with no policies for the issuer, no certificate is a seal
   checkClaims: checkReceiptClaims,             // Annex A.1, clause 5 and the country annex
   typeMetadata: typeMetadataBytes,             // the file the receipt's vct names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
@@ -31,14 +34,14 @@ const result = await checkReceipt(compactSdJwt, {
 | Part 3 clause 8.2 step | Here |
 | --- | --- |
 | 1. Parse; refuse a key binding JWT | `parse` |
-| 2. Header; the chain from `x5c` to a trust anchor; never a key from the issuer's domain | `header`: `typ`, `alg`, `x5c`, the header's `iat` equal to the claims' (6.1-04); the chain (below). An unanchored chain answers `unknown_issuer`, never `valid` (8-02) |
+| 2. Header; the chain from `x5c` to a trust anchor; never a key from the issuer's domain | `header`: exactly `typ`, `alg`, `x5c` and the header's `iat`, equal to the claims' (6.1-02, 6.1-04: any other member, `crit` among them, is refused); the chain (below). An unanchored chain answers `unknown_issuer`, never `valid` (8-02) |
 | 3. Signature; `iss` bound by the certificate | `signature`: ES256; `iss` among the certificate's URIs; `iss_reg_id`, when present, equal to its organizationIdentifier |
-| 4. The time stamp, the chain at its time | `timestamp` (`src/timestamp.mjs`, read before step 2): an RFC 3161 reply, DER only; granted; a CMS SignedData over a TSTInfo of version 1 whose imprint is the SHA-256 of the issuer-signed JWT; one signer, its certificate in the token, its extended key usage critical and only timeStamping (RFC 3161 2.3), no CA; the signed attributes name the content type, the TSTInfo's digest and the signer's certificate by its hash (ESS signingCertificateV2 or signingCertificate); the signature valid (ECDSA P-256/P-384/P-521 or RSA PKCS#1 v1.5, SHA-2); the signer chained to a `timeStampAnchors` root at genTime; genTime not before the receipt's `iat` (5 minutes of clock skew) and not in the future. Then the seal's chain is checked at genTime, not now (10-04): a seal expired since stays valid. A stamp that fails is `not_valid`; a good stamp from an authority not among the anchors, or in a form not read here (RSA-PSS, a curve it does not know), is not run and the chain is checked now; an anchor it cannot read is skipped, and every CA certificate with the right name is tried (a CA that rolled its key, a CA that moved from RSA to EC), an anchor may be the authority's own certificate (a trusted list that names it), and the search is bounded (copies dropped, at most 16 certificates and 32 signature checks: a token built to explore every path is "not read", at once). `ok: false` is broken; `ok: null` is an authority not on the list (its time is not relied on either), a stamp it cannot read (a reply over 64 KB is not parsed at all), or a chain that holds only when a critical extension it does not apply is ignored (nameConstraints, policyConstraints); a trusted authority's chain that holds only when the stamp's time is ignored (a certificate expired when it stamped) is broken. No stamp given: not run, the chain is checked now. The same reader is `@openbusinesstrust/checker/timestamp`: the issuer's server keeps a stamp only when it reads as good there |
-| 4, revocation: the chain at its time not revoked (10-07) | `revocation`: each certificate below the anchor by a CRL of its issuer (RFC 5280 5, `parseCrl` in `src/x509.mjs`): signed by the issuer with cRLSign allowed, no critical extension this reader does not apply (a delta CRL), an issuing distribution point only for the certificates of its scope (its URIs name the certificate's CRL address, its kind of certificate is the certificate's; another scope, such as some reasons only or an indirect CRL, does not count), issued by now; the CRLs given and, with `fetchCrl`, always the certificate's own distribution points too (so an older CRL given cannot hide a newer one; at most 8 given and 8 fetched, kept apart). Any CRL that counts may show a revocation. Only some show that the certificate was NOT revoked at the time checked: one fetched from its distribution point, when issued at or after that time or current now while the certificate is still valid; one given, only when the checker cannot fetch it (no `fetchCrl`, or a certificate with no distribution point) and only when issued at or after that time. When the point cannot be reached, a CRL given never shows the absence. A listing in any CRL that counts, at or before the time checked (a key compromise's earlier invalidity date when it has one; for any other reason the CRL's time), is `seal_revoked` (not valid), even when a newer CRL no longer lists it; with no trusted time stamp, a revocation from after the receipt's `iat` is `not_checked` instead (only a stamp proves the receipt sealed before it). Every certificate of the chain is read, and the answer is its earliest revocation: so a seal revoked after the receipt's `iat` never hides an intermediate revoked before it. A CRL's silence speaks for a certificate only when it was issued before the certificate expired, or keeps expired certificates' entries (expiredCertsOnCRL, `expiredCertsSince`, no later than the expiry); when none speaks, `not_checked`. A hold is read in time order: a later CRL that speaks for the certificate and has no entry takes it back (a hold taken back never counts), a CRL that lists it again holds it again, a hold that a later CRL lists under another reason stands from the hold's own time; a hold not taken back stands only when the newest CRL that lists it is current now, or was issued at or after the certificate expired (after that no CRL takes it back); otherwise it is `not_checked` (it may have been taken back since). removeFromCRL appears only in a delta CRL, which is not read. When the newest CRL that counts is past its next update, the answer says a revocation published since is not seen. No CRL that counts: `not_checked` (not complete, never passed). The time-stamping authority's own certificate is not checked for revocation yet (Part 8 T19, open) |
+| 4. The time stamp, the chain at its time | `timestamp` (`src/timestamp.mjs`, read before step 2): an RFC 3161 reply, DER only; granted; a CMS SignedData over a TSTInfo of version 1 whose imprint is the SHA-256 of the issuer-signed JWT; one signer, its certificate in the token, its extended key usage critical and only timeStamping (RFC 3161 2.3), no CA; the signed attributes name the content type, the TSTInfo's digest and the signer's certificate by its hash (ESS signingCertificateV2 or signingCertificate); the signature valid (ECDSA P-256/P-384/P-521 or RSA PKCS#1 v1.5, SHA-2); the signer chained to a `timeStampAnchors` root at genTime; genTime not before the receipt's `iat` (5 minutes of clock skew) and not in the future. Then the seal's chain is checked at genTime, not now (10-04): a seal expired since stays valid. With no trusted stamp, a seal expired since is `seal_expired` (not checked, never failed) and the verdict is `do_not_rely`, never `valid`: only the receipt says when it sealed, and whoever holds the key of an expired seal writes any `iat`. A stamp that fails is `not_valid`; a good stamp from an authority not among the anchors, or in a form not read here (RSA-PSS, a curve it does not know), is not run and the chain is checked now; an anchor it cannot read is skipped, and every CA certificate with the right name is tried (a CA that rolled its key, a CA that moved from RSA to EC), an anchor may be the authority's own certificate (a trusted list that names it), and the search is bounded (copies dropped, at most 16 certificates and 32 signature checks: a token built to explore every path is "not read", at once). `ok: false` is broken; `ok: null` is an authority not on the list (its time is not relied on either), a stamp it cannot read (a reply over 64 KB is not parsed at all), or a chain that holds only when a critical extension it does not apply is ignored (nameConstraints, policyConstraints); a trusted authority's chain that holds only when the stamp's time is ignored (a certificate expired when it stamped) is broken. A chain that held when it stamped and has ended by the current time: `stamp_expired`, not relied on (OBT-RCP-7-10: the last stamp's chain holds at the current time, and this reader reads no archive time stamp), the chain is checked now. Then the stamp's own chain is checked at the current time by the CRLs of its authority, each certificate below the trusted one (10-07's rules for which CRL counts; a list that names the unit and the certificate that issued it: that one's CRL is read for the unit). A CRL that counts lists one: RFC 3161 clause 4 says whether the stamp stays. With the reason code unspecified (0), affiliationChanged (3), superseded (4) or cessationOfOperation (5) it stays when its genTime is before the revocation time (the invalidity date when earlier); with no reason code, any other one (a key compromise, a hold that stands), or a genTime not before that time: `stamp_revoked`. No CRL shows that a certificate of the chain is not revoked now (one read at its distribution point, or one of `revocationLists` given to a checker that cannot fetch it, current now): `stamp_not_checked`. Both are not relied on, never broken: the chain is checked now, as with no stamp (whoever holds the key of a revoked unit writes any time). This check is made for a receipt that a listed issuer's seal signed, its chain placed at the stamp's time (any other receipt ends not valid or with an unknown issuer whatever the stamp), and the authority's address is asked only when the check with no stamp ends at a listed issuer too: no CRL is read and no address is asked for a receipt that proves nothing. So a checker that fetches none needs the time-stamp authority's current CRL among `revocationLists`, beside the issuer's. No stamp given: not run, the chain is checked now. The same reader is `@openbusinesstrust/checker/timestamp`: the issuer's server keeps a stamp only when it reads as good there |
+| 4, revocation: the chain at its time not revoked (10-07) | `revocation`: each certificate below the anchor by a CRL of its issuer (RFC 5280 5, `parseCrl` in `src/x509.mjs`): signed by the issuer with cRLSign allowed, no critical extension this reader does not apply (a delta CRL), an issuing distribution point only for the certificates of its scope (its URIs name the certificate's CRL address, its kind of certificate is the certificate's; another scope, such as some reasons only or an indirect CRL, does not count), issued by now; the CRLs given and, with `fetchCrl`, always the certificate's own distribution points too (so an older CRL given cannot hide a newer one; at most 8 given and 8 fetched, kept apart). Any CRL that counts may show a revocation. Only some show that the certificate was NOT revoked at the time checked: one fetched from its distribution point, when issued at or after that time or current now while the certificate is still valid; one given, only when the checker cannot fetch it (no `fetchCrl`, or a certificate with no distribution point) and only when issued at or after that time. When the point cannot be reached, a CRL given never shows the absence. A listing in any CRL that counts, at or before the time checked (a key compromise's earlier invalidity date when it has one; for any other reason the CRL's time), is `seal_revoked` (not valid), even when a newer CRL no longer lists it; with no trusted time stamp, a revocation from after the receipt's `iat` is `not_checked` instead (only a stamp proves the receipt sealed before it). Every certificate of the chain is read, and the answer is its earliest revocation: so a seal revoked after the receipt's `iat` never hides an intermediate revoked before it. A CRL's silence speaks for a certificate only when it was issued before the certificate expired, or keeps expired certificates' entries (expiredCertsOnCRL, `expiredCertsSince`, no later than the expiry); when none speaks, `not_checked`. A hold is read in time order: a later CRL that speaks for the certificate and has no entry takes it back (a hold taken back never counts), a CRL that lists it again holds it again, a hold that a later CRL lists under another reason stands from the hold's own time; a hold not taken back stands only when the newest CRL that lists it is current now, or was issued at or after the certificate expired (after that no CRL takes it back); otherwise it is `not_checked` (it may have been taken back since). removeFromCRL appears only in a delta CRL, which is not read. When the newest CRL that counts is past its next update, the answer says a revocation published since is not seen. No CRL that counts: `not_checked` (not complete, never passed). A certificate that a CRL lists from a time AFTER the one the receipt states, with no trusted time stamp in hand: the step is `revoked_time_unproven` (not failed: only a time stamp proves when it sealed) and the verdict is `do_not_rely`, never `valid` (but a hold of that kind whose newest listing is no longer current is `not_checked`, as any hold that may have been taken back): whoever holds a revoked key writes any `iat` |
 | 5. Disclosures, then the claims | `disclosures` (RFC 9901), `claims` (the rules bundle) |
 | 6. `vct` and `vct#integrity` | `type` |
 | 7. `nbf`, `exp` | `time` |
-| 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status`: 4 bits per entry (Token Status List draft 20); `exp` required, and read first: past it, the list's answer is not read (`list_expired`: the receipt is not relied on, a key is `do_not_rely`), whatever its certificate (a stopped issuer's last list outlives its seal, 9.3-02); signed by the receipt's issuer (9.3-03): for a listed issuer, a certificate whose chain reaches the OBT issuer list under the issuer's pin and that names the same organizationIdentifier, whatever its key, with the receipt's `iss` among its URIs when it names any (a renewed seal counts; the same key under another identity, a seal bound to other origins only, or a chain to no listed authority, is `bad_status_list`), and whose certificate was not revoked at the time of the check (9.3-04: revoked, the list's answer is not used, `list_seal_revoked`; not known, a "valid" is `list_seal_not_checked`, never a passed step); for an unknown issuer, the same key, whose revocation no listed authority can tell (`list_seal_not_checked`); a reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet: such a list fails closed. Not refused yet: a list with no `ttl`, or whose `exp` is more than two hours after its `iat` (9.3-01, 9.3-02; OBT Part 6 clause 6.2) |
+| 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status`: 4 bits per entry (Token Status List draft 20); a header of exactly `alg`, `typ` and `x5c` (9.3-01: any other member is `bad_status_list`), read first; then `exp`, required: past it, the list's answer is not read (`list_expired`: the receipt is not relied on, a key is `do_not_rely`), whatever its certificate (a stopped issuer's last list outlives its seal, 9.3-02); signed by the receipt's issuer (9.3-03): for a listed issuer, a certificate whose chain reaches the OBT issuer list under the issuer's pin and that names the same organizationIdentifier, whatever its key, with the receipt's `iss` among its URIs when it names any (a renewed seal counts; the same key under another identity, a seal bound to other origins only, or a chain to no listed authority, is `bad_status_list`), and whose certificate was not revoked at the time of the check (9.3-04: revoked, the list's answer is not used, `list_seal_revoked`; not known, a "valid" is `list_seal_not_checked`, never a passed step); for an unknown issuer, the same key, whose revocation no listed authority can tell (`list_seal_not_checked`); a reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet: such a list fails closed. Not refused yet: a list with no `ttl`, or whose `exp` is more than two hours after its `iat` (9.3-01, 9.3-02; OBT Part 6 clause 6.2). For an unknown issuer the list is not fetched (`not_run`): the address is that issuer's own word, and a checker reads no address that an unknown issuer names |
 | 9. The binding to the document in hand | `binding`: the file's SHA-256 against `file_sha256`; an e-invoice against `einvoices` (OBT-RCP-5.3-18, 5.3-19): the SHA-256 of its business document in Exclusive XML Canonicalization (`src/xmlCanonical.mjs`, also exported as `@openbusinesstrust/checker/xml` for an issuer that makes the hash), then the entry's syntax, BT-24 and BT-23 against the XML; a GOBL envelope against `gobl` (its `uuid` and `dig`, and the body's digest by GOBL's short rule; a body the short rule does not confirm is "not confirmed", never a pass) |
 
 The chain (RFC 5280 6.1, the parts a receipt needs): each certificate signed by the next and the last by an anchor;
@@ -56,7 +59,8 @@ import { checkKeyClaims } from '@openbusinesstrust/checker/key-rules';
 
 const result = await checkKey(presentation, {     // the compact form, with the business's KB-JWT
   trustAnchors: [rootCertificateDer],              // the authorities the OBT issuer list names for keys
-  trustAnchorIssuers: [listedIssuers],             // per anchor: the issuers the list names under it (OBT-RCP-10-06)
+  trustAnchorIssuers: [listedIssuers],             // per anchor: the issuers the list names under it (OBT-RCP-10-06); required, as for a receipt
+  trustAnchorPolicies: [sealPolicies],             // per anchor: the certificate policies of each issuer's seals (Part 3 OBT-RCP-10-08); required
   checkClaims: checkKeyClaims,                     // Part 1 Annex A.1, clause 5 and Annex A.3
   typeMetadata: keyTypeMetadataBytes,              // the file the key's vct names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
@@ -73,20 +77,36 @@ const result = await checkKey(presentation, {     // the compact form, with the 
 // result.holderBound: true when the KB-JWT holds (who shows the key holds its holder key: the business or software it
 //                     let hold it; what it signs is the business's act, OBT Part 1 clause 8.1); false when there is none or it fails; null when not compared, or
 //                     when the check stopped before the holder step
-// result.steps: parse, header, signature, revocation, disclosures, claims, type, time, status, holder
+// result.steps: parse, header, signature, revocation, disclosures, claims, listed_facts, type, time, status, holder
+// result.factsNotListed: with the option trustAnchorFacts (the facts that the signed issuer list names for each
+//                 issuer: trustAnchorsAt(list, now, 'key') of ./issuer-list), the members of `business` and `facts`
+//                 that the issuer's service does not name: not relied on, and not in result.claims (8-05, 10-01).
+//                 Empty when it names each one, and when the option is left out (issuers.json names no facts)
 ```
 
 | Part 1 clause 8.2 | Here |
 | --- | --- |
 | 8-01: parse, with the KB-JWT | `parse` |
 | 8-01: Part 3 steps 2, 3, 5 and 6, "receipt" read as "key" | `header`, `signature`, `revocation` (the chain at the time of the check: a key carries no time stamp, so a seal revoked or expired since issue makes the key not valid, and a revocation not checked makes it "do not rely"), `disclosures` (also: only the members 6.2-01 lets a holder hide, no disclosable member or array element elsewhere, none of them in clear, each digest once, and the digest counts of 6.2-02), `claims` (the key rules bundle), `type` |
+| 8-05, 10-01: the issuer is on the issuer list for each fact | `listed_facts`: with `trustAnchorFacts`, a member of `business` or `facts` that the issuer's service on the list does not name leaves `result.claims` (with its entry of `checked`) and is named in `result.factsNotListed`; the step passes with the code `fact_not_listed`, and the verdict does not move. With no `trustAnchorFacts` (the list in hand is `issuers.json`), every fact of Annex A.3 is covered. Not run for an issuer that is not on the list |
 | 8-03, 8-07: `nbf`, `exp`, and `exp` not after the seal | `time` |
 | 8-07: every `by` is the certificate's organization | `claims`: the key rules (5.6-02: `by` is `iss_reg_id`), then this checker's own comparison with the seal (the rules alone cannot see it) |
 | 8-02: the status, one bit per key | `status`: a list of 1 bit per entry, signed by the key's issuer, `sub` the key's list; 1 is "do not rely". Not read (no fetcher, unreachable, or past its `exp`: `list_expired`): "do not rely" too |
-| 8-04: the KB-JWT | `holder`: `typ` kb+jwt, ES256 by the `cnf` key (exactly `kty`, `crv`, `x`, `y`), no `crit`; `aud`, `nonce` and `sd_hash` present; `sd_hash` over what was shown, `iat` within 300 seconds, `aud` and `nonce` the checker's. No KB-JWT: not run (the key proves its facts, not who handed it), or refused when `requireHolderBinding`, which also refuses a check with no audience or nonce to compare |
+| 8-04: the KB-JWT | `holder`: the header of OBT Part 3 OBT-RCP-8.3-01 (`typ` kb+jwt, `alg` ES256, no `crit`), signed by the `cnf` key (exactly `kty`, `crv`, `x`, `y`); `aud`, `nonce` and `sd_hash` present; `sd_hash` over what was shown, `iat` within 300 seconds, `aud` and `nonce` the checker's. No KB-JWT: not run (the key proves its facts, not who handed it), or refused when `requireHolderBinding`, which also refuses a check with no audience or nonce to compare |
 
-8-05 (the issuer on the list for each fact, its `as_of` within the checker's policy) and 8-06 (match by identifier,
-never by name; a missing fact is "not stated") are the relying party's own policy: `result.claims` holds the facts.
+The other half of 8-05 (each fact's `as_of` within the checker's policy) and 8-06 (match by identifier, never by
+name; a missing fact is "not stated") are the relying party's own policy: `result.claims` holds the facts.
+
+**A key shown with no presentation** (`beside`). Beside a deal step, beside an Agent Permit, in a parts file and beside
+a standing deal step, 8-04 is not read (OBT Part 1 OBT-KEY-6.1-01; Part 6 OBT-CHK-5.3-02). Name the place, and the
+`holder` step is `not_run` without making the check not complete:
+
+```js
+const key = await checkKey(keyCompact, { /* as above, with no audience, nonce or requireHolderBinding */ beside: 'permit' });
+// beside: 'step' | 'permit' | 'part' | 'standing_step' (KEY_BESIDE). With 'permit', 'part' or 'standing_step' a key
+// that carries a KB-JWT is refused at parse (key_binding); with 'step' a KB-JWT is read for its form only.
+// audience, nonce or requireHolderBinding with beside: a TypeError (they ask for 8-04).
+```
 
 The nonce is the caller's to keep (8-04): make it fresh and random for each presentation you ask for, give it to that
 one presentation only, and use it once - a nonce you accept twice lets a recorded presentation be shown again within
@@ -141,6 +161,77 @@ not make in `notChecked`. `cleanText` is the cleaner of the clean text form `obt
 Annex C). Its vectors are `fixtures/step-vectors.json` (Part 6 clause 6.8): the steps of Part 11 Annex A signed with
 test keys whose private keys were thrown away, broken copies signed again, and the cleaner's own vectors.
 
+## Version 1 of a deal step (DRAFT)
+
+**Version 1 is a draft. Its rules, codes and forms can change before it becomes a version.** Version 0 does not
+change: a step with the `typ` `obt-step+jwt` gets the answer of version 0, forever (its vectors are the same in
+`fixtures/step-vectors.json`). A step with the `typ` `obt-step-1+jwt` is a version 1 step: `checkStep` checks it by the
+rules of version 0 and the rules of version 1, and gives `version` (0 or 1) in the answer of a step that passes. The
+rules of version 1 read three more facts of the receiver's record (`dealDeclined`, `otherSealed`,
+`answeredSignerValid`) and one fixed difference between two clocks, 300 seconds, the same for every checker: a step
+dated after its receive time by more than that is refused. A caller that names `tolerance` gets a TypeError. A receiver that does not give a fact a rule needs gets `no_record`, as in version 0.
+`STEP_AGAIN` lists the refusals that can pass when the same step comes again later; `againOrFinal(code)` gives the
+word.
+
+The draft modules (each with its vectors in `fixtures/`, made by its maker with every expectation written by hand):
+
+| Module | What it checks | Vectors |
+| --- | --- | --- |
+| `@openbusinesstrust/checker/got` | A got note (`obt-got+jwt`): the signed word of a receiver that it got a step, and when (`checkGot`) | `got-vectors.json` |
+| `@openbusinesstrust/checker/refused` | A refusal note (`obt-refused+jwt`): the signed word of a receiver that it refused a step, with the code and the time the step arrived (`checkRefused`; `refusalWordOf` gives the code's word) | `refused-vectors.json` |
+| `@openbusinesstrust/checker/payment` | Draft: a payment note (`obt-payment+jwt`, Part 11 clause 7.3): one side's signed word that it sent or took money of a deal (`checkPayment`). Its form, its signer (as a got note), and that its `agreement` is one that the record holds between the two sides. It states, and proves no payment: the check reads no rail and holds no amount | `payment-vectors.json` |
+| `@openbusinesstrust/checker/preceding` | Draft: a credit or debit note's receipt with the receipt of the document it corrects (`checkPreceding`, Part 6 5.4-01): the note's `preceding` entry that gives the other receipt's address states its number and its issue date. It checks no seal and no status | `preceding-vectors.json` |
+| `@openbusinesstrust/checker/issuer-list` | Draft: the signed OBT issuer list (Part 5): a list of trusted entities of ETSI TS 119 602, signed by the list operator. `readIssuerList` reads one list with the operator's certificate that the checker holds (its signature, its form, its sequence number, its `NextUpdate`); Nothing of the list is read before its signature holds. `statusAt` gives the status of a service at a time; `trustAnchorsAt` gives the certificates and their pins at a time, in the form that `checkReceipt` and `checkKey` take, and none once the list's `NextUpdate` has passed. Vectors: `fixtures/issuer-list-vectors.json`. The host still serves `issuers.json`: no operator has signed a first list (Part 5 OBT-REG-9-02). |
+| `@openbusinesstrust/checker/certificate` | The package's reader of certificates, for a caller that checks a signature made with the key of a certificate (the sealed report of the OBT issuer test, Part 6 7.5-07): the SubjectPublicKeyInfo of a certificate (`certificateSpki`) and its public key for an ES256 signature (`certificateEs256Key`, a P-256 key or a RangeError). Nothing more of the reader is given out | the example certificates |
+| `@openbusinesstrust/checker/standing` | Draft: the status entry of a standing step on its seller's list (`standingStatusAt`, Part 11 10-02 to 10-06): a list of 4 bits per entry, signed with the holder key of the seller's Business Key. In force at the time asked and 0x00: `true`; in force and another value: `false`; a list that cannot be read, that expired, or that was issued after that time: no answer (`null`). A deal file's `standingStatus` is read with it | `deal-file-vectors.json` |
+| `@openbusinesstrust/checker/deal` | The state of a version 1 deal from one business's record (`newDeal`, `applyStep`, `dealState`), and the record a check asks (`recordFor`, `recordForSent`) | `deal-vectors.json` |
+| `@openbusinesstrust/checker/invoice` | An invoice's receipt against the agreed terms (`matchInvoice`): it names each difference, and has no amount rule. Draft: the caller says that it read the invoice from the bound document (`bound`), the buyer of the invoice is the deal's buyer, and the answer names why a person approves the transfer first (`approve`) | `invoice-vectors.json` |
+| `@openbusinesstrust/checker/pay-to` | The token accounts of the agreed terms that the seller's holder key signed (`tokenPayTo`). Draft: a bank account that the agreed terms name by its digest (`bankPayTo`, `accountDigestOf`, `ibanOf`) | `pay-to-vectors.json` |
+| `@openbusinesstrust/checker/replay` | A third party reads a deal file (`replayDeal`; the form `obt-deal-file-draft-1`: a closed member list, entries in the order of their times, fixed limits). A file may carry the Business Keys and the Agent Permits of its steps (`keys`, `permits`): the reader finds a signer there first, with its own key check and permit check (`checkKey`, `checkPermit`), then in what it holds (`signerOf`) | `deal-file-vectors.json` |
+| `@openbusinesstrust/checker/door` | A door file (`obt-door+jwt`, at `/.well-known/obt-door`): where a business takes steps, signed with its holder key, at most 65 536 bytes; the newest file of a business wins (`checkDoor` with `heldIat`, `peekDoor`, `standingFor`). Draft: what a business holds after it asked for a door file, and the versions of a first step it may send (`doorOutcomeOf`: only 404 and 410 at the file's address say "no door file"). It reads no network | `door-vectors.json` |
+
+`test/dealRunners.mjs` reads each vector file; the tests of each module run it.
+
+## A call (OBT Part 4: `@openbusinesstrust/checker/present`, `/receive`, `/collect`)
+
+A call is a request to another business's software that carries a Business Key, or an Agent Permit with its Business
+Key, and their proof of who calls (OBT Part 4). `present` checks a call in each binding (HTTP, MCP, A2A): its form,
+the key and permit results the receiver's own checks gave, the key binding with the receiver's id and its nonce, and the
+call base and its digest (`checkCall`, `callBaseOf`, `callDigestOf`, `kbClaimsFor`, `receiverIdProblem`,
+`makeNonceStore`, `isDeal`). `receive` answers a call that carries deal steps: it checks each step, gives a got note
+for each step it takes, names each one it refuses with its code and word, and writes the answer of each binding
+(`receiveCall`, `httpAnswerOf`, `mcpAnswerOf`, `a2aAnswerOf`); a receiver that serves a door file answers as a door
+(version 1, draft). `collect` is the collection of steps at a door (version 1, draft): what a door gives on a `GET`,
+and what a collector takes from the answer (`collectCall`, `httpCollectAnswerOf`, `takeCollected`, `nextFieldsOf`).
+A step that names a permit comes with that permit (`permits` of the answer): the collector checks the step with a
+permit it holds, or with the one of the answer when its own permit check (`checkPermit`) says that permit is valid.
+Their vectors are `fixtures/present-vectors.json`, `receive-vectors.json` and `collect-vectors.json` (OBT Part 6
+clause 6.8), read by `test/presentRunners.mjs`, `receiveRunners.mjs` and `collectRunners.mjs`. The keys and permits in
+them are stand-ins: a vector gives the result of the key check and of the permit check.
+
+**The door file (OBT Part 4 OBT-PRS-5.4-02, 5.4-04; version 1, draft).** `checkDoor` takes a file that was fetched
+from the well-known place with or without the query `from=<key digest>` (`doorFileAddressOf(host, from)` writes that
+address); a file of another key than the one asked is refused (`not_the_door_asked`). In `takes`, a version is a whole
+number from 0 and a kind or a binding is a name; the answer's `takes` holds the versions, kinds and bindings that this
+version knows, and a value of a later version is ignored. A list left with no known value: `takesNothing` is true, and
+`doorOutcomeOf` gives no version of a first step (`why: 'takes_nothing'`). `takes.types` (1 to 16 `vct` URIs) is given
+as the file states it, or null.
+
+**When a nonce is spent (OBT Part 4 OBT-PRS-6-03).** `checkCall` takes the nonce only for a call that passes the
+KB-JWT's signature and audience AND whose Business Key is sealed by an issuer on the OBT issuer list. The receiver
+says so with the option `keySealed`: `async (key) => (await keySealOf(key, { trustAnchors, trustAnchorIssuers,
+trustAnchorPolicies, now })).sealed`. `keySealOf` (the main module) makes the first three steps of the key check and
+reads no network. So a caller with no key, or with a key that it made itself, cannot fill the store of used nonces:
+such a call gets the key check's own answer (`bad_key`), and its nonce is not taken.
+
+**The nonce store (OBT Part 4 OBT-PRS-4.3-04, 4.3-05).** `makeNonceStore()` gives a receiver's nonces for one process.
+`give()` makes a nonce and keeps nothing: 16 random bytes, the time, and the first 16 bytes of an HMAC-SHA-256 over
+both under the store's key (54 base64url characters). `take(nonce)` gives the time of a nonce of this store that was
+given at most 300 seconds before, not after the store's clock, and not used before; it then keeps the nonce as used
+until 300 seconds after its time. A store with no room for one more used nonce refuses (`undefined`): it never drops
+a nonce that it keeps, so a used nonce never passes again. `replaceKey()` gives the store a new key; the key before
+it counts for 300 seconds more. `give` and `take` answer with a promise.
+
 ## An Agent Permit (OBT Part 2 clause 8.3, `@openbusinesstrust/checker/permit`)
 
 An Agent Permit says that one outside agent may act for one business, for these acts, until this date (OBT Part 2).
@@ -154,7 +245,7 @@ import { checkPermit } from '@openbusinesstrust/checker/permit';
 import { checkPermitClaims } from '@openbusinesstrust/checker/permit-rules';
 import { checkStep } from '@openbusinesstrust/checker/step';
 
-const key = await checkKey(keyCompact, { /* as above */ });
+const key = await checkKey(keyCompact, { /* as above, with no audience, nonce or requireHolderBinding */ beside: 'permit' });
 const permit = await checkPermit(permitCompact, {
   key,                                          // the Business Key that sub_id names, as checkKey answered
   now,                                          // for a deal step: the time the receiver got it
@@ -168,6 +259,11 @@ const permit = await checkPermit(permitCompact, {
 const step = await checkStep(stepCompact, { receivedAt, signer: permit.signer, own, record });
 ```
 
+The `key` input is held to its `complete`: when the key check says it is not complete for a step other than the key
+binding (no claim rules or no type metadata given to it), the permit is `do_not_rely` (`key_not_complete`, OBT
+Part 2 OBT-PMT-8.3-05). A key checked with `beside: 'permit'` is complete when its other steps are made. A key result
+with no `complete` is read as before.
+
 `permit.signer` is null unless the verdict is `valid`; it is the input `signer` of `checkStep` for a step the agent
 signed. A KB-JWT is read by the same function as a Business Key's (`holderBindingOf`). A business's status list is
 refused when its `iat` or `exp` is no whole number from 0 to 253402300799, its `exp` is not after its `iat` or is more
@@ -175,6 +271,34 @@ than two hours after it, or its `ttl` is no positive whole number (OBT Part 2 OB
 status: without the first two the verdict is `do_not_rely`. The steps and their codes are Part 6 clause 6.9's. Its
 vectors are `fixtures/permit-vectors.json`: permits signed with test keys whose private keys were thrown away, broken
 copies signed again, and the inputs and verdict of each.
+
+**The kept status list (OBT Part 2 OBT-PMT-8.4-01).** `permit.statusListToken` is the status list token whose answer
+the check read, as it came (else null). The receiver of a deal step keeps it with the step: it is the business's own
+signed word that the permit was not cancelled then. A later check gives it back as the option `statusListToken`: the
+check then fetches nothing, and reads the kept token for `now` (the time the step was received) by every rule of
+9-03. So a list that the business signs later, whatever its `iat`, does not undo the step. A checker sees a list's
+`iat`, never when it was signed: with no kept token, a later list with an older `iat` that shows 1 reads "cancelled at
+that time". `receiveCall` gives the token to `take` as `permitStatus`, for a step that the call's own permit signed; a
+deal file carries it in an entry's `permitStatus`, and `replayDeal` gives it to the reader's own permit check as its
+fourth argument, `{ statusListToken }`.
+
+## The mandate as ODRL (OBT Part 2 clause 11.2, a test only)
+
+`test/mandateOdrl.test.ts` reads every mandate the profile's check takes (the vectors and the example of Annex C.10) as
+JSON-LD with local copies of the ODRL context and the profile's context (`fixtures/odrl/`), in safe mode, and checks it
+with an ODRL validator that knows the profile: no member dropped, no relative term, no result. It reaches no network:
+its document loader serves the two local copies and throws on any other address. The package's runtime has no
+dependency; these are test tools only (`devDependencies`, exact versions, installed with `npm ci --ignore-scripts`):
+
+| Package | Version | Licence | What for |
+| --- | --- | --- | --- |
+| `jsonld` | 8.3.3 | BSD-3-Clause | JSON-LD 1.1: expansion and RDF, in safe mode |
+| `n3` | 1.26.0 | MIT | Turtle and N-Quads |
+| `odrl-validator` | 0.2.0 | MIT | The ODRL 2.2 information model as SHACL shapes (R02 to R120), with profiles |
+
+With what they need, they add 503 packages to the lock file, none of them to the runtime. Their licences: MIT (472),
+ISC (10), BSD-2-Clause (8, one of them stated only in its README: `negotiate`, FreeBSD licence), BlueOak-1.0.0 (5),
+BSD-3-Clause (4), Apache-2.0 (3), WTFPL or MIT (1). No package already in the lock file changed.
 
 ## The rules bundles
 
@@ -198,7 +322,23 @@ first issuer's own software (its SD-JWT issuer and receipt rules), which is not 
 
 `npm test` runs the checker over them; the first issuer's own tests run it over a receipt its real issuing code made.
 
-**The vectors, as data** (`fixtures/vectors.json`): 122 cases, each a receipt of this folder, the inputs a checker is
+**A seal is a seal (OBT Part 3 OBT-RCP-10-08).** A certificate of a listed issuer under a listed authority counts as
+its seal only when its certificate policies hold an OID that the issuer's service names on the issuer list (Part 5
+Table 3, `OBTSealPolicies`; `trustAnchorsAt` gives them as `trustAnchorPolicies`) and its extended key usage, when it
+has one, holds none of serverAuth, clientAuth, emailProtection and anyExtendedKeyUsage. Else the chain reads "signed
+by an unknown issuer": a website or e-mail certificate that the same authority issued to the same company never
+seals. The same holds for the certificate of a status list and of an upload to the OBT host. The example authority's
+seals have the stand-in policy `2.999.1` (the example arc of ITU-T X.660); `receipt-seal-<kind>.sd-jwt` are receipts
+under nine kinds of certificate of the example issuer (two are seals, seven are not).
+
+**A text as sent.** The checker trims nothing (Part 3 OBT-RCP-8.3-02, 9.3-01): a receipt, a Business Key, a permit or a
+fetched status list token with white space before or after it, a line end too, is refused (`malformed` at parsing; a
+list served so is not read: `bad_status_list`). So each `.sd-jwt` and `.jwt` file of this folder holds the text and no
+line end. Seven files hold white space on purpose, and their names say so (`...-line-end-after`, `...-space-before`,
+`...-tab-before`). A caller that reads a text from a file that an editor saved takes the line end away itself;
+`asSent(text)` gives the text, or a RangeError when it has white space before or after it.
+
+**The vectors, as data** (`fixtures/vectors.json`): 129 cases, each a receipt of this folder, the inputs a checker is
 given (the issuer list, the CRLs, the time stamp, the status list, the document, the time; what a vector leaves out is
 in `defaults`) and what Part 3 clause 8.2 makes of it. A checker conforms when it gives each vector's `expect.verdict` and
 `expect.complete`; `expect.steps` names the steps of this checker that did not pass, by its own codes (informative for
@@ -209,9 +349,10 @@ spec's `receipt-v0/vectors.json`.
 `type-metadata.json` is a byte copy of the spec's `receipt-v0/type-metadata.json` (the receipts' `vct#integrity` names
 it); the test checks that it is the file `vct#integrity` names.
 
-**The key vectors** (`fixtures/key-vectors.json`): 58 cases, each a Business Key of this folder (`key-*`), made under
+**The key vectors** (`fixtures/key-vectors.json`): 76 cases, each a Business Key of this folder (`key-*`), made under
 the same example authority, read the same way (`keyOptionsOf`), held by `test/keyVectors.test.ts`. A vector may also
-give the checker's `audience` and `nonce` (null: none given) and `require_holder_binding`. OBT Part 6 clause 6.6 lists
+give the checker's `audience` and `nonce` (null: none given) and `require_holder_binding`, or `beside` (the place of
+a key shown with no presentation). OBT Part 6 clause 6.6 lists
 the cases: a key as issued and as shown, with a member hidden; each way a KB-JWT fails; each way the payload, a
 disclosure, the seal or the key's list can be wrong; each code of Part 6 clause 5.3 that a signed key can reach. `key-type-metadata.json` is
 a byte copy of the spec's `business-key-v0/type-metadata.json`. The claim rules alone have their own vectors: the
@@ -235,7 +376,7 @@ const answer = await acceptStatusListUpload({
   registry: [{ folder: '<folder>', issuer: '<its organizationIdentifier>', keys: [await spkiSha256(sealCertificateDer)] }],
   current: stored ? { token: stored.token, iat: stored.iat } : null,
   now: new Date(),
-  trustAnchors, trustAnchorIssuers,                                 // the OBT issuer list, as a checker takes it
+  trustAnchors, trustAnchorIssuers, trustAnchorPolicies,            // the OBT issuer list, as a checker takes it (all three required)
   fetchCrl: (uri) => fetch(uri).then(async (r) => new Uint8Array(await r.arrayBuffer())), // the signer's revocation
 });
 // { ok: true, outcome: 'stored', token, iat, exp, replaces }: store `token` as it is (it is the body), and only while

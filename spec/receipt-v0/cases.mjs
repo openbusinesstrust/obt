@@ -45,7 +45,7 @@ const callOffStock = (day) => (c) => {
   Object.assign(c.document, { vat: '0.00', gross: '1000.00', deliver_to_country: 'DE' });
   Object.assign(c.decisions[0], {
     place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' }, treatment: 'zero_rated_credit', liability: { who: 'supplier' },
-    rate: '0', vat: '0.00', vat_category: 'K', vatex: 'VATEX-EU-IC',
+    rate: '0', vat: '0.00', vat_category: 'K', vatex: 'VATEX-EU-IC', conditions: ['recapitulative_statement_pending'],
     law: [{ act: DIRECTIVE, article: '32' }, { act: DIRECTIVE, article: '17a(3)' }, { act: DIRECTIVE, article: '138(1)' },
       { act: 'PT-RITI', article: '7.º-A n.º 4 a)' }, { act: 'PT-RITI', article: '14.º n.º 1 a)' }, { act: 'PT-CIVA', article: '6.º n.º 1' }, { act: 'PT-CIVA', article: '2.º n.º 1 a)' }],
     basis: { facts: ['seller_establishment', 'buyer_taxable_status', 'buyer_location', 'supply_location', 'supply_nature', 'supply_condition']
@@ -64,6 +64,10 @@ const smeCrossBorder = (d, place, nationalLaw, pt) => {
     law: [{ act: DIRECTIVE, article: '47' }, { act: DIRECTIVE, article: '284(2)' }, ...nationalLaw] });
 };
 export const clean = (o) => { for (const d of o.decisions ?? []) for (const k of Object.keys(d)) if (d[k] === undefined) delete d[k]; return o; };
+// A step digest (Part 11 OBT-TRM-6.2-01) for a case: `sha256:` and 43 base64url characters, the last one of the 16 that
+// end the base64url of 32 bytes. Made of one repeated text, so it is plainly no digest of a real step.
+const STEP = (t) => `sha256:${t.repeat(42).slice(0, 42)}A`;
+
 export const cases = [
   ['exp is iat + 10 years, not 1 January of year + 11', (c) => { c.exp = c.iat + 315360000; }],
   ['nbf differs from iat', (c) => { c.nbf = c.iat + 1; }],
@@ -213,6 +217,12 @@ export const cases = [
   ['a VIES check that is unavailable but names a name-and-address result, the buyer\'s status not resting on it', (c) => { c.checks[0].result = { number: 'unavailable', name_address: 'not_returned' }; c.decisions[0].basis.facts.find((f) => f.kind === 'buyer_taxable_status').source = 'seller_stated'; }],
   ['E with the reverse-charge VATEX code, its AT code an exemption (only PEPPOL-EN16931-P0104 for E)', (c) => { Object.assign(c.decisions[0], { vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' } }); c.decisions[0].pt = { saft_exemption_code: 'M07', mention: 'Isento artigo 9.º do CIVA' }; }],
   ['type 384 on a receipt Germany governs (only Peppol P0112)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'general_service' }); c.document.type = '384'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; }],
+  ['an empty list of deal steps', (c) => { c.document.deal_steps = []; }],
+  ['a deal step named by a purchase order number, not a step digest', (c) => { c.document.deal_steps = ['PO-2027-0042']; }],
+  ['one deal step named twice', (c) => { c.document.deal_steps = [STEP('k'), STEP('k')]; }],
+  ['33 deal steps', (c) => { c.document.deal_steps = Array.from({ length: 33 }, (_, n) => STEP(String.fromCharCode(65 + (n % 26)) + (n < 26 ? 'a' : 'b'))); }],
+  ['an Art. 138(1) exemption that does not wait for the recapitulative statement (Art. 138(1a))', (c) => { callOffStock()(c); delete c.decisions[0].conditions; }],
+  ['the recapitulative statement awaited by a decision that cites no Art. 138(1)', (c) => { c.decisions[0].conditions = ['recapitulative_statement_pending']; }],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -266,4 +276,5 @@ export const good = [
   }],
   ['a platform\'s facilitation service to a consumer on 1 July 2028, citing Art. 46a (OBT-RCP-5.5-38)', facilitationService2028],
   ['the call-off of a call-off stock in Germany: K, Art. 17a(3) with Art. 138(1), M16 (OBT-RCP-5.3-10, OBT-PT-3-08)', callOffStock()],
+  ['a summary invoice that names the two agreements it bills (OBT-RCP-5.3-22; Part 11 OBT-TRM-8.6-01)', (c) => { c.document.deal_steps = [STEP('a'), STEP('b')]; }],
 ];

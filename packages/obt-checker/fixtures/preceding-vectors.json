@@ -1,0 +1,1085 @@
+{
+ "about": "DRAFT. The claims of a note's receipt (`note`) and of the receipt of the document it corrects (`preceding`), with the code checkPreceding gives (preceding.mjs; OBT Part 6 OBT-CHK-5.4-01). A pair that passes names the entry of the note that gives the other receipt's address. `throws`: the caller's own errors. Every expectation is written by hand. Made-up data.",
+ "vectors": [
+  {
+   "name": "a credit note that names the invoice: its number, its date and the address of its receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "a debit note that names the invoice",
+   "note": {
+    "document": {
+     "type": "383",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "an invoice that names an earlier invoice (`preceding` is allowed for 380)",
+   "note": {
+    "document": {
+     "type": "380",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "two entries, and the second names the receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/9",
+       "issue_date": "2027-01-10"
+      },
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "an entry that is null before the entry that names the receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      null,
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "the entry gives no address",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the entry gives the address of another receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/BBBBBBBBBBBBBBBBBBBBBB"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the entry gives the address with a slash after it: an address is compared as a text",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA/"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the entry gives the address with the host in capital letters",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://ISSUER.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "a note with no preceding",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ"
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "a preceding that is a text",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "a preceding that is one entry, and no list",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": {
+      "number": "FT 2027/12",
+      "issue_date": "2027-01-14",
+      "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+     }
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "a note with no document",
+   "note": {},
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the other receipt shows no address",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the other receipt has no document",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {},
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the other receipt has an empty address, and so has the entry",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": ""
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": ""
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the entry gives the address with another number",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/13",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the entry gives the address with another issue date",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-15",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the entry gives the address with the number in small letters",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "ft 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "two entries give the address, and one has another number",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      },
+      {
+       "number": "FT 2027/13",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the other receipt shows no number",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the entry has no number, and the other receipt shows none",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the number is the number 12 in the entry and in the other receipt: a number of a document is a text",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": 12,
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": 12,
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "the entry gives the address in a list",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": [
+        "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+       ]
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the address is the number 5 in the entry and in the other receipt: an address is a text",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": 5
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": 5
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "a note whose document is null",
+   "note": {
+    "document": null
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "another receipt whose document is null",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": null
+   },
+   "expect": {
+    "code": "preceding_absent"
+   }
+  },
+  {
+   "name": "the entry gives the number as a text, and the other receipt as the number 12",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": 12,
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "no issue date in the entry, and none on the other receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "an empty number in the entry and on the other receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "an empty issue date in the entry and on the other receipt",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "two entries give the address, and the FIRST has another number",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/13",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      },
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "preceding_mismatch"
+   }
+  },
+  {
+   "name": "an entry with one member more: the answer names its number, its date and its address, and no other member",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA",
+       "note": "a member more"
+      }
+     ]
+    }
+   },
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   },
+   "expect": {
+    "code": "ok",
+    "entry": {
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  }
+ ],
+ "throws": [
+  {
+   "name": "a note that is null",
+   "note": null,
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "a note that is a text",
+   "note": "the note",
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "a note that is a list",
+   "note": [
+    {
+     "document": {
+      "type": "381",
+      "number": "NC 2027/3",
+      "issue_date": "2027-02-01",
+      "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+      "preceding": [
+       {
+        "number": "FT 2027/12",
+        "issue_date": "2027-01-14",
+        "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+       }
+      ]
+     }
+    }
+   ],
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "another receipt that is null",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": null
+  },
+  {
+   "name": "another receipt that is a list",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": [
+    {
+     "document": {
+      "type": "380",
+      "number": "FT 2027/12",
+      "issue_date": "2027-01-14",
+      "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a note that is the number 5",
+   "note": 5,
+   "preceding": {
+    "document": {
+     "type": "380",
+     "number": "FT 2027/12",
+     "issue_date": "2027-01-14",
+     "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+    }
+   }
+  },
+  {
+   "name": "another receipt that is a text",
+   "note": {
+    "document": {
+     "type": "381",
+     "number": "NC 2027/3",
+     "issue_date": "2027-02-01",
+     "address": "https://issuer.example/r/AAAAAAAAAAAAAAAAAAAAAQ",
+     "preceding": [
+      {
+       "number": "FT 2027/12",
+       "issue_date": "2027-01-14",
+       "address": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+      }
+     ]
+    }
+   },
+   "preceding": "https://issuer.example/r/3q2-7wEAAAAAAAAAAAAAAA"
+  },
+  {
+   "name": "no argument"
+  }
+ ]
+}

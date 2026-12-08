@@ -22,7 +22,7 @@
     },
     "expect": "no",
     "because": [
-      "price"
+      "target"
     ]
   },
   {
@@ -60,7 +60,7 @@
     },
     "expect": "no",
     "because": [
-      "target"
+      "quotes"
     ]
   },
   {
@@ -291,7 +291,7 @@
     },
     "expect": "no",
     "because": [
-      "dates"
+      "dates-until"
     ]
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "$comment": "OBT Part 7, Portugal annex v0 (obt-part7-pt-annex.md), machine-readable. check.mjs reads it for a receipt whose seller.country is PT.",
+  "$comment": "OBT Part 7, Portugal annex v0 (obt-part7-pt-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). check.mjs reads it for a receipt whose seller.country is PT.",
   "country": "PT",
   "version": "v0",
   "national_currency": "EUR",
@@ -420,23 +420,25 @@
   "list_item_act": "PT-CIVA",
   "list_item_pattern": "^Lista (?:I|II) verba [1-9][0-9]?(?:\\.[0-9]{1,2}){1,3}(?: [a-z]\\))?$",
   "national_article_pattern": "^(?:[1-9][0-9]{0,2}\\.º(?:-[A-Z])?(?: n\\.º [1-9][0-9]?)?(?: ([a-z])\\1?\\)(?: (?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\\))?)?|Lista (?:I|II) verba [1-9][0-9]?(?:\\.[0-9]{1,2}){1,3}(?: [a-z]\\))?)$",
-  "cius_pt_bt118": {
-    "S": "S",
-    "NOR": "S",
-    "AA": "S",
-    "RED": "S",
-    "INT": "S",
-    "Z": "Z",
-    "E": "E",
-    "ISE": "E",
-    "AE": "AE",
-    "IC": "K",
-    "G": "G",
-    "O": "O",
-    "NA": "O",
-    "OUT": "E"
-  },
-  "cius_pt_source": {
-    "version": "2.1.1"
+  "national": {
+    "cius_pt_bt118": {
+      "S": "S",
+      "NOR": "S",
+      "AA": "S",
+      "RED": "S",
+      "INT": "S",
+      "Z": "Z",
+      "E": "E",
+      "ISE": "E",
+      "AE": "AE",
+      "IC": "K",
+      "G": "G",
+      "O": "O",
+      "NA": "O",
+      "OUT": "E"
+    },
+    "cius_pt_source": {
+      "version": "2.1.1"
+    }
   }
 }

@@ -25,13 +25,27 @@ import type { EngineListingEntry } from '@openbusinesstrust/receipt-rules/engine
 import { SITE_WORDS, fillWord, type FlowWords, type SiteLang } from './siteWords.js';
 
 export const EXAMPLE_NAMES = ['valid', 'cancelled', 'changed', 'forged'] as const;
+/**
+ * The issuers that the example issuer list names under the example authority: the organizationIdentifier of the
+ * example seal (the seal of the checker's example fixtures and of the page's example key). A checker takes an
+ * authority only with the issuers its entry names (Part 3 OBT-RCP-10-06): with none, every example would read
+ * "signed by an unknown issuer".
+ */
+export const EXAMPLE_ISSUERS: readonly string[] = ['VATPT-000000000'];
+/**
+ * Part 3 OBT-RCP-10-08: the certificate policy of the example authority's seal certificates (a stand-in under the
+ * example arc of ITU-T X.660), as the example issuer list names it for the example issuer. A certificate with no such
+ * policy, or with an extended key usage for a website, a client or e-mail, is no seal.
+ */
+export const EXAMPLE_POLICIES: Readonly<Record<string, readonly string[]>> = { 'VATPT-000000000': ['2.999.1'] };
 export type ExampleName = (typeof EXAMPLE_NAMES)[number];
 
 /** What the page carries (built into index.html by the site build, build/obtSite.ts). */
 export interface SiteData {
   /** The OBT issuer list (Part 3 clause 10): each anchor's name and DER certificate. */
   /** `ids`: the organizationIdentifiers the list names under the authority (OBT-RCP-10-06). */
-  issuers: { name: string; der: Uint8Array; ids: string[] }[];
+  /** `policies`: for each identifier of `ids`, the certificate policy OIDs of that issuer's seals (the issuer list's `OBTSealPolicies`). */
+  issuers: { name: string; der: Uint8Array; ids: string[]; policies?: Record<string, string[]> }[];
   /** The time-stamp authorities a stamp is relied on from (qualified, eIDAS Art. 42): each its name and root (DER). */
   timeStampAuthorities: { name: string; der: Uint8Array }[];
   example: {
@@ -42,6 +56,10 @@ export interface SiteData {
     /** The example authority's CRL (OBT-RCP-10-07): an example is checked offline, so its CRL comes with it, served as
      * what the example seal's CRL address holds. */
     crl: Uint8Array;
+    /** The example time-stamp authority's CRL and the address its unit names (OBT-RCP-7-11: the stamp's chain is read
+     * at the current time, by its CRLs), served there as the seal's CRL is served at the seal's address. */
+    tsaCrl: Uint8Array;
+    tsaCrlUri: string;
     /** The moment the examples are checked at: their status lists live two hours (OBT-RCP-9.3-02). */
     now: string;
     receipts: { valid: string; changed: string; forged: string };
@@ -141,7 +159,8 @@ export async function resolvePasted(text: string, net: Net, lang: SiteLang = 'en
   if (HTTPS.test(t)) {
     let body: string;
     try {
-      body = (await net.fetchText(t, RECEIPT_MEDIA_TYPE)).trim();
+      // Read as served (Part 3 OBT-RCP-7-05, 8.3-02): a body with anything before or after the receipt is no receipt.
+      body = await net.fetchText(t, RECEIPT_MEDIA_TYPE);
     } catch (err) {
       return { kind: 'problem', message: fillWord(P.unreadable, { d: err instanceof Error ? err.message : String(err) }) };
     }
@@ -228,8 +247,10 @@ export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now:
   }
   const result = await checkReceipt(req.compact, {
     trustAnchors: anchors,
-    // The example authority is a test authority with no pin; a listed one vouches only for the issuers its entry names.
-    trustAnchorIssuers: example ? [null] : data.issuers.map((i) => i.ids),
+    // An authority vouches only for the issuers its entry names (OBT-RCP-10-06): the example authority for the example issuer.
+    trustAnchorIssuers: example ? [EXAMPLE_ISSUERS] : data.issuers.map((i) => i.ids),
+    // And only a certificate that is a seal of that issuer (OBT-RCP-10-08): with no policies for it, none is.
+    trustAnchorPolicies: example ? [EXAMPLE_POLICIES] : data.issuers.map((i) => i.policies ?? {}),
     now: at,
     checkClaims: checkReceiptClaims as unknown as (claims: Record<string, unknown>) => { failures: string[] },
     typeMetadata: data.typeMetadata,
@@ -244,7 +265,7 @@ export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now:
     // CRL passed along shows that a certificate was not revoked only when issued at or after the time checked.
     revocationLists: [],
     fetchCrl: example
-      ? async () => data.example.crl
+      ? async (uri: string) => (uri === data.example.tsaCrlUri ? data.example.tsaCrl : data.example.crl)
       : async (uri: string) => {
         if (!HTTPS.test(uri)) throw new Error('the CRL is not at an https address');
         const got = await net.fetchBytes(uri, CRL_MEDIA_TYPE);
@@ -301,6 +322,14 @@ function verdictOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Ch
     return { tone: 'warn', mark: '?', title: V.unknownIssuer, line: V.unknownIssuerLine };
   }
   if (r.verdict === 'do_not_rely') {
+    // Revoked after the time the receipt states, with no time stamp from before (Part 3 OBT-RCP-10-07): say why.
+    if (r.steps.some((x) => x.id === 'revocation' && x.code === 'revoked_time_unproven')) {
+      return { tone: 'bad', mark: '!', title: V.sealRevokedLater, line: V.sealRevokedLaterLine };
+    }
+    // An expired seal with no time stamp (Part 3 OBT-RCP-10-04): say why.
+    if (r.steps.some((x) => x.id === 'header' && x.code === 'seal_expired')) {
+      return { tone: 'bad', mark: '!', title: V.sealExpiredSince, line: V.sealExpiredSinceLine };
+    }
     const s = (r.status ?? 'unknown') as Exclude<ReceiptStatusWord, 'valid'>;
     return { tone: 'bad', mark: '!', title: s === 'unknown' ? V.statusUnknown : W.status[s], line: W.statusLine[s] ?? W.statusLine.unknown };
   }
@@ -323,6 +352,9 @@ function stampRowOf(F: FlowWords, o: CheckOutcome, timeZone: string, sandbox = f
   if (step?.ok === false) return `${step.detail} ✗`;
   if (step?.code === 'unknown_tsa') return A.stampUnknownTsa;
   if (step?.code === 'unsupported_timestamp') return A.stampUnsupported;
+  if (step?.code === 'stamp_expired') return A.stampExpired;
+  if (step?.code === 'stamp_revoked') return A.stampRevoked;
+  if (step?.code === 'stamp_not_checked') return A.stampNotChecked;
   return {
     not_stamped_yet: A.stampNotYet,
     unreachable: A.stampUnreachable,

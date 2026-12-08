@@ -322,7 +322,6 @@
           "label": "Tax number"
         }
       ],
-      "mandatory": true,
       "sd": "always"
     },
     {
@@ -906,7 +905,6 @@
           "label": "Check of: Tax number"
         }
       ],
-      "mandatory": true,
       "sd": "always"
     },
     {
@@ -921,7 +919,6 @@
           "label": "Checked on"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -936,7 +933,6 @@
           "label": "Source"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -951,7 +947,6 @@
           "label": "Evidence"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -967,7 +962,6 @@
           "label": "Kind of check"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -983,7 +977,6 @@
           "label": "Checked by"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -999,7 +992,6 @@
           "label": "Proof digest"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -2352,7 +2344,7 @@
       "vat_number_valid": "VIES confirmed business.vat_id as valid on the date in checked. Values: true. Checked again: every 7 days.",
       "vat_scheme": "The business charges VAT under the normal rules, or is exempt as a small enterprise (VAT Directive 2006/112/EC Art. 284). Values: standard, sme_exempt. Checked again: every 30 days.",
       "activity_registered_at_least_years": "The tax authority's record shows the activity registered at least that many years before iat (the largest value that holds). Values: 1, 3, 5. Checked again: every 30 days.",
-      "holder_identity_assurance": "The issuer verified the identity of the natural person who controls the business's account with it, at that eIDAS level of assurance (eIDAS Art. 8). Values: substantial, high. Checked again: when its result expires.",
+      "holder_identity_assurance": "The identity of the natural person who controls the business's account with the issuer was verified with an electronic identification means of that eIDAS level of assurance: an EU wallet's PID (a wallet is \"provided under an electronic identification scheme with assurance level high\", eIDAS Art. 5a(11)), or a means of \"an electronic identification scheme notified pursuant to Article 9(1)\" (eIDAS Art. 8(1)). Only such a means has an eIDAS level: a check by any other means (a video call, a scanned document) is not stated as this fact. Values: substantial, high. Checked again: when its result expires.",
       "tax_portal_access_proven": "The business proved access to the tax authority's portal account of business.tax_id. Values: true. Checked again: every 90 days.",
       "invoiced_net_at_least_eur": "The net amount the business invoiced in volume_period, credit notes deducted, reached at least that amount in euro (the largest value that holds). Present only when the business chose to show it. Values: 10000, 50000, 100000, 250000, 1000000. Checked again: when a document of the period changes.",
       "volume_period": "A calendar year (UTC) that ended before iat: the year invoiced_net_at_least_eur counts. Present exactly when that fact is, and disclosed with it. Values: YYYY. Checked again: when a document of the period changes."

@@ -88,7 +88,7 @@ const PERMIT_TYPE_METADATA = path.join(SPEC_DIR, 'agent-permit-v0/type-metadata.
 const EXAMPLE_FILES = {
   root: 'example-root.der', now: 'fixtures.json', valid: 'receipt-valid.sd-jwt', changed: 'receipt-changed.sd-jwt',
   forged: 'receipt-forged-under-a-seal.sd-jwt', statusValid: 'status-valid.jwt', statusCancelled: 'status-cancelled.jwt',
-  tsaRoot: 'example-tsa-root.der', stamp: 'stamp-valid.tsr', crl: 'crl-valid.der',
+  tsaRoot: 'example-tsa-root.der', stamp: 'stamp-valid.tsr', crl: 'crl-valid.der', tsaCrl: 'crl-tsa-valid.der',
 } as const;
 /** The spec's pages on the same site (specSite.ts): the address a visitor and a crawler use. */
 export const SPEC_HREF = '/spec/';
@@ -104,16 +104,28 @@ function fill(html: string, key: string, value: string): string {
   return parts.join(value);
 }
 
-export interface IssuerEntry { name: string; certificate: string; for?: string[]; organization_identifiers?: string[] }
+export interface IssuerEntry { name: string; certificate: string; for?: string[]; organization_identifiers?: string[]; seal_policies?: Record<string, string[]> }
 interface TimeStampAuthorityEntry { name: string; certificate: string }
 
 /** One issuers.json entry as the page's anchor. OBT-RCP-10-06: an entry for receipts names the issuers it vouches for. */
-export function receiptIssuerAnchorOf(i: IssuerEntry): { name: string; der: string; ids: string[] } {
+/** A certificate policy OID in dotted decimal (Part 5 Table 3, `OBTSealPolicies`): never `anyPolicy`. */
+const POLICY_OID = /^[0-2](?:\.(?:0|[1-9][0-9]{0,38})){1,31}$/;
+export function receiptIssuerAnchorOf(i: IssuerEntry): { name: string; der: string; ids: string[]; policies: Record<string, string[]> } {
   const ids = i.organization_identifiers;
   if (!Array.isArray(ids) || ids.length === 0 || !ids.every((x) => typeof x === 'string' && x.trim() !== '')) {
     throw new Error(`issuers.json: "${i.name}" names no organization_identifiers (OBT-RCP-10-06)`);
   }
-  return { name: i.name, der: i.certificate, ids };
+  // OBT-RCP-10-08: a seal of an issuer counts only with a policy its entry names, so each identifier has its own.
+  const policies: Record<string, string[]> = {};
+  for (const id of ids) {
+    const p = i.seal_policies?.[id];
+    if (!Array.isArray(p) || p.length < 1 || p.length > 8 || new Set(p).size !== p.length
+      || !p.every((x) => typeof x === 'string' && x.length <= 128 && POLICY_OID.test(x) && x !== '2.5.29.32.0')) {
+      throw new Error(`issuers.json: "${i.name}" names no seal_policies for ${id}: 1 to 8 policy OIDs, each once, never anyPolicy (OBT-RCP-10-08)`);
+    }
+    policies[id] = [...p];
+  }
+  return { name: i.name, der: i.certificate, ids, policies };
 }
 
 const escHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -224,6 +236,8 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
       tsaRoot: fx(EXAMPLE_FILES.tsaRoot).toString('base64'),
       stamp: fx(EXAMPLE_FILES.stamp).toString('base64'),
       crl: fx(EXAMPLE_FILES.crl).toString('base64'),
+      tsaCrl: fx(EXAMPLE_FILES.tsaCrl).toString('base64'),
+      tsaCrlUri: (JSON.parse(fx(EXAMPLE_FILES.now).toString('utf8')) as { tsaCrlUri: string }).tsaCrlUri,
       now: (JSON.parse(fx(EXAMPLE_FILES.now).toString('utf8')) as { now: string }).now,
       receipts: { valid: fx(EXAMPLE_FILES.valid).toString('utf8').trim(), changed: fx(EXAMPLE_FILES.changed).toString('utf8').trim(), forged: fx(EXAMPLE_FILES.forged).toString('utf8').trim() },
       status: { valid: fx(EXAMPLE_FILES.statusValid).toString('utf8').trim(), cancelled: fx(EXAMPLE_FILES.statusCancelled).toString('utf8').trim() },

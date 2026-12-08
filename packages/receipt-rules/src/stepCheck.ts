@@ -10,6 +10,7 @@
  */
 import codeListsJson from './data/en16931-code-lists.json' with { type: 'json' };
 import unitsJson from './data/en16931-units.json' with { type: 'json' };
+import stepSchema from './data/deal-step-v0.schema.json' with { type: 'json' };
 import { stepSchemaValidator } from './stepSchemaValidator.js';
 
 export { stepSchemaValidator };
@@ -22,7 +23,7 @@ interface StepPayload {
   currency?: string; unit?: string;
   deliver_by?: number; terms_uri?: string; terms_name?: string; terms_version?: string; quantity?: string;
   unit_price?: string; amount?: string; cap?: string; payer?: string;
-  payment_methods?: Array<{ means: string; asset?: string; pay_to?: string }>;
+  payment_methods?: Array<{ means: string; asset?: string; pay_to?: string; account_salt?: string; account_digest?: string }>;
   settles?: string[]; period_start?: number; period_end?: number; total?: string; parts?: string[];
 }
 
@@ -51,6 +52,14 @@ const compareBytes = (a: string, b: string): number => {
   return x.length - y.length;
 };
 
+/**
+ * 5.3-20: is the account (CAIP-10) on the chain that the asset (CAIP-19) names? The CAIP-2 chain of the one is the
+ * CAIP-2 chain of the other. For a step's `pay_to`, and for the `refund_to` of a payment note (Part 11 clause 7.3).
+ */
+export function accountOnChainOf(asset: string, account: string): boolean {
+  return account.split(':').slice(0, 2).join(':') === asset.split('/')[0];
+}
+
 /** Each rule a payload that passed the schema breaks, as "<requirement id>: <what>". */
 export function stepClaimProblems(p: StepPayload): string[] {
   const out: string[] = [];
@@ -58,12 +67,21 @@ export function stepClaimProblems(p: StepPayload): string[] {
   if (Array.isArray(p.payment_methods)) {
     for (let i = 1; i < p.payment_methods.length; i += 1) {
       const a = p.payment_methods[i - 1]; const b = p.payment_methods[i];
-      const order = MEANS_NUMBER[a.means] - MEANS_NUMBER[b.means] || compareBytes(a.asset ?? '', b.asset ?? '') || compareBytes(a.pay_to ?? '', b.pay_to ?? '');
+      const order = MEANS_NUMBER[a.means] - MEANS_NUMBER[b.means] || compareBytes(a.asset ?? '', b.asset ?? '') || compareBytes(a.pay_to ?? '', b.pay_to ?? '')
+        || compareBytes(a.account_digest ?? '', b.account_digest ?? ''); // version 1 (draft): `bank_transfer` entries in the order of the bytes of `account_digest`
       if (order >= 0) { out.push('5.1-07: payment_methods is not in its order, or holds an entry twice'); break; }
     }
+    // 5.3-20, version 1 (draft): up to 4 `bank_transfer` entries, each for its own account (8.3-10); an entry that names
+    // no account digest is the only `bank_transfer` entry of its step.
+    const bank = p.payment_methods.filter((e) => e.means === 'bank_transfer');
+    if (bank.length > 4) out.push('5.3-20: more than 4 bank_transfer entries');
+    else if (bank.length > 1 && bank.some((e) => e.account_digest === undefined)) out.push('5.3-20: a bank_transfer entry with no account digest is not the only bank_transfer entry');
+    // 8.3-10: the salt is "drawn anew for each entry". Two entries of one step with one salt are not.
+    const salts = bank.map((e) => e.account_salt).filter((x) => x !== undefined);
+    if (new Set(salts).size !== salts.length) out.push('8.3-10: two bank_transfer entries of the step carry one account_salt');
     // 5.3-20: a token's price is taken on the chain of its asset: the CAIP-2 chain of `pay_to` is the one `asset` names.
     for (const e of p.payment_methods) {
-      if (e.asset !== undefined && e.pay_to !== undefined && e.pay_to.split(':').slice(0, 2).join(':') !== e.asset.split('/')[0]) {
+      if (e.asset !== undefined && e.pay_to !== undefined && !accountOnChainOf(e.asset, e.pay_to)) {
         out.push('5.3-20: pay_to is not on the chain of its asset'); break;
       }
     }
@@ -104,6 +122,48 @@ export function stepClaimProblems(p: StepPayload): string[] {
   }
   if (p.kind === 'request' && p.sealed_until !== undefined && p.until !== undefined && !(p.sealed_until < p.until)) out.push('11-01: sealed_until is not before until');
   return out;
+}
+
+/**
+ * The forms that a payment note (OBT Part 11 clause 7.3, version 1, draft) shares with a step, read from the ONE
+ * schema of a step (`$defs` of data/deal-step-v0.schema.json), so that a note and a step never differ on them: Money
+ * (5.1-05), a currency (5.3-13: its form, and the EN 16931 list of the edition), an asset and an account as 5.3-20
+ * writes them (CAIP-19, CAIP-10), a key digest, a permit digest and a digest of a step.
+ * A `$defs` entry is read by the keywords below and by no other. An entry with a keyword more makes this module fail
+ * when it loads: a change of the schema cannot make a note pass in a form that a step refuses.
+ */
+type FormDef = { type?: string; pattern?: string; maxLength?: number; not?: { pattern?: string }; if?: { pattern?: string }; then?: { pattern?: string }; description?: string };
+const FORM_KEYWORDS = ['type', 'pattern', 'maxLength', 'not', 'if', 'then', 'description'];
+function formOf(name: string): (value: unknown) => boolean {
+  const def = (stepSchema as unknown as { $defs: Record<string, FormDef | undefined> }).$defs[name];
+  const inner = (x: { pattern?: string } | undefined): RegExp | null => {
+    if (x === undefined) return null;
+    if (Object.keys(x).length !== 1 || typeof x.pattern !== 'string') throw new Error(`the step schema's $defs.${name} has a form that this reader does not know`);
+    return new RegExp(x.pattern, 'u');
+  };
+  if (def === undefined || def.type !== 'string' || typeof def.pattern !== 'string' || Object.keys(def).some((k) => !FORM_KEYWORDS.includes(k)) || (def.if === undefined) !== (def.then === undefined)) {
+    throw new Error(`the step schema's $defs.${name} has a form that this reader does not know`);
+  }
+  const pattern = new RegExp(def.pattern, 'u'); const not = inner(def.not); const when = inner(def.if); const then = inner(def.then);
+  const max = def.maxLength;
+  // `maxLength` counts characters (code points), as JSON Schema does.
+  return (value) => typeof value === 'string' && (max === undefined || [...value].length <= max) && pattern.test(value)
+    && (not === null || !not.test(value)) && (when === null || then === null || !when.test(value) || then.test(value));
+}
+const STEP_FORMS: Record<string, (value: unknown) => boolean> = {
+  money: formOf('money'),
+  currency: ((form) => (value: unknown) => form(value) && CURRENCIES.has(value as string))(formOf('currency')),
+  asset: formOf('caip19'),
+  account: formOf('caip10'),
+  keyDigest: formOf('keyDigest'),
+  permitDigest: formOf('permitDigest'),
+  digest: formOf('sha256Digest'),
+};
+export type StepForm = 'money' | 'currency' | 'asset' | 'account' | 'keyDigest' | 'permitDigest' | 'digest';
+/** Is `value` in the form that a step has for it? A form that this function does not name is the caller's own error. */
+export function stepFormHolds(form: StepForm, value: unknown): boolean {
+  if (typeof form !== 'string' || !Object.hasOwn(STEP_FORMS, form)) throw new TypeError('stepFormHolds takes the name of a form: money, currency, asset, account, keyDigest, permitDigest, digest');
+  return STEP_FORMS[form]!(value);
 }
 
 /** OBT-TRM-9-02: the schema of Annex E.1, then the rules of clause 5, 11-01, 12-10 and 12-11 (one statement) a schema cannot state. */

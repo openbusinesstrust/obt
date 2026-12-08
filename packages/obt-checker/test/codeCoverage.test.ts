@@ -56,6 +56,11 @@ describe('🔒 every code of Part 6 clause 5 is reached by a vector, or Part 6 s
     for (const file of [readVectors(), readKeyVectors()] as Array<{ vectors: Array<{ expect: { steps: Record<string, string> } }> }>) {
       for (const v of file.vectors) for (const c of Object.values(v.expect.steps)) reached.add(c);
     }
+    // The step `listed_facts` passes when a fact is not named (the key's other facts hold), so its code is in no
+    // vector's list of steps that did not pass: a key vector says it with `expect.facts_not_listed` (OBT-KEY-8-05).
+    for (const v of (readKeyVectors() as { vectors: Array<{ expect: { facts_not_listed?: string[] | null } }> }).vectors) {
+      if ((v.expect.facts_not_listed ?? []).length > 0) reached.add('fact_not_listed');
+    }
     expect([...codes].filter((c) => !reached.has(c) && !(c in NOT_BY_A_VECTOR)).sort(), 'a code with no vector').toEqual([]);
     // An exception that a vector now reaches, or that the table no longer has, goes from the list.
     expect(Object.keys(NOT_BY_A_VECTOR).filter((c) => reached.has(c) || !codes.has(c)).sort(), 'an exception that is no longer one').toEqual([]);

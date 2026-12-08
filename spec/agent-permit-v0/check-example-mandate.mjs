@@ -1,19 +1,37 @@
-// The example mandate of OBT Part 2 Annex C.10, in the words of Annex C, run against the steps of Part 11's example
-// deals (Annex A). It answers "may the software sign this step?" with yes, no or ask, and names the rule that decided.
+// The example mandate of OBT Part 2 Annex C.10, a mandate version in the form of clause 11.2, run against the steps of
+// Part 11's example deals (Annex A) by the reference check (11.2-29): the package's checkMandate and checkMandateStep,
+// never a copy of them. It answers "may the software sign this step?" with yes, no or ask, and names the constraints
+// that decided.
 //   node spec/agent-permit-v0/check-example-mandate.mjs [--table]
 // It reads example-mandate.json, example-mandate-cases.json (beside it) and ../signed-terms-v0/examples.json, and
-// writes nothing. Exit code 1 when an answer is not the expected one; --table prints the table of Annex C.10.
-// Money is counted in whole units of its smallest decimal (a BigInt), never as a floating-point number.
+// writes nothing. Exit code 1 when the mandate is not a mandate version or an answer is not the expected one; --table
+// prints the table of Annex C.10.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+/** The checker package: packages/obt-checker in the nearest folder above this one that holds it (as receipt-v0's scripts). */
+const checkerDir = (() => {
+  for (let dir = here; ; dir = path.dirname(dir)) {
+    const pkg = path.join(dir, 'packages', 'obt-checker');
+    if (fs.existsSync(path.join(pkg, 'package.json'))) return pkg;
+    if (path.dirname(dir) === dir) throw new Error(`no packages/obt-checker in a folder above ${here}`);
+  }
+})();
+const { checkMandate, checkMandateStep, payCommitmentOf, signerOf } = await import(pathToFileURL(path.join(checkerDir, 'src/mandate.mjs')).href);
+const { checkMandateData } = await import(pathToFileURL(path.join(checkerDir, 'rules/mandate-rules.mjs')).href);
 const flag = process.argv[2];
 const read = (p) => JSON.parse(fs.readFileSync(path.join(here, p), 'utf8'));
 const examples = read('../signed-terms-v0/examples.json');
-const mandate = read('example-mandate.json');
 const cases = read('example-mandate-cases.json');
+
+const checked = await checkMandate(new Uint8Array(fs.readFileSync(path.join(here, 'example-mandate.json'))), { rules: checkMandateData });
+if (!checked.ok) {
+  console.log(`FAIL the example is not a mandate version: ${checked.code} ${checked.detail}`);
+  process.exit(1);
+}
+const { mandate } = checked;
 
 const dealOf = (id) => {
   const deal = examples.deals.find((d) => d.id === id);
@@ -25,105 +43,46 @@ const stepOf = (id, name) => {
   if (!step) throw new Error(`no step ${id} ${name}`);
   return step;
 };
-/** A money string with exactly `decimals` decimals, as a whole number of its smallest decimal. */
-const units = (text, decimals) => {
-  const m = new RegExp(`^(0|[1-9][0-9]*)\\.([0-9]{${decimals}})$`).exec(String(text));
-  if (!m) throw new Error(`not a number with ${decimals} decimals: ${text}`);
-  return BigInt(m[1] + m[2]);
+const changed = (payload, change) => {
+  const out = { ...payload };
+  for (const [k, v] of Object.entries(change ?? {})) { if (v === null) delete out[k]; else out[k] = v; }
+  return out;
 };
-const DECIMALS = { amount: 2, cap: 2, unit_price: 6 };
-const monthOf = (epoch) => new Date(epoch * 1000).toISOString().slice(0, 7);
-const sameMeans = (a, b) => a.means === b.means && (a.asset ?? null) === (b.asset ?? null);
 
 /**
- * What a case asks about: the kind of the step to sign, the terms it would bind the business to, the other business,
- * and the time of signing. An accept has no terms of its own: its terms are those of the step it answers.
+ * A case as the check's question. The case's `change` is made to the terms the rules read: the step's own, or for an
+ * accept those of the step it answers. The logged time of the check is the case's `at`, else the step's `iat`. The
+ * state of a case is its logged facts: the quotes held (from as many businesses), and the session orders signed
+ * earlier, which payCommitmentOf turns into the history of the totals.
  */
 function questionOf(c) {
-  let kind; let terms; let other; let at;
+  let step; let answered;
   if (c.sign.kind) {
-    const answered = stepOf(c.sign.over.deal, c.sign.over.step).payload;
-    kind = c.sign.kind; terms = answered; other = answered.from; at = c.sign.at;
+    answered = changed(stepOf(c.sign.over.deal, c.sign.over.step).payload, c.change);
+    step = { ...answered, kind: c.sign.kind, from: answered.to, to: answered.from, iat: c.sign.at };
   } else {
-    const step = stepOf(c.sign.deal, c.sign.step).payload;
-    kind = step.kind; at = step.iat; other = step.to;
-    if (kind === 'accept') {
-      const answered = dealOf(c.sign.deal).steps.find((s) => s.step_digest === step.answers);
-      if (!answered) throw new Error(`case ${c.id}: the answered step is not in the deal`);
-      terms = answered.payload; other = answered.payload.from;
-    } else terms = step;
+    step = stepOf(c.sign.deal, c.sign.step).payload;
+    if (step.kind === 'accept') {
+      answered = changed(dealOf(c.sign.deal).steps.find((s) => s.step_digest === step.answers).payload, c.change);
+    } else step = changed(step, c.change);
   }
-  terms = { ...terms };
-  for (const [k, v] of Object.entries(c.change ?? {})) { if (v === null) delete terms[k]; else terms[k] = v; }
-  return { kind, terms, other, at: c.at ?? at, state: c.state ?? {} };
-}
-
-const inScope = (rule, q) => !rule.when
-  || (rule.when === 'session' && q.terms.cap !== undefined)
-  || (rule.when === 'amount' && q.terms.amount !== undefined && q.terms.cap === undefined);
-
-/** True when the rule holds or does not apply. */
-function holds(rule, q, rules) {
-  const t = q.terms;
-  switch (rule.kind) {
-    case 'one_of': {
-      if (rule.over === 'kind') return rule.values.includes(q.kind);
-      if (rule.over === 'other_business') return rule.values.includes(q.other);
-      if (rule.over === 'terms.digest') return t.terms === undefined || rule.values.includes(t.terms.digest);
-      // The payer needs one means it may use: one entry of the step's list on the allowed list is enough.
-      if (rule.over === 'payment_methods') return t.payment_methods === undefined || t.payment_methods.some((m) => rule.values.some((v) => sameMeans(m, v)));
-      return t[rule.over] === undefined || rule.values.includes(t[rule.over]);
-    }
-    case 'equals':
-      // Only a step that names a terms document has a form to check.
-      return t.terms === undefined || t[rule.over] === rule.value;
-    case 'at_most':
-    case 'at_least': {
-      if (t[rule.over] === undefined) return true;
-      const d = DECIMALS[rule.over];
-      const have = d === undefined ? BigInt(t[rule.over]) : units(t[rule.over], d);
-      const limit = d === undefined ? BigInt(rule.value) : units(rule.value, d);
-      return rule.kind === 'at_most' ? have <= limit : have >= limit;
-    }
-    case 'target': {
-      // At or under the target: sign at once. Between the target and the limit: only with enough quotes (C.2).
-      if (!['accept', 'order'].includes(q.kind) || t[rule.over] === undefined) return true;
-      const have = units(t[rule.over], 2);
-      const limit = units(rules.find((r) => r.id === rule.limit).value, 2);
-      if (have <= units(rule.value, 2) || have > limit) return true; // above the limit, the limit's own rule answers
-      return (q.state.quotes_held ?? 1) >= rule.quotes_at_least;
-    }
-    case 'time_window':
-      return !['accept', 'order'].includes(q.kind) || (q.at >= rule.not_before && q.at <= rule.not_after);
-    case 'budget': {
-      // The running total: the caps of the orders signed earlier in the same calendar month (UTC), plus this one.
-      if (t[rule.over] === undefined) return true;
-      const before = (q.state.signed_orders ?? []).filter((o) => monthOf(o.iat) === monthOf(q.at)).reduce((sum, o) => sum + units(o.cap, 2), 0n);
-      return before + units(t[rule.over], 2) <= units(rule.value, 2);
-    }
-    default:
-      throw new Error(`unknown rule kind ${rule.kind}`);
-  }
-}
-
-/** yes, no or ask: a broken rule that says "ask" asks a person; any other broken rule is a no; a no wins. */
-function answerOf(c) {
-  const q = questionOf(c);
-  const broken = mandate.rules.filter((r) => inScope(r, q) && !holds(r, q, mandate.rules));
-  const no = broken.filter((r) => (r.else ?? 'no') === 'no');
-  const ask = broken.filter((r) => r.else === 'ask');
-  if (no.length) return { answer: 'no', because: no.map((r) => r.id) };
-  if (ask.length) return { answer: 'ask', because: ask.map((r) => r.id) };
-  return { answer: 'yes', because: [] };
+  const time = c.at ?? c.sign.at ?? step.iat;
+  const held = c.state?.quotes_held ?? 1;
+  const quotes = Array.from({ length: held }, (_, i) => ({ from: `seller-${i}`, keyCheck: 'pass' }));
+  const history = (c.state?.signed_orders ?? []).map((o) => {
+    const p = payCommitmentOf({ kind: 'order', cap: o.cap, currency: 'EUR' });
+    return { time: o.iat, amount: p.amount, currency: p.currency };
+  });
+  return { step, answered, signer: signerOf(step), time, quotes, history };
 }
 
 let bad = 0;
 for (const c of cases) {
-  const got = answerOf(c);
+  const got = checkMandateStep(mandate, questionOf(c));
   const same = got.answer === c.expect && JSON.stringify(got.because) === JSON.stringify(c.because);
   if (!same) bad += 1;
-  if (flag === '--table') console.log(`| ${c.id} | ${c.what} | ${got.answer} | ${got.because.map((r) => `\`${r}\``).join(', ') || '-'} |`);
-  else console.log(`${same ? 'ok  ' : 'FAIL'} ${String(c.id).padStart(2)} ${got.answer.padEnd(3)} ${got.because.join(',').padEnd(12)} ${c.what}${same ? '' : ` | expected ${c.expect} ${c.because.join(',')}`}`);
+  if (flag === '--table') console.log(`| ${c.id} | ${c.what} | \`${got.answer}\` | ${got.because.map((r) => `\`${r}\``).join(', ') || '-'} |`);
+  else console.log(`${same ? 'ok  ' : 'FAIL'} ${String(c.id).padStart(2)} ${got.answer.padEnd(3)} ${got.because.join(',').padEnd(14)} ${c.what}${same ? '' : ` | expected ${c.expect} ${c.because.join(',')}`}`);
 }
 if (flag !== '--table') console.log(bad === 0 ? `ALL ${cases.length} ANSWERS ARE AS EXPECTED` : `${bad} ANSWERS DIFFER`);
 process.exit(bad === 0 ? 0 : 1);

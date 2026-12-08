@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openbusinesstrust.eu/spec/agent-permit-v0/mandate-v0.schema.json",
+  "title": "OBT mandate version v0: one ODRL 2.2 policy of the closed profile https://openbusinesstrust.eu/ns/mandate/v0",
+  "description": "Normative (OBT Part 2, Annex A.3). Validates the structure of the bytes of a mandate version (clause 11.2), read as I-JSON with no JSON-LD processing. Every object refuses a member this schema does not define. Patterns are ECMA-262 regular expressions with the u flag. The rules a schema cannot state (each left operand's operators, right operand and unit, the names, the approvers' thumbprints) are listed in Annex A.3 and are a checker's own.",
+  "type": "object",
+  "required": [
+    "@context",
+    "@type",
+    "uid",
+    "profile",
+    "conflict",
+    "assigner",
+    "obt:approvers",
+    "obt:approvalsNeeded",
+    "obt:onSilence"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "permission"
+      ]
+    },
+    {
+      "required": [
+        "prohibition"
+      ]
+    }
+  ],
+  "properties": {
+    "@context": {
+      "const": [
+        "http://www.w3.org/ns/odrl.jsonld",
+        "https://openbusinesstrust.eu/ns/mandate/v0.jsonld"
+      ]
+    },
+    "@type": {
+      "const": "obt:Mandate"
+    },
+    "uid": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "profile": {
+      "const": "https://openbusinesstrust.eu/ns/mandate/v0"
+    },
+    "conflict": {
+      "const": "prohibit"
+    },
+    "assigner": {
+      "$ref": "#/$defs/keyDigest"
+    },
+    "obt:replaces": {
+      "type": "string",
+      "pattern": "^obt-mandate:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "dct:replaces": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "obt:approvers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/approver"
+      }
+    },
+    "obt:approvalsNeeded": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "obt:onSilence": {
+      "enum": [
+        "decline",
+        "nothing"
+      ]
+    },
+    "permission": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/permission"
+      }
+    },
+    "prohibition": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/prohibition"
+      }
+    }
+  },
+  "$defs": {
+    "keyDigest": {
+      "type": "string",
+      "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "thumbprint": {
+      "type": "string",
+      "pattern": "^urn:ietf:params:oauth:jwk-thumbprint:sha-256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    },
+    "approver": {
+      "type": "object",
+      "required": [
+        "uid",
+        "obt:method",
+        "obt:publicKey",
+        "obt:origin",
+        "obt:rpId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "$ref": "#/$defs/thumbprint"
+        },
+        "obt:method": {
+          "const": "passkey"
+        },
+        "obt:publicKey": {
+          "type": "object",
+          "required": [
+            "kty",
+            "crv",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kty": {
+              "const": "EC"
+            },
+            "crv": {
+              "const": "P-256"
+            },
+            "x": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+            },
+            "y": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+            }
+          }
+        },
+        "obt:origin": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[1-9][0-9]{0,4})?$"
+        },
+        "obt:rpId": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$"
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}#[a-z0-9-]{1,32}$"
+    },
+    "assignee": {
+      "type": "object",
+      "required": [
+        "@type",
+        "uid"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "@type": {
+          "const": "Party"
+        },
+        "uid": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^obt-permit:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+            },
+            {
+              "const": "https://openbusinesstrust.eu/ns/mandate/v0/terms#own"
+            }
+          ]
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": [
+        "uid",
+        "target",
+        "action"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "#/$defs/name"
+        },
+        "target": {
+          "const": "https://openbusinesstrust.eu/ns/mandate/v0/terms#step"
+        },
+        "action": {
+          "const": "obt:sign"
+        },
+        "assignee": {
+          "$ref": "#/$defs/assignee"
+        },
+        "constraint": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/constraint"
+          }
+        }
+      }
+    },
+    "permission": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/rule"
+        }
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "duty": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/duty"
+          }
+        }
+      }
+    },
+    "prohibition": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/rule"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "duty": {
+      "type": "object",
+      "required": [
+        "action",
+        "consentingParty"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "obtainConsent"
+        },
+        "consentingParty": {
+          "$ref": "#/$defs/thumbprint"
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": [
+        "uid",
+        "leftOperand",
+        "operator",
+        "rightOperand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {
+          "$ref": "#/$defs/constraintName"
+        },
+        "leftOperand": {
+          "enum": [
+            "obt:stepKind",
+            "obt:counterparty",
+            "obt:amount",
+            "obt:unitPrice",
+            "obt:cap",
+            "obt:currency",
+            "obt:quantity",
+            "obt:unit",
+            "obt:paymentDays",
+            "obt:validity",
+            "obt:governingLaw",
+            "obt:paymentMeans",
+            "obt:payTo",
+            "obt:termsDigest",
+            "obt:termsForm",
+            "obt:checkTime",
+            "obt:quotesHeld",
+            "obt:monthTotal",
+            "obt:dayTotal",
+            "obt:monthCount",
+            "obt:dayCount",
+            "obt:hourCount",
+            "obt:outsideRule"
+          ]
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "neq",
+            "lt",
+            "lteq",
+            "gt",
+            "gteq",
+            "isAnyOf",
+            "isNoneOf",
+            "isPartOf"
+          ]
+        },
+        "rightOperand": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            {
+              "$ref": "#/$defs/typedValue"
+            },
+            {
+              "$ref": "#/$defs/iriValue"
+            },
+            {
+              "type": "object",
+              "required": [
+                "@list"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "@list": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      {
+                        "$ref": "#/$defs/typedValue"
+                      },
+                      {
+                        "$ref": "#/$defs/iriValue"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "^http://publications\\.europa\\.eu/resource/authority/currency/[A-Z]{3}$"
+        }
+      }
+    },
+    "constraintName": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}#[a-z0-9-]{1,32}\\.[a-z0-9-]{1,32}$"
+    },
+    "typedValue": {
+      "type": "object",
+      "required": [
+        "@value",
+        "@type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "@value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "@type": {
+          "enum": [
+            "xsd:decimal",
+            "xsd:dateTime",
+            "xsd:integer"
+          ]
+        }
+      }
+    },
+    "iriValue": {
+      "type": "object",
+      "required": [
+        "@id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "@id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}

@@ -5,13 +5,14 @@
 // exact one: cases-expected.json `schema_rule`). A checker conforms when it accepts every valid
 // vector and refuses every broken one with its refused_by among its reasons, or, for "schema", with its `rule` (the
 // order of its reasons is its own). `issued_valid` and `issued_invalid` are the issuer's own check of its full claims
-// (Part 1 Annex A.1): the example passes it, and each copy there is valid as shown but refused as issued, by its rule.
+// (Part 1 Annex A.1): the example and each copy of `issuedGood` pass it, and each copy of `issuedCases` is valid as
+// shown but refused as issued, by its rule.
 // Usage: node make-vectors.mjs           (writes vectors.json)
 //        node make-vectors.mjs --check   (exit 1 when vectors.json is not current)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { clone, clean, cases, good, issuedCases } from './cases.mjs';
+import { clone, clean, cases, good, issuedCases, issuedGood } from './cases.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const VECTORS_FILE = join(here, 'vectors.json');
@@ -39,7 +40,8 @@ export function vectorsText() {
   const file = JSON.parse(readFileSync(join(here, 'cases-expected.json'), 'utf8'));
   const expected = file.first_failure;
   const schemaRule = file.schema_rule ?? {};
-  const valid = [{ name: 'the example', claims: claimsOf(() => {}) }, ...good.map(([name, m]) => ({ name, claims: claimsOf(m) }))];
+  const valid = [{ name: 'the example', claims: claimsOf(() => {}) }, ...[...good, ...issuedGood].map(([name, m]) => ({ name, claims: claimsOf(m) }))];
+  const issuedValid = [valid[0], ...issuedGood.map(([name]) => valid.find((v) => v.name === name))];
   const invalid = cases.map(([name, m]) => {
     let refused_by;
     try { refused_by = refusedByOf(expected[name]); } catch (e) { throw new Error(`${name}: ${e.message}`); }
@@ -69,7 +71,7 @@ export function vectorsText() {
     lines(invalid),
     '  ],',
     '  "issued_valid": [',
-    lines([valid[0]]),
+    lines(issuedValid),
     '  ],',
     '  "issued_invalid": [',
     lines(issuedInvalid),

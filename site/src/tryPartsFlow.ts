@@ -14,6 +14,7 @@ import { checkKey, keyDigestOf, type KeyCheckResult } from '@openbusinesstrust/c
 import { checkParts, forDigestOf, partDigestOf, shownDigestOf, type PartResult, type PartsResult } from '@openbusinesstrust/checker/part';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
+import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { PARTS_TRY_WORDS, type PartsTryWords } from './tryPartsWords.js';
@@ -161,7 +162,7 @@ export async function tryParts(kind: PartBreak, second: boolean, keyData: TryKey
   const sellerIds = deal.sellerIds ? [deal.sellerIds] : [];
   const status = kind === 'key_cancelled' ? P.cancelled : keyData.status.valid;
   const keyCheck = (presentation: string, at: number): Promise<KeyCheckResult> => checkKey(presentation, {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [null], now: new Date(at * 1000),
+    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: new Date(at * 1000),
     checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
     fetchStatusList: async () => status, revocationLists: [], fetchCrl: async () => keyData.crl.valid,
   });

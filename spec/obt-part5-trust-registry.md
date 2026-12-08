@@ -1,0 +1,208 @@
+# OBT Part 5: Trust registry
+
+**Version:** v0 working draft, 7 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+
+> **A first text.** It gives the OBT issuer list the form of ETSI TS 119 602 (a list of trusted entities), with its
+> signer, its address, its history and its rules of admission. The time limits (31 days, 90 days, 12 months) are the
+> editors' first proposal. Points still open are marked **[open]**.
+
+## Intellectual Property Rights
+
+The text is licensed under CC BY 4.0, the code and schemas under Apache 2.0 (Part 9). The editors' company seeks no
+patent on what this document describes. Part 9 gives the royalty-free promise of every contributor (Regulation (EU)
+No 1025/2012, Annex II).
+
+## Foreword
+
+This document is Part 5 of the Open Business Trust (OBT) family: Part 0 overview, Part 1 Business Key, Part 2 Agent
+Permit, Part 3 Compliance Receipt, Part 4 Present, Part 5 trust registry, Part 6 checking and tests, Part 7 country
+annexes, Part 8 privacy and security, Part 9 governance, Part 10 legal references, Part 11 signed terms, Part 12 track
+record. It follows the skeleton of ETSI technical specifications, so that it can be taken up as it stands.
+
+## Modal verbs terminology
+
+In the present document "shall", "shall not", "should", "should not", "may", "need not", "will", "will not", "can"
+and "cannot" are to be interpreted as described in clause 3.2 of the ETSI Drafting Rules (Verbal forms for the
+expression of provisions). "must" and "must not" are not used except in direct citation.
+
+## Executive summary
+
+- A checker relies on a receipt or a Business Key only when its seal chains to a certification authority that the
+  OBT issuer list names for that issuer (Part 3 clause 10). This Part says what that list is.
+- The list is a list of trusted entities of ETSI TS 119 602, in its JSON form, signed by the list operator. One entry
+  is one issuer; each of its services is one kind of credential under one certification authority.
+- The list keeps its history: each status has the time it took effect, and no earlier status is removed. So a receipt
+  is checked against the list as it was at the receipt's time stamp, years later too.
+- The rules of admission are public (clause 6): an issuer passes the issuer test (Part 6 clause 7.5) before it is
+  listed. Every list ever issued stays online (clause 7).
+- A change of the list operator, or of its key, is announced in the list itself, 90 days before (clause 8).
+
+## Introduction
+
+A seal proves who signed. It does not prove that the signer is an issuer that a checker should trust: a public
+certification authority seals for many companies (Part 3 OBT-RCP-10-06). The EU trusted lists name qualified trust
+service providers, not the issuers of these credentials (Part 0 clause 5). So OBT publishes its own list.
+
+It does so in the format the EU uses for lists of trusted entities, ETSI TS 119 602 [1]. The EU Digital Identity
+Wallet's rules ask the scheme of an attestation that is not qualified to say how a relying party gets the trust
+anchors of its providers "in a trustworthy manner", and point to that format ([i.1] ARB_26 and its note). Its relying
+parties read it ([i.1] OIA_15b). A checker that reads one list of trusted entities reads this one.
+
+## 1 Scope
+
+The present document specifies the OBT issuer list: its form as a profile of ETSI TS 119 602 (clause 4), how a checker
+reads it (clause 5), who is listed and who is withdrawn (clause 6), its dated log (clause 7), its operator and a
+change of operator (clause 8), and the list of version 0 (clause 9). The trust in time-stamp authorities is not in it:
+a time stamp comes from a qualified trust service provider (Part 3 OBT-RCP-7-04), which the EU trusted lists name
+([i.2]).
+
+## 2 References
+
+### 2.1 Normative references
+
+- [1] ETSI TS 119 602 V1.1.1 (2025-11): Electronic Signatures and Trust Infrastructures (ESI); Lists of trusted
+  entities; Data model.
+- [2] The JSON schema of [1], ETSI forge, repository `esi/x19_60201_lists_of_trusted_entities`, tag `v1.1.1`, file
+  `1960201_json_schema/1960201_json_schema.json`, and the file it names for a public key value,
+  `rfcs/rfc7517.json` (`#/definitions/jwk`), of the same tag.
+- [3] ETSI TS 119 182-1: JAdES digital signatures; Part 1: Building blocks and JAdES baseline signatures.
+- [4] ETSI EN 319 412-1: Certificate Profiles; Part 1: Overview and common data structures (the
+  `organizationIdentifier`).
+- [5] OBT Part 3: Compliance Receipt (`obt-part3-compliance-receipt.md`).
+- [6] OBT Part 1: Business Key (`obt-part1-business-key.md`).
+- [7] OBT Part 6: Checking and tests (`obt-part6-checking-and-tests.md`).
+- [8] OBT Part 9: Governance (`obt-part9-governance.md`).
+
+### 2.2 Informative references
+
+- [i.1] The European Digital Identity Wallet Architecture and Reference Framework (ARF), Annex 2, high-level
+  requirements. ARB_26: "The Scheme Provider for an Attestation Rulebook describing a type of attestation that is a
+  non-qualified EAA SHOULD define in the Rulebook the mechanism(s) allowing a Relying Party to obtain, in a
+  trustworthy manner, the trust anchor(s) of the EAA Providers issuing this type of EAA"; its note: "[Technical
+  Specification 11], section 4.3.1, recommends the use of the List of trusted entities (LoTE) data model as defined in
+  [ETSI TS 119 602] for non-qualified EAAs". OIA_15b: "Relying Parties and Relying Party Instances SHALL support both
+  Trusted Lists complying with [ETSI TS 119 612] and LoTEs complying with [ETSI TS 119 602]".
+- [i.2] ETSI TS 119 612: Trusted Lists (the EU trusted lists of qualified trust service providers).
+
+## 3 Definition of terms, symbols and abbreviations
+
+- **list operator:** the body that issues and signs the OBT issuer list (the scheme operator of [1]).
+- **entry:** one trusted entity of the list: one issuer.
+- **service:** one kind of credential an issuer is listed for, under one certification authority.
+- **listed:** an issuer is listed for a kind at a time when its service of that kind has the status `granted` at that
+  time (clause 5).
+- **LoTE:** list of trusted entities ([1]).
+
+## 4 The list
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-4-01 | The OBT issuer list is a list of trusted entities of [1], with an explicit scheme, in the JSON binding of [1] Annex A.1: one JSON object with the one member `LoTE`, valid against [2], and I-JSON (RFC 7493, its clauses 2.1 and 2.3, as Part 3 OBT-RCP-5.1-09 says for a receipt). The present document is a LoTE profile ([1] clause 4.7): its rules add to those of [1] and never make optional a component that [1] requires. |
+| OBT-REG-4-02 | The scheme information (`ListAndSchemeInformation`) shall be as Table 1. |
+| OBT-REG-4-03 | Each listed issuer is one `TrustedEntity`, its `TrustedEntityInformation` as Table 2. |
+| OBT-REG-4-04 | Each service of an issuer (`TrustedEntityService`) is one kind of credential under one certification authority, its `ServiceInformation` as Table 3. An issuer listed for two kinds, or under two authorities, has a service for each. |
+| OBT-REG-4-05 | The list operator shall sign the list with a compact JAdES baseline B signature [3]: a JWS whose payload is the JSON of 4-01 ([1] clause 6.8.0). The certificate of the signature names in its subject the country code of `SchemeTerritory` and, as its organization, one value of `SchemeOperatorName` ([1] clause 6.8.0). The header has `alg` `ES256`, `iat`, and names that certificate by `x5c` (a chain, each certificate after the first certifying the one before it) or by `x5t#S256`; it names no key by `x5t`, `x5u`, `jwk` or `jku`, carries no `crit` the reader does not know, and the payload is not detached. A reader reads no member of the payload before the signature holds. [SEC] |
+| OBT-REG-4-06 | The URIs that the tables give under `https://openbusinesstrust.eu/ns/lote/v0/` are this profile's own ([1] clause 6.3.3: each LoTE profile owner keeps its LoTE type URI unique). A list with another `LoTEType` is not the OBT issuer list. |
+
+Table 1: Scheme information
+
+| Component ([1] clause) | Value |
+| --- | --- |
+| `LoTEVersionIdentifier` (6.3.1) | `1` |
+| `LoTESequenceNumber` (6.3.2) | `1` for the first list; each new list, the number of the list before plus 1. A number is never used again. |
+| `LoTEType` (6.3.3) | `https://openbusinesstrust.eu/ns/lote/v0/IssuersList` |
+| `SchemeOperatorName`, `SchemeOperatorAddress` (6.3.4, 6.3.5) | The list operator (clause 8): its name, its postal address, an email address and a web page. |
+| `SchemeName` (6.3.6) | In English, `<CC>:OBT issuer list`, `<CC>` being the code of `SchemeTerritory`. |
+| `SchemeInformationURI` (6.3.7) | (a) The address of the present document; (b) the address of the folder of every list issued before (clause 7). |
+| `StatusDeterminationApproach` (6.3.8) | `https://openbusinesstrust.eu/ns/lote/v0/IssuersList/StatusDetn`: the criteria and the procedure of clause 6. |
+| `SchemeTypeCommunityRules` (6.3.9) | `https://openbusinesstrust.eu/ns/lote/v0/IssuersList/schemerules` |
+| `SchemeTerritory` (6.3.10) | The country code that the list operator's signing certificate names (4-05). The list names issuers of every Member State. |
+| `PolicyOrLegalNotice` (6.3.11) | `LoTEPolicy`: the address of Part 9 clause 12. |
+| `HistoricalInformationPeriod` (6.3.12) | `65535`: no history is ever removed. |
+| `PointersToOtherLoTE` (6.3.13) | Absent, except at a change of operator or of its key (clause 8). |
+| `ListIssueDateTime` (6.3.14) | The time the list operator signs the list. |
+| `NextUpdate` (6.3.15) | At most 31 days after `ListIssueDateTime`. The list operator issues a new list before it, also when nothing changed. |
+| `DistributionPoints` (6.3.16) | The list operator's distribution point: `https://openbusinesstrust.eu/lists/issuers.jws` in version 0; after a change of the list operator, the location that the last list of the old operator named in its pointer (8-02). A checker holds the list to the one it reads the list from. |
+| `SchemeExtensions` (6.3.17) | Absent. |
+
+Table 2: An issuer (`TrustedEntityInformation`)
+
+| Component ([1] clause) | Value |
+| --- | --- |
+| `TEName` (6.5.1) | The issuer's legal name, as the `organizationName` of its seal certificate gives it. |
+| `TETradeName` (6.5.2) | Includes the issuer's `organizationIdentifier` as [4] writes it (`VAT` or `NTR`, the country code, `-`, the identifier), the one its seal certificate names (Part 3 OBT-RCP-10-06). |
+| `TEAddress` (6.5.3) | The issuer's postal address, and an email address and a web page for matters of the credentials it issues. |
+| `TEInformationURI` (6.5.4) | (a) The web page of the issuer's terms for the credentials it issues; (b) the address of its signed report of the issuer test (clause 6). |
+| `TEInformationExtensions` (6.5.5) | Absent. |
+
+Table 3: A service (`ServiceInformation`)
+
+| Component ([1] clause) | Value |
+| --- | --- |
+| `ServiceTypeIdentifier` (6.6.1) | One of these, to the exclusion of any other: `https://openbusinesstrust.eu/ns/lote/v0/SvcType/Receipt/Issuance` (Compliance Receipts, Part 3); `https://openbusinesstrust.eu/ns/lote/v0/SvcType/BusinessKey/Issuance` (Business Keys, Part 1). |
+| `ServiceName` (6.6.2) | A name in English, such as "Compliance Receipts". |
+| `ServiceDigitalIdentity` (6.6.3) | `X509Certificates`: one entry, the certificate of the certification authority that issues the issuer's seal certificates (`val`: the base64 of its DER). The authority vouches only for the issuers whose entries name it (Part 3 OBT-RCP-10-06). |
+| `ServiceStatus` (6.6.4) | `https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/granted` or `https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/withdrawn` |
+| `StatusStartingTime` (6.6.5) | The time the status took effect. It is not before the `ListIssueDateTime` of the first list that states it ([1] clause 6.6.5). |
+| `ServiceHistory` (6.4.3, 6.7) | Each earlier status of the service, newest first. No instance is removed. |
+| `ServiceInformationExtensions` (6.6.9) | For every service, one extension `{ "OBTSealPolicies": [ ... ] }`: 1 to 8 certificate policy OIDs, each in dotted decimal (each arc at most 39 digits, as a UUID arc under 2.25 has; at most 128 characters) and each once, never `anyPolicy` (2.5.29.32.0), that the authority puts in the seal certificates it issues to this service's issuer, by its certificate policy (Part 3 OBT-RCP-10-08). A list with a service that has none, or that names `anyPolicy`, is not read (`bad_list`). For a Business Key service, also one extension `{ "OBTFacts": [ ... ] }`, after `OBTSealPolicies`: the facts and identifiers of Part 1 Annex A.3 that the issuer is listed to state, each as the first column of that table names it (`business.tax_id`, `facts.vat_number_valid`). |
+
+## 5 How a checker reads the list
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-5-01 | A checker shall read the list only when its signature verifies with the list operator's certificate that the checker holds (its trust anchor for the list; clause 8 says how it changes), that certificate is valid at the time of reading (an expired one: the list is not read), the signature's certificate meets 4-05, and the list meets 4-01 to 4-04 and has the `LoTEType` of Table 1. Otherwise it reads no list. [SEC] |
+| OBT-REG-5-02 | A list whose `NextUpdate` has passed has expired ([1] clause 6.3.15): a checker shall not read it, and a list it read before gives no trust anchor for any time once its `NextUpdate` has passed. A list whose `ListIssueDateTime` is more than 300 seconds after the time of reading is not read either (an allowance for clocks, as the other clock rules of OBT have). When a checker has no list that it may read, no issuer is listed for it: every chain is "signed by an unknown issuer" (Part 3 OBT-RCP-8-02). [SEC] |
+| OBT-REG-5-03 | A checker shall not read a list whose `LoTESequenceNumber` is lower than that of a list it read before: an older list may still name an issuer withdrawn since. [SEC] |
+| OBT-REG-5-04 | The status of a service at a time t is the status whose `StatusStartingTime` is the latest one not after t, among the current status and the `ServiceHistory`. A service with no status from before t has none at t. |
+| OBT-REG-5-05 | For a receipt checked at time t (Part 3 OBT-RCP-10-04: the time stamp's time, or the current time), the trust anchors are the certificates of the services of type `Receipt/Issuance` whose status at t is `granted`; each anchor vouches for the `organizationIdentifier` of each entry that holds such a service with that certificate (Part 3 OBT-RCP-10-06). For a Business Key, the same with the type `BusinessKey/Issuance` at the current time; a checker relies on a fact of the key only when the extension `OBTFacts` of that service names it (Part 1 OBT-KEY-10-01). |
+| OBT-REG-5-06 | A checker may keep a list until its `NextUpdate`. It should read the list again at least once a day when it can: a withdrawal then reaches it within a day. |
+
+## 6 Who is listed
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-6-01 | The criteria are public: this clause and Part 9 clause 12. The list operator shall list for a kind an issuer that meets all of them, and no other: (a) the issuer is a legal person, and its seal certificate names its `organizationIdentifier` (Part 3 OBT-RCP-10-06); (b) its seal certificate chains to the certification authority it applies with, which is no test or example authority (Part 3 OBT-RCP-10-05), and whose certificate policy binds every sub-authority under it as it binds the authority (Part 3 OBT-RCP-10-08: the list trusts the authority for every certificate under it); (c) it passed the issuer test of Part 6 clause 7.5 for that kind, and for a Business Key for each fact it applies for, and it publishes its signed report at its `TEInformationURI`; (d) for receipts, the VAT engine its receipts name is tested at Level 1 or above (Part 6 OBT-CHK-8-02). |
+| OBT-REG-6-02 | An issuer applies to the list operator's email address (Table 1) with Table 2's values, the certificate of its certification authority, the kinds and the facts it applies for, its report and, for receipts, its answers folder of the issuer test. The list operator checks each criterion, runs the issuer test again on that folder (Part 6 OBT-CHK-7.5-07), keeps its decision with its date, and lists the issuer in the next list: its service's status is `granted` from the time the list operator signs that list. An issuer is listed before its first credential of that kind. |
+| OBT-REG-6-03 | The list operator shall withdraw a service (`withdrawn`, from the time it signs the list that states it): when the issuer asks; when the issuer no longer meets 6-01 (a test it fails, an engine no longer listed); and at once, with no notice, when the issuer's seal key is lost or used by another, or the issuer issued a credential that the rules of its kind forbid. [SEC] |
+| OBT-REG-6-04 | A withdrawal is never dated before the list that states it ([1] clause 6.6.5). A receipt's chain is checked against the list at the receipt's time (5-05): one with a trusted time stamp from before the withdrawal still chains to the issuer as listed then. Its status list is relied on at the current time (Part 3 OBT-RCP-9.3-03, 9.3-04), and a withdrawn issuer's lists no longer reach the list. So, for a withdrawal the issuer asked for or one under 6-05, the issuer has stopped (Part 3 clause 9.6), and it sets each status its receipts need before the withdrawal takes effect. After a withdrawal at once (6-03), no status of its receipts is read, and a checker does not rely on them. A seal key used by another is also its certification authority's revocation (Part 3 OBT-RCP-10-07). [SEC] |
+| OBT-REG-6-05 | The list operator shall ask each listed issuer to pass the issuer test again at least once every 12 months, and after a change of the major version of the VAT engine its receipts name. An issuer that does not pass it within 30 days is withdrawn under 6-03. |
+| OBT-REG-6-06 | The list operator gives the reason of each refusal and each withdrawal to the issuer in writing. The issuer may apply again. |
+
+## 7 The dated log
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-7-01 | Each list that the list operator issues is kept unchanged, as it was signed, at `https://openbusinesstrust.eu/lists/archive/issuers-<n>.jws`, `<n>` being its `LoTESequenceNumber`, and that folder is `SchemeInformationURI` (b). No list is removed. |
+| OBT-REG-7-02 | Each change of a service is in its `ServiceHistory` (Table 3), and the list operator's record of its decision (6-02) names the sequence number of the list in which the change took effect. |
+| OBT-REG-7-03 | An entry and its services, once listed, stay in every later list. A withdrawal changes a service's status; it never removes the service, so a checker can still read the status it had at an earlier time (5-04). [SEC] |
+
+## 8 The list operator, and a change of it
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-8-01 | In version 0 the list operator is the operator of the OBT host (Part 9 clause 11). |
+| OBT-REG-8-02 | A change of the list operator, or of its signing certificate, is announced in `PolicyOrLegalNotice` at least 90 days before it applies. The last list signed with the old certificate holds one `PointersToOtherLoTE` entry: `LoTELocation`, the new distribution point; `ServiceDigitalIdentities`, the new signing certificate; `LoTEQualifiers`, the `LoTEType` of Table 1, the new `SchemeOperatorName` and `application/jose`. A checker that read and checked that list takes the new certificate as its anchor for the list (5-01). The first list of the new certificate continues the sequence numbers and the history. [SEC] |
+| OBT-REG-8-03 | A checker that missed the change (it read no list in the 90 days) gets the new certificate the way it got the first one, never from a list it cannot check. |
+
+## 9 Version 0: the list and `issuers.json`
+
+| Id | Requirement |
+| --- | --- |
+| OBT-REG-9-01 | Until the list operator signs its first list, `issuers.json` on the OBT host (Part 3 OBT-RCP-10-02) is the list. From then on, the OBT host serves `issuers.json` made from the latest list: one entry for each certificate and kind, with `name`, `certificate` (the base64 of its DER), `for` (that one kind: `receipt` or `key`) `organization_identifiers` (the `organizationIdentifier` of each issuer whose service of that kind names the certificate and is `granted` now) and `seal_policies` (for each of those identifiers, the `OBTSealPolicies` of its service, Table 3). It holds the present only: a checker that checks at an earlier time reads the signed list. |
+| OBT-REG-9-02 | The reference checker reads the signed list (`readIssuerList`, `trustAnchorsAt`; Part 6) and gives the trust anchors, the pins and, for a key, the facts each service names, in the form its checks take; it also reads `issuers.json`. **[open]** The list operator has not signed a first list, and no issuer is listed. |
+
+## History
+
+| Version | Date | Change |
+| --- | --- | --- |
+| v0 working draft | 7 December 2026 | First text: the OBT issuer list as a profile of ETSI TS 119 602 (clause 4: scheme information, an issuer, a service, the signature), how a checker reads it (clause 5: the signature, an expired list, a roll-back, the status at a time, the anchors and pins, a fact of a key), who is listed and withdrawn (clause 6), the dated log (clause 7), the list operator and a change of it (clause 8), version 0 and `issuers.json` (clause 9). |
+| v0 working draft | 8 December 2026 | Table 1: `DistributionPoints` is the OBT host's address in version 0 and, after a change of the list operator, the location the old operator's last list named (8-02), so a new operator's first list can meet the table; a checker holds the list to the address it read it from. |
+| v0 working draft | 8 December 2026 | 4-01: I-JSON; 4-05: the header (ES256, `iat`, the operator's certificate by an `x5c` chain or `x5t#S256`, no other key header, no unknown `crit`, no detached payload) and no payload read before the signature; 5-01: the operator's certificate is valid at the time of reading; 5-02: a list read before gives no anchor after its `NextUpdate`, and a list issued after the time of reading is not read; 9-02: the reference checker reads the signed list. |
+| v0 working draft | 8 December 2026 | 5-02: a list issued more than 300 seconds after the time of reading is not read (an allowance for clocks). |
+| v0 working draft | 8 December 2026 | 6-02: for receipts, the issuer hands its answers folder of the issuer test with its report, and the list operator runs the test again on it (Part 6 7.5-07). |
+| v0 working draft | 8 December 2026 | Table 3: every service has the extension `OBTSealPolicies`, the certificate policy OIDs of the issuer's seal certificates under that authority, which a checker holds the seal against (Part 3 OBT-RCP-10-08). |
+| v0 working draft | 8 December 2026 | Table 3: `OBTSealPolicies` holds each OID once, never `anyPolicy`; a service without it, or with `anyPolicy`, makes the list `bad_list`; for a Business Key service it comes before `OBTFacts`. |
+| v0 working draft | 8 December 2026 | Table 3: a seal policy OID has arcs of at most 39 digits and at most 128 characters. |
+| v0 working draft | 8 December 2026 | 6-01 (b): the authority's certificate policy binds every sub-authority under it, as the list trusts the authority for every certificate under it (Part 3 10-08). |
+| v0 working draft | 8 December 2026 | 9-01: `issuers.json` names each issuer's `seal_policies`, as Part 3 10-02 says. |

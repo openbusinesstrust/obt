@@ -12,8 +12,16 @@ export const esc = (s: string): string =>
 
 /** An OBT requirement id: `OBT-RCP-5.3-19`, `OBT-GOV-4-01`, and one with a letter after its number. */
 export const REQ_ID = /\bOBT-[A-Z]{2,4}-[0-9A-Z]+(?:\.[0-9]+)*-[0-9]+[a-z]?\b/;
-const REQ_ID_G = new RegExp(REQ_ID.source, 'g');
-const REQ_ID_WHOLE = new RegExp(`^${REQ_ID.source}$`);
+/** A requirement id pattern, as it matches in a text (global) and as a whole cell; made once for each pattern. */
+const ID_FORMS = new WeakMap<RegExp, { g: RegExp; whole: RegExp }>();
+const idForms = (id: RegExp = REQ_ID): { g: RegExp; whole: RegExp } => {
+  let f = ID_FORMS.get(id);
+  if (f === undefined) {
+    f = { g: new RegExp(id.source, 'g'), whole: new RegExp(`^${id.source}$`) };
+    ID_FORMS.set(id, f);
+  }
+  return f;
+};
 
 export interface Heading { level: number; text: string; id: string }
 
@@ -26,6 +34,11 @@ export interface RenderContext {
   hrefOfPath(target: string): string | null;
   /** Where a code span that is a LexPin points (its check, legalRefLinks.ts); null when it is none, or links are off. */
   hrefOfLegalRef(text: string): string | null;
+  /**
+   * The pattern of a requirement id in this text; OBT's (`REQ_ID`) when absent. LexPin's pages (LexPin's own export)
+   * give `LEXPIN-4-16`'s.
+   */
+  requirementId?: RegExp;
 }
 
 export interface RenderedDoc { html: string; headings: Heading[]; title: string; requirementIds: string[] }
@@ -36,6 +49,8 @@ interface ListItem { lines: string[] }
 const splitRow = (line: string): string[] =>
   line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
 const LIST_ITEM = /^(\s*)([-*+]|\d+\.)\s+(.*)$/;
+const COMMENT_LINE = /^\s*<!--.*-->\s*$/;
+const linesOf = (text: string): string => { const n = text.split('\n').length; return `${n} ${n === 1 ? 'line' : 'lines'}`; };
 
 /** The blocks of a text, in order. A paragraph always takes its first line, so no line can stall the walk. */
 export function parseBlocks(text: string): Block[] {
@@ -45,6 +60,8 @@ export function parseBlocks(text: string): Block[] {
   while (i < lines.length) {
     const line = lines[i];
     if (/^\s*$/.test(line)) { i += 1; continue; }
+    // A comment on a line of its own (a maker's marker, `<!-- begin example ... -->`) is not shown, as on GitHub.
+    if (COMMENT_LINE.test(line)) { i += 1; continue; }
     const fence = line.match(/^\s*(```|~~~)(.*)$/);
     if (fence) {
       const body: string[] = [];
@@ -91,6 +108,7 @@ export function parseBlocks(text: string): Block[] {
     }
     const body = [lines[i++]];
     while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^#{1,6}\s/.test(lines[i]) && !/^\s*(```|~~~|\||>)/.test(lines[i])
+      && !COMMENT_LINE.test(lines[i])
       && !(LIST_ITEM.test(lines[i]) && (lines[i].match(LIST_ITEM)?.[1].length ?? 9) <= 1)) body.push(lines[i++]);
     blocks.push({ type: 'para', text: body.map((l) => l.trim()).join(' ') });
   }
@@ -136,7 +154,7 @@ export function inline(text: string, ctx: RenderContext): string {
   let h = esc(set);
   h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/(^|[\s(«"])\*(?!\s)([^*]+?)(?<!\s)\*(?=[\s).,;:»"]|$)/g, '$1<em>$2</em>');
-  h = h.replace(REQ_ID_G, (id) => {
+  h = h.replace(idForms(ctx.requirementId).g, (id) => {
     const page = ctx.pageOfRequirement(id);
     if (!page) return id;
     // From any page of the site (the spec's, the test sets'): the rule's own page, by its address from the root.
@@ -179,7 +197,12 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
     } else if (b.type === 'para') {
       out.push(`<p>${inline(b.text as string, ctx)}</p>`);
     } else if (b.type === 'code') {
-      out.push(`<pre><code>${esc(b.text as string)}</code></pre>`);
+      const code = `<pre><code>${esc(b.text as string)}</code></pre>`;
+      // A block whose info string carries the word `fold` (```json fold, a worked example's JSON) opens on a click.
+      const info = (b.lang as string).split(/\s+/);
+      out.push(info.includes('fold')
+        ? `<details class="json"><summary>${esc(info[0] === 'json' ? 'The JSON' : 'The text')} (${linesOf(b.text as string)})</summary>${code}</details>`
+        : code);
     } else if (b.type === 'quote') {
       out.push(`<blockquote>${renderBlocks(parseBlocks(b.text as string), ctx, headings, ids)}</blockquote>`);
     } else if (b.type === 'list') {
@@ -190,10 +213,11 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
       const header = b.header as string[];
       const rows = b.rows as string[][];
       // The id column is a column whose cells ARE requirement ids, never one whose text only mentions one.
-      const idCol = header.findIndex((_, c) => rows.some((r) => REQ_ID_WHOLE.test(r[c] ?? '')));
+      const whole = idForms(ctx.requirementId).whole;
+      const idCol = header.findIndex((_, c) => rows.some((r) => whole.test(r[c] ?? '')));
       const head = `<thead><tr>${header.map((c) => `<th scope="col">${inline(c, ctx)}</th>`).join('')}</tr></thead>`;
       const body = rows.map((r) => {
-        const rid = idCol >= 0 && REQ_ID_WHOLE.test(r[idCol] ?? '') ? r[idCol] : null;
+        const rid = idCol >= 0 && whole.test(r[idCol] ?? '') ? r[idCol] : null;
         if (rid) ids.push(rid);
         const cells = header.map((_, c) => {
           const cell = r[c] ?? '';
@@ -209,24 +233,25 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
 }
 
 /** The requirements a text defines: each row of a table whose id column holds a rule id, with the row's other cells. */
-export function requirementRowsOf(text: string): Array<{ id: string; cells: string[] }> {
+export function requirementRowsOf(text: string, requirementId: RegExp = REQ_ID): Array<{ id: string; cells: string[] }> {
+  const whole = idForms(requirementId).whole;
   const out: Array<{ id: string; cells: string[] }> = [];
   for (const b of parseBlocks(text)) {
     const nested = b.type === 'quote' ? parseBlocks(b.text as string) : [b];
     for (const t of nested) {
       if (t.type !== 'table') continue;
       const rows = t.rows as string[][];
-      const idCol = (t.header as string[]).findIndex((_, c) => rows.some((r) => REQ_ID_WHOLE.test(r[c] ?? '')));
+      const idCol = (t.header as string[]).findIndex((_, c) => rows.some((r) => whole.test(r[c] ?? '')));
       if (idCol < 0) continue;
-      for (const r of rows) if (REQ_ID_WHOLE.test(r[idCol] ?? '')) out.push({ id: r[idCol], cells: r.filter((_, c) => c !== idCol) });
+      for (const r of rows) if (whole.test(r[idCol] ?? '')) out.push({ id: r[idCol], cells: r.filter((_, c) => c !== idCol) });
     }
   }
   return out;
 }
 
 /** The requirement ids a text defines: each cell of an id column of a table. */
-export function requirementIdsOf(text: string): string[] {
-  return requirementRowsOf(text).map((r) => r.id);
+export function requirementIdsOf(text: string, requirementId: RegExp = REQ_ID): string[] {
+  return requirementRowsOf(text, requirementId).map((r) => r.id);
 }
 
 /** A whole document: its HTML (without its first-level heading), its headings and its title. */

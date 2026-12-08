@@ -49,6 +49,18 @@ const abroad = (c, business) => {
   for (const k of ['vat_scheme', 'activity_registered_at_least_years', 'tax_portal_access_proven']) delete c.facts[k];
   c.checked['facts.holder_identity_assurance'] = entry('2027-01-08', 'issuer_kyc', ev('kyc', '_thh69UsTZkHjlIgI1gJw0opZAidf05P5MH3p6Hzojk'));
 };
+// A company of a State with no annex for keys (OBT-KEY-4-10; made up): no source checks its tax number, so its key
+// carries none. It stands on its register's data through BRIS (its name and its EUID, as the German register writes
+// one: the register's code, a full stop, the court register number), its LEI and its VAT number through VIES.
+const noAnnex = (c) => {
+  abroad(c, { country: 'DE', name: 'Beispiel GmbH', vat_id: 'DE123456789', euid: 'DEK1101R.HRB000001', lei: LEI });
+  delete c.checked['business.tax_id'];
+  c.checked['business.euid'] = entry('2027-01-10', 'BRIS', REGISTER);
+  c.checked['business.lei'] = entry('2027-01-09', 'GLEIF', LEI_CHECK);
+  c.facts.vat_number_valid = true;
+  c.checked['business.vat_id'] = structuredClone(base.checked['business.vat_id']);
+  c.checked['facts.vat_number_valid'] = structuredClone(base.checked['facts.vat_number_valid']);
+};
 /** The holder hides a disclosable member: it and its checked entry are absent (OBT-KEY-6.2-01, 6.2-04). */
 const hide = (c, path) => {
   const [group, member] = path.split('.');
@@ -191,4 +203,13 @@ export const issuedCases = [
   ['an issued key with no name (OBT-KEY-5.3-03)', (c) => { hide(c, 'business.name'); }],
   ['an issued key with no tax identifier (OBT-KEY-5.3-04)', (c) => { hide(c, 'business.tax_id'); }],
   ['an issued key with the VIES fact and no VAT number (OBT-KEY-5.3-05)', (c) => { hide(c, 'business.vat_id'); }],
+  ['an issued key of a company of a State with no annex for keys, with no VAT number, EUID or LEI (OBT-KEY-4-10)', (c) => {
+    noAnnex(c);
+    for (const p of ['business.vat_id', 'business.euid', 'business.lei', 'facts.vat_number_valid']) hide(c, p);
+  }],
+];
+
+// The issuer's own check that a copy passes (with the example): each is valid as shown too.
+export const issuedGood = [
+  ['a company of a State with no annex for keys: no tax identifier, its EUID, LEI and VAT number (OBT-KEY-4-10)', noAnnex],
 ];

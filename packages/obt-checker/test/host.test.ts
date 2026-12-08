@@ -36,7 +36,8 @@ beforeAll(async () => {
 // distribution point: a CRL it holds from before now never shows that a signer is not revoked now (OBT-RCP-10-07).
 const authoritysCrl = async () => bytes('crl-valid.der');
 const upload = (body: string, over: Partial<Parameters<typeof acceptStatusListUpload>[0]> = {}) => acceptStatusListUpload({
-  uri: FX.statusUri, body, registry, current: null, now: NOW, trustAnchors: [bytes('example-root.der')], revocationLists: [], fetchCrl: authoritysCrl, ...over,
+  uri: FX.statusUri, body, registry, current: null, now: NOW, trustAnchors: [bytes('example-root.der')], trustAnchorIssuers: [['VATPT-000000000']], trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'], 'VATPT-000000001': ['2.999.1'] }],
+  revocationLists: [], fetchCrl: authoritysCrl, ...over,
 });
 
 describe('🔴 OBT-RCP-9.5-02: a registered key is not enough - the signer is on the issuer list and not revoked', () => {
@@ -74,6 +75,20 @@ describe('🔴 OBT-RCP-9.5-02: a registered key is not enough - the signer is on
   it('a host given no issuer list takes nothing', async () => {
     expect(await upload(body(), { trustAnchors: [] })).toMatchObject({ ok: false, status: 500, code: 'no_issuer_list' });
   });
+  it('🔴 a host given the authorities and the issuers of none takes nothing: an authority alone vouches for no one (OBT-RCP-10-06)', async () => {
+    expect(await upload(body(), { trustAnchorIssuers: undefined })).toMatchObject({ ok: false, status: 500, code: 'no_issuer_list' });
+    // Part 3 OBT-RCP-10-08: the signer of an upload is a seal. A host that was given the seal policies of no service has
+    // no issuer list (its own fault: 500); one that holds the policies of another issuer only, or another policy than
+    // the seal has, does not list this signer (403).
+    expect(await upload(body(), { trustAnchorPolicies: undefined })).toMatchObject({ ok: false, status: 500, code: 'no_issuer_list' });
+    expect(await upload(body(), { trustAnchorPolicies: [null] })).toMatchObject({ ok: false, status: 500, code: 'no_issuer_list' });
+    expect(await upload(body(), { trustAnchorPolicies: [{ 'VATPT-000000001': ['2.999.1'] }] })).toMatchObject({ ok: false, status: 403, code: 'not_listed' });
+    expect(await upload(body(), { trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.2'] }] })).toMatchObject({ ok: false, status: 403, code: 'not_listed' });
+    expect(await upload(body(), { trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.2', '2.999.1'] }] })).toMatchObject({ ok: true, outcome: 'stored' });
+    expect(await upload(body(), { trustAnchorIssuers: [null] })).toMatchObject({ ok: false, status: 500, code: 'no_issuer_list' });
+    // Names for another authority's place only: this signer is not listed.
+    expect(await upload(body(), { trustAnchorIssuers: [null, ['VATPT-000000000']] })).toMatchObject({ ok: false, status: 403, code: 'not_listed' });
+  });
   it('a renewed seal, registered: taken; once revoked: refused', async () => {
     const renewed = text('status-renewed-seal.jwt');
     const both: FolderRegistration[] = [{ folder: 'issuer-example', issuer: 'VATPT-000000000', keys: [...registry[0]!.keys, await spkiSha256(sealOf(renewed))] }];
@@ -83,6 +98,27 @@ describe('🔴 OBT-RCP-9.5-02: a registered key is not enough - the signer is on
 });
 
 describe('🔴 OBT-RCP-9.5-02: what the host takes', () => {
+  it('🔴 a header with a member more: refused (422), as every checker refuses it (the header is closed: OBT-RCP-9.3-01, 9.3-03)', async () => {
+    for (const name of ['status-header-iat.jwt', 'status-header-crit.jwt', 'status-header-x5u.jwt', 'status-expired-header-kid.jwt']) {
+      expect(await upload(text(name)), name).toMatchObject({ ok: false, status: 422, code: 'bad_header' });
+    }
+    expect(await upload(text('key-status-header-kid.jwt'), { uri: FX.key.statusUri })).toMatchObject({ ok: false, status: 422, code: 'bad_header' });
+  });
+  it('🔴 any member more is a fault of the form: refused (422) before the signer is read, whatever its name', async () => {
+    // The valid list with one member more in its header, and its old signature: a host that refuses only some
+    // names, or that reads the signer first, answers 403 bad_signature for these.
+    const [h, p, s] = text('status-valid.jwt').split('.');
+    const header = JSON.parse(Buffer.from(h, 'base64url').toString('utf8')) as Record<string, unknown>;
+    for (const name of ['kid', 'jku', 'jwk', 'x5u', 'x5t', 'x5t#S256', 'cty', 'crit', 'b64', 'iat', 'obt-example']) {
+      const body = `${Buffer.from(JSON.stringify({ ...header, [name]: 'x' })).toString('base64url')}.${p}.${s}`;
+      expect(await upload(body), name).toMatchObject({ ok: false, status: 422, code: 'bad_header' });
+    }
+    // The control: the same three members in another order, with the old signature. The form holds, so the host
+    // reads the signer, and the signature fails. So the 422 above is for the member more, not for the changed bytes.
+    const again = `${Buffer.from(JSON.stringify({ x5c: header.x5c, alg: header.alg, typ: header.typ })).toString('base64url')}.${p}.${s}`;
+    expect(again.split('.')[0]).not.toBe(h);
+    expect(await upload(again)).toMatchObject({ ok: false, status: 403, code: 'bad_signature' });
+  });
   it('a first copy signed by the folder\'s key: stored, exactly as it came', async () => {
     const body = text('status-valid.jwt');
     expect(await upload(body)).toEqual({ ok: true, outcome: 'stored', token: body, iat: iatOf(body), exp: iatOf(body) + 7200, replaces: null });

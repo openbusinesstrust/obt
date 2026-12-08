@@ -1,0 +1,175 @@
+{
+ "about": "JSON texts that JSON.parse reads, with what I-JSON does not take in each (RFC 7493 clause 2.1): `holds` is \"a surrogate that is no half of a pair\", \"a noncharacter\", or null for a text that an I-JSON reader reads. `text_b64url`: the UTF-8 bytes of the text in base64url. One table for every I-JSON reader of OBT. Every expectation is written by hand.",
+ "vectors": [
+  {
+   "name": "a high surrogate alone in a text",
+   "text_b64url": "eyJhIjoiXHVkODAwIn0",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "a low surrogate alone in a text",
+   "text_b64url": "eyJhIjoiXHVkYzAwIn0",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "a high surrogate at the end of a text",
+   "text_b64url": "eyJhIjoieFx1ZGJmZiJ9",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "the two halves in the wrong order",
+   "text_b64url": "eyJhIjoiXHVkYzAwXHVkODAwIn0",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "a high surrogate before a letter",
+   "text_b64url": "WyJcdWQ4M2R4Il0",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "a surrogate alone in a member name",
+   "text_b64url": "eyJcdWQ4MDAiOjF9",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "a surrogate alone, three levels down",
+   "text_b64url": "WyJhIix7ImIiOlsxLG51bGwsIlx1ZGZmZiJdfV0",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "the escape in capital letters",
+   "text_b64url": "Ilx1RDgzNCI",
+   "holds": "a surrogate that is no half of a pair"
+  },
+  {
+   "name": "U+FFFE as an escape",
+   "text_b64url": "WyJcdWZmZmUiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FFFF as an escape",
+   "text_b64url": "WyJcdWZmZmYiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FDD0 as an escape",
+   "text_b64url": "WyJcdWZkZDAiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FDEF as an escape",
+   "text_b64url": "WyJcdWZkZWYiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FDD5 as an escape in capital letters",
+   "text_b64url": "WyJcdUZERDUiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FFFE in a member name, as an escape",
+   "text_b64url": "eyJcdWZmZmUiOnRydWV9",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+1FFFE as an escaped pair",
+   "text_b64url": "WyJcdWQ4M2ZcdWRmZmUiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+10FFFF as an escaped pair",
+   "text_b64url": "WyJcdWRiZmZcdWRmZmYiXQ",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+1FFFE as it is",
+   "text_b64url": "WyLwn7--Il0",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FFFF as it is, in a text",
+   "text_b64url": "eyJhIjoi77-_In0",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+FDD0 as it is, in a member name",
+   "text_b64url": "eyLvt5AiOjF9",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "U+EFFFF as it is, after other text",
+   "text_b64url": "eyJub3RlIjoicGFpZCDzr7-_In0",
+   "holds": "a noncharacter"
+  },
+  {
+   "name": "a pair, as two escapes",
+   "text_b64url": "WyJcdWQ4M2RcdWRlMDAiXQ",
+   "holds": null
+  },
+  {
+   "name": "a pair, as it is",
+   "text_b64url": "WyLwn5iAIl0",
+   "holds": null
+  },
+  {
+   "name": "the neighbours of the noncharacters U+FDD0 to U+FDEF, and U+FFFD, U+FFFC",
+   "text_b64url": "WyJcdWZkY2YiLCJcdWZkZjAiLCJcdWZmZmQiLCJcdWZmZmMiXQ",
+   "holds": null
+  },
+  {
+   "name": "the neighbours of the surrogates: U+D7FF, U+E000",
+   "text_b64url": "WyJcdWQ3ZmYiLCJcdWUwMDAiXQ",
+   "holds": null
+  },
+  {
+   "name": "the last code point before U+1FFFE, as it is",
+   "text_b64url": "WyLwn7-9Il0",
+   "holds": null
+  },
+  {
+   "name": "a backslash and the letters ud800",
+   "text_b64url": "WyJcXHVkODAwIl0",
+   "holds": null
+  },
+  {
+   "name": "a backslash and the letters uffff, in two places",
+   "text_b64url": "eyJhIjoiXFx1ZmZmZiIsImIiOlsiXFx1ZmZmZSJdfQ",
+   "holds": null
+  },
+  {
+   "name": "the letters dfff and d800 as texts",
+   "text_b64url": "eyJmIjoiZGZmZiIsImQiOiJkODAwIn0",
+   "holds": null
+  },
+  {
+   "name": "a control character as an escape: another rule's",
+   "text_b64url": "Ilx1MDAwMCI",
+   "holds": null
+  },
+  {
+   "name": "letters with marks, and a text of another script",
+   "text_b64url": "eyJub21lIjoiSW5mb3JtYcOnw6NvIiwi5ZCNIjoi5p2x5LqsIn0",
+   "holds": null
+  },
+  {
+   "name": "an empty object",
+   "text_b64url": "e30",
+   "holds": null
+  },
+  {
+   "name": "an empty list",
+   "text_b64url": "W10",
+   "holds": null
+  },
+  {
+   "name": "a number",
+   "text_b64url": "Nw",
+   "holds": null
+  },
+  {
+   "name": "null",
+   "text_b64url": "bnVsbA",
+   "holds": null
+  }
+ ]
+}

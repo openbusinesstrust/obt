@@ -58,6 +58,78 @@
     "./permit-rules": {
       "import": "./rules/permit-rules.mjs",
       "types": "./rules/permit-rules.d.mts"
+    },
+    "./deal": {
+      "import": "./src/deal.mjs",
+      "types": "./src/deal.d.mts"
+    },
+    "./got": {
+      "import": "./src/got.mjs",
+      "types": "./src/got.d.mts"
+    },
+    "./refused": {
+      "import": "./src/refused.mjs",
+      "types": "./src/refused.d.mts"
+    },
+    "./payment": {
+      "import": "./src/payment.mjs",
+      "types": "./src/payment.d.mts"
+    },
+    "./preceding": {
+      "import": "./src/preceding.mjs",
+      "types": "./src/preceding.d.mts"
+    },
+    "./invoice": {
+      "import": "./src/invoice.mjs",
+      "types": "./src/invoice.d.mts"
+    },
+    "./pay-to": {
+      "import": "./src/payTo.mjs",
+      "types": "./src/payTo.d.mts"
+    },
+    "./replay": {
+      "import": "./src/replay.mjs",
+      "types": "./src/replay.d.mts"
+    },
+    "./door": {
+      "import": "./src/door.mjs",
+      "types": "./src/door.d.mts"
+    },
+    "./present": {
+      "import": "./src/present.mjs",
+      "types": "./src/present.d.mts"
+    },
+    "./receive": {
+      "import": "./src/receive.mjs",
+      "types": "./src/receive.d.mts"
+    },
+    "./collect": {
+      "import": "./src/collect.mjs",
+      "types": "./src/collect.d.mts"
+    },
+    "./mandate": {
+      "import": "./src/mandate.mjs",
+      "types": "./src/mandate.d.mts"
+    },
+    "./mandate-replay": {
+      "import": "./src/mandateReplay.mjs",
+      "types": "./src/mandateReplay.d.mts"
+    },
+    "./mandate-rules": {
+      "import": "./rules/mandate-rules.mjs",
+      "types": "./rules/mandate-rules.d.mts"
+    },
+    "./issuer-list": {
+      "import": "./src/issuerList.mjs",
+      "types": "./src/issuerList.d.mts"
+    },
+    "./certificate": {
+      "import": "./src/certificate.mjs",
+      "types": "./src/certificate.d.mts"
+    },
+    "./standing": {
+      "import": "./src/standing.mjs",
+      "types": "./src/standing.d.mts"
     }
   },
   "files": [
@@ -70,6 +142,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.5.5",
+    "jsonld": "8.3.3",
+    "n3": "1.26.0",
+    "odrl-validator": "0.2.0",
     "typescript": "^5.3.2",
     "vitest": "^4.0.15"
   },
