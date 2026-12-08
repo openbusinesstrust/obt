@@ -29,7 +29,7 @@ export interface DoorOptions {
   subtle?: SubtleCrypto;
 }
 export type DoorResult =
-  | { ok: true; code: 'ok'; from: string; /** null: the business takes no HTTP calls (`takes.bindings` holds no `http`). */ door: string | null; key: string; takes: DoorTakes; /** true: one of versions, kinds and bindings holds no value that this version knows: the door takes nothing from this reader. */ takesNothing: boolean; standing: DoorStanding[]; iat: number; exp: number; complete: boolean; notChecked: DoorRowNotChecked[] }
+  | { ok: true; code: 'ok'; from: string; /** null: the business takes no HTTP calls (`takes.bindings` holds no `http`). */ door: string | null; key: string; takes: DoorTakes; /** true: one of versions, kinds and bindings holds no value that this version knows: the door takes nothing from this reader. */ takesNothing: boolean; /** true: `takes.kinds` of the file holds `cancel`: the door takes a cancel note (Part 2 clause 9.1, version 1, draft). */ takesCancel: boolean; standing: DoorStanding[]; iat: number; exp: number; complete: boolean; notChecked: DoorRowNotChecked[] }
   | { ok: false; code: Exclude<DoorCode, 'ok'>; rule: string; detail: string };
 /** The first check that did not pass, or the file's content. It reads no network and holds no key. */
 export function checkDoor(compact: unknown, options?: DoorOptions): Promise<DoorResult>;
@@ -62,3 +62,5 @@ export const DOOR_KINDS: readonly DoorKind[];
 export const DOOR_BINDINGS: readonly DoorBinding[];
 export const DOOR_VERSIONS: readonly [0, 1];
 export const DOOR_CODES: Readonly<Record<DoorCode, string | null>>;
+/** The value of `takes.kinds` that says that the door takes a cancel note. */
+export const DOOR_CANCEL: 'cancel';

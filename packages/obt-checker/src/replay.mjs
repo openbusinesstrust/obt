@@ -10,6 +10,15 @@
 //     keys?:        the Business Keys that the business checked the steps and the notes of the file with, each in
 //                   its compact form with no KB-JWT (it ends with `~`), as it got or made it (J-02)
 //     permits?:     the Agent Permits it checked them with, in the same form
+//     cancels?:     (version 1, draft) the cancel notes of the record (Part 2 clause 9.1), each with the receiver's
+//                   signed word for it: { note, got, sentAt?, notedAt? }. `note`: the cancel note; `got`: the got note
+//                   with `note` (Part 11 OBT-TRM-7-25), both in compact form; `sentAt`, `notedAt`: the business's own
+//                   call (when it sent the note, when it got the answer that carried the word), both or none: with
+//                   them the reader holds the word's time to that call (7-12). A step under a permit that its receiver
+//                   got AFTER the time of that receiver's word for a cancel note of that permit, signed by the business
+//                   that the permit is of, does not bind that business (Part 2 OBT-PMT-8.4-01): `after_cancel_note`,
+//                   and the step is not of the record. A note or a word that does not pass: `cancel_refused`,
+//                   `cancel_word_refused` (problems with `entry` null and `cancel`: the place in the list)
 //     entries:      the record, in the order of its times (7-04), each step once:
 //       { step, at,              the compact step, and when the business got it, or sent it
 //         got?,                  for a step it SENT: the other side's got note for it (got.mjs), in compact form
@@ -139,19 +148,20 @@ import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, keyDigestOf, keyCheckGaps } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
 import { checkStep, stepDigestOf, IAT_TOLERANCE } from './step.mjs';
-import { checkGot } from './got.mjs';
+import { checkGot, checkCancelGot } from './got.mjs';
+import { checkCancelNote, peekCancelNote } from './cancel.mjs';
 import { checkRefused } from './refused.mjs';
 import { newDeal, applyStep, notesOf, recordFor, recordForSent, summaryOf, LATE_CODES } from './deal.mjs';
 import { standingStatusAt } from './standing.mjs';
 import { FORM_ROWS } from './receive.mjs';
 
 export const DEAL_FILE_FORM = 'obt-deal-file-draft-1';
-export const REPLAY_PROBLEMS = Object.freeze(['bad_file', 'step_refused', 'step_twice', 'signer_ended', 'late_not_marked', 'marked_late', 'note_on_got_step', 'note_refused', 'refusal_note_refused', 'got_after_final_refusal', 'reached_before_send', 'reached_not_as_note', 'not_recorded', 'standing_status_refused', 'kept_list_out_of_place']);
+export const REPLAY_PROBLEMS = Object.freeze(['bad_file', 'step_refused', 'step_twice', 'signer_ended', 'late_not_marked', 'marked_late', 'note_on_got_step', 'note_refused', 'refusal_note_refused', 'got_after_final_refusal', 'reached_before_send', 'reached_not_as_note', 'not_recorded', 'standing_status_refused', 'kept_list_out_of_place', 'cancel_refused', 'cancel_word_refused', 'after_cancel_note']);
 /**
  * The size of a file that every reader takes: the cost of a read is bounded by it. Fixed: no option sets it.
  * `stepChars`: the characters of a step, a got note, a refusal note, a key or a permit (J-03).
  */
-export const DEAL_FILE_LIMITS = Object.freeze({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64 });
+export const DEAL_FILE_LIMITS = Object.freeze({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64, cancels: 64 });
 
 const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -168,7 +178,9 @@ const endedAt = (signer, at) => isObject(signer) && ((Number.isSafeInteger(signe
 
 /** The members of a deal file and of an entry: a closed list, as a step's payload has one. */
 // A deal file names no groups of keys (`sameBusiness`): the reader takes them from the Business Keys it holds (8.7-06).
-const FILE_MEMBERS = Object.freeze(['form', 'own', 'keys', 'permits', 'entries']);
+const FILE_MEMBERS = Object.freeze(['form', 'own', 'keys', 'permits', 'entries', 'cancels']);
+/** The members of an entry of `cancels`: a cancel note, the receiver's signed word for it, and the business's own call. */
+const CANCEL_MEMBERS = Object.freeze(['note', 'got', 'sentAt', 'notedAt']);
 // `refusedNote`: the other side's refusal note for a step the business sent (7.2). `notedAt`: with `got`, when the
 // business got the answer that carried that got note, on its own clock (the time that 7-12 holds the note's `at` to,
 // and that 7-13 reads). `refusalNotedAt`: the same for the refusal note (7-19: the note that came first decides).
@@ -179,7 +191,7 @@ const onlyOf = (o, names) => Object.keys(o).every((k) => names.includes(k));
 function faultOf(file) {
   const limits = DEAL_FILE_LIMITS;
   if (!isObject(file) || file.form !== DEAL_FILE_FORM) return `a deal file has the form ${DEAL_FILE_FORM}`;
-  if (!onlyOf(file, FILE_MEMBERS)) return 'a deal file has the members form, own, entries and, when there, keys and permits, and no other';
+  if (!onlyOf(file, FILE_MEMBERS)) return 'a deal file has the members form, own, entries and, when there, keys, permits and cancels, and no other';
   if (!Array.isArray(file.own) || file.own.length === 0 || !file.own.every((d) => typeof d === 'string')) return 'own is the list of the key digests of the business whose record this is';
   if (file.own.length > limits.own) return `own holds more than ${limits.own} keys`;
   for (const [name, what] of [['keys', 'Business Key'], ['permits', 'Agent Permit']]) {
@@ -189,6 +201,17 @@ function faultOf(file) {
     if (list.length > limits[name]) return `${name} holds more than ${limits[name]} texts`;
     // Read by index ([...list]): `every` alone passes over a hole.
     if (![...list].every((x) => typeof x === 'string' && x.length <= limits.stepChars && HELD.test(x))) return `${name}: each is ${what === 'Agent Permit' ? 'an' : 'a'} ${what} in its compact form with no KB-JWT, of at most ${limits.stepChars} characters`;
+  }
+  if (file.cancels !== undefined) {
+    if (!Array.isArray(file.cancels)) return 'cancels is a list';
+    if (file.cancels.length > limits.cancels) return `cancels holds more than ${limits.cancels} cancel notes`;
+    for (const [j, c] of [...file.cancels].entries()) {
+      if (!isObject(c) || !onlyOf(c, CANCEL_MEMBERS) || typeof c.note !== 'string' || typeof c.got !== 'string') return `cancels ${j} has a cancel note (note) and the receiver's signed word for it (got), each in compact form`;
+      if (c.note.length > limits.stepChars || c.got.length > limits.stepChars) return `cancels ${j}: a note is longer than ${limits.stepChars} characters`;
+      // The business's own call: when it sent the note, and when it got the answer that carried the word. Both, or none.
+      if ((c.sentAt === undefined) !== (c.notedAt === undefined)) return `cancels ${j}: sentAt and notedAt come together`;
+      if (c.sentAt !== undefined && (!isTime(c.sentAt) || !isTime(c.notedAt) || c.notedAt > 253402300799 || c.notedAt < c.sentAt)) return `cancels ${j}: sentAt and notedAt are NumericDates, in that order`;
+    }
   }
   if (!Array.isArray(file.entries)) return 'entries is the list of the record';
   if (file.entries.length > limits.entries) return `the file holds more than ${limits.entries} entries`;
@@ -289,6 +312,37 @@ export async function replayDeal(file, options = {}) {
   const signerFor = async (p, at, kept) => (await signerOfFile(p, at, kept)) ?? signerOf(p, at, kept === undefined ? {} : { statusListToken: kept });
 
   const problems = []; const entries = [];
+
+  // ---- Part 2 clause 9.1, OBT-PMT-8.4-01 (version 1, draft): the cancel notes of the file ----
+  // `cancelled`: for each note that passes with its receiver's word: the business that signed the note, the permit,
+  // the receiver that took it, and when (the word's `at`: the receiver's own signed time). A note counts only for a
+  // permit of the business that signed it (9.1-02): the rows below compare its `from` with the step's `from`.
+  const cancelled = [];
+  for (const [j, c] of (file.cancels ?? []).entries()) {
+    const problem = (code, detail) => problems.push({ entry: null, cancel: j, code, detail });
+    const named = peekCancelNote(c.note);
+    if (!named.ok) { problem('cancel_refused', `the cancel note: ${named.code} (${named.detail})`); continue; }
+    const w = payloadOf(c.got);
+    if (w === null || !isTime(w.at) || w.at > 253402300799) { problem('cancel_word_refused', 'the receiver\'s word is no got note with a time'); continue; }
+    // The note, held to the holder key of its business, at the time the receiver took it (a note dated after that
+    // time by more than 300 seconds is one that the receiver could not have taken).
+    const business = await signerFor({ from: named.from }, w.at);
+    const note = await checkCancelNote(c.note, { signer: isObject(business) && business.permitDigest === undefined ? business : null, now: new Date(w.at * 1000), subtle });
+    if (!note.ok) { problem('cancel_refused', `the cancel note: ${note.code} (${note.detail})`); continue; }
+    if (endedAt(business, w.at)) { problem('cancel_refused', 'the key that signed the cancel note had ended when the receiver took it (9-03)'); continue; }
+    // The receiver's word (Part 11 OBT-TRM-7-25): the form first, then with the key or the permit that signed it.
+    const call = c.sentAt === undefined ? {} : { sentAt: c.sentAt, answeredAt: c.notedAt };
+    let wordSigner;
+    let word = await checkCancelGot(c.got, { cancel: c.note, ...call, subtle });
+    if (!word.ok && (word.code === 'no_key' || word.code === 'no_permit')) {
+      wordSigner = await signerFor(w, w.at);
+      word = await checkCancelGot(c.got, { cancel: c.note, signer: wordSigner, ...call, subtle });
+    }
+    if (!word.ok) { problem('cancel_word_refused', `the receiver's word for the cancel note: ${word.code} (${word.detail})`); continue; }
+    if (endedAt(wordSigner, word.at)) { problem('cancel_word_refused', 'the key or the permit that signed the receiver\'s word had ended at the time the word states (9-03, 9-04)'); continue; }
+    cancelled.push({ from: note.from, permit: note.permit, receiver: w.from, at: word.at });
+  }
+
   const seen = new Set(); // the steps the file holds, by step digest
   const noted = new Map(); // by step digest: the key digest that signed its got note
   let outsideFacts = false;
@@ -410,6 +464,18 @@ export async function replayDeal(file, options = {}) {
     entries.push(entry);
     if (code !== 'ok' && !late) { problem('step_refused', `the check of the step: ${code}`); continue; } // a step that does not pass is not of a record
     if (endedAt(signer, at)) { problem('signer_ended', 'the key or the permit that signed the step had ended when its receiver got it (9-03, 9-04)'); continue; }
+    // ---- Part 2 OBT-PMT-8.4-01 (version 1, draft): the step's receiver took a cancel note for the step's permit first ----
+    // From the time a receiver took a cancel note, a step under that permit does not bind the business of the permit,
+    // whatever status list the receiver kept. "After": a step that the receiver got in the same second stands (a
+    // receiver that held the note would have refused it). Such a step is not of the record.
+    if (typeof p.permit === 'string') {
+      const gotAt = sent ? arrived : e.at;
+      const cancel = cancelled.find((x) => x.from === p.from && x.permit === p.permit && x.receiver === p.to && gotAt !== undefined && gotAt > x.at);
+      if (cancel !== undefined) {
+        problem('after_cancel_note', `the step's receiver took a cancel note for the step's permit at ${new Date(cancel.at * 1000).toISOString()}, before it got this step: the step does not bind the business of the permit (Part 2 OBT-PMT-8.4-01)`);
+        continue;
+      }
+    }
     if (!sent && late && e.refused !== true) problem('late_not_marked', `the step came late (${code}), and the record does not say so`);
     if (!sent && !late && e.refused === true) problem('marked_late', 'the record says the step came late, and its check passes');
     const a = await applyStep(state, e.step, e.at, { reached: stated, notedAt, ...(refusal === undefined ? {} : { refusal, refusalNotedAt: e.refusalNotedAt }), standingInForce, answeredSignerValid: e.answeredSignerValid, refused: !sent && late }, subtle);

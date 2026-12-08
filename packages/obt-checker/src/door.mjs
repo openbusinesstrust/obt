@@ -56,6 +56,11 @@ export const DOOR_MAX_CHARS = 65536;
 /** The kinds of step a business may take at a door, in the order of Part 11 Annex D. A standing step is published, never sent. */
 export const DOOR_KINDS = Object.freeze(['request', 'quote', 'offer', 'order', 'accept', 'decline', 'sealed', 'deliver', 'confirm']);
 export const DOOR_BINDINGS = Object.freeze(['http', 'mcp', 'a2a']);
+/**
+ * The value of `takes.kinds` that says "this door takes a cancel note" (Part 2 clause 9.1, version 1, draft). It is no
+ * kind of step, so it comes after the kinds of step, as any name that an older reader does not know (5.4-04).
+ */
+export const DOOR_CANCEL = 'cancel';
 /** The versions of a step that this version knows (Part 11 6.1-06), lowest first. A door file may name a later one too. */
 export const DOOR_VERSIONS = Object.freeze([0, 1]);
 /** `takes.types` names at most this many credential types (5.4-04). */
@@ -360,6 +365,8 @@ export async function checkDoor(compact, options = {}) {
   return {
     ok: true, code: 'ok', from: p.from, door: p.door ?? null, key: p.key,
     takes, takesNothing: takes.versions.length === 0 || takes.kinds.length === 0 || takes.bindings.length === 0,
+    // A cancel note is no step: `takes.kinds` of the answer holds the kinds of step only.
+    takesCancel: p.takes.kinds.includes(DOOR_CANCEL),
     standing: (p.standing ?? []).map((e) => ({ uri: e.uri, step: e.step, for: [...e.for] })),
     iat: p.iat, exp: p.exp, complete: notChecked.length === 0, notChecked,
   };

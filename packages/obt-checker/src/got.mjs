@@ -69,6 +69,39 @@ async function verifies(subtle, jwk, r) {
 export const checkGot = (note, options = {}) => checkNote(note, options, GOT_FORM);
 
 /**
+ * The got note for a CANCEL NOTE (Part 11 OBT-TRM-7-25; Part 2 clause 9.1, version 1, draft): the receiver's signed word that it took one
+ * cancel note, and when. It is a got note with `note` (the name of the cancel note: its digest) in the place of
+ * `got`: a got note has exactly one of the two. It is signed as a got note is (7-10).
+ *   checkCancelGot(note, { cancel, signer, sentAt, answeredAt })
+ *     cancel   the cancel note that the checker sent, in its compact form (the business holds it)
+ *     signer, sentAt, answeredAt   as checkGot takes them: the receiver's key or permit, and the business's own call
+ * A note that passes: { ok: true, code: 'ok', note, at, complete, notChecked }. With it the business can show that the
+ * receiver knew of the cancel from `at`: a step that the receiver took after that time does not bind the business
+ * (Part 2 OBT-PMT-8.4-01).
+ */
+export const CANCEL_GOT_CODES = Object.freeze({
+  ok: null,
+  not_compact: '7-09', bad_base64url: '7-09', not_json: '7-09', bad_header: '7-09', bad_payload: '7-09',
+  cancel_missing: '7-25', note_of_another: '7-25', wrong_parties: '7-25',
+  no_key: '7-10', wrong_key: '7-10', no_permit: '7-10', wrong_permit: '7-10', permit_of_another: '7-10', act_not_permitted: '7-10', bad_signature: '7-10',
+  at_outside_call: '7-12',
+});
+const CANCEL_GOT_FORM = Object.freeze({
+  typ: GOT_TYP, member: 'note', more: [], codes: CANCEL_GOT_CODES,
+  about: async (p, digest, options, fail, subtle) => {
+    const { cancel } = options;
+    if (typeof cancel !== 'string') return fail('cancel_missing', 'the checker does not hold the cancel note that the note names');
+    let c;
+    try { c = parseIJson(strictText.decode(b64urlToBytes(cancel.split('.')[1]))); } catch { return fail('cancel_missing', 'what the checker holds as the cancel note is no compact note'); }
+    if (!isObject(c) || (await stepDigestOf(cancel, subtle)) !== digest) return fail('note_of_another', 'the note names another cancel note than the one the checker holds');
+    // The receiver's word goes to the business that signed the cancel note. (`from` is the receiver: the key check holds it.)
+    if (p.to !== c.from) return fail('wrong_parties', 'the note is to the business that signed the cancel note');
+    return null;
+  },
+});
+export const checkCancelGot = (note, options = {}) => checkNote(note, options, CANCEL_GOT_FORM);
+
+/**
  * OBT-TRM-7-10: the key that signed a note. The holder key of the Business Key that `from` names, or the key of an
  * Agent Permit whose `sub_id` is `from` and whose `acts` hold `got`. A refusal, or null. ONE check for the notes of
  * clause 7: a refusal note (7-17) and a payment note (7-22) are signed as a got note is.
@@ -127,12 +160,17 @@ export async function checkNote(note, options, form) {
   const more = form.also ? form.also(p, fail) : null;
   if (more !== null) return more;
 
-  // ---- the step the note is for ----
+  // ---- what the note is for: a step, or what the form itself names (`about`: a cancel note) ----
+  if (form.about) {
+    const no = await form.about(p, digest, options, fail, subtle);
+    if (no !== null) return no;
+  } else {
   if (typeof step !== 'string') return fail('step_missing', 'the checker does not hold the step the note names');
   let s;
   try { s = parseIJson(strictText.decode(b64urlToBytes(step.split('.')[1]))); } catch { return fail('step_missing', 'what the checker holds as the step is no compact step'); }
   if (!isObject(s) || (await stepDigestOf(step, subtle)) !== digest) return fail('note_of_another', 'the note names another step than the one the checker holds');
   if (p.from !== s.to || p.to !== s.from) return fail('wrong_parties', 'a note is from the business the step was sent to, to the business that signed the step');
+  }
 
   // ---- the key that signed ----
   const unsigned = await signerFails(p, signer, r, subtle, fail);

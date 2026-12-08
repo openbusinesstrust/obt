@@ -26,6 +26,19 @@ export interface PermitCheckOptions {
    * 9-03. What is no text is a list that cannot be read.
    */
   statusListToken?: unknown;
+  /**
+   * The checker's own clock (version 1, draft), when `now` is a time in the past: a later checker reads for the time
+   * of a step. A status list that is dated more than 300 seconds after it is not read (`list_not_yet`); a list from
+   * after `now` and not after the clock is read (Part 2 OBT-PMT-9-01). Left out, the clock is `now`.
+   */
+  currentTime?: Date;
+  /**
+   * The receiver's cancel notes (version 1, draft): the time it took a cancel note for that permit of that business
+   * (`subId`: the permit's own `sub_id`), or null. `makeCancelStore().cancelledAt` of `./cancel` is this hook. A time:
+   * the status step fails with `permit_cancelled`, and no list is read (no two clocks are compared). Give it only to
+   * the check of a call or a step as it arrives, never to a check for a past time.
+   */
+  cancelledAt?: (permitDigest: string, subId: string) => number | null | undefined | Promise<number | null | undefined>;
   act?: string; audience?: string; nonce?: string; requireHolderBinding?: boolean; subtle?: SubtleCrypto;
 }
 export type PermitVerdict = 'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer';

@@ -45,9 +45,15 @@ export interface DealFileEntry {
  * `keys`, `permits`: the Business Keys and the Agent Permits that the business checked the steps and the notes of
  * the file with, each in its compact form with no KB-JWT (Part 11 J-02).
  */
-export interface DealFile { form: 'obt-deal-file-draft-1'; own: string[]; keys?: string[]; permits?: string[]; entries: DealFileEntry[] }
+/**
+ * A cancel note of the record (Part 2 clause 9.1, version 1, draft) with the receiver's signed word for it (Part 11
+ * OBT-TRM-7-25), both in compact form; `sentAt` and `notedAt`: the business's own call around that word, both or none.
+ */
+export interface DealFileCancel { note: string; got: string; sentAt?: number; notedAt?: number }
+export interface DealFile { form: 'obt-deal-file-draft-1'; own: string[]; keys?: string[]; permits?: string[]; cancels?: DealFileCancel[]; entries: DealFileEntry[] }
 export type ReplayProblem = 'bad_file' | 'step_refused' | 'step_twice' | 'signer_ended' | 'late_not_marked' | 'marked_late' | 'note_on_got_step' | 'note_refused' | 'refusal_note_refused' | 'got_after_final_refusal'
-  | 'reached_before_send' | 'reached_not_as_note' | 'not_recorded' | 'standing_status_refused' | 'kept_list_out_of_place';
+  | 'reached_before_send' | 'reached_not_as_note' | 'not_recorded' | 'standing_status_refused' | 'kept_list_out_of_place'
+  | 'cancel_refused' | 'cancel_word_refused' | 'after_cancel_note';
 /** Whose word a step's receive time is. */
 export type ReplayTime = 'record' | 'got_note' | 'claimed' | 'none';
 export interface ReplayEntry {
@@ -68,7 +74,8 @@ export interface ReplayEntry {
 export type ReplayOwnWord = 'whole' | 'got_times' | 'outside_facts';
 export interface ReplayResult {
   ok: boolean;
-  problems: Array<{ entry: number | null; code: ReplayProblem; detail: string }>;
+  /** `cancel`: for a problem of a cancel note of the file (`entry` is then null), its place in `cancels`. */
+  problems: Array<{ entry: number | null; cancel?: number; code: ReplayProblem; detail: string }>;
   entries: ReplayEntry[];
   summary: DealSummary | null;
   /**
@@ -78,7 +85,7 @@ export interface ReplayResult {
   rests: null | { agreement: 'made' | 'undecided'; on: 'deliver' | 'confirm' | 'got_note' | 'claimed' | 'record' | null; by: string | null; ownWord: ReplayOwnWord[]; notChecked: StepRowNotChecked[] };
 }
 /** `stepChars`: the characters of a step, a got note, a key or a permit. `keys`, `permits`: the texts in each list. */
-export interface DealFileLimits { entries: number; own: number; stepChars: number; keys: number; permits: number }
+export interface DealFileLimits { entries: number; own: number; stepChars: number; keys: number; permits: number; cancels: number }
 export interface ReplayOptions {
   /**
    * The Business Key or the Agent Permit the reader itself holds and checked for a step or a got note with this

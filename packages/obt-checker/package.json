@@ -130,6 +130,10 @@
     "./standing": {
       "import": "./src/standing.mjs",
       "types": "./src/standing.d.mts"
+    },
+    "./cancel": {
+      "import": "./src/cancel.mjs",
+      "types": "./src/cancel.d.mts"
     }
   },
   "files": [

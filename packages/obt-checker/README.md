@@ -298,6 +298,41 @@ standing step's) is refused when its `ttl` is more than its life (`exp` minus `i
 `exp` is not after its `iat`, and when it lives more than two hours; the token's times are read before the expiry, so
 such a list is a broken list also when it has expired.
 
+**The cancel note (version 1, draft).** `./cancel`: `checkCancelNote(note, { signer, now })` checks a business's
+signed word that one of its Agent Permits is cancelled: a JWS with the header `alg` ES256 and `typ` `obt-cancel+jwt`
+and exactly the members `obt` (1), `from`, `permit` and `iat`, signed with the holder key of the Business Key that
+`from` names and with no other key. `signer` is the Business Key that the receiver holds for that business: a receiver
+takes a note from no other. `makeCancelStore()` is what a receiver remembers: `take(checked)` gives the time it first
+took a note for that permit (at most 64 notes of one business; past it `busy`, and `keptListsUsable(from)` is false),
+and `cancelledAt(permit, from)` is the hook that `checkPermit` asks (its option `cancelledAt`): while the store holds
+a note the status step fails with `permit_cancelled` and no list is read. The hook is for the check of a call or a
+step as it arrives; a check for a past time is given none. A note counts only for a permit of the business that
+signed it. The store holds a note at least for the longest life of a list, and forgets none on a read. A note that
+was signed that long ago or more is taken and needs no room (`kept` false): no list from before it is in force.
+
+**A cancel note at a door (version 1, draft).** A door file says that its door takes a cancel note with `cancel` in
+`takes.kinds`, after the kinds of step (`checkDoor` answers `takesCancel`). The note comes in a POST with the field
+`OBT-Cancel` and no presentation. `takeCancel(note, { now, takes, own, keyOf, store, signGot })` of `./cancel` is the
+door's whole word on it: the check, the store, and the receiver's signed word, which is a got note with `note` (the
+name of the cancel note) in the place of `got`. A refusal has a word, `final` or `again`. The door gives ONE answer,
+`not_verified`, when it holds no key of the business and when the signature does not verify: two answers would tell
+anyone whose key a receiver holds. `httpCancelAnswerOf` gives the HTTP answer. The business checks the receiver's
+word with `checkCancelGot(note, { cancel, signer, sentAt, answeredAt })` of `./got`, and keeps it.
+
+**Cancel notes in a deal file (version 1, draft).** A deal file may hold `cancels`: at most 64 entries
+`{ note, got, sentAt?, notedAt? }`, a cancel note with the receiver's signed word for it (and the business's own call
+around that word). `replayDeal` checks each (`cancel_refused`, `cancel_word_refused`: problems with no entry, and
+`cancel`, the place in the list). A step under a permit that its receiver got AFTER the time of that receiver's word,
+for a cancel note of that permit that the permit's business signed, does not bind that business: the problem is
+`after_cancel_note`, and the step is not of the record. A step that the receiver got in the same second stands.
+
+**The checker's own clock (version 1, draft).** `checkPermit`'s `now` is the time that the check is about. A check
+of a call or a step as it arrives gives nothing more. A later checker, which reads for the time of a past step, gives
+its own clock as `currentTime`. A permit's status list that is dated more than 300 seconds after that clock is not
+read (`list_not_yet`), whatever it shows: a business that signed a list for a later hour before it cancelled a permit
+would else show that permit valid after the cancel. A list from after `now` and not after the clock is read, as before
+(9-01). A standing step's list needs no such rule: it counts only when its `iat` has passed (`standingStatusAt`).
+
 **The kept status list (OBT Part 2 OBT-PMT-8.4-01).** `permit.statusListToken` is the status list token whose answer
 the check read, as it came (else null). The receiver of a deal step keeps it with the step: it is the business's own
 signed word that the permit was not cancelled then. A later check gives it back as the option `statusListToken`: the

@@ -619,7 +619,7 @@ The steps of the check, in their order, and the codes each gives when it does no
 | `business` | `business_mismatch`, `agent_key_is_holder_key` | 5.4-03, 5.4-04, 5.2-06 |
 | `type` | `bad_type`, `not_run` | 6.3 |
 | `time` | `out_of_time`, `outside_permit_dates` | 8.3-03 |
-| `status` | `no_status`, `bad_status_list`, `status_invalid`, `list_expired`, `cancelled_after`, `unreachable`, `not_run` | 8.3-02, 8.4-01, clause 9 |
+| `status` | `no_status`, `bad_status_list`, `status_invalid`, `list_expired`, `list_not_yet`, `cancelled_after`, `permit_cancelled`, `unreachable`, `not_run` | 8.3-02, 8.4-01, clause 9, 9.1 |
 | `act` | `act_not_permitted`, `not_run` | 8.3-04 |
 | `holder` | `bad_key_binding`, `no_key_binding`, `not_compared`, `not_run` | 8.3-06, 6.1-01 |
 
@@ -627,7 +627,7 @@ The verdict is `valid` only when the claim rules, the type metadata and the stat
 and every step that ran passed. A permit whose Business Key the checker does not hold, or holds another one, or holds one that is not `valid` (`no_key`,
 `wrong_key`, `key_not_valid`), or holds one whose check says it is not complete for a step other than the key binding
 (`key_not_complete`, Part 2 OBT-PMT-8.3-05; a result that says `complete` false and shows no steps is that too), whose claims or type were not checked (no claim
-rules, no type metadata), whose status list was not read (`not_run`, `unreachable`, `list_expired`, and
+rules, no type metadata), whose status list was not read (`not_run`, `unreachable`, `list_expired`, `list_not_yet`, and
 `cancelled_after`: a list issued after the time of the check that shows 1, Part 2 OBT-PMT-8.4-01), or whose status is
 not 0, is `do_not_rely`. The anchor is read before the signature: a permit on a key whose check is not complete reads
 `key_not_complete` even when its signature is also wrong, so a checker makes its key check whole first. Any other refusal is `not_valid` (a permit an issuer issued reads `unknown_issuer`, as above), a status list that does not verify or is not well formed
@@ -680,14 +680,14 @@ One permit vector, as a person reads it and as software reads it:
     "now": "2027-02-01T12:00:00.000Z",
     "key": {
       "verdict": "valid",
-      "keyDigest": "obt-key:sha256:RotBRVKXda421wAVUVXsXrf0QOpuNM9iCdKH5kGFTVg",
+      "keyDigest": "obt-key:sha256:bDhFDfoJhj6SLFHVew86VaHLDJph80BLwGaZb2jgj2E",
       "claims": {
         "cnf": {
           "jwk": {
             "kty": "EC",
             "crv": "P-256",
-            "x": "5la8dPsK7erDI5HtoZL9uMY3ofVy7Vx5IZhhY5gxK4M",
-            "y": "FkHoZisoiSsuVVvVmZ9-fdaHduC2J6IAvtKvyhgz80I"
+            "x": "VtxCgL0oQr2lFPIyanJ94Xzwexk-DEZUaXPnF6Q-MgM",
+            "y": "9NA2LwBP8Tz9gxBajjQhnhZkasrw2ha-QTKt21Arocw"
           }
         },
         "business": {
@@ -709,7 +709,7 @@ One permit vector, as a person reads it and as software reads it:
     "verdict": "valid",
     "codes": {},
     "complete": true,
-    "permit_digest": "obt-permit:sha256:qCI30-kjhnYWTF8Pc-Y9lXM9VjtE9y-29_kFMjWcj7A"
+    "permit_digest": "obt-permit:sha256:0bdtZUvMUykbgLpbhyq9Tp7FXm8Wvg7HgypDckVpyoU"
   }
 }
 ```
@@ -987,3 +987,4 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 8 December 2026 | 6.2: the reader of a receipt's or a key's status list does not yet refuse a `ttl` above the list's life either (the reader of a permit's or a standing step's list does). The results give a list's `exp` and `ttl`, and `statusListUsable` says whether a kept list may still be relied on. |
 | v0 working draft | 8 December 2026 | 6.2: the known gap of the receipt's and the key's status list reader is closed: every reader of a status list holds the time rules of Part 3 9.3-01 and 9.3-02, and the vectors cover each. |
 | v0 working draft | 8 December 2026 | 5.2 and 5.3-03: a status list dated more than 300 seconds after the check is not read (`list_not_yet`, Part 3 9.3-02): no status for a receipt, `do_not_rely` for a key. |
+| v0 working draft | 8 December 2026 | 6.9: a permit's `status` step also has `list_not_yet` (a list dated after the checker's clock, Part 2 9-03) and `permit_cancelled` (a cancel note, Part 2 9.1, version 1 draft). |

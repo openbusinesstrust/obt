@@ -292,6 +292,11 @@ export async function runReplayVector(v, file, m) {
     return problems;
   }
   if (r.summary === null) { problems.push(`the reader refused the file whole: ${JSON.stringify(r.problems).slice(0, 200)}`); return problems; }
+  // A problem of a cancel note of the file (Part 2 clause 9.1) names no entry and the note's place in `cancels`.
+  // `cancelPlaces`: those places, when the vector says them.
+  const places = r.problems.filter((p) => p.entry === null).map((p) => p.cancel);
+  if (!places.every((j) => Number.isInteger(j) && j >= 0 && j < (read.cancels?.length ?? 0))) problems.push(`a problem with no entry names no place in cancels: ${JSON.stringify(places)}`);
+  if (want.cancelPlaces !== undefined && !same(places, want.cancelPlaces)) problems.push(`the places of the cancel notes with a problem: got ${JSON.stringify(places)}, wanted ${JSON.stringify(want.cancelPlaces)}`);
   const { notChecked: restsRows, ...rests } = r.rests ?? {};
   const got = { ok: r.ok, problems: r.problems.map((p) => [p.entry, p.code]), codes: r.entries.map((x) => x.code), times: r.entries.map((x) => x.time), rests: r.rests === null ? null : rests, agreement: r.summary.agreement === null ? null : r.summary.agreement.state };
   for (const k of Object.keys(got)) if (!same(got[k], want[k])) problems.push(`${k}: got ${JSON.stringify(got[k])}, wanted ${JSON.stringify(want[k])}`);
@@ -336,8 +341,8 @@ export async function runDoorVector(v, m) {
     // `takes`: the values that this version knows, and `types` (null when the file names none). A vector whose file
     // names a value of a later version says by hand what the answer holds (`expect.takes`, `expect.takesNothing`).
     const takes = v.expect.takes ?? { versions: p.takes.versions, kinds: p.takes.kinds, bindings: p.takes.bindings, types: p.takes.types ?? null };
-    const held = { from: p.from, door: p.door ?? null, key: p.key, takes, takesNothing: v.expect.takesNothing ?? false, standing: p.standing ?? [], iat: p.iat, exp: p.exp };
-    const given = { from: r.from, door: r.door, key: r.key, takes: r.takes, takesNothing: r.takesNothing, standing: r.standing, iat: r.iat, exp: r.exp };
+    const held = { from: p.from, door: p.door ?? null, key: p.key, takes, takesNothing: v.expect.takesNothing ?? false, takesCancel: v.expect.takesCancel ?? false, standing: p.standing ?? [], iat: p.iat, exp: p.exp };
+    const given = { from: r.from, door: r.door, key: r.key, takes: r.takes, takesNothing: r.takesNothing, takesCancel: r.takesCancel, standing: r.standing, iat: r.iat, exp: r.exp };
     if (!same(given, held)) problems.push(`the answer does not give the content of the file: takes ${JSON.stringify(r.takes)}, takesNothing ${r.takesNothing}`);
   }
   if (peek.code !== v.expect.peek) problems.push(`peekDoor gave ${peek.code}, wanted ${v.expect.peek}`);

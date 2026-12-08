@@ -235,6 +235,7 @@ means: a new version is a new name. A row marked "version 1 (draft)" is a draft 
 | `obt-step+jwt` | A deal step | 11 | 0 | v0 |
 | `obt-step-1+jwt` | A deal step | 11 | version 1 (draft) | v0, draft |
 | `obt-got+jwt`, `obt-refused+jwt`, `obt-payment+jwt` | The got, refusal and payment notes | 11 | version 1 (draft) | v0, draft |
+| `obt-cancel+jwt` | A cancel note | 2 | version 1 (draft) | v0, draft |
 | `obt-part+jwt`, `obt-parts+json` | A part note and a parts file | 11 | 0 (a working minimum) | v0 |
 | `obt-text-1` | The clean text form | 11 | 1 | v0 |
 | `obt-deal-file-draft-1` | A deal file | 11 | version 1 (draft) | v0, draft |
@@ -307,3 +308,4 @@ reads it.
 | v0 working draft | 8 December 2026 | Clause 9: a receiver names the credential types it takes (Part 4 `takes.types`; the version 0 types when it names none); an issuer of a new version of a type issues the older one too, on request, for at least 12 months. |
 | v0 working draft | 8 December 2026 | Clause 9: one table of every name that carries a version, with its Part, its own version and the family version that holds it; the "Version 1 (draft)" rows are drafts inside v0. |
 | v0 working draft | 8 December 2026 | Clause 5.1: Part 5 is a working draft in v0, and the reference checker reads its list (it said "Later (v0.5)"). |
+| v0 working draft | 8 December 2026 | Clause 9: the table names `obt-cancel+jwt`, the cancel note of Part 2 clause 9.1 (version 1, draft). |

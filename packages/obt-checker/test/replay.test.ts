@@ -27,7 +27,7 @@ describe('🔴 DRAFT, the replay of a deal file: each vector reads as its maker 
     expect(await runReplayThrow(t, file, replay)).toEqual([]);
   });
   it('the size of a file that every reader takes: 1024 entries, 16 own keys, 64 keys, 64 permits, 65536 characters a step, a note, a key or a permit', async () => {
-    expect(replay.DEAL_FILE_LIMITS).toEqual({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64 });
+    expect(replay.DEAL_FILE_LIMITS).toEqual({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64, cancels: 64 });
     const codes = async (own: string[], entries: object[]) => (await replay.replayDeal({ form: replay.DEAL_FILE_FORM, own, entries } as never, { signerOf: () => undefined })).problems.map((p) => p.code);
     const entry = { step: 'a.b.c', at: 0 }; // no step: the reader refuses each entry, and reads the file
     expect(await codes(['x'], Array.from({ length: 1025 }, () => entry))).toEqual(['bad_file']);

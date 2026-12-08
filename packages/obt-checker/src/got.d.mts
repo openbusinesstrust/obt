@@ -17,6 +17,21 @@ export const GOT_TYP: 'obt-got+jwt';
 /** Each code with the row of Part 11 clause 7.1 it comes from; `ok` has none. */
 export const GOT_CODES: Readonly<Record<GotCode, string | null>>;
 export function checkGot(note: unknown, options?: GotCheckOptions): Promise<GotCheckResult>;
+/** The got note for a cancel note (Part 2 clause 9.1, version 1, draft): `note` in the place of `got`. */
+export interface CancelGotCheckOptions {
+  /** The cancel note that the checker sent, in its compact form. */
+  cancel?: string;
+  signer?: GotSigner;
+  sentAt?: number; answeredAt?: number;
+  subtle?: SubtleCrypto;
+}
+export type CancelGotCode = 'ok' | 'not_compact' | 'bad_base64url' | 'not_json' | 'bad_header' | 'bad_payload' | 'cancel_missing' | 'note_of_another' | 'wrong_parties'
+  | 'no_key' | 'wrong_key' | 'no_permit' | 'wrong_permit' | 'permit_of_another' | 'act_not_permitted' | 'bad_signature' | 'at_outside_call';
+export type CancelGotCheckResult =
+  | { ok: true; code: 'ok'; note: string; at: number; complete: boolean; notChecked: Array<'at'> }
+  | { ok: false; code: Exclude<CancelGotCode, 'ok'>; rule: string; detail: string };
+export const CANCEL_GOT_CODES: Readonly<Record<CancelGotCode, string | null>>;
+export function checkCancelGot(note: unknown, options?: CancelGotCheckOptions): Promise<CancelGotCheckResult>;
 /**
  * The one check of the two notes of clause 7 (the got note, and the refusal note of refused.mjs). Not for a caller:
  * use checkGot, or checkRefused.

@@ -16,6 +16,13 @@
 //   statusListExp, statusListTtl   the `exp` and the `ttl` of that list: a receiver that keeps the list relies on it
 //             until its `exp`, and for at most `ttl` seconds after it read it (statusListUsable of index.mjs). So after
 //             a cancel (7-08) an honest receiver refuses the permit at the latest `ttl` seconds after its last read
+//   currentTime   (option, version 1, draft) the checker's own clock, when `now` is a time in the past (a later checker
+//             reads for the time of a step). A status list that is dated more than 300 seconds after it is not read
+//             (`list_not_yet`); a list from after `now` and not after the clock is read (9-01). Left out: `now`
+//   cancelledAt   (option, version 1, draft) the receiver's cancel notes: (permitDigest, subId) => the time it took a
+//             cancel note for that permit of that business, or null (makeCancelStore of cancel.mjs gives it). A time:
+//             the status step fails with `permit_cancelled`, and no list is read. Only for a call or a step as it
+//             arrives: a check for a past time gives no hook
 //   statusListToken   the status list token whose answer the status step read (0 or 1), as it came; else null. The
 //             receiver of a deal step keeps it with the step (8.4-01): it is the business's own signed word that the
 //             permit was not cancelled then, and a later checker reads it in the place of a list of its own day
@@ -40,7 +47,7 @@
 //                         give to compare, is refused (beside a deal step it may carry none)
 //   subtle                a SubtleCrypto (default: globalThis.crypto.subtle)
 import { parseIJson } from './iJson.mjs';
-import { asSent, b64urlToBytes, bytesToB64url, decodeJws, headerProblemOf, holderBindingOf, inflate, keyCheckGaps, nowOf, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
+import { asSent, b64urlToBytes, bytesToB64url, decodeJws, headerProblemOf, holderBindingOf, inflate, keyCheckGaps, nowOf, STATUS_LIST_MAX_AHEAD_S, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
 
 export const PERMIT_STEP_IDS = ['parse', 'header', 'anchor', 'signature', 'disclosures', 'claims', 'business', 'type', 'time', 'status', 'act', 'holder'];
 export { STATUS_LIST_MAX_LIFE_S };
@@ -55,7 +62,7 @@ export const PERMIT_CODES = {
   business: ['business_mismatch', 'agent_key_is_holder_key'],
   type: ['bad_type', 'not_run'],
   time: ['out_of_time', 'outside_permit_dates'],
-  status: ['no_status', 'bad_status_list', 'status_invalid', 'list_expired', 'cancelled_after', 'unreachable', 'not_run'],
+  status: ['no_status', 'permit_cancelled', 'bad_status_list', 'status_invalid', 'list_expired', 'list_not_yet', 'cancelled_after', 'unreachable', 'not_run'],
   act: ['act_not_permitted', 'not_run'],
   holder: ['bad_key_binding', 'no_key_binding', 'not_compared', 'not_run'],
 };
@@ -153,7 +160,7 @@ const PERMIT_LIST_WORDS = Object.freeze({ rule: 'OBT-PMT-9-03', bitsRule: 'OBT-P
  * list whose `exp` is not after `now`; else { ok: true, value, iat, exp }. What a value means, and whether a list
  * issued after `now` counts, is the caller's: it differs for a permit and for a standing step.
  */
-export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk, now, bits, words = PERMIT_LIST_WORDS }) {
+export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk, now, bits, words = PERMIT_LIST_WORDS, current }) {
   if (![1, 2, 4, 8].includes(bits)) throw new TypeError('bits is 1, 2, 4 or 8');
   let jws;
   try { jws = decodeJws(asSent(token)); } catch (e) { return bad(`the status list token is not readable: ${e.message}`); }
@@ -178,6 +185,13 @@ export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk,
   if (p.exp - p.iat > STATUS_LIST_MAX_LIFE_S) return bad(`the status list token's exp is more than ${STATUS_LIST_MAX_LIFE_S / 3600} hours after its iat (Part 3 OBT-RCP-9.3-02)`);
   // An expired list is the business's list out of date, not a broken one: its answer is not read (Part 3 OBT-RCP-9.3-02).
   if (p.exp * 1000 <= now.getTime()) return { ok: true, expired: true, iat: p.iat, exp: p.exp, ttl: p.ttl, detail: `the status list token expired at ${new Date(p.exp * 1000).toISOString()}: its answer is not read` };
+  // A list that is dated after the checker's own clock is not in force yet: its answer is not read, whatever it shows.
+  // A business that signed a list for a later hour before it cancelled a permit would else show that permit valid
+  // after the cancel. `current` is that clock (a Date; a caller that reads for `now` only gives none). A list that was
+  // issued after the time that the check is ABOUT and not after the clock is read (9-01). 300 seconds: two clocks.
+  if (current !== undefined && p.iat * 1000 > current.getTime() + STATUS_LIST_MAX_AHEAD_S * 1000) {
+    return { ok: true, notYet: true, iat: p.iat, exp: p.exp, ttl: p.ttl, detail: `the status list token is dated ${new Date(p.iat * 1000).toISOString()}, after the checker's clock: its answer is not read` };
+  }
   const list = p.status_list;
   if (!isObject(list) || list.bits !== bits || typeof list.lst !== 'string') return bad(`the status list is not ${bits} bit${bits === 1 ? '' : 's'} per entry (${words.bitsRule})`);
   let raw;
@@ -192,10 +206,11 @@ export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk,
  * The value at `idx` of the status list of a permit the business signed (OBT-PMT-9-01, 9-03): a Token Status List
  * token with one bit per permit, signed with the holder key that signed the permit, with no certificate.
  */
-async function readHolderStatus(subtle, token, uri, idx, holderJwk, now) {
-  const read = await readHolderStatusList(subtle, token, { uri, idx, holderJwk, now, bits: 1 });
+async function readHolderStatus(subtle, token, uri, idx, holderJwk, now, current) {
+  const read = await readHolderStatusList(subtle, token, { uri, idx, holderJwk, now, bits: 1, current });
   if (!read.ok) return read;
   if (read.expired) return { ok: true, expired: true, detail: read.detail };
+  if (read.notYet) return { ok: true, notYet: true, detail: read.detail };
   // A list issued after the time of the check (a later checker reads today's list for a step of last month, 8.4-01).
   // 0 still says "valid at that time": an invalid permit never becomes valid again (9-01). 1 does not say when the
   // cancel came, so the status at that time is not read: the later checker relies on the receiver's record.
@@ -206,6 +221,10 @@ async function readHolderStatus(subtle, token, uri, idx, holderJwk, now) {
 export async function checkPermit(compact, options = {}) {
   const subtle = options.subtle ?? globalThis.crypto.subtle;
   const now = nowOf(options);
+  // The checker's own clock (version 1, draft). `now` is the time that the check is ABOUT: for a step of last month it
+  // is not the time of the clock. Left out, the clock is `now`: the check is of a call or a step as it arrives.
+  const current = options.currentTime === undefined ? now : options.currentTime;
+  if (Object.prototype.toString.call(current) !== '[object Date]' || Number.isNaN(current.getTime())) throw new TypeError('currentTime is a Date that holds a time: the checker\'s own clock, when now is a time in the past');
   const steps = [];
   let permitDigest = null;
   let holderBound = null;
@@ -333,9 +352,24 @@ export async function checkPermit(compact, options = {}) {
   // 10. The status (8.3-02, clause 9): one bit, on a list the business's holder key signs.
   const ref = isObject(claims.status) && isObject(claims.status.status_list) ? claims.status.status_list : null;
   if (!ref || typeof ref.uri !== 'string' || typeof ref.idx !== 'number') return refuse('status', 'no_status', 'the permit names no status list');
+  // A cancel note that the receiver took (version 1, draft; cancel.mjs): from that time the receiver refuses the
+  // permit, whatever list it holds or reads, so no list is read here. The hook is asked with the permit's own
+  // `sub_id`: a note counts only when the business that the permit is of signed it. A note that the receiver holds
+  // counts, whatever time its store wrote: this check compares no two clocks. So the hook is for the check of a call
+  // or a step AS IT ARRIVES; a check for a past time (a later checker, Part 11 OBT-TRM-9-04) is given none. A note
+  // that arrives while this check runs is not seen: this call was received before the receiver took it.
+  let cancelAt = null;
+  if (options.cancelledAt !== undefined) {
+    if (typeof options.cancelledAt !== 'function') throw new TypeError('cancelledAt is a function: (permitDigest, subId) => a NumericDate or null');
+    cancelAt = (await options.cancelledAt(permitDigest, claims.subAttrs[0].sub_id)) ?? null;
+    if (cancelAt !== null && !isDate(cancelAt)) throw new TypeError('cancelledAt gives a NumericDate or null');
+  }
   // 8.4-01: a kept token is read in the place of a fetched one, and then nothing is fetched. `undefined`: none kept.
   const kept = options.statusListToken;
-  if (kept === undefined && !options.fetchStatusList) step('status', null, 'not_run', 'the status list was not fetched');
+  if (cancelAt !== null) {
+    status = 'invalid';
+    step('status', false, 'permit_cancelled', `the receiver took a cancel note for this permit at ${new Date(cancelAt * 1000).toISOString()}: no status list is read`);
+  } else if (kept === undefined && !options.fetchStatusList) step('status', null, 'not_run', 'the status list was not fetched');
   else {
     let token = null;
     let why = 'the status list fetcher gave no token';
@@ -344,11 +378,12 @@ export async function checkPermit(compact, options = {}) {
     let read = null;
     if (typeof token === 'string') {
       // As the receipt check: a list whose read ends in an error (a date no calendar holds) is a list that cannot be read.
-      try { read = await readHolderStatus(subtle, token, ref.uri, ref.idx, holderJwk, now); } catch (e) { read = bad(`the status list cannot be read: ${e.message}`); }
+      try { read = await readHolderStatus(subtle, token, ref.uri, ref.idx, holderJwk, now, current); } catch (e) { read = bad(`the status list cannot be read: ${e.message}`); }
     } else if (kept !== undefined) read = bad('the kept status list token is no text');
     if (read === null) step('status', null, 'unreachable', why);
     else if (!read.ok) return refuse('status', 'bad_status_list', read.detail);
     else if (read.expired) step('status', null, 'list_expired', read.detail);
+    else if (read.notYet) step('status', null, 'list_not_yet', read.detail);
     else if (read.later) step('status', null, 'cancelled_after', read.detail);
     else {
       status = read.value === 0 ? 'valid' : 'invalid';

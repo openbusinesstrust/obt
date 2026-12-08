@@ -56,6 +56,8 @@ describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of 
     const kept = Object.hasOwn(v.options, 'status_list_kept');
     if (kept) expect(fetched, v.about).toEqual([]);
     const statusCode = got.steps.find((s) => s.id === 'status')?.code;
+    // A cancel note that the receiver took: no list is read, fetched or kept, and the answer names the permit invalid.
+    if (statusCode === 'permit_cancelled') expect([fetched, got.status, got.statusListIat, got.steps.find((s) => s.id === 'status')!.ok], v.about).toEqual([[], 'invalid', null, false]);
     const answered = statusCode === 'ok' || statusCode === 'status_invalid';
     expect(got.statusListToken, v.about).toBe(answered ? (kept ? v.options.status_list_kept : fetched.at(-1)) : null);
     if (answered) expect(typeof got.statusListToken).toBe('string');
@@ -72,6 +74,20 @@ describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of 
     const holder = got.steps.find((s) => s.id === 'holder');
     const shown = holder !== undefined && holder.ok !== false && holder.code !== 'not_run';
     expect(got.kbClaims !== null && typeof got.kbClaims.sd_hash === 'string', v.about).toBe(shown);
+  });
+  it('the checker\'s own clock (currentTime): a Date; left out it is the time of the check; a list dated after it is not read', async () => {
+    const v = file.vectors.find((x) => x.name === 'valid on a list from after the check')!; // a list of five days after the step
+    const base = inputsOf(v.options);
+    const at = (r: { steps: Array<{ id: string; ok: boolean | null; code: string }> }) => { const s = r.steps.find((x) => x.id === 'status')!; return [s.ok, s.code]; };
+    const listIat = (JSON.parse(Buffer.from(v.options.status_lists[Object.keys(v.options.status_lists)[0]!]!.split('.')[1]!, 'base64url').toString('utf8')) as { iat: number }).iat;
+    // With no clock given the clock is `now`: a call as it arrives. The list of five days later is not read.
+    expect(at(await checkPermit(v.permit, { ...base, currentTime: undefined }))).toEqual([null, 'list_not_yet']);
+    // A later checker gives its clock: 300 seconds before the list's iat reads it, 301 does not.
+    expect(at(await checkPermit(v.permit, { ...base, currentTime: new Date((listIat - 300) * 1000) }))).toEqual([true, 'ok']);
+    const early = await checkPermit(v.permit, { ...base, currentTime: new Date((listIat - 301) * 1000) });
+    expect([at(early), early.verdict, early.status, early.statusListToken, early.statusListIat]).toEqual([[null, 'list_not_yet'], 'do_not_rely', null, null, null]);
+    expect(early.steps.find((s) => s.id === 'status')!.detail).toMatch(/after the checker's clock: its answer is not read/);
+    for (const bad of [null, 1801483200, '2027-02-06T12:00:00Z', new Date(Number.NaN), {}]) await expect(checkPermit(v.permit, { ...base, currentTime: bad as never })).rejects.toThrow(TypeError);
   });
   it('the permit digest is over the signing input only: the same for each form of the signature and each presentation', async () => {
     const v = file.vectors.find((x) => x.name === 'shown in a call')!;

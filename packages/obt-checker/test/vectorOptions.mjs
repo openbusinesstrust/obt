@@ -103,6 +103,11 @@ export function permitOptionsOf(o, checkClaims, fetched = []) {
       return o.status_lists[uri] ?? null;
     };
   }
+  // current_time: the checker's own clock, when `now` is a time in the past (a later checker).
+  if (o.current_time !== undefined) options.currentTime = new Date(o.current_time);
+  // cancel_notes: the cancel notes that the receiver took, as its store holds them ({ from, permit, at }). The hook
+  // answers for the permit of THAT business only, as makeCancelStore().cancelledAt does.
+  if (o.cancel_notes !== undefined) options.cancelledAt = (permit, from) => o.cancel_notes.find((n) => n.permit === permit && n.from === from)?.at ?? null;
   // A list that the receiver kept with a step (OBT-PMT-8.4-01): given as it is, also when it is no text.
   if (Object.hasOwn(o, 'status_list_kept')) options.statusListToken = o.status_list_kept;
   return options;
