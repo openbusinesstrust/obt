@@ -43,7 +43,7 @@ export async function runStanding(m, { deflate, inflate, receiptLists, subtle = 
   const listOf = async (o = {}) => {
     const iat = o.iat ?? T - 60;
     const header = o.header ?? { alg: 'ES256', typ: 'statuslist+jwt' };
-    const payload = { sub: o.sub ?? URI, iat, exp: o.exp ?? iat + 3600, ttl: 3600, status_list: { bits: o.bits ?? 4, lst: o.lst ?? b64u(deflate(o.raw ?? fourBitList(o.values ?? VALUES))) } };
+    const payload = { sub: o.sub ?? URI, iat, exp: o.exp ?? iat + 3600, ttl: o.ttl ?? 3600, status_list: { bits: o.bits ?? 4, lst: o.lst ?? b64u(deflate(o.raw ?? fourBitList(o.values ?? VALUES))) } };
     if (o.payload) o.payload(payload);
     const input = `${part(header)}.${part(payload)}`;
     const sig = new Uint8Array(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, (o.by ?? seller).privateKey, enc.encode(input)));
@@ -51,11 +51,13 @@ export async function runStanding(m, { deflate, inflate, receiptLists, subtle = 
   };
   const statusOf = (idx, uri = URI) => ({ status_list: { idx, uri } });
   const ask = (token, o = {}) => standingStatusAt(token, { status: 'status' in o ? o.status : statusOf(o.idx ?? 0), publicKey: 'publicKey' in o ? o.publicKey : KEY, at: o.at ?? T, subtle });
-  const want = async (name, got, inForce, value, times) => {
+  const want = async (name, got, inForce, value, times, ttl = 3600) => {
     let r;
     try { r = await got; } catch (e) { p(`${name}: it threw ${String(e).slice(0, 140)}`); return; }
     const shape = Object.keys(r).sort().join(',');
-    if (shape !== 'detail,exp,iat,inForce,value') p(`${name}: the answer has the members ${shape}`);
+    if (shape !== 'detail,exp,iat,inForce,ttl,value') p(`${name}: the answer has the members ${shape}`);
+    // The list's own `ttl` (every list of this file states 3600) exactly when the list was read as the seller's.
+    if (r.ttl !== (r.iat === null ? null : ttl)) p(`${name}: ttl ${r.ttl} beside iat ${r.iat}, wanted ${ttl}`);
     if (r.inForce !== inForce || r.value !== value) p(`${name}: inForce ${text(r.inForce)}, value ${text(r.value)}; wanted ${text(inForce)}, ${text(value)}`);
     if (typeof r.detail !== 'string' || r.detail === '') p(`${name}: no detail`);
     if (times !== undefined && (r.iat !== times[0] || r.exp !== times[1])) p(`${name}: iat ${r.iat}, exp ${r.exp}; wanted ${times[0]}, ${times[1]}`);
@@ -88,6 +90,12 @@ export async function runStanding(m, { deflate, inflate, receiptLists, subtle = 
   await want('a list with no sub, for a step with no address', ask(await listOf({ payload: (x) => { delete x.sub; } }), { status: { status_list: { idx: 0 } } }), null, null, [null, null]);
   await want('a life of two hours', ask(await listOf({ exp: T - 60 + 7200 })), true, 0, [T - 60, T + 7140]);
   await want('a life of two hours and one second', ask(await listOf({ exp: T - 60 + 7201 })), null, null, [null, null]);
+  // A short list, for a fast end of an offer: five minutes, kept for at most 60 seconds. The ttl is never more than the life.
+  await want('a list of five minutes with a ttl of 60 seconds', ask(await listOf({ exp: T - 60 + 300, ttl: 60 })), true, 0, [T - 60, T + 240], 60);
+  await want('a list whose ttl is its whole life', ask(await listOf({ exp: T - 60 + 300, ttl: 300 })), true, 0, [T - 60, T + 240], 300);
+  await want('a list whose ttl is one second more than its life', ask(await listOf({ exp: T - 60 + 300, ttl: 301 })), null, null, [null, null]);
+  await want('a list of ten minutes with a ttl of one hour', ask(await listOf({ exp: T - 60 + 600 })), null, null, [null, null]);
+  await want('an expired list whose ttl is more than its life', ask(await listOf({ exp: T - 60 + 300 }), { at: T + 1000 }), null, null, [null, null]);
   await want('an exp that is its iat', ask(await listOf({ iat: T, exp: T })), null, null, [null, null]);
   await want('no ttl', ask(await listOf({ payload: (x) => { delete x.ttl; } })), null, null, [null, null]);
   await want('a ttl of 0', ask(await listOf({ payload: (x) => { x.ttl = 0; } })), null, null, [null, null]);

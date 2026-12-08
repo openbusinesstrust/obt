@@ -10,6 +10,7 @@ import { deflateSync } from 'node:zlib';
 import { webcrypto } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
+import { permitOptionsOf } from './vectorOptions.mjs';
 import { checkPermit, permitDigestOf, PERMIT_CODES, PERMIT_STEP_IDS } from '../src/permit.mjs';
 import type { PermitCheckOptions } from '../src/permit.mjs';
 import { checkStep, STEP_TYP_1 } from '../src/step.mjs';
@@ -30,20 +31,8 @@ const bytes = (s: string): Uint8Array => Uint8Array.from(Buffer.from(s, 'base64u
 
 /** The inputs a vector names, as a checker gives them. `fetched`: each token that the fetcher gave, when the caller wants them. */
 function inputsOf(o: VectorOptions, fetched: Array<string | null> = []): PermitCheckOptions {
-  const options: PermitCheckOptions = {
-    now: new Date(o.now), key: o.key, act: o.act, audience: o.audience, nonce: o.nonce, requireHolderBinding: o.require_holder_binding,
-  };
-  if (!o.no_claims_rules) options.checkClaims = checkPermitClaims;
-  if (o.type_metadata_b64url !== undefined) options.typeMetadata = bytes(o.type_metadata_b64url);
-  if (!o.no_status_fetch) {
-    options.fetchStatusList = async (uri: string) => {
-      fetched.push(o.status_fetch_fails ? null : o.status_lists[uri] ?? null);
-      if (o.status_fetch_fails) throw new Error('no network');
-      return o.status_lists[uri] ?? null;
-    };
-  }
-  if (Object.hasOwn(o, 'status_list_kept')) options.statusListToken = o.status_list_kept;
-  return options;
+  // The one reading of a permit vector (vectorOptions.mjs): the demo of this package reads a vector with it too.
+  return permitOptionsOf(o, checkPermitClaims, fetched);
 }
 const failedCodes = (steps: Array<{ id: string; code: string }>): Record<string, string> =>
   Object.fromEntries(steps.filter((s) => s.code !== 'ok').map((s) => [s.id, s.code]));
@@ -70,6 +59,9 @@ describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of 
     const answered = statusCode === 'ok' || statusCode === 'status_invalid';
     expect(got.statusListToken, v.about).toBe(answered ? (kept ? v.options.status_list_kept : fetched.at(-1)) : null);
     if (answered) expect(typeof got.statusListToken).toBe('string');
+    // And the `exp` and the `ttl` of that list (how long a receiver may keep it: statusListUsable), else none.
+    const listTimes = answered ? JSON.parse(Buffer.from((got.statusListToken as string).split('.')[1]!, 'base64url').toString('utf8')) as { exp: number; ttl: number } : null;
+    expect([got.statusListExp, got.statusListTtl], v.about).toEqual(listTimes === null ? [null, null] : [listTimes.exp, listTimes.ttl]);
     expect(failedCodes(got.steps), v.about).toEqual(v.expect.codes);
     expect(got.steps.map((s) => s.id)).toEqual(PERMIT_STEP_IDS.slice(0, got.steps.length));
     if (v.expect.complete !== undefined) expect(got.complete).toBe(v.expect.complete);

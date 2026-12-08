@@ -166,6 +166,12 @@ describe('🔴 what the host refuses', () => {
     ['a token for another address (sub)', () => text('status-valid.jwt'), { uri: `${OBT_STATUS_BASE}issuer-example/receipts/2` }, 422, 'wrong_sub'],
     ['an expired token', () => text('status-valid.jwt'), { now: new Date(Date.parse(FX.now) + 3 * 3600 * 1000) }, 422, 'expired'],
     ['a token with no exp', () => text('status-no-exp.jwt'), {}, 422, 'bad_claims'],
+    ['a token with no ttl', () => text('status-no-ttl.jwt'), {}, 422, 'bad_claims'],
+    ['a token dated 301 seconds after the clock of the host (a checker does not read it either)', () => text('status-iat-ahead.jwt'), {}, 422, 'iat_in_future'],
+    ['a token whose ttl is 0', () => text('status-ttl-zero.jwt'), {}, 422, 'bad_claims'],
+    ['a token that lives two hours and one second', () => text('status-life-two-hours-and-a-second.jwt'), {}, 422, 'exp_too_far'],
+    ['a token whose ttl is one second more than its life (no checker reads it)', () => text('status-ttl-over-life.jwt'), {}, 422, 'bad_claims'],
+    ['a token of ten minutes that kept a ttl of one hour', () => text('status-short-ttl-over-life.jwt'), {}, 422, 'bad_claims'],
     ['a token whose signature was changed', () => { const t = text('status-valid.jwt'); return `${t.slice(0, -4)}${t.slice(-4) === 'AAAA' ? 'BBBB' : 'AAAA'}`; }, {}, 403, 'bad_signature'],
     ['a token with a line end after it (never trimmed: never change a token)', () => `${text('status-valid.jwt')}\n`, {}, 400, 'malformed'],
     ['🔴 the same signature in other base64url text (non-zero trailing bits: it still verifies)', () => otherText(text('status-valid.jwt')), {}, 400, 'malformed'],
@@ -175,6 +181,9 @@ describe('🔴 what the host refuses', () => {
     ['an address on another host', () => text('status-valid.jwt'), { uri: 'https://evil.example/status/issuer-example/receipts/1' }, 400, 'bad_uri'],
   ] as const)('%s: %s %s', async (_name, body, over, status, code) => {
     expect(await upload(body(), over as Partial<Parameters<typeof acceptStatusListUpload>[0]>)).toMatchObject({ ok: false, status, code });
+  });
+  it('a token whose ttl is its whole life, and a token of ten minutes with a ttl of 60 seconds: taken', async () => {
+    for (const name of ['status-ttl-is-life.jwt', 'status-short.jwt', 'status-iat-ahead-300.jwt']) expect(await upload(text(name)), name).toMatchObject({ ok: true });
   });
   it('a body larger than the limit: refused before it is read (413)', async () => {
     expect(await upload('a'.repeat(512 * 1024 + 1))).toMatchObject({ ok: false, status: 413 });

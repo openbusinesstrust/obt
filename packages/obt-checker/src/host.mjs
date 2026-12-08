@@ -143,6 +143,8 @@ export async function acceptStatusListUpload({
   if (p.exp <= t) return refuse(422, 'expired', 'the token has expired');
   if (p.iat > t + CLOCK_SKEW_S) return refuse(422, 'iat_in_future', 'the token is dated in the future');
   if (p.exp - p.iat > MAX_LIFETIME_S || p.exp <= p.iat) return refuse(422, 'exp_too_far', 'exp is not within two hours after iat (OBT-RCP-9.3-02)');
+  // A checker refuses a list whose ttl is more than its life: a host that took it would publish a list that nobody reads.
+  if (p.ttl > p.exp - p.iat) return refuse(422, 'bad_claims', 'ttl is more than exp minus iat: a receiver keeps a list no longer than the list lives (OBT-RCP-9.3-02)');
   const list = p.status_list;
   const bits = listBitsOf(uri, base);
   if (list === null || typeof list !== 'object' || list.bits !== bits || typeof list.lst !== 'string') {

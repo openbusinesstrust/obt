@@ -25,7 +25,7 @@ export interface FlowWords {
   failureDefault: string;
   notRun: Partial<Record<StepId, string>>;
   /** A step that did not pass for a reason of its own, by its code (a status list whose seal was revoked or not checked). */
-  notRunCode: Partial<Record<'list_seal_revoked' | 'list_seal_not_checked' | 'list_expired' | 'gobl_unconfirmed' | 'seal_expired' | 'revoked_time_unproven', string>>;
+  notRunCode: Partial<Record<'list_seal_revoked' | 'list_seal_not_checked' | 'list_expired' | 'list_not_yet' | 'gobl_unconfirmed' | 'seal_expired' | 'revoked_time_unproven', string>>;
   verdict: {
     validExample: string; validExampleLine: string; valid: string; validLine: string; validIncomplete: string; validIncompleteLine: string; unknownIssuer: string; unknownIssuerLine: string;
     statusUnknown: string; notValid: string; couldNotCheck: string;
@@ -37,7 +37,7 @@ export interface FlowWords {
   facts: {
     sealedBy: string; noOrgName: string; chain: string; chainTo: string; chainNone: string; stamp: string; stampAt: string;
     stampUnknownTsa: string; stampUnsupported: string; stampExpired: string; stampRevoked: string; stampNotChecked: string; stampNotYet: string; stampUnreachable: string; stampNone: string; stampNoneShort: string; stampNoneTry: string; docNoneTry: string;
-    status: string; statusList: string; statusNotRead: string; statusListSealRevoked: string; statusListSealNotChecked: string; statusListExpired: string; doc: string; docSame: string; docOther: string; docGoblUnconfirmed: string; docNone: string;
+    status: string; statusList: string; statusNotRead: string; statusListSealRevoked: string; statusListSealNotChecked: string; statusListExpired: string; statusListNotYet: string; doc: string; docSame: string; docOther: string; docGoblUnconfirmed: string; docNone: string;
   };
   render: { notChecked: string; unknownIssuerSays: string; how: string; json: string; nothingYet: string; notReached: string; rule: string };
   /** "Try a part", the receipt tab (tryFlow.ts): what each break shows, said under the answer. `{fact}` is the fact's name. */
@@ -330,6 +330,7 @@ const en: SiteWords = {
       list_seal_revoked: 'the status (the seal that signed the status list was revoked, so its answer is not used)',
       list_seal_not_checked: 'the status (whether the seal that signed the status list was revoked could not be read)',
       list_expired: 'the status (the issuer\'s status list is out of date)',
+      list_not_yet: 'the status (the issuer\'s status list is dated in the future)',
       seal_expired: 'when it was sealed (its seal has expired since: give the receipt\'s time stamp, and its revocation is checked at that time)',
       revoked_time_unproven: 'when it was sealed (its seal was revoked after the time the receipt states: give the receipt\'s time stamp)',
       gobl_unconfirmed: 'the content of your document (it names this receipt, but its body is not confirmed here)',
@@ -376,6 +377,7 @@ const en: SiteWords = {
       statusListSealRevoked: 'not used: the seal that signed the status list was revoked',
       statusListSealNotChecked: 'read, but whether the seal that signed it was revoked is not known',
       statusListExpired: 'not read: the issuer\'s status list is out of date',
+      statusListNotYet: 'not read: the issuer\'s status list is dated in the future',
       doc: 'Your document',
       docSame: '{name}the same document ✓',
       docOther: '{name}another document ✗',
@@ -684,6 +686,7 @@ const pt: SiteWords = {
       list_seal_revoked: 'o estado (o selo que assinou a lista de estado foi revogado, por isso a sua resposta não é usada)',
       list_seal_not_checked: 'o estado (não foi possível ler se o selo que assinou a lista de estado foi revogado)',
       list_expired: 'o estado (a lista de estado do emitente está desatualizada)',
+      list_not_yet: 'o estado (a lista de estado do emitente tem uma data futura)',
       seal_expired: 'quando foi selado (o seu selo expirou entretanto: junte o selo temporal do comprovativo, e a revogação é verificada nesse momento)',
       revoked_time_unproven: 'quando foi selado (o seu selo foi revogado depois da hora que o comprovativo indica: junte o selo temporal do comprovativo)',
       gobl_unconfirmed: 'o conteúdo do seu documento (nomeia este comprovativo, mas o corpo não é confirmado aqui)',
@@ -730,6 +733,7 @@ const pt: SiteWords = {
       statusListSealRevoked: 'não usado: o selo que assinou a lista de estado foi revogado',
       statusListSealNotChecked: 'lido, mas não se sabe se o selo que a assinou foi revogado',
       statusListExpired: 'não lido: a lista de estado do emitente está desatualizada',
+      statusListNotYet: 'não lido: a lista de estado do emitente tem uma data futura',
       doc: 'O seu documento',
       docSame: '{name}o mesmo documento ✓',
       docOther: '{name}outro documento ✗',
@@ -1037,6 +1041,7 @@ const es: SiteWords = {
       list_seal_revoked: 'el estado (el sello que firmó la lista de estado fue revocado, así que su respuesta no se usa)',
       list_seal_not_checked: 'el estado (no se pudo leer si el sello que firmó la lista de estado fue revocado)',
       list_expired: 'el estado (la lista de estado del emisor está desactualizada)',
+      list_not_yet: 'el estado (la lista de estado del emisor tiene una fecha futura)',
       seal_expired: 'cuándo se selló (su sello ha caducado desde entonces: aporte el sello de tiempo del comprobante, y su revocación se comprueba en ese momento)',
       revoked_time_unproven: 'cuándo se selló (su sello fue revocado después de la hora que indica el comprobante: aporte el sello de tiempo del comprobante)',
       gobl_unconfirmed: 'el contenido de su documento (nombra este comprobante, pero su cuerpo no se confirma aquí)',
@@ -1083,6 +1088,7 @@ const es: SiteWords = {
       statusListSealRevoked: 'no usado: el sello que firmó la lista de estado fue revocado',
       statusListSealNotChecked: 'leído, pero no se sabe si el sello que la firmó fue revocado',
       statusListExpired: 'no leído: la lista de estado del emisor está desactualizada',
+      statusListNotYet: 'no leído: la lista de estado del emisor tiene una fecha futura',
       doc: 'Su documento',
       docSame: '{name}el mismo documento ✓',
       docOther: '{name}otro documento ✗',

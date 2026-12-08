@@ -3,7 +3,8 @@
 // names no issuer for permits (10-01), so it reads "unknown issuer", and its certificates are not read.
 //
 // checkPermit(compact, options) answers, as checkKey does:
-//   { verdict, complete, claims, status, statusListIat, statusListToken, permitDigest, holderBound, kbClaims, signer, steps }
+//   { verdict, complete, claims, status, statusListIat, statusListExp, statusListTtl, statusListToken, permitDigest, holderBound,
+//     kbClaims, signer, steps }
 //   verdict   'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer'
 //             'valid' needs the claims step, the type step and the status step: a check with no claims rules, no type
 //             metadata or no status read is 'do_not_rely'. The act step and the holder step may be 'not_run' (beside a
@@ -12,6 +13,9 @@
 //             nonce there (Part 4). This check reads neither `obt_call` nor whether the nonce was used before.
 //   steps     one { id, ok, code, detail } for each step that ran, in the order of PERMIT_STEP_IDS; ok null = not run
 //   signer    when valid: { permitDigest, publicKey, subId, acts, admExp }, the input `signer` of checkStep
+//   statusListExp, statusListTtl   the `exp` and the `ttl` of that list: a receiver that keeps the list relies on it
+//             until its `exp`, and for at most `ttl` seconds after it read it (statusListUsable of index.mjs). So after
+//             a cancel (7-08) an honest receiver refuses the permit at the latest `ttl` seconds after its last read
 //   statusListToken   the status list token whose answer the status step read (0 or 1), as it came; else null. The
 //             receiver of a deal step keeps it with the step (8.4-01): it is the business's own signed word that the
 //             permit was not cancelled then, and a later checker reads it in the place of a list of its own day
@@ -166,11 +170,14 @@ export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk,
   if (p.exp <= p.iat) return bad('the status list token\'s exp is not after its iat (Part 3 OBT-RCP-9.3-02)');
   // ttl is a member of the token (Part 3 OBT-RCP-9.3-01, by OBT-PMT-9-02): a positive whole number of seconds.
   if (!Number.isSafeInteger(p.ttl) || p.ttl <= 0) return bad('the status list token has no ttl that is a positive whole number (Part 3 OBT-RCP-9.3-01)');
+  // `ttl` is how long a receiver may keep the list after it read it: never longer than the list itself lives. A
+  // signer that makes its lists short and leaves the `ttl` long would say "keep this list past its own end".
+  if (p.ttl > p.exp - p.iat) return bad('the status list token\'s ttl is more than its life (exp minus iat): a receiver keeps a list no longer than the list lives');
   if (!(await verifies(subtle, holderJwk, jws))) return bad(`the status list is not signed by ${words.signer} (${words.rule})`);
   // A list that may be read for longer would let a cancelled permit read "valid" long after the cancel (7-08).
   if (p.exp - p.iat > STATUS_LIST_MAX_LIFE_S) return bad(`the status list token's exp is more than ${STATUS_LIST_MAX_LIFE_S / 3600} hours after its iat (Part 3 OBT-RCP-9.3-02)`);
   // An expired list is the business's list out of date, not a broken one: its answer is not read (Part 3 OBT-RCP-9.3-02).
-  if (p.exp * 1000 <= now.getTime()) return { ok: true, expired: true, iat: p.iat, exp: p.exp, detail: `the status list token expired at ${new Date(p.exp * 1000).toISOString()}: its answer is not read` };
+  if (p.exp * 1000 <= now.getTime()) return { ok: true, expired: true, iat: p.iat, exp: p.exp, ttl: p.ttl, detail: `the status list token expired at ${new Date(p.exp * 1000).toISOString()}: its answer is not read` };
   const list = p.status_list;
   if (!isObject(list) || list.bits !== bits || typeof list.lst !== 'string') return bad(`the status list is not ${bits} bit${bits === 1 ? '' : 's'} per entry (${words.bitsRule})`);
   let raw;
@@ -178,7 +185,7 @@ export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk,
   // An entry of `bits` bits, the lowest bits of a byte first (Token Status List; as the list of a receipt, index.mjs).
   const bit = idx * bits;
   if (!Number.isInteger(idx) || idx < 0 || bit + bits > raw.length * 8) return bad(`${words.entry} is outside the list`);
-  return { ok: true, value: (raw[bit >> 3] >> (bit & 7)) & ((1 << bits) - 1), iat: p.iat, exp: p.exp };
+  return { ok: true, value: (raw[bit >> 3] >> (bit & 7)) & ((1 << bits) - 1), iat: p.iat, exp: p.exp, ttl: p.ttl };
 }
 
 /**
@@ -193,7 +200,7 @@ async function readHolderStatus(subtle, token, uri, idx, holderJwk, now) {
   // 0 still says "valid at that time": an invalid permit never becomes valid again (9-01). 1 does not say when the
   // cancel came, so the status at that time is not read: the later checker relies on the receiver's record.
   if (read.value === 1 && read.iat * 1000 > now.getTime()) return { ok: true, later: true, detail: `cancelled on a list of ${new Date(read.iat * 1000).toISOString()}, after the time of the check: the list does not say when (OBT-PMT-8.4-01)` };
-  return { ok: true, value: read.value, iat: read.iat, detail: `read at ${new Date(read.iat * 1000).toISOString()}` };
+  return { ok: true, value: read.value, iat: read.iat, exp: read.exp, ttl: read.ttl, detail: `read at ${new Date(read.iat * 1000).toISOString()}` };
 }
 
 export async function checkPermit(compact, options = {}) {
@@ -206,10 +213,12 @@ export async function checkPermit(compact, options = {}) {
   let status = null;
   let statusListIat = null;
   let statusListToken = null;
+  let statusListExp = null; // the `exp` and the `ttl` of the list that was read: how long a receiver may keep it
+  let statusListTtl = null;
   let kbClaims = null;
   const step = (id, ok, code, detail) => { steps.push({ id, ok, code, detail }); };
   const result = (verdict) => ({
-    verdict, complete: steps.length === PERMIT_STEP_IDS.length && steps.every((s) => s.ok !== null), claims, status, statusListIat, statusListToken, permitDigest, holderBound, kbClaims,
+    verdict, complete: steps.length === PERMIT_STEP_IDS.length && steps.every((s) => s.ok !== null), claims, status, statusListIat, statusListExp, statusListTtl, statusListToken, permitDigest, holderBound, kbClaims,
     signer: verdict === 'valid' ? { permitDigest, publicKey: claims.cnf.jwk, subId: claims.subAttrs[0].sub_id, acts: claims.acts, admExp: claims.adm_exp } : null,
     steps,
   });
@@ -344,7 +353,7 @@ export async function checkPermit(compact, options = {}) {
     else {
       status = read.value === 0 ? 'valid' : 'invalid';
       statusListIat = read.iat;
-      statusListToken = token;
+      statusListToken = token; statusListExp = read.exp; statusListTtl = read.ttl;
       step('status', status === 'valid', status === 'valid' ? 'ok' : 'status_invalid', `${status}, ${read.detail}${kept !== undefined ? ', on the list kept with the step (OBT-PMT-8.4-01)' : ''}`);
     }
   }

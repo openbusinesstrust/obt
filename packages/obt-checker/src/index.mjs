@@ -497,6 +497,28 @@ function otherIssuerOf(listChain, receiptChain, iss, noun) {
  * that seal by the first issuer's software. Part 6 clause 6.2 names these rules as not applied.
  */
 export const STATUS_LIST_MAX_LIFE_S = 7200;
+/** A receipt's or a key's status list is not read when its `iat` is more than this after the check: the room for two clocks. */
+export const STATUS_LIST_MAX_AHEAD_S = 300;
+/** A NumericDate that a calendar holds: a whole number of seconds from 0 to the last second of the year 9999. */
+const isNumericDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
+
+/**
+ * May a receiver still rely on a status list that it read before? A list is relied on until its `exp`, and for at
+ * most `ttl` seconds after the receiver read it: `ttl` is the signer's word on how long a change of the list (a
+ * cancelled permit, a standing step that ended) may stay unseen by a receiver that keeps the list. So after a
+ * cancel, a receiver refuses at the latest `ttl` seconds after its last read.
+ * `list`: { exp, ttl }, as a check gives them (`statusListExp`, `statusListTtl`; `exp`, `ttl` of standingStatusAt).
+ * `readAt`: when the receiver read the list; `now`: its clock; both NumericDates. A list with no `ttl` is not kept:
+ * it counts only in the second in which it was read. A clock that went back gives no answer of "yes".
+ */
+export function statusListUsable(list, readAt, now) {
+  const isDate = isNumericDate;
+  if (!isDate(readAt) || !isDate(now)) throw new TypeError('readAt and now are NumericDates');
+  if (!isObject(list) || !isDate(list.exp)) return false;
+  if (now < readAt || now >= list.exp) return false;
+  if (!Number.isSafeInteger(list.ttl) || list.ttl <= 0) return now === readAt;
+  return now - readAt <= list.ttl;
+}
 /**
  * The header of each object an issuer seals is CLOSED: exactly these members, and no other. A receipt (Part 3
  * OBT-RCP-6.1-02 and 6.1-04), and a Business Key and an Agent Permit that an issuer issued, to which those rows
@@ -534,6 +556,16 @@ async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now, b
   const p = jws.payload;
   if (p.sub !== uri) return { ok: false, detail: 'the status list token is for another list (sub)' };
   if (typeof p.iat !== 'number' || typeof p.exp !== 'number') return { ok: false, detail: 'the status list token has no iat or no exp' };
+  // iat and exp: whole numbers of seconds that a calendar holds (9.3-02), as a permit's list has them (Part 2
+  // OBT-PMT-9-03). A fraction or a year past 9999 is no date: the list is refused, never read with a rounded time.
+  if (!isNumericDate(p.iat) || !isNumericDate(p.exp)) return { ok: false, detail: 'the status list token\'s iat and exp are not both whole numbers from 0 to 253402300799 (9.3-02)' };
+  // The token's times, read before the expiry and before the certificate, as the header is (9.3-01, 9.3-02): a list
+  // that breaks one of these rules is a broken list, also when it has expired. `ttl` is how long a receiver may keep
+  // the list after it read it (statusListUsable), so it is never more than the list's own life.
+  if (!Number.isSafeInteger(p.ttl) || p.ttl <= 0) return { ok: false, detail: 'the status list token has no ttl that is a positive whole number (9.3-01)' };
+  if (p.exp <= p.iat) return { ok: false, detail: 'the status list token\'s exp is not after its iat (9.3-02)' };
+  if (p.exp - p.iat > STATUS_LIST_MAX_LIFE_S) return { ok: false, detail: 'the status list token\'s exp is more than two hours after its iat (9.3-02)' };
+  if (p.ttl > p.exp - p.iat) return { ok: false, detail: 'the status list token\'s ttl is more than its life (exp minus iat): a receiver keeps a list no longer than the list lives (9.3-02)' };
   // An expired list is the issuer's list out of date, not a broken one: its answer is not read (9.3-02, 9.6-02), so the
   // receipt or key is not relied on until a current list is (8.2, Part 6 5.3-03). It is judged before its certificate:
   // a stopped issuer's last list outlives its seal, and an expired seal must not turn "not read" into "not valid". A
@@ -541,6 +573,12 @@ async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now, b
   // accepted (the host's rule too).
   if (p.exp * 1000 <= now.getTime()) {
     return { ok: true, expired: true, detail: `the status list token expired at ${new Date(p.exp * 1000).toISOString()}: its answer is not read` };
+  }
+  // A list dated after the check is not in force yet: its answer is not read, as an expired list's is not. A status
+  // can come back (a hold that ended), so a list from a later time says nothing of the time of the check. Judged with
+  // the expiry, before the certificate; 300 seconds is the room for two clocks.
+  if (p.iat * 1000 > now.getTime() + STATUS_LIST_MAX_AHEAD_S * 1000) {
+    return { ok: true, notYet: true, detail: `the status list token is dated ${new Date(p.iat * 1000).toISOString()}, after the time of the check: its answer is not read` };
   }
   // The list's chain is checked as the credential's is (9.3-03: x5c as a receipt has), with the same issuer pins
   // (10-06). A list of an issuer on the OBT issuer list whose own chain does not reach it is refused: whoever holds a
@@ -569,7 +607,7 @@ async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now, b
   if (!Number.isInteger(idx) || idx < 0 || bit + bits > raw.length * 8) return { ok: false, detail: `the ${noun}'s index is outside the list` };
   const value = (raw[bit >> 3] >> (bit & 7)) & ((1 << bits) - 1);
   const signer = signerUnchecked ? '; whether its seal was revoked is not known' : '';
-  return { ok: true, value, iat: p.iat, signerUnchecked, detail: `read at ${new Date(p.iat * 1000).toISOString()}${signer}` };
+  return { ok: true, value, iat: p.iat, exp: p.exp, ttl: p.ttl, signerUnchecked, detail: `read at ${new Date(p.iat * 1000).toISOString()}${signer}` };
 }
 
 /** GOBL's short rule for a body's digest (Part 3 clause 8.2 step 9 [i.3]): JSON with sorted keys, no spaces, UTF-8. */
@@ -769,7 +807,7 @@ export async function checkReceipt(compact, options = {}) {
   const step = (id, ok, code, detail) => { steps.push({ id, ok, code, detail }); return ok; };
   const result = (verdict, extra = {}) => ({
     verdict, complete: steps.length === STEP_IDS.length && steps.every((s) => s.ok !== null), issuer: null, claims: null, status: null,
-    statusListIat: null, timeStamp: null, steps, ...extra,
+    statusListIat: null, statusListExp: null, statusListTtl: null, timeStamp: null, steps, ...extra,
   });
 
   // 1. Parse the compact form; refuse a key binding JWT.
@@ -916,6 +954,8 @@ export async function checkReceipt(compact, options = {}) {
   // 8. The status list.
   let status = null;
   let statusListIat = null;
+  let statusListExp = null; // the `exp` and the `ttl` of the list that was read: how long a receiver may keep it (statusListUsable)
+  let statusListTtl = null;
   const ref = isObject(claims.status) && isObject(claims.status.status_list) ? claims.status.status_list : null;
   if (!ref || typeof ref.uri !== 'string' || typeof ref.idx !== 'number') {
     step('status', false, 'no_status', 'the receipt names no status list');
@@ -940,10 +980,11 @@ export async function checkReceipt(compact, options = {}) {
       if (!read.ok) { step('status', false, 'bad_status_list', read.detail); return result('not_valid', { issuer, claims, timeStamp }); }
       if (read.signerRevoked) step('status', null, 'list_seal_revoked', read.detail);
       else if (read.expired) step('status', null, 'list_expired', read.detail);
+      else if (read.notYet) step('status', null, 'list_not_yet', read.detail);
       else {
       // Part 3 clause 9.2: a reserved value is "do not rely".
       status = STATUS_WORDS[read.value] ?? 'unknown';
-      statusListIat = read.iat;
+      statusListIat = read.iat; statusListExp = read.exp; statusListTtl = read.ttl;
       // A "valid" from a list whose signer's revocation could not be checked is not a passed check (9.3-04, 10-07).
       if (status === 'valid' && read.signerUnchecked) {
         // Not a passed check (9.3-04): the result names no status.
@@ -958,17 +999,17 @@ export async function checkReceipt(compact, options = {}) {
   if (options.document) {
     const b = await bindingOf(claims.document, options.document, subtle);
     step('binding', b.ok, b.code, b.detail);
-    if (b.ok === false) return result('not_valid', { issuer, claims, status, statusListIat, timeStamp });
+    if (b.ok === false) return result('not_valid', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
   } else step('binding', null, 'not_run', 'no document given');
 
-  if (status && status !== 'valid') return result('do_not_rely', { issuer, claims, status, statusListIat, timeStamp });
-  if (revokedUnproven) return result('do_not_rely', { issuer, claims, status, statusListIat, timeStamp });
+  if (status && status !== 'valid') return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
+  if (revokedUnproven) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
   // An expired seal with no trusted time stamp (the header step is `seal_expired`): the chain held at the time the
   // receipt states, and only the receipt says that time. Whoever holds the key of an expired seal writes any `iat`
   // inside its old validity, and an authority lists no revocation after the expiry. So the receipt is not relied on,
   // and it is never called not valid (10-04): an honest receipt has its time stamp (7-04), which places the chain.
-  if (noTrustedTime) return result('do_not_rely', { issuer, claims, status, statusListIat, timeStamp });
-  return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat, timeStamp });
+  if (noTrustedTime) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
+  return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
 }
 
 /** The steps of a Business Key's check (OBT Part 1 clause 8.2), in order. */
@@ -1242,7 +1283,7 @@ export async function checkKey(compact, options = {}) {
   let factsNotListed = null;
   const result = (verdict, extra = {}) => ({
     verdict, complete: steps.length === KEY_STEP_IDS.length && steps.every((s) => s.ok !== null || (beside !== undefined && s.id === 'holder')), issuer: null, claims: null,
-    status: null, statusListIat: null, keyDigest, holderBound, factsNotListed, steps, ...extra,
+    status: null, statusListIat: null, statusListExp: null, statusListTtl: null, keyDigest, holderBound, factsNotListed, steps, ...extra,
   });
 
   // 1. The compact form, with its KB-JWT when the business shows it (OBT-KEY-6.1-01).
@@ -1354,6 +1395,8 @@ export async function checkKey(compact, options = {}) {
   // 8. The status list: one bit per key (OBT-KEY-8-02, 9-01).
   let status = null;
   let statusListIat = null;
+  let statusListExp = null; // the `exp` and the `ttl` of the list that was read: how long a receiver may keep it (statusListUsable)
+  let statusListTtl = null;
   const ref = isObject(claims.status) && isObject(claims.status.status_list) ? claims.status.status_list : null;
   if (!ref || typeof ref.uri !== 'string' || typeof ref.idx !== 'number') {
     step('status', false, 'no_status', 'the key names no status list');
@@ -1378,9 +1421,10 @@ export async function checkKey(compact, options = {}) {
       if (!read.ok) { step('status', false, 'bad_status_list', read.detail); return result('not_valid', { issuer, claims }); }
       if (read.signerRevoked) step('status', null, 'list_seal_revoked', read.detail);
       else if (read.expired) step('status', null, 'list_expired', read.detail);
+      else if (read.notYet) step('status', null, 'list_not_yet', read.detail);
       else {
         status = read.value === 0 ? 'valid' : 'invalid';
-        statusListIat = read.iat;
+        statusListIat = read.iat; statusListExp = read.exp; statusListTtl = read.ttl;
         if (read.signerUnchecked) revocationUnread = true;
         if (status === 'valid' && read.signerUnchecked) {
           step('status', null, 'list_seal_not_checked', `${status}, ${read.detail}`);
@@ -1398,21 +1442,21 @@ export async function checkKey(compact, options = {}) {
     step('holder', null, 'not_run', `OBT-KEY-8-04 is not read for a key ${KEY_BESIDE[beside]}${KEY_BESIDE_NO_KB.includes(beside) ? ' (OBT-KEY-6.1-01)' : ''}: the key proves its facts, not who handed it`);
   } else if (!kbJws) {
     holderBound = false;
-    if (options.requireHolderBinding) { step('holder', false, 'no_key_binding', 'no KB-JWT: a key shown in OpenID4VP carries one (HAIP 1.0 clause 6.1.1.1)'); return result('not_valid', { issuer, claims, status, statusListIat }); }
+    if (options.requireHolderBinding) { step('holder', false, 'no_key_binding', 'no KB-JWT: a key shown in OpenID4VP carries one (HAIP 1.0 clause 6.1.1.1)'); return result('not_valid', { issuer, claims, status, statusListIat, statusListExp, statusListTtl }); }
     step('holder', null, 'not_run', 'no KB-JWT: the key proves its facts, not who handed it (OBT Part 1 clause 8.1)');
   } else {
     const shown = `${[issuerJwt, ...disclosures].join('~')}~`;
     const bound = await holderBindingOf(subtle, kbJws, shown, claims.cnf, options, now);
     step('holder', bound.ok, bound.code, bound.detail);
-    if (bound.ok === false) { holderBound = false; return result('not_valid', { issuer, claims, status, statusListIat }); }
+    if (bound.ok === false) { holderBound = false; return result('not_valid', { issuer, claims, status, statusListIat, statusListExp, statusListTtl }); }
     holderBound = bound.ok === true ? true : null;
   }
 
-  if (status && status !== 'valid') return result('do_not_rely', { issuer, claims, status, statusListIat });
+  if (status && status !== 'valid') return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
   // A key is relied on now, for what an agent does next: a status the checker did not read (not fetched, the list
   // unreachable, or signed by a revoked seal), or a seal or list signer whose revocation it could not check (a stolen
   // seal key signs the key AND its list: the CRL is the one control left), is never "valid" (Part 6 OBT-CHK-5.3-03). A
   // receipt keeps clause 5.1: valid, with `complete` false.
-  if ((status === null || revocationUnread) && chain.anchored) return result('do_not_rely', { issuer, claims, status, statusListIat });
-  return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat });
+  if ((status === null || revocationUnread) && chain.anchored) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
+  return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
 }

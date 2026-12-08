@@ -46,7 +46,9 @@ describe('🔴 the Business Key vectors say what the checker does', () => {
     const listed = r.steps.find((s) => s.id === 'listed_facts');
     if (v.trust_anchor_facts !== undefined) {
       expect(notListed, 'a vector with trust_anchor_facts says expect.facts_not_listed').not.toBeUndefined();
-      expect(r.factsNotListed).toEqual(notListed);
+      // As sets: the order is the one of the key's own claims, and a new run of the fixtures maker moves it.
+      const want = notListed ?? null;
+      expect(r.factsNotListed === null ? null : [...r.factsNotListed].sort()).toEqual(want === null ? null : [...want].sort());
       if (listed?.ok === true) expect(listed.code).toBe((notListed ?? []).length === 0 ? 'ok' : 'fact_not_listed');
     } else {
       expect(notListed).toBeUndefined();
@@ -90,7 +92,8 @@ describe('🔒 keySealOf: is the key sealed by a listed issuer? The first three 
 describe('🔴 a fact is relied on only when the issuer\'s service on the list names it (OBT-KEY-10-01, Part 5 OBT-REG-5-05)', () => {
   const plain = file.vectors[0]!; // the key as issued, no KB-JWT
   const A = 'VATPT-000000000';
-  const ALL = ['business.country', 'business.legal_form', 'business.tax_id', 'business.name', 'business.vat_id', 'facts.vat_number_valid', 'facts.activity_registered_at_least_years', 'facts.tax_portal_access_proven'];
+  // Every member that the example key states. It is compared as a set: no line of this file follows the order of a key's claims.
+  const ALL = ['business.country', 'business.legal_form', 'business.name', 'business.vat_id', 'business.tax_id', 'facts.vat_number_valid', 'facts.activity_registered_at_least_years', 'facts.tax_portal_access_proven'];
   const check = (facts?: unknown) => checkKey(keyOf(plain), { ...keyOptionsOf(plain, file.defaults, checkKeyClaims), ...(facts === undefined ? {} : { trustAnchorFacts: facts as never }) });
 
   it('the key vectors cover: every fact named, some not named, none named, an unknown issuer', () => {
@@ -104,10 +107,10 @@ describe('🔴 a fact is relied on only when the issuer\'s service on the list n
     const whole = await check();
     expect(whole.verdict).toBe('valid');
     expect(whole.factsNotListed).toEqual([]);
-    expect(Object.keys(whole.claims!.business as object).map((k) => `business.${k}`).concat(Object.keys(whole.claims!.facts as object).map((k) => `facts.${k}`))).toEqual(ALL);
+    expect(Object.keys(whole.claims!.business as object).map((k) => `business.${k}`).concat(Object.keys(whole.claims!.facts as object).map((k) => `facts.${k}`)).sort()).toEqual([...ALL].sort());
     const part = await check([{ [A]: ALL.filter((f) => f !== 'facts.vat_number_valid' && f !== 'business.tax_id') }]);
     expect(part.verdict).toBe('valid'); // the verdict does not move
-    expect(part.factsNotListed).toEqual(['business.tax_id', 'facts.vat_number_valid']);
+    expect([...part.factsNotListed!].sort()).toEqual(['business.tax_id', 'facts.vat_number_valid']);
     expect(part.steps.find((s) => s.id === 'listed_facts')).toMatchObject({ ok: true, code: 'fact_not_listed' });
     const { business, facts, checked, ...rest } = whole.claims as Record<string, Record<string, unknown>>;
     const { tax_id: _t, ...businessLeft } = business!;
@@ -121,7 +124,7 @@ describe('🔴 a fact is relied on only when the issuer\'s service on the list n
   it('no fact named: the key still says who sealed it and that it is in force, and gives no fact', async () => {
     const none = await check([{}]);
     expect(none.verdict).toBe('valid');
-    expect(none.factsNotListed).toEqual(ALL);
+    expect([...none.factsNotListed!].sort()).toEqual([...ALL].sort());
     expect(none.claims).toMatchObject({ business: {}, facts: {}, checked: {} });
     expect(Object.keys(none.claims!.business as object).length + Object.keys(none.claims!.facts as object).length + Object.keys(none.claims!.checked as object).length).toBe(0);
     expect(none.steps.map((s) => s.id)).toEqual(KEY_STEP_IDS);

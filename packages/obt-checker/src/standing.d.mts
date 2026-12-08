@@ -17,6 +17,8 @@ export interface StandingStatus {
   value: number | null;
   iat: number | null;
   exp: number | null;
+  /** The list's `ttl`: a reader that keeps the list relies on it for at most that long after its read (`statusListUsable`). */
+  ttl: number | null;
   detail: string;
 }
 /**

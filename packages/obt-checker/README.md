@@ -7,6 +7,22 @@ WebCrypto.
 
 Not on npm yet (`private: true`).
 
+## Try it in a minute
+
+After a clone, with Node 20 or newer and no install:
+
+```sh
+node packages/obt-checker/demo.mjs                                  # a tour: twelve example cases, one line each
+node packages/obt-checker/demo.mjs "cancelled on the status list"   # one case: each step of its check
+node packages/obt-checker/demo.mjs --list                           # the name of every case
+node packages/obt-checker/examples/first-check.mjs                  # the call itself, with every input written out
+```
+
+The tour runs the checker on cases of this package's vector files (`fixtures/`): an example receipt, Business Key
+and Agent Permit, and what the checker says when one is changed, cancelled, under a website certificate, or from an
+issuer on no list. None is real, and no network is read. `examples/first-check.mjs` is the check of one receipt with
+each input named: who you trust, when you check, what you fetch and what you hold. Change one and run it again.
+
 ```js
 import { checkReceipt } from '@openbusinesstrust/checker';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
@@ -41,7 +57,7 @@ const result = await checkReceipt(compactSdJwt, {
 | 5. Disclosures, then the claims | `disclosures` (RFC 9901), `claims` (the rules bundle) |
 | 6. `vct` and `vct#integrity` | `type` |
 | 7. `nbf`, `exp` | `time` |
-| 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status`: 4 bits per entry (Token Status List draft 20); a header of exactly `alg`, `typ` and `x5c` (9.3-01: any other member is `bad_status_list`), read first; then `exp`, required: past it, the list's answer is not read (`list_expired`: the receipt is not relied on, a key is `do_not_rely`), whatever its certificate (a stopped issuer's last list outlives its seal, 9.3-02); signed by the receipt's issuer (9.3-03): for a listed issuer, a certificate whose chain reaches the OBT issuer list under the issuer's pin and that names the same organizationIdentifier, whatever its key, with the receipt's `iss` among its URIs when it names any (a renewed seal counts; the same key under another identity, a seal bound to other origins only, or a chain to no listed authority, is `bad_status_list`), and whose certificate was not revoked at the time of the check (9.3-04: revoked, the list's answer is not used, `list_seal_revoked`; not known, a "valid" is `list_seal_not_checked`, never a passed step); for an unknown issuer, the same key, whose revocation no listed authority can tell (`list_seal_not_checked`); a reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet: such a list fails closed. Not refused yet: a list with no `ttl`, or whose `exp` is more than two hours after its `iat` (9.3-01, 9.3-02; OBT Part 6 clause 6.2). For an unknown issuer the list is not fetched (`not_run`): the address is that issuer's own word, and a checker reads no address that an unknown issuer names |
+| 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status`: 4 bits per entry (Token Status List draft 20); a header of exactly `alg`, `typ` and `x5c` (9.3-01: any other member is `bad_status_list`), read first; then `exp`, required: past it, the list's answer is not read (`list_expired`: the receipt is not relied on, a key is `do_not_rely`), and neither is the answer of a list whose `iat` is more than 300 seconds after the check (`list_not_yet`), whatever its certificate (a stopped issuer's last list outlives its seal, 9.3-02); signed by the receipt's issuer (9.3-03): for a listed issuer, a certificate whose chain reaches the OBT issuer list under the issuer's pin and that names the same organizationIdentifier, whatever its key, with the receipt's `iss` among its URIs when it names any (a renewed seal counts; the same key under another identity, a seal bound to other origins only, or a chain to no listed authority, is `bad_status_list`), and whose certificate was not revoked at the time of the check (9.3-04: revoked, the list's answer is not used, `list_seal_revoked`; not known, a "valid" is `list_seal_not_checked`, never a passed step); for an unknown issuer, the same key, whose revocation no listed authority can tell (`list_seal_not_checked`); a reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet: such a list fails closed. Not refused yet: a list with no `ttl`, or whose `exp` is more than two hours after its `iat` (9.3-01, 9.3-02; OBT Part 6 clause 6.2). For an unknown issuer the list is not fetched (`not_run`): the address is that issuer's own word, and a checker reads no address that an unknown issuer names |
 | 9. The binding to the document in hand | `binding`: the file's SHA-256 against `file_sha256`; an e-invoice against `einvoices` (OBT-RCP-5.3-18, 5.3-19): the SHA-256 of its business document in Exclusive XML Canonicalization (`src/xmlCanonical.mjs`, also exported as `@openbusinesstrust/checker/xml` for an issuer that makes the hash), then the entry's syntax, BT-24 and BT-23 against the XML; a GOBL envelope against `gobl` (its `uuid` and `dig`, and the body's digest by GOBL's short rule; a body the short rule does not confirm is "not confirmed", never a pass) |
 
 The chain (RFC 5280 6.1, the parts a receipt needs): each certificate signed by the next and the last by an anchor;
@@ -91,7 +107,7 @@ const result = await checkKey(presentation, {     // the compact form, with the 
 | 8-05, 10-01: the issuer is on the issuer list for each fact | `listed_facts`: with `trustAnchorFacts`, a member of `business` or `facts` that the issuer's service on the list does not name leaves `result.claims` (with its entry of `checked`) and is named in `result.factsNotListed`; the step passes with the code `fact_not_listed`, and the verdict does not move. With no `trustAnchorFacts` (the list in hand is `issuers.json`), every fact of Annex A.3 is covered. Not run for an issuer that is not on the list |
 | 8-03, 8-07: `nbf`, `exp`, and `exp` not after the seal | `time` |
 | 8-07: every `by` is the certificate's organization | `claims`: the key rules (5.6-02: `by` is `iss_reg_id`), then this checker's own comparison with the seal (the rules alone cannot see it) |
-| 8-02: the status, one bit per key | `status`: a list of 1 bit per entry, signed by the key's issuer, `sub` the key's list; 1 is "do not rely". Not read (no fetcher, unreachable, or past its `exp`: `list_expired`): "do not rely" too |
+| 8-02: the status, one bit per key | `status`: a list of 1 bit per entry, signed by the key's issuer, `sub` the key's list; 1 is "do not rely". Not read (no fetcher, unreachable, past its `exp`: `list_expired`, or dated more than 300 seconds after the check: `list_not_yet`): "do not rely" too |
 | 8-04: the KB-JWT | `holder`: the header of OBT Part 3 OBT-RCP-8.3-01 (`typ` kb+jwt, `alg` ES256, no `crit`), signed by the `cnf` key (exactly `kty`, `crv`, `x`, `y`); `aud`, `nonce` and `sd_hash` present; `sd_hash` over what was shown, `iat` within 300 seconds, `aud` and `nonce` the checker's. No KB-JWT: not run (the key proves its facts, not who handed it), or refused when `requireHolderBinding`, which also refuses a check with no audience or nonce to compare |
 
 The other half of 8-05 (each fact's `as_of` within the checker's policy) and 8-06 (match by identifier, never by
@@ -272,6 +288,16 @@ status: without the first two the verdict is `do_not_rely`. The steps and their 
 vectors are `fixtures/permit-vectors.json`: permits signed with test keys whose private keys were thrown away, broken
 copies signed again, and the inputs and verdict of each.
 
+**How long a receiver keeps a status list.** Each check gives the `exp` and the `ttl` of the list that it read
+(`statusListExp`, `statusListTtl`; `exp` and `ttl` of `standingStatusAt`). A receiver that keeps a list relies on it
+until its `exp`, and for at most `ttl` seconds after it read it: `statusListUsable({ exp, ttl }, readAt, now)` (the
+main module) says so. So after a business cancels a permit, a receiver that keeps lists refuses the permit at the
+latest `ttl` seconds after its last read; the business chooses that time when it signs its lists (a short list:
+some minutes of life, a `ttl` of a minute). Every status list (a receipt's, a key's, a permit's, a
+standing step's) is refused when its `ttl` is more than its life (`exp` minus `iat`), when it has no `ttl`, when its
+`exp` is not after its `iat`, and when it lives more than two hours; the token's times are read before the expiry, so
+such a list is a broken list also when it has expired.
+
 **The kept status list (OBT Part 2 OBT-PMT-8.4-01).** `permit.statusListToken` is the status list token whose answer
 the check read, as it came (else null). The receiver of a deal step keeps it with the step: it is the business's own
 signed word that the permit was not cancelled then. A later check gives it back as the option `statusListToken`: the
@@ -392,10 +418,9 @@ the host keeps in `revocationLists` still shows a revocation. An issuer's lists 
 it uploads the next one well before.
 
 A pure function: no storage, no clock of its own, and no network but the `fetchCrl` it is given, so any host wraps it. Beyond 9.5-02 it refuses a list that
-Part 3 clause 9.3 forbids, even where the reference checker does not yet refuse it when it reads a list (no `ttl`, an
-`exp` not after its `iat`, and the two hours: OBT Part 6 clause 6.2): not `statuslist+jwt` with `x5c` and ES256, no `ttl`, not the list's bits per entry (1 for a
+Part 3 clause 9.3 forbids, as the reference checker does when it reads a list: not `statuslist+jwt` with `x5c` and ES256, no `ttl`, not the list's bits per entry (1 for a
 Business Key list, under the folder's `keys/`; 4 for any other: `listBitsOf`), `exp` not after `iat` or more than two hours after
-it, a list that does not inflate, a signing certificate not valid now. A body that is not exactly one compact JWS (a
+it, a `ttl` of more than `exp` minus `iat`, a list that does not inflate, a signing certificate not valid now. A body that is not exactly one compact JWS (a
 line end included) is refused, never trimmed, and so is a part that is not the one canonical base64url text of its
 bytes (other trailing bits verify too, so anyone holding the token first could block the issuer's own copy). The
 stored copy again is `unchanged`; another copy that is not newer is 409, so a stale list never replaces a fresh one.

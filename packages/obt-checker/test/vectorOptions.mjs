@@ -84,3 +84,26 @@ export function keyOptionsOf(vector, defaults, checkClaims) {
 }
 
 export const keyOf = (vector) => text(vector.key);
+
+/** The permit vectors (fixtures/permit-vectors.json, OBT Part 2 clause 8.3). A vector holds its permit and its inputs itself. */
+export const readPermitVectors = () => JSON.parse(text('permit-vectors.json'));
+
+/**
+ * The inputs of one permit vector (its `options`), as a checker gives them. `checkClaims` is the caller's permit
+ * rules. `fetched`: when the caller gives a list, each token that the fetcher gave is put in it (null: none).
+ */
+export function permitOptionsOf(o, checkClaims, fetched = []) {
+  const options = { now: new Date(o.now), key: o.key, act: o.act, audience: o.audience, nonce: o.nonce, requireHolderBinding: o.require_holder_binding };
+  if (!o.no_claims_rules) options.checkClaims = checkClaims;
+  if (o.type_metadata_b64url !== undefined) options.typeMetadata = Uint8Array.from(Buffer.from(o.type_metadata_b64url, 'base64url'));
+  if (!o.no_status_fetch) {
+    options.fetchStatusList = async (uri) => {
+      fetched.push(o.status_fetch_fails ? null : o.status_lists[uri] ?? null);
+      if (o.status_fetch_fails) throw new Error('no network');
+      return o.status_lists[uri] ?? null;
+    };
+  }
+  // A list that the receiver kept with a step (OBT-PMT-8.4-01): given as it is, also when it is no text.
+  if (Object.hasOwn(o, 'status_list_kept')) options.statusListToken = o.status_list_kept;
+  return options;
+}

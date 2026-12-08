@@ -10,7 +10,8 @@
 //     publicKey  the holder key of the seller's Business Key (its `cnf.jwk`), which the reader holds to check the step
 //     at         a NumericDate: for 10-05 the time at which the seller got the order; for 10-06 (a buyer before it
 //                orders) the buyer's time now
-//   It answers { inForce, value, iat, exp, detail }:
+//   It answers { inForce, value, iat, exp, ttl, detail } (`ttl`: the list's own; a buyer that keeps the list relies on
+//   it for at most that long after it read it: statusListUsable of index.mjs):
 //     inForce true    the list was in force at `at` (its `iat` passed, its `exp` not) and shows the entry 0x00
 //     inForce false   the list was in force at `at` and shows any other value (10-03: 0x01, the seller ended the
 //                     offer; 0x0C, a newer standing step replaced it; any other value is "not in force")
@@ -32,7 +33,7 @@ const WORDS = Object.freeze({
   signer: 'the holder key of the Business Key that the standing step\'s `from` names', entry: 'the standing step\'s index',
 });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const none = (detail, times = {}) => ({ inForce: null, value: null, iat: times.iat ?? null, exp: times.exp ?? null, detail });
+const none = (detail, times = {}) => ({ inForce: null, value: null, iat: times.iat ?? null, exp: times.exp ?? null, ttl: times.ttl ?? null, detail });
 const iso = (seconds) => new Date(seconds * 1000).toISOString();
 
 export async function standingStatusAt(token, options = {}) {
@@ -51,5 +52,5 @@ export async function standingStatusAt(token, options = {}) {
   // "In force" (10-05): its `iat` passed. A list that the seller signed later says nothing of that time.
   if (read.iat > at) return none(`the status list was issued at ${iso(read.iat)}, after ${iso(at)}: a list issued later does not count (OBT-TRM-10-05)`, read);
   const inForce = read.value === STANDING_IN_FORCE;
-  return { inForce, value: read.value, iat: read.iat, exp: read.exp, detail: `the entry shows 0x${read.value.toString(16).padStart(2, '0').toUpperCase()} on the list of ${iso(read.iat)}, in force until ${iso(read.exp)}` };
+  return { inForce, value: read.value, iat: read.iat, exp: read.exp, ttl: read.ttl, detail: `the entry shows 0x${read.value.toString(16).padStart(2, '0').toUpperCase()} on the list of ${iso(read.iat)}, in force until ${iso(read.exp)}` };
 }

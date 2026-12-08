@@ -188,7 +188,7 @@ checker should use these codes for its steps, and may add its own words.
 | `claims` | 5 | `ok` | `bad_claims` (the first reasons of the receipt rules) | - | `not_run` (no rules given) |
 | `type` | 6 | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 7 | `ok` | `out_of_time` (`nbf`, `exp`) | - | - |
-| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09, and a header with a member other than `alg`, `typ` and `x5c`, read before `exp`: Part 3 OBT-RCP-9.3-01, 9.3-02) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_corrected`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked` (the list's signer was revoked: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read) |
+| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09, and a header with a member other than `alg`, `typ` and `x5c`, read before `exp`: Part 3 OBT-RCP-9.3-01, 9.3-02) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_corrected`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked` (the list's signer was revoked: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read), `list_not_yet` (the list is dated more than 300 seconds after the check: its answer is not read, Part 3 OBT-RCP-9.3-02) |
 | `binding` | 9 | `ok` | `other_document`, `einvoice_mismatch`, `xml_unreadable` (also an envelope with more than one business document, Part 3 OBT-RCP-5.3-19), `gobl_rules_off` | - | `not_run` (no document given), `gobl_unconfirmed` (the envelope names the receipt; its body is not confirmed) |
 
 | Id | Requirement |
@@ -215,14 +215,14 @@ steps and their codes:
 | `listed_facts` | 8-05, Part 1 OBT-KEY-10-01 | `ok` | - | `fact_not_listed` (a fact that the issuer's service on the signed list does not name: it is left out of the claims the check gives back and named in `factsNotListed`; the verdict does not move) | `not_run` (no facts given for the issuer: with `issuers.json` every fact counts) |
 | `type` | 8-01 (Part 3 step 6) | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 8-03, 8-07 | `ok` | `out_of_time` (`nbf`, `exp`, or `exp` after the end of the seal certificate) | - | - |
-| `status` | 8-02 | `ok` | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry, or whose header holds a member other than `alg`, `typ` and `x5c`) | `status_invalid` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` (the verdict is then `do_not_rely`, 5.3-03) |
+| `status` | 8-02 | `ok` | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry, or whose header holds a member other than `alg`, `typ` and `x5c`) | `status_invalid` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet` (the verdict is then `do_not_rely`, 5.3-03) |
 | `holder` | 8-04 | `ok` | `bad_key_binding` (the KB-JWT's header, Part 3 OBT-RCP-8.3-01; its signature by the `cnf` key, which holds exactly `kty`, `crv`, `x` and `y`; `aud`, `nonce` and `sd_hash` present; `sd_hash`, `iat`, `aud` or `nonce` wrong; an OpenID4VP presentation the checker gives no audience or nonce for), `no_key_binding` (no KB-JWT where one is required) | - | `not_run` (no KB-JWT: the key proves its facts, not who handed it; or a place where 8-04 is not read, 5.3-02), `not_compared` (signed and fresh, but the checker gave no audience or nonce to compare) |
 
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-5.3-01 | A checker shall take a key's steps in the order of the table, and check the chain at the time of the check, revocation included: a key carries no time stamp (Part 1 OBT-KEY-8-01). |
 | OBT-CHK-5.3-02 | A key's check is not complete when its `holder` step is not run or not compared: a key shown with no KB-JWT, or with one whose `aud` and `nonce` the checker did not compare (OBT-CHK-5.1-03, 5.1-04). The exception is a key in a place where Part 1 OBT-KEY-8-04 is not read, when the checker is told the place: beside a deal step, beside an Agent Permit, in a parts file, or beside a standing deal step (the reference checker's option `beside`: `step`, `permit`, `part`, `standing_step`). Its `holder` step is `not_run`, and that step does not make the check not complete. In the last three places a key that carries a KB-JWT is refused at `parse` with `key_binding` (Part 1 OBT-KEY-6.1-01). Beside a deal step a KB-JWT is read for its form only, and 8-04 is not applied to it (Part 11 OBT-TRM-9-03). The place asks nothing of the audience or the nonce: a checker given both a place and an audience, a nonce or a required key binding refuses the request. With no place, the first sentence holds. |
-| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked` or `list_expired`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`: a key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the one control left. A receipt keeps clause 5.1: `valid`, with the check not complete, unless its `header` step is `seal_expired` or its `revocation` step is `revoked_time_unproven` (5.1: `do_not_rely`). |
+| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`: a key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the one control left. A receipt keeps clause 5.1: `valid`, with the check not complete, unless its `header` step is `seal_expired` or its `revocation` step is `revoked_time_unproven` (5.1: `do_not_rely`). |
 
 ### 5.4 A note and the document it corrects
 
@@ -350,10 +350,10 @@ OBT-RCP-10-04): a chain that has ended since is `stamp_expired`. It reads that c
 (OBT-RCP-7-11): `stamp_revoked`, `stamp_not_checked`. It reads at most 8 CRLs in hand, for the seal and the stamp
 together: a holder that passes more may lose the authority's CRL, and the stamp then reads `stamp_not_checked`, never
 a wrong `ok`. A receipt's archive time stamps (OBT-RCP-7-10) are not read by it yet, and no vector covers them: a
-checker that reads them goes beyond it. Its reader of a receipt's or a key's status list reads no answer from an
-expired list (`list_expired`), but does not yet refuse one with no `ttl` (Part 3 OBT-RCP-9.3-01), one whose `exp` is
-not after its `iat`, or one whose `exp` is more than two hours after its `iat` (OBT-RCP-9.3-02); no vector covers
-those rules there. The reader of a permit's list applies them (clause 6.9). It holds neither a LexPin register nor the
+checker that reads them goes beyond it. Each of its readers of a status list (a receipt's, a key's, a
+permit's, a standing step's) refuses a list with no `ttl` (Part 3 OBT-RCP-9.3-01), an `exp` not after its `iat`, a
+life of more than two hours, or a `ttl` above its life (OBT-RCP-9.3-02), and reads no answer from an expired list
+(`list_expired`); the vectors cover each rule. It holds neither a LexPin register nor the
 texts of the law, so it does not resolve a `ref` and does not make Part 10 OBT-REF-7-07 (whether its edition was in
 force at the tax point): it never reports that rule as passed.
 
@@ -680,14 +680,14 @@ One permit vector, as a person reads it and as software reads it:
     "now": "2027-02-01T12:00:00.000Z",
     "key": {
       "verdict": "valid",
-      "keyDigest": "obt-key:sha256:cWHyhvorHiqJkxQBFQBB4btjVsFpCo9IzoR1M3fEt90",
+      "keyDigest": "obt-key:sha256:RotBRVKXda421wAVUVXsXrf0QOpuNM9iCdKH5kGFTVg",
       "claims": {
         "cnf": {
           "jwk": {
             "kty": "EC",
             "crv": "P-256",
-            "x": "T1scdn7BcuUjLQA5Lvfuls2Vc816TBhSjm_P98x4-4U",
-            "y": "3AYig3GCdK7l2JqK1vOBxXWaKF9wuZf2O8NTrA-RbdM"
+            "x": "5la8dPsK7erDI5HtoZL9uMY3ofVy7Vx5IZhhY5gxK4M",
+            "y": "FkHoZisoiSsuVVvVmZ9-fdaHduC2J6IAvtKvyhgz80I"
           }
         },
         "business": {
@@ -709,7 +709,7 @@ One permit vector, as a person reads it and as software reads it:
     "verdict": "valid",
     "codes": {},
     "complete": true,
-    "permit_digest": "obt-permit:sha256:sdq0GwIUzCh-e_f9wBVgawZS6GZ21290Zm35NQgVJ4o"
+    "permit_digest": "obt-permit:sha256:qCI30-kjhnYWTF8Pc-Y9lXM9VjtE9y-29_kFMjWcj7A"
   }
 }
 ```
@@ -984,3 +984,6 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 8 December 2026 | 5.1-06 and 5.1-07 (new): `correct` is shown with the facts a party stated ("correct for the facts the seller stated"); a verdict word is never shown alone, and a key's `valid` never says it is the business the person meant. |
 | v0 working draft | 8 December 2026 | 7.5-02 and 7.5-07: the test issuer list names the policies of the issuer's seals (the answers folder's `seal_policies`), and the report names them, so the list operator compares them with the authority's certificate policy. |
 | v0 working draft | 8 December 2026 | 6.8-11: a receiver takes a nonce only once the call's signature and audience pass and its Business Key chains to the issuer list (as Part 4 6-03). 5.2: `seal_expired` is in the column "not run" (not checked, never failed, Part 3 10-04). 5.1-05: a checker also fetches the CRLs of the time stamp's chain (Part 3 7-11). |
+| v0 working draft | 8 December 2026 | 6.2: the reader of a receipt's or a key's status list does not yet refuse a `ttl` above the list's life either (the reader of a permit's or a standing step's list does). The results give a list's `exp` and `ttl`, and `statusListUsable` says whether a kept list may still be relied on. |
+| v0 working draft | 8 December 2026 | 6.2: the known gap of the receipt's and the key's status list reader is closed: every reader of a status list holds the time rules of Part 3 9.3-01 and 9.3-02, and the vectors cover each. |
+| v0 working draft | 8 December 2026 | 5.2 and 5.3-03: a status list dated more than 300 seconds after the check is not read (`list_not_yet`, Part 3 9.3-02): no status for a receipt, `do_not_rely` for a key. |

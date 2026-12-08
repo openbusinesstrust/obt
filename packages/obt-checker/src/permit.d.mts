@@ -33,6 +33,9 @@ export interface PermitStep { id: string; ok: boolean | null; code: string; deta
 export interface PermitCheckResult {
   verdict: PermitVerdict; complete: boolean; claims: Record<string, unknown> | null; status: 'valid' | 'invalid' | null;
   statusListIat: number | null; permitDigest: string | null; holderBound: boolean | null;
+  /** The `exp` and the `ttl` of the status list whose answer the status step read (`statusListUsable`), else null. */
+  statusListExp: number | null;
+  statusListTtl: number | null;
   /** The status list token whose answer the status step read, as it came; else null. A receiver keeps it with a step (8.4-01). */
   statusListToken: string | null;
   /** The KB-JWT's claims when the holder step ran and did not refuse it, else null. A receiver reads `obt_call` and the
@@ -54,9 +57,9 @@ export function permitDigestOf(compact: string, subtle?: SubtleCrypto): Promise<
  * The value at `idx` of a status list that a business signed with its holder key, with no certificate (a list of
  * permits: 1 bit, OBT-PMT-9-03; a list of standing steps: 4 bits, Part 11 OBT-TRM-10-02). `{ ok: false, detail }` for a
  * list that cannot be read; `{ ok: true, expired: true, iat, exp, detail }` for a list whose `exp` is not after `now`;
- * else `{ ok: true, value, iat, exp }`. What a value means is the caller's.
+ * else `{ ok: true, value, iat, exp, ttl }`. What a value means is the caller's.
  */
 export function readHolderStatusList(subtle: SubtleCrypto, token: unknown, options: {
   uri: string; idx: number; holderJwk: unknown; now: Date; bits: 1 | 2 | 4 | 8;
   words?: { rule: string; bitsRule: string; signer: string; entry: string };
-}): Promise<{ ok: false; detail: string } | { ok: true; expired: true; iat: number; exp: number; detail: string } | { ok: true; expired?: undefined; value: number; iat: number; exp: number }>;
+}): Promise<{ ok: false; detail: string } | { ok: true; expired: true; iat: number; exp: number; ttl: number; detail: string } | { ok: true; expired?: undefined; value: number; iat: number; exp: number; ttl: number }>;

@@ -25,6 +25,9 @@ export interface CheckResult {
   status: StatusWord | null;
   /** The status list token's iat (seconds) when the status was read, else null. */
   statusListIat: number | null;
+  /** That token's `exp` and `ttl`: how long a receiver may keep the list (`statusListUsable`). Else null. */
+  statusListExp: number | null;
+  statusListTtl: number | null;
   /** A time stamp from a trusted authority that holds: the chain was checked at `at` (ISO), not now (OBT-RCP-10-04). */
   timeStamp: { at: string; tsa: string } | null;
   steps: CheckStep[];
@@ -115,6 +118,9 @@ export interface KeyCheckResult {
   /** One bit per key (OBT-KEY-8-02): 0 valid, 1 invalid. */
   status: 'valid' | 'invalid' | null;
   statusListIat: number | null;
+  /** The `exp` and the `ttl` of the status list that was read (`statusListUsable`), else null. */
+  statusListExp: number | null;
+  statusListTtl: number | null;
   /** The key's name (OBT-KEY-6.4-01), the same for every presentation; null when the key, its KB-JWT included, cannot be parsed. */
   keyDigest: string | null;
   /**
@@ -247,6 +253,13 @@ export function asSent(text: unknown): string;
  * no network. A receiver asks it before it spends a nonce on a call (`checkCall`'s `keySealed`).
  */
 export function keySealOf(compact: unknown, options?: Pick<KeyCheckOptions, 'trustAnchors' | 'trustAnchorIssuers' | 'trustAnchorPolicies' | 'now' | 'subtle'>): Promise<{ sealed: true; keyDigest: string; detail: string } | { sealed: false; code: string; detail: string }>;
+/**
+ * May a receiver still rely on a status list that it read at `readAt`? Until the list's `exp`, and for at most `ttl`
+ * seconds after the read. A list with no `ttl` counts only in the second in which it was read.
+ */
+/** A receipt's or a key's status list is not read when its `iat` is more than this many seconds after the check (`list_not_yet`). */
+export const STATUS_LIST_MAX_AHEAD_S: number;
+export function statusListUsable(list: { exp: number | null; ttl: number | null } | null | undefined, readAt: number, now: number): boolean;
 export function decodeJws(jws: string): { header: Record<string, unknown>; payload: Record<string, unknown>; signingInput: Uint8Array; signature: Uint8Array };
 export function verifyEs256(subtle: SubtleCrypto, cert: unknown, jws: { signingInput: Uint8Array; signature: Uint8Array }): Promise<boolean>;
 export function inflate(bytes: Uint8Array): Promise<Uint8Array>;

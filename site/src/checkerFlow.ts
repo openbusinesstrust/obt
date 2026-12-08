@@ -383,7 +383,8 @@ function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Chec
       : status.ok === false ? `${status.detail} ✗`
         : status.code === 'list_seal_revoked' ? A.statusListSealRevoked
           : status.code === 'list_seal_not_checked' ? A.statusListSealNotChecked
-            : status.code === 'list_expired' ? A.statusListExpired : A.statusNotRead]);
+            : status.code === 'list_expired' ? A.statusListExpired
+              : status.code === 'list_not_yet' ? A.statusListNotYet : A.statusNotRead]);
   }
   const binding = stepOf(r, 'binding');
   if (binding) {
