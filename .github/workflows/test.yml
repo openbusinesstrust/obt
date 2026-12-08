@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: The receipt rules' install (the checker's tests read its sources)
+        working-directory: packages/receipt-rules
+        run: npm ci
       - name: The checker
         working-directory: packages/obt-checker
         run: npm ci --ignore-scripts && npm test

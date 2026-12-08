@@ -27,6 +27,7 @@ rules depend on its package.
 Node.js 22 or later.
 
 ```bash
+(cd packages/receipt-rules && npm ci)                                       # the checker's tests read its sources
 (cd packages/obt-checker && npm ci --ignore-scripts && npm test)
 (cd packages/obt-vat-conformance && npm ci && npm test)
 (cd packages/obt-issuer-test && npm ci && npm test)
