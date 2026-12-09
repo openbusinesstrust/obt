@@ -154,7 +154,7 @@ describe('🔴 a fact is relied on only when the issuer\'s service on the list n
     const read = await readIssuerList(text(first.list).trim(), { anchor: new Uint8Array(fs.readFileSync(path.join(FIXTURES, first.anchor))), now: new Date(first.now) });
     if (!read.ok) throw new Error(read.detail);
     const options = keyOptionsOf(plain, file.defaults, checkKeyClaims);
-    const r = await checkKey(keyOf(plain), { ...options, ...trustAnchorsAt(read.list, options.now, 'key', options.now) });
+    const r = await checkKey(keyOf(plain), { ...options, ...trustAnchorsAt(read.list, options.now!, 'key', options.now) });
     expect(r.verdict).toBe('valid');
     expect(r.factsNotListed).toEqual([]);
     expect(r.claims).toEqual((await check()).claims);

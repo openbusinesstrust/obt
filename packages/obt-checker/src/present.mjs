@@ -48,12 +48,13 @@
 //                listed issuer sealed, asks it nothing, and spends no nonce (6-03).
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
 // The answer:   { ok: true, code: 'ok', binding, keyDigest, permitDigest, signedWith, obtCall, nonce, iat, steps, deal, parts }
-//          or   { ok: false, code, rule, word, detail }: the first check that did not pass (6-02), in the order
-//               (1), (3), (2), (4): the KB-JWT is read before the key and the permit are checked. `word` is
-//               `again` when the caller can make the call again with a new nonce and no other change, and it may
-//               pass: `bad_nonce`, and `bad_key` or `bad_permit` when this receiver could not read the status
-//               (the key check or the permit check answered `do_not_rely`) or its key check was not whole. It is
-//               `final` otherwise.
+//          or   { ok: false, code, rule, word, detail, missing? }: the first check that did not pass (6-02), in the
+//               order (1), (3), (2), the ask, (4): the KB-JWT is read before the key and the permit are checked.
+//               `word` is `again` when the call made again may pass: with a new nonce and no other change
+//               (`bad_nonce`, and `bad_key` or `bad_permit` when this receiver could not read the status - the key
+//               check or the permit check answered `do_not_rely` - or its key check was not whole), or, for
+//               `member_not_shown` (version 1, draft, Part 4 4.4-03), with a key that shows the members that
+//               `missing` names: a key that has no such member never passes. It is `final` otherwise.
 // A call comes from outside: whatever it holds, the check gives an answer and does not throw. A TypeError is for the
 // receiver's own arguments only (a receiver id in a wrong form, no takeNonce, a result of another credential).
 // A key check or a permit check that could not read its text (`keyDigest` or `permitDigest` null: the package's own
@@ -83,7 +84,59 @@ export const CALL_CODES = Object.freeze({
   ok: null,
   no_presentation: '6-02', bad_form: '6-01 (1)', bad_key: '6-01 (2)', bad_permit: '6-01 (2)',
   bad_binding: '6-01 (3)', wrong_audience: '6-01 (3)', bad_nonce: '6-01 (3)', call_changed: '6-01 (4)',
+  // Version 1 (draft): the key passes, and it does not show a member that the receiver's ask names. Word: `again`.
+  member_not_shown: '4.4-03',
 });
+
+// ---- the receiver's ask (version 1, draft): which members of a Business Key a call must show ----
+/**
+ * The members of a Business Key that a holder may hide, in the order of Part 1 OBT-KEY-6.2-01. A receiver's ask names
+ * some of them, and no other member: a member that a key always shows needs no ask.
+ */
+export const KEY_ASK_MEMBERS = Object.freeze(['business.name', 'business.tax_id', 'business.vat_id', 'business.euid', 'business.lei', 'facts.invoiced_net_at_least_eur', 'facts.volume_period']);
+/** The response field that carries a receiver's ask with each nonce (HTTP), and its place beside the nonce in MCP. */
+export const NEEDS_FIELD = 'OBT-Needs';
+export const NEEDS_META = 'eu.openbusinesstrust/needs';
+/** The fault of an ask as a text, or null: a list of 1 to 7 of those members, each once, in that order. */
+export function needsFault(needs) {
+  if (!Array.isArray(needs) || needs.length < 1 || needs.length > KEY_ASK_MEMBERS.length) return 'an ask is a list of 1 to 7 members of a Business Key';
+  let last = -1;
+  // Read by index ([...needs]): a hole is no name.
+  for (const name of [...needs]) {
+    const at = typeof name === 'string' ? KEY_ASK_MEMBERS.indexOf(name) : -1;
+    if (at < 0) return 'an ask names only members of a Business Key that a holder may hide (Part 1 OBT-KEY-6.2-01)';
+    if (at <= last) return 'an ask names each member once, in the order of Part 1 OBT-KEY-6.2-01';
+    last = at;
+  }
+  return null;
+}
+/** The ask of the field `OBT-Needs`: the names, separated by a comma with no space. null: the text is no ask. */
+export function needsOfText(text) {
+  if (typeof text !== 'string' || text === '' || text.length > 256) return null;
+  const needs = text.split(',');
+  return needsFault(needs) === null ? needs : null;
+}
+/**
+ * The members of an ask that a checked Business Key does not show. `claims`: the claims that the key check gives
+ * back: a hidden member is not in them. The reader names no member that the ask does not name.
+ */
+export function membersNotShown(claims, needs) {
+  return needs.filter((path) => {
+    const [group, name] = path.split('.');
+    const held = isObject(claims) && isObject(claims[group]) ? claims[group] : {};
+    return !Object.hasOwn(held, name) || held[name] === undefined || held[name] === null;
+  });
+}
+/**
+ * For a CALLER: may it follow an ask that came in an answer (the field `OBT-Needs`, beside the nonce)? That ask is not
+ * signed. Where the receiver serves a door file, the signed file decides: the caller follows the ask only when the
+ * file's `takes.needs` names every member of it, and refuses an ask that names more. `doorNeeds`: `takes.needs` of
+ * the door file as checkDoor gives it (null: the file names none, so an answer may ask for nothing).
+ */
+export function askWithinDoor(ask, doorNeeds) {
+  if (needsFault(ask) !== null) return false;
+  return Array.isArray(doorNeeds) && ask.every((name) => doorNeeds.includes(name));
+}
 
 const enc = new TextEncoder();
 const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -335,7 +388,8 @@ export function receiverIdProblem(binding, id) {
 // ---- the receiver's check (6-01, rows 1 to 4) ----
 export async function checkCall(call, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { receiver, checkKey, checkPermit, takeNonce, subtle = globalThis.crypto.subtle } = options;
+  const { receiver, checkKey, checkPermit, takeNonce, needs, subtle = globalThis.crypto.subtle } = options;
+  if (needs !== undefined && needsFault(needs) !== null) throw new TypeError(`needs is the receiver's ask, or it is left out: ${needsFault(needs)}`);
   const problem = receiverIdProblem(isObject(call) ? call.binding : undefined, receiver);
   if (problem !== null) throw new TypeError(`receiver: ${problem}`);
   if (typeof checkKey !== 'function') throw new TypeError('checkKey is a function: the key check of this receiver');
@@ -421,6 +475,15 @@ export async function checkCall(call, options = {}) {
   const bound = await holderBindingOf(subtle, kbJws, holder.shown, isObject(holder.result.claims) ? holder.result.claims.cnf : undefined, {}, now, holder.noun);
   if (bound.ok === false) return fail('bad_binding', bound.detail);
   const kb = kbJws.payload;
+
+  // ---- the receiver's ask (version 1, draft): the key shows each member that the ask names ----
+  // After the key (2), and after the proof of possession (3) with the `cnf` key of the key or the permit that signed
+  // the call: only a caller that proved it is told that it showed too little (an outside agent with a permit too).
+  // The word is `again`: the call passes when its key shows the members `missing` names.
+  if (needs !== undefined) {
+    const missing = membersNotShown(keyResult.claims, needs);
+    if (missing.length > 0) return { ...fail('member_not_shown', 'the Business Key of the call does not show a member that this receiver asks for (its ask names it)', 'again'), missing };
+  }
 
   // ---- (4) the call digest ----
   const obtCall = await callDigestOf(r.lines, subtle);

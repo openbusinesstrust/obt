@@ -100,7 +100,7 @@ describe('🔒 what a receiver remembers of the cancel notes it took', () => {
     // A's own cancel of now has all of A's room.
     expect(store.take(checked(A, PERMIT(999), t - 5))).toEqual({ took: true, at: t, again: false, kept: true });
     // One second younger than "old": it is held.
-    expect(store.take(checked(A, PERMIT(1000), t - LIFE + 1)).kept).toBe(true);
+    expect(store.take(checked(A, PERMIT(1000), t - LIFE + 1))).toMatchObject({ took: true, kept: true });
   });
   it('the store never forgets a note on a read; it makes room only when a new note needs it, of notes whose time has passed', () => {
     let t = 10000;
@@ -300,7 +300,7 @@ describe('🔒 the door: a receiver\'s whole word on one cancel note', () => {
   const OWN = KEY(77);
   const receiver = { keyDigest: OWN, publicKey: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y } };
   const b64u = (v: unknown) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
-  const signGot = async (values: Record<string, unknown>, typ = GOT_TYP) => {
+  const signGot = async (values: Record<string, unknown>, typ: string = GOT_TYP) => {
     const input = `${b64u({ alg: 'ES256', typ })}.${b64u(values)}`;
     return `${input}.${Buffer.from(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, new TextEncoder().encode(input))).toString('base64url')}`;
   };

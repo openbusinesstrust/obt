@@ -96,6 +96,7 @@ note, the record of a deal, the checks before a payment, the deal file, the door
   for a checker that reads the optional `ref` of a `law` entry (Part 3 OBT-RCP-5.5-37, Part 10).
 - [i.4] The issuer test: `packages/obt-issuer-test` (its `README.md` gives the set's sales, the members of the answers
   folder and the two runs).
+- [i.5] The test kit: `packages/obt-test-kit` (its `README.md` gives `make.mjs` and `check.mjs`).
 
 ## 3 Definition of terms, symbols and abbreviations
 
@@ -526,15 +527,16 @@ real keys is in `test/present.test.ts`, with the key fixtures and the real key c
 
 - `present-vectors.json`: calls over HTTP, MCP and A2A (Part 4 clauses 3 and 4), each with the inputs of the
   receiver's check (its id, its clock, the nonces it holds, the result of its key check, in some with its `complete`
-  and its steps in the form of 6.9-01, and of its permit check) and
-  the answer: the code of 6-02, or `ok` with the call's digest; and rows of the receiver's id, of a deal's id, of what
+  and its steps in the form of 6.9-01, and of its permit check, and in some its ask, `needs`, Part 4 4.4, version 1
+  draft) and the answer: the code of 6-02 (for `member_not_shown`, with the members `missing`), or `ok` with the
+  call's digest; and rows of the receiver's id, of a deal's id, of what
   a caller signs (`kb_claims`) and of a nonce store. Two real calls beside them: `call-real-key.json` (the example
   Business Key with its KB-JWT over the call base) and `call-real-permit.json` (an agent's call: the key with no
   KB-JWT, a permit its holder key signed, and the agent's KB-JWT with `obt_call`), each `ok` through the whole check
   of the key, the permit and the call.
 - `receive-vectors.json`: calls that carry deal steps, each with the receiver's own parts (its record of each step,
-  the got notes it gives, its nonces) and the result: the got notes, the problems, a refused call, and the answer of
-  each binding (HTTP, MCP, A2A), each from a receiver with no door file and from one at a door (version 1, draft).
+  the got notes it gives, its nonces, in some its ask) and the result: the got notes, the problems, a refused call,
+  and the answer of each binding (HTTP, MCP, A2A), the ask in each where the receiver gave one, each from a receiver with no door file and from one at a door (version 1, draft).
 
 Version 1 (draft): The other files of version 1 are in `packages/obt-checker/fixtures/`. Each expectation in them is
 written by hand.
@@ -788,6 +790,18 @@ vectors, which an independent writer made from this text alone.
 | OBT-CHK-6.10-03 | A software that signs for a business and claims to be replayable (Part 2 11-16) is tested by its maker in two runs, each step of the run written down: its engine answers each step vector's question with the vector's answer, `because` and `consent`; and the export it makes of a run of its own (versions, approvals, steps) replays with each step `ok` or `approved`. |
 | OBT-CHK-6.10-04 | A new rule of Part 2 clause 11.2 or 11.3, or a new code of the reference checker, comes with a vector in the same change. |
 
+### 6.11 A test world (informative)
+
+A developer who builds a checker, a receiver or an agent needs a Business Key whose holder key it holds. The test kit
+[i.5] makes one on the developer's own machine: a test authority, a test issuer's seal under it, a Business Key of a
+made-up business with its holder key, a test agent with an Agent Permit the business signed, and the status lists of
+both, with the options a checker needs to trust them. Its private keys are written to the world's own folder and go
+nowhere else; the folder tells git to take none of it. The kit is no issuer: its authority is on no issuer list, so
+no checker trusts its keys unless it is given those options. Every name says TEST or "(not real)", every address is
+under the reserved name `.example` (except the standard's own identifiers of the key's type and its evidence types),
+and every number is a stand-in. It is no second reference issuer: the reference checker's verdict on what it makes
+is its only proof.
+
 ## 7 The VAT conformance packs and the issuer test
 
 ### 7.1 The packs
@@ -988,3 +1002,4 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 8 December 2026 | 6.2: the known gap of the receipt's and the key's status list reader is closed: every reader of a status list holds the time rules of Part 3 9.3-01 and 9.3-02, and the vectors cover each. |
 | v0 working draft | 8 December 2026 | 5.2 and 5.3-03: a status list dated more than 300 seconds after the check is not read (`list_not_yet`, Part 3 9.3-02): no status for a receipt, `do_not_rely` for a key. |
 | v0 working draft | 8 December 2026 | 6.9: a permit's `status` step also has `list_not_yet` (a list dated after the checker's clock, Part 2 9-03) and `permit_cancelled` (a cancel note, Part 2 9.1, version 1 draft). |
+| v0 working draft | 9 December 2026 | 6.11 (new, informative): a test world - the test kit [i.5] makes, on a developer's own machine, a Business Key whose holder key the developer holds and a test agent with an Agent Permit; its private keys stay in the world's own folder; it is no issuer and no second reference issuer, and no checker trusts it without the options it writes. |

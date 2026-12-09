@@ -20,7 +20,7 @@ const jwt = text('receipt-valid.sd-jwt').split('~')[0] as string;
 const [header, payload, signature] = jwt.split('.') as [string, string, string];
 const seal = new Uint8Array(Buffer.from((JSON.parse(Buffer.from(header, 'base64url').toString('utf8')) as { x5c: string[] }).x5c[0] as string, 'base64'));
 const signed = new TextEncoder().encode(`${header}.${payload}`);
-const verify = async (key: CryptoKey, input: Uint8Array = signed): Promise<boolean> => globalThis.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(signature, 'base64url'), input);
+const verify = async (key: CryptoKey, input: Uint8Array<ArrayBuffer> = signed): Promise<boolean> => globalThis.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(signature, 'base64url'), input);
 
 describe('🔒 the certificate reader that the package gives out', () => {
   it('certificateSpki: the SubjectPublicKeyInfo that Node reads of the same certificate, and the one that the host check hashes', async () => {

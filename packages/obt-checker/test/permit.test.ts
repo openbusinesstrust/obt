@@ -187,7 +187,7 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
     };
     // A deal file is the record of a version 1 deal (Part 11 6.1-08): the same step, signed as a version 1 step.
     const step1 = await sign({ ...header, typ: STEP_TYP_1 }, stepPayload, agent.k);
-    const fileOf = (more: object) => ({ form: DEAL_FILE_FORM, own: [stepPayload.to as string], permits: [permit], entries: [{ step: step1, at: r1.options.receivedAt, ...more }] });
+    const fileOf = (more: object) => ({ form: DEAL_FILE_FORM, own: [(stepPayload as { to?: unknown }).to as string], permits: [permit], entries: [{ step: step1, at: r1.options.receivedAt, ...more }] });
     const withKept = await replayDeal(fileOf({ permitStatus: checked.statusListToken }) as never, reader as never);
     expect([withKept.problems.map((x) => `${x.code}: ${x.detail}`), withKept.entries.map((x) => x.code), fetched]).toEqual([[], ['ok'], []]);
     // The same file without the kept list: the list of today decides, and the step is refused.

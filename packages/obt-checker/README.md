@@ -310,6 +310,17 @@ step as it arrives; a check for a past time is given none. A note counts only fo
 signed it. The store holds a note at least for the longest life of a list, and forgets none on a read. A note that
 was signed that long ago or more is taken and needs no room (`kept` false): no list from before it is in force.
 
+**What a receiver needs of a Business Key (version 1, draft).** A holder may hide seven members of its key (Part 1
+OBT-KEY-6.2-01: `KEY_ASK_MEMBERS` of `./present`). A receiver says which of them a call must show: its ask, a list of
+1 to 7 of them, each once, in that order (`needsFault`). The ask goes out with every nonce: `receiveCall`'s option
+`needs` puts it in every result, and the answers carry it (HTTP: the field `OBT-Needs`; MCP: beside the nonce; A2A: in
+the entry, and in a refusal in the error detail's `metadata`, one JSON text). A door file names it as `takes.needs` (`checkDoor` answers `takes.needs`, or null). `checkCall` with
+`needs` refuses a call whose key passes and does not show a named member: `member_not_shown`, with the word `again`
+(the call made again with a key that shows them may pass) and `missing` (for the receiver: no binding carries it;
+the caller reads the ask that comes with the refusal's new nonce), after the key and before the call digest. For a caller: `needsOfText` reads the field, and
+`askWithinDoor(ask, doorNeeds)` says whether an ask in an answer stays within the signed door file: a caller shows no
+member for an ask that names more. `membersNotShown(claims, needs)` reads what a checked key shows.
+
 **A cancel note at a door (version 1, draft).** A door file says that its door takes a cancel note with `cancel` in
 `takes.kinds`, after the kinds of step (`checkDoor` answers `takesCancel`). The note comes in a POST with the field
 `OBT-Cancel` and no presentation. `takeCancel(note, { now, takes, own, keyOf, store, signGot })` of `./cancel` is the

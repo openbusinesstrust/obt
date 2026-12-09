@@ -6,7 +6,25 @@ export const NONCE_LIFE_S: 300;
 export const CALL_MAX_STEPS: 8;
 export const REQUEST_MAX_DEPTH: 64;
 
-export type CallCode = 'ok' | 'no_presentation' | 'bad_form' | 'bad_key' | 'bad_permit' | 'bad_binding' | 'wrong_audience' | 'bad_nonce' | 'call_changed';
+export type CallCode = 'ok' | 'no_presentation' | 'bad_form' | 'bad_key' | 'bad_permit' | 'bad_binding' | 'wrong_audience' | 'bad_nonce' | 'call_changed' | 'member_not_shown';
+/** A member of a Business Key that a holder may hide (Part 1 OBT-KEY-6.2-01): what a receiver's ask may name. */
+export type KeyAskMember = 'business.name' | 'business.tax_id' | 'business.vat_id' | 'business.euid' | 'business.lei' | 'facts.invoiced_net_at_least_eur' | 'facts.volume_period';
+/** Those seven members, in the order of Part 1 OBT-KEY-6.2-01. */
+export const KEY_ASK_MEMBERS: readonly KeyAskMember[];
+/** The HTTP response field that carries a receiver's ask with each nonce, and the ask's place beside the nonce in MCP. */
+export const NEEDS_FIELD: 'OBT-Needs';
+export const NEEDS_META: 'eu.openbusinesstrust/needs';
+/** The fault of an ask as a text, or null: a list of 1 to 7 of those members, each once, in that order. */
+export function needsFault(needs: unknown): string | null;
+/** The ask of the field `OBT-Needs` (the names, a comma between them), or null when the text is no ask. */
+export function needsOfText(text: unknown): KeyAskMember[] | null;
+/** The members of an ask that a checked Business Key does not show (`claims`: what the key check gives back). */
+export function membersNotShown(claims: unknown, needs: readonly KeyAskMember[]): KeyAskMember[];
+/**
+ * For a caller: may it follow an ask that came in an answer? Only when the receiver's signed door file names every
+ * member of it (`doorNeeds`: `takes.needs` as checkDoor gives it; null: the file names none).
+ */
+export function askWithinDoor(ask: unknown, doorNeeds: readonly string[] | null): boolean;
 /** Each code with the row of Part 4 it comes from; `ok` has none. */
 export const CALL_CODES: Readonly<Record<CallCode, string | null>>;
 
@@ -19,8 +37,12 @@ export interface McpCall { binding: 'mcp'; request: string | Uint8Array }
 export interface A2aCall { binding: 'a2a'; request: string | Uint8Array; form: 'jsonrpc' | 'http+json'; tenant?: string }
 export type Call = HttpCall | McpCall | A2aCall;
 
-/** `word`: `again` when the caller can make the call again with a new nonce and no other change, and it may pass; `final` otherwise. */
-export interface CallRefusal { ok: false; code: Exclude<CallCode, 'ok'>; rule: string; word: 'again' | 'final'; detail: string }
+/** `word`: `again` when the call made again may pass: with a new nonce and no other change, or, for `member_not_shown`, with a key that shows the members `missing` names (a key that has no such member never passes); `final` otherwise. */
+export interface CallRefusal {
+  ok: false; code: Exclude<CallCode, 'ok'>; rule: string; word: 'again' | 'final'; detail: string;
+  /** With `member_not_shown` only: the members of the receiver's ask that the key of the call does not show. */
+  missing?: KeyAskMember[];
+}
 export interface CallBase { ok: true; lines: string[]; obtCall: string; key: string; permit: string | null; steps: string[]; deal: string | null; parts: unknown }
 export interface CallAnswer {
   ok: true; code: 'ok'; binding: Binding; keyDigest: string; permitDigest: string | null; signedWith: 'key' | 'permit';
@@ -62,6 +84,11 @@ export interface CheckCallOptions {
   keySealed: (key: string) => boolean | Promise<boolean>;
   /** Takes a nonce out of this receiver's store: the NumericDate at which it was given, or undefined. */
   takeNonce: (nonce: string) => number | undefined | Promise<number | undefined>;
+  /**
+   * The receiver's ask (version 1, draft): the members of a Business Key that a call must show, as its door file names
+   * them in `takes.needs`. A call whose key passes and does not show one is refused with `member_not_shown` (`again`).
+   */
+  needs?: readonly KeyAskMember[];
   subtle?: SubtleCrypto;
 }
 

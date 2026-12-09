@@ -75,7 +75,7 @@
 // A TypeError is for the receiver's own parts only (its options, its record, its signer). A call never makes one.
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, nowOf } from './index.mjs';
-import { checkCall, CALL_CODES, PRESENT_META } from './present.mjs';
+import { checkCall, CALL_CODES, PRESENT_META, needsFault, NEEDS_FIELD, NEEDS_META } from './present.mjs';
 import { checkStep, againOrFinal, stepDigestOf, STEP_TYPS } from './step.mjs';
 import { checkGot, GOT_CODES } from './got.mjs';
 import { NOT_TAKEN, checkRefused, isRefusalCode, refusalWordOf } from './refused.mjs';
@@ -233,6 +233,9 @@ export async function receiveCall(call, options = {}) {
   if (signRefused !== undefined && typeof signRefused !== 'function') throw new TypeError('signRefused is a function, or left out');
   /** A receiver that signs refusal notes names them in every result: `refused`, the notes in the order of the call. */
   const refusedOf = (notes) => (signRefused === undefined ? {} : { refused: notes });
+  // The receiver's ask (version 1, draft): every result names it, as it names the nonce: it goes out with each answer.
+  if (options.needs !== undefined && needsFault(options.needs) !== null) throw new TypeError(`needs is the receiver's ask, or it is left out: ${needsFault(options.needs)}`);
+  const askOf = options.needs === undefined ? {} : { needs: [...options.needs] };
   if (takes !== undefined && !isTakes(takes)) throw new TypeError('takes is what the receiver\'s door file names: { versions, kinds }, each a list of one or more, each member once (5.4-04); or left out');
   if (!Array.isArray(own) || own.length === 0 || !own.every((d) => typeof d === 'string' && KEY.test(d))) throw new TypeError('own is the list of the receiver\'s own key digests: one or more');
   for (const [name, f] of [['recordOf', recordOf], ['signGot', signGot], ['take', take], ['giveNonce', giveNonce], ['checkKey', checkKey]]) {
@@ -255,7 +258,7 @@ export async function receiveCall(call, options = {}) {
     checkKey: async (shown) => { seen.key = await checkKey(shown); return seen.key; },
     ...(checkPermit === undefined ? {} : { checkPermit: async (shown, keyResult) => { seen.permit = await checkPermit(shown, keyResult); return seen.permit; } }),
   });
-  if (!answer.ok) return { ...answer, receivedAt, got: [], problems: [], nonce, ...refusedOf([]), ...saidOf({}) };
+  if (!answer.ok) return { ...answer, receivedAt, got: [], problems: [], nonce, ...askOf, ...refusedOf([]), ...saidOf({}) };
 
   // ---- row (5): each step, in the order of the call ----
   const { keySigner, permitSigner } = signersOfCall(answer, seen);
@@ -265,7 +268,7 @@ export async function receiveCall(call, options = {}) {
   let said = {};
   if (door && call.binding === 'http') {
     const request = await requestNotesOf(call, subtle);
-    if (!request.ok) return { ok: false, code: 'bad_form', rule: RECEIVE_CODES.bad_form, word: 'final', detail: request.detail, receivedAt, got: [], problems: [], nonce, ...refusedOf([]), ...saidOf({}) };
+    if (!request.ok) return { ok: false, code: 'bad_form', rule: RECEIVE_CODES.bad_form, word: 'final', detail: request.detail, receivedAt, got: [], problems: [], nonce, ...askOf, ...refusedOf([]), ...saidOf({}) };
     said = { ...(await readNotes(request.notes, { caller: answer, keySigner, permitSigner, gaveOf, takeNote, subtle })), told: request.told };
   }
   /** The signer the call itself shows for a step: its Business Key, or its permit when the step names that permit. */
@@ -347,9 +350,9 @@ export async function receiveCall(call, options = {}) {
     await take({ index, step, digest, payload: result.payload, receivedAt, note, notChecked: [...result.notChecked], ...(permitStatus === undefined ? {} : { permitStatus }) });
     give(note);
   }
-  if (problems.length === 0) return { ok: true, code: 'ok', call: answer, receivedAt, got, problems, nonce, ...refusedOf(refused), ...saidOf(said) };
+  if (problems.length === 0) return { ok: true, code: 'ok', call: answer, receivedAt, got, problems, nonce, ...askOf, ...refusedOf(refused), ...saidOf(said) };
   return { ok: false, code: 'bad_step', rule: RECEIVE_CODES.bad_step, word: problems.every((p) => p.word === 'again') ? 'again' : 'final',
-    detail: 'one step or more of the call did not pass (Part 11 clause 9)', call: answer, receivedAt, got, problems, nonce, ...refusedOf(refused), ...saidOf(said) };
+    detail: 'one step or more of the call did not pass (Part 11 clause 9)', call: answer, receivedAt, got, problems, nonce, ...askOf, ...refusedOf(refused), ...saidOf(said) };
 }
 
 export const problemText = (p) => `${p.step};${p.code};${p.word}`;
@@ -379,6 +382,8 @@ export function httpAnswerOf(result, at = {}) {
   const fields = [];
   if (!result.ok && result.code !== 'bad_step') fields.push(['WWW-Authenticate', `OBT nonce="${result.nonce}"`]);
   fields.push(['OBT-Nonce', result.nonce]);
+  // The receiver's ask, with every nonce (version 1, draft): the names, separated by a comma with no space.
+  if (Array.isArray(result.needs)) fields.push([NEEDS_FIELD, result.needs.join(',')]);
   if (!result.ok) fields.push(['OBT-Problem', door ? `${result.code};${result.word}` : result.code]);
   if (result.got.length > 0) fields.push(['OBT-Got', result.got.join(',')]);
   // The refusal notes (Part 11 7-16) beside the got notes: compact forms, separated by a comma with no space.
@@ -407,8 +412,9 @@ export function mcpAnswerOf(result, at = {}) {
   const door = atDoor(at);
   const word = stepsWord(result);
   const present = word === null ? {} : { [PRESENT_META]: word };
-  if (result.ok) return { meta: { [NONCE_META]: result.nonce, ...present } };
-  return { errorData: { [NONCE_META]: result.nonce, [PROBLEM_META]: result.code, ...(door ? { [WORD_META]: result.word } : {}), ...present } };
+  const ask = Array.isArray(result.needs) ? { [NEEDS_META]: [...result.needs] } : {};
+  if (result.ok) return { meta: { [NONCE_META]: result.nonce, ...ask, ...present } };
+  return { errorData: { [NONCE_META]: result.nonce, ...ask, [PROBLEM_META]: result.code, ...(door ? { [WORD_META]: result.word } : {}), ...present } };
 }
 
 /**
@@ -420,8 +426,10 @@ export function mcpAnswerOf(result, at = {}) {
 export function a2aAnswerOf(result, at = {}) {
   const door = atDoor(at);
   const word = stepsWord(result);
-  if (result.ok) return { entry: { nonce: result.nonce, ...(word ?? {}) } };
+  if (result.ok) return { entry: { nonce: result.nonce, ...(Array.isArray(result.needs) ? { needs: [...result.needs] } : {}), ...(word ?? {}) } };
   const metadata = { nonce: result.nonce };
+  // A map of text to text: the ask is one JSON text there, as `got` is.
+  if (Array.isArray(result.needs)) metadata.needs = JSON.stringify(result.needs);
   if (door) metadata.word = result.word;
   if (word !== null) metadata.got = JSON.stringify(word.got);
   if (word !== null && word.refused !== undefined) metadata.refused = JSON.stringify(word.refused);

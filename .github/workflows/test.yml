@@ -28,6 +28,9 @@ jobs:
       - name: The issuer test set
         working-directory: packages/obt-issuer-test
         run: npm ci && npm test
+      - name: The test kit (after the checker's install; the kit uses it)
+        working-directory: packages/obt-test-kit
+        run: npm ci && npm test
       - name: The receipt rules
         working-directory: packages/receipt-rules
         run: npm ci && npm run build && npm test

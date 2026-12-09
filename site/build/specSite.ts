@@ -193,7 +193,7 @@ a.rid{font-family:var(--mono);font-size:.86em}
 .q-out span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .q-out p{margin:0;padding:10px 12px;color:var(--muted);font-size:14px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.short{margin:8px 0 18px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--paper)}
+.short{margin:8px 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
 .short-h{margin:0 0 4px;font-weight:650}
 .short ul{margin:0;padding-left:20px}
 .flow{margin:0 0 18px}

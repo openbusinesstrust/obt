@@ -152,7 +152,7 @@ describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a sig
     const now = new Date();
     let keyAsked = 0;
     const options = { receiver, now, checkKey: () => { keyAsked += 1; return keyResult; }, keySealed: () => true, takeNonce: (n: string) => store.take(n) };
-    const sentWith = (kb: string): present.Call => ({ ...call, fields: (call as { fields: Array<readonly [string, string]> }).fields.map(([n, x]) => [n, x === shownKey ? `${shownKey}${kb}` : x] as const) } as present.Call);
+    const sentWith = (kb: string): present.Call => ({ ...call, fields: (call as unknown as { fields: Array<readonly [string, string]> }).fields.map(([n, x]) => [n, x === shownKey ? `${shownKey}${kb}` : x] as const) } as present.Call);
     const kbOf = async (nonce: string, aud: string, sign: boolean) => {
       const claims = await present.kbClaimsFor(call, { aud, nonce, iat: Math.floor(now.getTime() / 1000) });
       const input = `${b64u(JSON.stringify({ typ: 'kb+jwt', alg: 'ES256' }))}.${b64u(JSON.stringify(claims))}`;
@@ -191,7 +191,7 @@ describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a sig
       const claims = await present.kbClaimsFor(call, { aud: receiver, nonce: await store.give(), iat: Math.floor(now.getTime() / 1000) });
       const input = `${b64u(JSON.stringify({ typ: 'kb+jwt', alg: 'ES256' }))}.${b64u(JSON.stringify(claims))}`;
       const kb = `${input}.${b64u(new Uint8Array(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, new TextEncoder().encode(input))))}`;
-      const sent = { ...call, fields: (call as { fields: Array<readonly [string, string]> }).fields.map(([n, x]) => [n, x === shown ? `${shown}${kb}` : x] as const) } as present.Call;
+      const sent = { ...call, fields: (call as unknown as { fields: Array<readonly [string, string]> }).fields.map(([n, x]) => [n, x === shown ? `${shown}${kb}` : x] as const) } as present.Call;
       return { shown, sent, holder };
     };
     // The honest business: its key is a stand-in too (this test has no issuer), and THIS receiver holds it as sealed and

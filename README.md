@@ -17,6 +17,7 @@ and their source, never a rating. Anyone can check an OBT credential for free, a
 | `packages/receipt-rules` | `@openbusinesstrust/receipt-rules`: the data rules of the receipt, of the Business Key, of a deal step, of a part note and of an Agent Permit (what an issuer or a signer runs before it signs) and the receipt in words |
 | `packages/obt-vat-conformance` | `@openbusinesstrust/vat-conformance`: the VAT test sets for a VAT engine, and their runner |
 | `packages/obt-issuer-test` | `@openbusinesstrust/issuer-test`: the issuer test's set of sales (Part 6 clause 7.5), each with an EN 16931 instance and what its receipt holds, and the reader of a set |
+| `packages/obt-test-kit` | `@openbusinesstrust/test-kit`: a test world on your own machine (Part 6 clause 6.11): a made-up business's Business Key whose holder key you hold, and a test agent with an Agent Permit, for trying a checker, a receiver or an agent. Not an issuer: no checker trusts it unless you give it the world's options |
 | `site/` | The site openbusinesstrust.eu: the landing page with the checker in it (its sources, its build, the built page) and the build of the whole site, with a page and a Markdown twin for each part of the specification |
 
 The legal references (Part 10) use LexPin, a standard of its own: `github.com/lexpin-standard/lexpin`. The receipt
@@ -31,6 +32,7 @@ Node.js 22 or later.
 (cd packages/obt-checker && npm ci --ignore-scripts && npm test)
 (cd packages/obt-vat-conformance && npm ci && npm test)
 (cd packages/obt-issuer-test && npm ci && npm test)
+(cd packages/obt-test-kit && npm ci && npm test)                            # after the checker's install: the kit uses it
 (cd packages/receipt-rules && npm ci && npm run build && npm test)
 (cd packages/receipt-rules && npm run bundle -- --check)                    # the checker's rules bundle is today's
 (cd packages/receipt-rules && npx tsx ../../site/build/build.ts --check)    # the landing page is today's

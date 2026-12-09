@@ -340,7 +340,9 @@ export async function runDoorVector(v, m) {
     // What the answer gives is what the file holds, and nothing else
     // `takes`: the values that this version knows, and `types` (null when the file names none). A vector whose file
     // names a value of a later version says by hand what the answer holds (`expect.takes`, `expect.takesNothing`).
-    const takes = v.expect.takes ?? { versions: p.takes.versions, kinds: p.takes.kinds, bindings: p.takes.bindings, types: p.takes.types ?? null };
+    const takesOf = v.expect.takes ?? { versions: p.takes.versions, kinds: p.takes.kinds, bindings: p.takes.bindings, types: p.takes.types ?? null };
+    // `needs` (version 1, draft): the file's own list, or null. A vector that says `takes` by hand says the rest of it.
+    const takes = Object.hasOwn(takesOf, 'needs') ? takesOf : { ...takesOf, needs: p.takes.needs ?? null };
     const held = { from: p.from, door: p.door ?? null, key: p.key, takes, takesNothing: v.expect.takesNothing ?? false, takesCancel: v.expect.takesCancel ?? false, standing: p.standing ?? [], iat: p.iat, exp: p.exp };
     const given = { from: r.from, door: r.door, key: r.key, takes: r.takes, takesNothing: r.takesNothing, takesCancel: r.takesCancel, standing: r.standing, iat: r.iat, exp: r.exp };
     if (!same(given, held)) problems.push(`the answer does not give the content of the file: takes ${JSON.stringify(r.takes)}, takesNothing ${r.takesNothing}`);

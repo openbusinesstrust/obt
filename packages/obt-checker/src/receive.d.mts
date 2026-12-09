@@ -95,7 +95,7 @@ export interface ToldProblem { step: string; code: string; word: 'again' | 'fina
 /** What a request to a door said of the steps its caller collected. The three members are there only at a door. */
 export interface SaidAtDoor { noted?: string[]; gotProblems?: GotProblem[]; told?: ToldProblem[] }
 
-interface Told extends SaidAtDoor { receivedAt: number; got: string[]; nonce: string; /** The refusal notes of the call (Part 11 OBT-TRM-7-16), in its order: there only when the receiver signs them (`signRefused`). */ refused?: string[] }
+interface Told extends SaidAtDoor { receivedAt: number; got: string[]; nonce: string; /** The receiver's ask (`needs` of the options), in every result of a receiver that has one: it goes out with the nonce. */ needs?: string[]; /** The refusal notes of the call (Part 11 OBT-TRM-7-16), in its order: there only when the receiver signs them (`signRefused`). */ refused?: string[] }
 export interface ReceiveOk extends Told { ok: true; code: 'ok'; call: CallAnswer; problems: [] }
 export interface ReceiveBadStep extends Told { ok: false; code: 'bad_step'; rule: string; word: 'again' | 'final'; detail: string; call: CallAnswer; problems: StepProblem[] }
 export type ReceiveRefusal = CallRefusal & Told & { problems: [] };
@@ -126,7 +126,7 @@ export interface HttpAnswer { status: 200 | 401 | 422; fields: Array<[string, st
 export interface StepsWord { got: string[]; /** The refusal notes (Part 11 OBT-TRM-7-16), when the receiver signed one. */ refused?: string[]; problems?: StepProblem[] }
 export type McpAnswer = { meta: { [name: string]: unknown } } | { errorData: { [name: string]: unknown } };
 export type A2aAnswer =
-  | { entry: { nonce: string; got?: string[] } }
+  | { entry: { nonce: string; needs?: string[]; got?: string[] } }
   | { errorInfo: { '@type': typeof A2A_ERROR_TYPE; domain: typeof A2A_ERROR_DOMAIN; reason: string; metadata: { [name: string]: string } } };
 /** `at.door` true: the receiver serves a door file (version 1), and `OBT-Problem` is `<code>;<word>`. */
 export function httpAnswerOf(result: ReceiveResult, at?: { door?: boolean }): HttpAnswer;

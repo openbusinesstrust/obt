@@ -45,6 +45,7 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
 import { IAT_TOLERANCE } from './step.mjs';
+import { needsFault } from './present.mjs';
 
 export const DOOR_TYP = 'obt-door+jwt';
 /** Where a business serves its door file, on the host of its door. */
@@ -196,12 +197,14 @@ function payloadFault(p) {
   if (has(p, 'door') && placeOf(p.door, 256, true).path === DOOR_PATH) return '`door` is the place of the door file: a GET there is the file, not the steps of a deal';
   if (placeOf(p.key, 256, true) === null) return '`key` is not an https URI of at most 256 characters, with no query and no fragment';
   const t = p.takes;
-  if (!exactly(t, ['versions', 'kinds', 'bindings']) && !exactly(t, ['versions', 'kinds', 'bindings', 'types'])) return '`takes` has exactly versions, kinds and bindings, and types when the business names the credential types it takes';
+  if (!isObject(t) || !['versions', 'kinds', 'bindings'].every((k) => has(t, k)) || !Object.keys(t).every((k) => ['versions', 'kinds', 'bindings', 'types', 'needs'].includes(k))) return '`takes` has exactly versions, kinds and bindings, and types and needs when the business names them';
   if (!isVersions(t.versions)) return '`takes.versions` is a list of one or more whole numbers from 0, each once, lowest first';
   if (!isNames(t.kinds, DOOR_KINDS)) return '`takes.kinds` is a list of one or more names of 1 to 32 lower-case letters and `_`, each once: the kinds of Annex D in their order, before any other name';
   if (!isNames(t.bindings, DOOR_BINDINGS)) return '`takes.bindings` is a list of one or more names of 1 to 32 lower-case letters and `_`, each once: http, mcp and a2a in that order, before any other name';
   // A standing step is published, never sent to a door (the NOTE of 5.4): this version knows that kind, and that no door takes it.
   if (t.kinds.includes('standing')) return '`takes.kinds` holds no `standing`: a standing step is published, never sent to a door';
+  // `needs` (version 1, draft): the members of a caller's Business Key that a call at this door must show.
+  if (has(t, 'needs') && needsFault(t.needs) !== null) return '`takes.needs` is a list of 1 to 7 members of a Business Key that a holder may hide, each once, in the order of Part 1 OBT-KEY-6.2-01';
   if (has(t, 'types') && !isTypes(t.types)) return '`takes.types` is a list of 1 to 16 https URIs of at most 256 characters, with no query and no fragment, each once';
   if (has(p, 'door') !== t.bindings.includes('http')) return '`door` is there exactly when `takes.bindings` holds http';
   if (has(p, 'standing')) {
@@ -361,7 +364,7 @@ export async function checkDoor(compact, options = {}) {
   // 5.4-04: "A reader ignores a value of `versions`, `kinds`, `bindings` or `types` that it does not know". The answer
   // holds the versions, kinds and bindings that this version knows. `types` is the stated list (null: none stated,
   // the version 0 types): which type a reader knows is the caller's, who holds the type metadata.
-  const takes = { versions: knownOf(p.takes.versions, DOOR_VERSIONS), kinds: knownOf(p.takes.kinds, DOOR_KINDS), bindings: knownOf(p.takes.bindings, DOOR_BINDINGS), types: has(p.takes, 'types') ? [...p.takes.types] : null };
+  const takes = { versions: knownOf(p.takes.versions, DOOR_VERSIONS), kinds: knownOf(p.takes.kinds, DOOR_KINDS), bindings: knownOf(p.takes.bindings, DOOR_BINDINGS), types: has(p.takes, 'types') ? [...p.takes.types] : null, needs: has(p.takes, 'needs') ? [...p.takes.needs] : null };
   return {
     ok: true, code: 'ok', from: p.from, door: p.door ?? null, key: p.key,
     takes, takesNothing: takes.versions.length === 0 || takes.kinds.length === 0 || takes.bindings.length === 0,

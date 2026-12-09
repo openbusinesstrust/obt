@@ -338,7 +338,7 @@ An object in each entry of `checked`: the record of the check behind that member
 
 | Id | Requirement |
 | --- | --- |
-| OBT-KEY-6.2-01 | `business.name`, `business.tax_id`, `business.vat_id`, `business.euid`, `business.lei`, `facts.invoiced_net_at_least_eur` and `facts.volume_period`, and their `checked` entries (each with its evidence), shall always be selectively disclosable. No other member shall be. |
+| OBT-KEY-6.2-01 | `business.name`, `business.tax_id`, `business.vat_id`, `business.euid`, `business.lei`, `facts.invoiced_net_at_least_eur` and `facts.volume_period`, and their `checked` entries (each with its evidence), shall always be selectively disclosable. No other member shall be. Version 1 (draft): a receiver may say which of them it needs before a call (Part 4 OBT-PRS-4.4-01); the business decides what it shows. |
 | OBT-KEY-6.2-02 | Part 3 OBT-RCP-6.3-02 (salts) applies. The `_sd` arrays of `business`, `facts` and `checked` shall hold exactly 7, 4 and 9 digests in every key: the members of 6.2-01 hidden there, and decoys for the rest, at least two (Part 3 OBT-RCP-6.3-03; RFC 9901 clause 10.4). So the count shows nothing a holder hid. [PRIV] |
 | OBT-KEY-6.2-03 | The issuer shall give the business the key with every disclosure. |
 | OBT-KEY-6.2-04 | A holder shall disclose a member of 6.2-01 and its `checked` entry together, and `facts.invoiced_net_at_least_eur` with `facts.volume_period`. A checker refuses one without the other (5.5-01, 5.4-07). A verifier that asks for a member (for example by an OpenID4VP DCQL query) asks for both paths. |
@@ -774,3 +774,4 @@ the German, Dutch, Belgian, Italian and Spanish registers forbid or limit a para
 | v0 working draft | 7 December 2026 | 10-01: a key issuer's service names its facts (Part 5 OBT-REG-5-05, `OBTFacts`); open only for version 0's `issuers.json`, which does not name them yet. |
 | v0 working draft | 8 December 2026 | 10-01: a fact the issuer's service on the signed list does not name is not relied on (`factsNotListed`, Part 6 step `listed_facts`); the verdict and the other facts do not move. |
 | v0 working draft | 8 December 2026 | Clause 8: a key does not state that the business pays the VAT it charges or files its returns. |
+| v0 working draft | 8 December 2026 | 6.2-01: a receiver may say which hidden members it needs (Part 4 4.4, version 1 draft); the business decides what it shows. |

@@ -10,7 +10,11 @@ export type DoorRowNotChecked = 'served_at' | 'time';
  * of a later version is ignored), and `types`: the credential types (`vct`) that the file names, or null when it names
  * none (the version 0 types). The reader does not filter `types`.
  */
-export interface DoorTakes { versions: Array<0 | 1>; kinds: DoorKind[]; bindings: DoorBinding[]; types: string[] | null }
+export interface DoorTakes {
+  versions: Array<0 | 1>; kinds: DoorKind[]; bindings: DoorBinding[]; types: string[] | null;
+  /** `takes.needs` (version 1, draft): the members of a caller's Business Key that a call at this door must show; null: none. */
+  needs: string[] | null;
+}
 /** `takes.types` names at most this many credential types. */
 export const DOOR_MAX_TYPES: 16;
 /** The address at which a host serves the door file of one of its keys (5.4-02): with the query `from=<key digest>`. */

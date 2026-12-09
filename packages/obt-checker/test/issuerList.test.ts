@@ -217,7 +217,7 @@ describe('🔴 the anchors of the list are the ones that checkReceipt and checkK
     const options = optionsOf(v, receipts.defaults, checkReceiptClaims);
     const pinned = await checkReceipt(receiptOf(v), options);
     expect(pinned.verdict).toBe('valid');
-    const fromList = trustAnchorsAt(r.list, options.now, 'receipt', options.now);
+    const fromList = trustAnchorsAt(r.list, options.now!, 'receipt', options.now);
     expect(await checkReceipt(receiptOf(v), { ...options, ...fromList })).toEqual(pinned);
     // A list that lists the issuer for no kind at that time: "signed by an unknown issuer" (5-02, Part 3 OBT-RCP-8-02).
     const before = trustAnchorsAt(r.list, new Date('2026-11-30T00:00:00.000Z'), 'receipt', options.now);
@@ -231,7 +231,7 @@ describe('🔴 the anchors of the list are the ones that checkReceipt and checkK
     const keyOptions = keyOptionsOf(k, keys.defaults, checkKeyClaims);
     const pinnedKey = await checkKey(keyOf(k), keyOptions);
     expect(pinnedKey.verdict).toBe('valid');
-    const { trustAnchors, trustAnchorIssuers, trustAnchorPolicies } = trustAnchorsAt(r.list, keyOptions.now, 'key', keyOptions.now);
+    const { trustAnchors, trustAnchorIssuers, trustAnchorPolicies } = trustAnchorsAt(r.list, keyOptions.now!, 'key', keyOptions.now);
     expect(await checkKey(keyOf(k), { ...keyOptions, trustAnchors, trustAnchorIssuers, trustAnchorPolicies })).toEqual(pinnedKey);
   });
 });

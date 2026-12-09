@@ -24,6 +24,8 @@ function optionsOf(v, store, asked, keyResult = v.keyResult) {
     receiver: v.receiver,
     now: new Date(v.now * 1000),
     checkKey: async (shown) => { asked.key.push(shown); return keyResult; },
+    // `needs`: the receiver's ask (version 1, draft): the members of a Business Key that a call must show.
+    ...(v.needs === undefined ? {} : { needs: v.needs }),
     ...(v.takesPermit === false ? {} : { checkPermit: async (shown, result) => { asked.permit.push(shown); asked.permitKey.push(result === keyResult); return v.permitResult; } }),
     // The stand-in key is sealed by a listed issuer unless the vector says no (`keySealed: false`): 6-03.
     keySealed: async () => v.keySealed !== false,
@@ -44,7 +46,10 @@ function compare(got, expect, asked, taint, problems, label) {
     if (got.word !== expect.word) p(`word ${got.word}, wanted ${expect.word}`);
     if (typeof got.detail !== 'string' || !DETAIL.test(got.detail)) p(`the detail is not one line of at most 200 visible ASCII characters: ${show(got.detail)}`);
     else if (taint !== undefined && got.detail.includes(taint)) p('the detail holds a text of the caller\'s choosing');
-    if (!same(Object.keys(got).sort(), ['code', 'detail', 'ok', 'rule', 'word'])) p(`a refusal has the members ${Object.keys(got).sort().join(', ')}`);
+    // `member_not_shown` also names the members of the ask that the key does not show (`missing`); no other refusal has more.
+    const members = expect.code === 'member_not_shown' ? ['code', 'detail', 'missing', 'ok', 'rule', 'word'] : ['code', 'detail', 'ok', 'rule', 'word'];
+    if (!same(Object.keys(got).sort(), members)) p(`a refusal has the members ${Object.keys(got).sort().join(', ')}`);
+    if (expect.code === 'member_not_shown' && !same(got.missing, expect.missing)) p(`missing ${show(got.missing)}, wanted ${show(expect.missing)}`);
   }
   if (!same(asked.key, expect.keyAsked === null ? [] : [expect.keyAsked])) p(`the key check was asked ${asked.key.length} time(s)${asked.key.length ? `, with ${show(asked.key[0])}` : ''}; wanted ${expect.keyAsked === null ? 'none' : show(expect.keyAsked)}`);
   if (!same(asked.permit, expect.permitAsked === null ? [] : [expect.permitAsked])) p(`the permit check was asked ${asked.permit.length} time(s); wanted ${expect.permitAsked === null ? 'none' : 'one, with the permit and no KB-JWT'}`);

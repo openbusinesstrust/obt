@@ -31,6 +31,7 @@ function receiverOf(v, change = {}) {
     receiver: v.receiver,
     now: new Date(v.now_ms ?? v.now * 1000),
     checkKey: async () => v.keyResult,
+    ...(v.needs === undefined ? {} : { needs: v.needs }), // the receiver's ask (version 1, draft)
     ...(v.takesPermit === false ? {} : { checkPermit: async () => v.permitResult }),
     ...(v.doorTakes === undefined ? {} : { takes: v.doorTakes }), // what the receiver's door file names in `takes` (6-09)
     keySealed: async () => v.keySealed !== false, // the stand-in key is sealed by a listed issuer (Part 4 6-03)
@@ -78,7 +79,9 @@ function compareResult(got, expect, problems) {
   const { detail, ...rest } = got;
   if (typeof detail !== 'string' || !DETAIL.test(detail)) p(`the detail is not one line of at most 200 visible ASCII characters: ${show(detail)}`);
   // A receiver that signs refusal notes names `refused` in every result.
-  const members = [...REFUSAL, ...(expect.code === 'bad_step' ? ['call'] : []), ...(expect.refused !== undefined ? ['refused'] : [])].sort();
+  // A receiver with an ask names it in every result (`needs`); `member_not_shown` names what the key does not show.
+  const members = [...REFUSAL, ...(expect.code === 'bad_step' ? ['call'] : []), ...(expect.refused !== undefined ? ['refused'] : []),
+    ...(expect.needs !== undefined ? ['needs'] : []), ...(expect.code === 'member_not_shown' ? ['missing'] : [])].sort();
   if (!same(Object.keys(got).sort(), members)) p(`the refusal has the members ${Object.keys(got).sort().join(', ')}`);
   for (const k of Object.keys(expect)) if (!same(rest[k], expect[k])) p(`${k} is ${show(rest[k])}, wanted ${show(expect[k])}`);
 }
