@@ -2,12 +2,49 @@
 // Checks the Business Key of a TEST world with the reference checker:   node packages/obt-test-kit/check.mjs <folder>
 // The holder shows the key with a fresh KB-JWT for this check's own audience and nonce, and the checker is given the
 // world's own options (its test authority as the one trust anchor). `--hide name,tax_id,vat_id`: members to keep back.
+// Then, for a world with a test shop: the shop's key, a test deal of three steps, and a cancel note for the test permit.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { loadWorld } from './src/index.mjs';
-import { checkerOf } from './src/checker.mjs';
+import { checkerOf, checkerModule } from './src/checker.mjs';
 
 export const CHECK_AUDIENCE = 'https://checker.example';
+
+/**
+ * The test shop's key, a test deal and a cancel note, each by the reference checker: the lines to print, and whether
+ * each one passed. Each step is checked as its receiver checks it.
+ */
+async function dealLines(world, { checkKey, checkKeyClaims }) {
+  const [{ checkStep }, { checkGot }, { checkCancelNote }, { checkPermit }, { checkPermitClaims }] = await Promise.all(['step', 'got', 'cancel', 'permit', 'permit-rules'].map((m) => checkerModule(m)));
+  const now = new Date(); const t = Math.floor(now.getTime() / 1000); const ends = Math.floor(world.ends.getTime() / 1000);
+  const options = { ...world.checkOptions({ now }), checkClaims: checkKeyClaims };
+  const [business, shop] = [await checkKey(world.key, options), await checkKey(world.shop.key, options)];
+  // What a receiver holds of a key that it checked: its name, its public key, and its last second.
+  const B = { keyDigest: world.keyDigest, publicKey: world.holderJwk, exp: ends }; const S = { keyDigest: world.shop.keyDigest, publicKey: world.shop.holderJwk, exp: ends };
+  const deal = await world.deal({ now });
+  // What the receiver's own record says for each step (Part 11 OBT-TRM-9-07): a new deal, not declined, the answered step open and its signer valid.
+  const record = { seller: world.shop.keyDigest, dealHeld: false, dealDeclined: false, answeredOpen: true, answeredSignerValid: true };
+  const steps = [
+    ['request', await checkStep(deal.request.compact, { receivedAt: t, signer: B, own: [world.shop.keyDigest], record })],
+    ['quote', await checkStep(deal.quote.compact, { receivedAt: t, signer: S, own: [world.keyDigest], answered: deal.request.compact, record })],
+    ['accept', await checkStep(deal.accept.compact, { receivedAt: t, signer: B, own: [world.shop.keyDigest], answered: deal.quote.compact, record })],
+  ];
+  const got = await checkGot(await world.gotNote(deal.accept, { at: now }), { step: deal.accept.compact, signer: S });
+  const cancel = await world.cancelNote({ now });
+  const note = await checkCancelNote(cancel.compact, { signer: { keyDigest: world.keyDigest, publicKey: world.holderJwk }, now });
+  // From the time a receiver took the note, it refuses the permit, whatever status list it holds.
+  const after = await checkPermit(world.permit, { ...world.permitOptions({ now }), key: business, checkClaims: checkPermitClaims, act: 'order', cancelledAt: () => t });
+  const status = after.steps.find((s) => s.id === 'status');
+  return {
+    lines: [
+      `the test shop's key: ${shop.verdict}`,
+      `a test deal, each step as its receiver checks it: ${steps.map(([kind, r]) => `${kind} ${r.code}`).join(', ')}`,
+      `the shop's got note for the accept: ${got.code}`,
+      `a cancel note for the test permit: ${note.code}; the permit after a receiver took it: ${status?.code ?? 'not checked'}`,
+    ],
+    ok: shop.verdict === 'valid' && steps.every(([, r]) => r.ok === true) && got.ok === true && note.ok === true && status?.code === 'permit_cancelled',
+  };
+}
 
 export async function main(args) {
   const hideAt = args.indexOf('--hide');
@@ -23,7 +60,14 @@ export async function main(args) {
   for (const step of result.steps) lines.push(`  ${step.ok === true ? 'ok      ' : step.ok === false ? 'FAILED  ' : 'not made'} ${step.id.padEnd(13)} ${step.detail}`);
   const business = result.claims?.business ?? {};
   lines.push(`the key shows: ${Object.keys(business).filter((k) => k !== '_sd').sort().map((k) => `${k} = ${business[k]}`).join('; ')}`);
-  return { lines, valid: result.verdict === 'valid' && result.complete === true };
+  // A world that an earlier kit made has no test shop: its key is checked as before, and no deal is tried.
+  if (world.shop === null) return { lines: [...lines, 'this world has no test shop (an earlier kit made it): make a new world to try a test deal'], valid: result.verdict === 'valid' && result.complete === true };
+  // A world lives 30 days: after its end (or before its start, by this machine's clock) no test deal is made.
+  const clock = Date.now();
+  if (clock >= world.ends.getTime()) return { lines: [...lines, `this world ended on ${world.ends.toISOString().slice(0, 10)}: make a new one`], valid: false };
+  if (clock < world.made.getTime()) return { lines: [...lines, `this world starts on ${world.made.toISOString().slice(0, 10)}: this machine's clock is before it`], valid: false };
+  const more = await dealLines(world, { checkKey, checkKeyClaims });
+  return { lines: [...lines, ...more.lines], valid: result.verdict === 'valid' && result.complete === true && more.ok };
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {

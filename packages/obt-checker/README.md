@@ -229,9 +229,10 @@ them are stand-ins: a vector gives the result of the key check and of the permit
 from the well-known place with or without the query `from=<key digest>` (`doorFileAddressOf(host, from)` writes that
 address); a file of another key than the one asked is refused (`not_the_door_asked`). In `takes`, a version is a whole
 number from 0 and a kind or a binding is a name; the answer's `takes` holds the versions, kinds and bindings that this
-version knows, and a value of a later version is ignored. A list left with no known value: `takesNothing` is true, and
-`doorOutcomeOf` gives no version of a first step (`why: 'takes_nothing'`). `takes.types` (1 to 16 `vct` URIs) is given
-as the file states it, or null.
+version knows, and a value of a later version is ignored. So is a member of `takes` that this version does not know
+(a later version adds one, and one door file serves every reader): the answer does not hold it. A list left with no
+known value: `takesNothing` is true, and `doorOutcomeOf` gives no version of a first step (`why: 'takes_nothing'`).
+`takes.types` (1 to 16 `vct` URIs) is given as the file states it, or null.
 
 **When a nonce is spent (OBT Part 4 OBT-PRS-6-03).** `checkCall` takes the nonce only for a call that passes the
 KB-JWT's signature and audience AND whose Business Key is sealed by an issuer on the OBT issuer list. The receiver
@@ -314,7 +315,8 @@ was signed that long ago or more is taken and needs no room (`kept` false): no l
 OBT-KEY-6.2-01: `KEY_ASK_MEMBERS` of `./present`). A receiver says which of them a call must show: its ask, a list of
 1 to 7 of them, each once, in that order (`needsFault`). The ask goes out with every nonce: `receiveCall`'s option
 `needs` puts it in every result, and the answers carry it (HTTP: the field `OBT-Needs`; MCP: beside the nonce; A2A: in
-the entry, and in a refusal in the error detail's `metadata`, one JSON text). A door file names it as `takes.needs` (`checkDoor` answers `takes.needs`, or null). `checkCall` with
+the entry, and in a refusal in the error detail's `metadata`, one JSON text). A door file names it as `takes.needs` (`checkDoor` answers `takes.needs`, or null). A READER of an ask (a door file, `OBT-Needs`, the ask of an MCP or an A2A answer) ignores a member name
+that it does not know (`needsRead`, `needsOfList`, `needsOfText`: at most 32 names, each a member name, each once, the known ones in their order): a later version may add a member that a holder may hide, and the door itself holds a call to its ask. A receiver's OWN ask stays strict (`needsFault`). `checkCall` with
 `needs` refuses a call whose key passes and does not show a named member: `member_not_shown`, with the word `again`
 (the call made again with a key that shows them may pass) and `missing` (for the receiver: no binding carries it;
 the caller reads the ask that comes with the refusal's new nonce), after the key and before the call digest. For a caller: `needsOfText` reads the field, and
@@ -329,6 +331,23 @@ name of the cancel note) in the place of `got`. A refusal has a word, `final` or
 `not_verified`, when it holds no key of the business and when the signature does not verify: two answers would tell
 anyone whose key a receiver holds. `httpCancelAnswerOf` gives the HTTP answer. The business checks the receiver's
 word with `checkCancelGot(note, { cancel, signer, sentAt, answeredAt })` of `./got`, and keeps it.
+
+**What a step of a mandate export rests on (version 1, draft).** An export is the business's own record. So
+`replayMandate(export, { rules, signerOf })` of `./mandate-replay` also says, for each step that the business
+signed, what backs it beyond that record. The export's optional member `notes` holds the other side's got notes and
+refusal notes for those steps: the replay reads the notes there, and nowhere beside the export. `signerOf(payload, at)`:
+the Business Key or the permit that the READER holds for a note's signer (the replay holds no key). The codes and the
+verdict depend on the export alone; what a step rests on also depends on the keys that the reader gives. Each step
+gets `rests`: `got_note` (the other side signed that it took the step), `refusal_note` (it signed that it refused it)
+or `own_word` with `why` (`no_note`, `note_not_checked`, `note_refused`). Of a got note and a refusal note that both
+pass (Part 11 OBT-TRM-7-19): a refusal whose word is `final` decides; after a refusal whose word is `again`, a got
+note counts when the time that it states is later. A step whose check read a total or a count gets `totals`: how many
+steps the total counts, how many of them the other side signed for, and `complete` (false when the replay does not
+hold every step of the total); a step whose code is `not_checked` gets none. The answer has the sums (`rests`) and
+each note that backs no step (`notes`). The work that an export can ask for is bounded: a note text is read once, at
+most 8 notes are read for one step (`REPLAY_NOTES_PER_STEP`), and the reader's hook is asked at most once for each
+note that is read that far, with a payload that is in its form (`gotFormOf` of `./got`, `refusedFormOf` of `./refused`:
+the form of a note alone, with no step and no key). No code and no verdict changes.
 
 **Cancel notes in a deal file (version 1, draft).** A deal file may hold `cancels`: at most 64 entries
 `{ note, got, sentAt?, notedAt? }`, a cancel note with the receiver's signed word for it (and the business's own call

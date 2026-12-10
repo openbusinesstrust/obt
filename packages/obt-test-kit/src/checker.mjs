@@ -1,7 +1,8 @@
 // The reference checker, for the kit's own check of a world: by its package name when the kit is installed, else from
 // the folder beside this package (a clone of the repository, with no install).
-const BESIDE = { '': 'src/index.mjs', 'key-rules': 'rules/key-rules.mjs', permit: 'src/permit.mjs', 'permit-rules': 'rules/permit-rules.mjs', present: 'src/present.mjs' };
-/** A module of the reference checker (``, `key-rules`, `permit`, `permit-rules`, `present`). */
+const BESIDE = { '': 'src/index.mjs', 'key-rules': 'rules/key-rules.mjs', permit: 'src/permit.mjs', 'permit-rules': 'rules/permit-rules.mjs', present: 'src/present.mjs',
+  step: 'src/step.mjs', got: 'src/got.mjs', refused: 'src/refused.mjs', cancel: 'src/cancel.mjs', receive: 'src/receive.mjs' };
+/** A module of the reference checker (``, `key-rules`, `permit`, `permit-rules`, `present`, `step`, `got`, `refused`, `cancel`, `receive`). */
 export const checkerModule = (part = '') => {
   if (!Object.hasOwn(BESIDE, part)) throw new RangeError(`the kit reads no module ${part} of the checker`);
   return pick(`@openbusinesstrust/checker${part === '' ? '' : `/${part}`}`, `../../obt-checker/${BESIDE[part]}`);

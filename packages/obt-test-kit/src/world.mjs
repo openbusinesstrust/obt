@@ -1,12 +1,12 @@
 // A TEST WORLD: what a developer needs on its own machine to try a checker, a receiver or an agent with a Business Key
-// whose holder key it holds. Everything in it is made up, and it says so:
+// whose holder key it holds, and with the steps of a deal between two test businesses. Everything in it is made up, and it says so:
 //   - a test authority and a test issuer's seal under it, with "TEST" and "(not real)" in their names;
 //   - every address under the reserved name `.example` (RFC 2606): no real host is named;
 //   - stand-in numbers only; the seal's policy in the example arc (2.999);
 //   - certificates that live 30 days: a test world ends by itself;
 //   - the test authority is on NO issuer list: a checker trusts it only when it is given this world's own options.
 // A world is a folder. Its first file is a `.gitignore` that holds `*`: the world holds private keys (of the test
-// authority, the test seal, the holder and the test agent), and none of them belongs in a repository. Every other file starts with
+// authority, the test seal, the two holders and the test agent), and none of them belongs in a repository. Every other file starts with
 // `TEST-`. Nothing here reads or writes a network.
 //
 // This is NOT an issuer, and not a second reference issuer: it makes what the reference checker takes, for tests.
@@ -37,12 +37,21 @@ const AUTHORITY_NAME = { country: 'PT', organization: 'OBT TEST Authority (not r
 const SEAL_NAME = { country: 'PT', organization: 'TEST Issuer (not real)', organizationIdentifier: TEST_ISSUER_ID, commonName: 'OBT TEST Seal (not real)' };
 /** The made-up business of a world. A sole trader, so its name is a person's: a made-up one. */
 export const TEST_BUSINESS = Object.freeze({ country: 'PT', legal_form: 'sole_trader', name: 'Test Trader (not real)', tax_id: 'PT000000000', vat_id: 'PT000000000' });
-/** The files of a world. Each name starts with `TEST-`; the four with `private` hold a private key. */
+/** The second made-up business of a world: the test shop, the other side of a test deal. Its number is a stand-in too. */
+export const TEST_SHOP = Object.freeze({ country: 'PT', legal_form: 'company', name: 'Test Shop (not real)', tax_id: 'PT000000001', vat_id: 'PT000000001' });
+/** The place of the test shop's key in the same status list as the business's key. */
+export const TEST_SHOP_KEY_STATUS_IDX = 4;
+/** The files of a world. Each name starts with `TEST-`; the five with `private` hold a private key. */
 export const WORLD_FILES = Object.freeze({
   world: 'TEST-world.json', authority: 'TEST-authority.der', seal: 'TEST-seal.der', crl: 'TEST-crl.der', key: 'TEST-business-key.sd-jwt',
   authorityKey: 'TEST-authority-key.private.json', sealKey: 'TEST-seal-key.private.json', holderKey: 'TEST-holder-key.private.json',
   permit: 'TEST-agent-permit.sd-jwt', agentKey: 'TEST-agent-key.private.json',
+  shopKey: 'TEST-shop-business-key.sd-jwt', shopHolderKey: 'TEST-shop-holder-key.private.json',
 });
+/** The `typ` of a deal step of version 0 and of version 1 (Part 11 OBT-TRM-6.1-02, 6.1-06), and of the three notes. */
+const STEP_TYPS = Object.freeze(['obt-step+jwt', 'obt-step-1+jwt']);
+const GOT_TYP = 'obt-got+jwt'; const REFUSED_TYP = 'obt-refused+jwt'; const CANCEL_TYP = 'obt-cancel+jwt';
+const NO_SHOP = 'this world has no test shop: an earlier kit made it. Make a new world (make.mjs) for a test deal';
 const TYPE_METADATA = new Uint8Array(fs.readFileSync(fileURLToPath(new URL('./key-type-metadata.json', import.meta.url))));
 const PERMIT_TYPE_METADATA = new Uint8Array(fs.readFileSync(fileURLToPath(new URL('./permit-type-metadata.json', import.meta.url))));
 
@@ -52,8 +61,8 @@ const part = (value) => b64u(enc.encode(typeof value === 'string' ? value : JSON
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' };
 const day = (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10);
 const publicJwk = (jwk) => ({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y });
-const secondsOf = (now) => {
-  if (Object.prototype.toString.call(now) !== '[object Date]' || Number.isNaN(now.getTime())) throw new TypeError('now is a Date that holds a time');
+const secondsOf = (now, name = 'now') => {
+  if (Object.prototype.toString.call(now) !== '[object Date]' || Number.isNaN(now.getTime())) throw new TypeError(`${name} is a Date that holds a time`);
   return Math.floor(now.getTime() / 1000);
 };
 
@@ -64,8 +73,8 @@ async function signJws(header, payload, privateKey, subtle) {
 }
 const sha256 = async (subtle, text) => new Uint8Array(await subtle.digest('SHA-256', typeof text === 'string' ? enc.encode(text) : text));
 
-/** The Business Key of the made-up business, as its issuer gives it: with every disclosure, and no KB-JWT. */
-async function issueKey({ sealKey, sealDer, holderJwk, iat, exp, random, subtle }) {
+/** The Business Key of a made-up business, as its issuer gives it: with every disclosure, and no KB-JWT. */
+async function issueKey({ sealKey, sealDer, holderJwk, iat, exp, random, subtle, business = TEST_BUSINESS, statusIdx = TEST_KEY_STATUS_IDX }) {
   const BY = { by: TEST_ISSUER_ID };
   const evidence = (type) => ({ type: `https://openbusinesstrust.eu/evidence/${type}/v0`, ...BY, proof_digest: `blinded-sha256:${b64u(random(32))}` });
   const entry = (source, type) => ({ as_of: day(iat), source, evidence: evidence(type) });
@@ -77,7 +86,7 @@ async function issueKey({ sealKey, sealDer, holderJwk, iat, exp, random, subtle 
     digests[group].push(b64u(await sha256(subtle, d)));
   };
   for (const [name, source, type] of [['name', 'PT-AT', 'tax-portal-login'], ['tax_id', 'PT-AT', 'tax-portal-login'], ['vat_id', 'VIES', 'vies']]) {
-    await hide('business', name, TEST_BUSINESS[name]);
+    await hide('business', name, business[name]);
     await hide('checked', `business.${name}`, entry(source, type));
   }
   // The count of digests is the same in every key, so it shows nothing that a holder hid (Part 1 6.2-02): 7, 4 and 9.
@@ -85,13 +94,14 @@ async function issueKey({ sealKey, sealDer, holderJwk, iat, exp, random, subtle 
   const claims = {
     iss: TEST_ISSUER, iss_reg_id: TEST_ISSUER_ID, vct: KEY_VCT, 'vct#integrity': `sha256-${Buffer.from(await sha256(subtle, TYPE_METADATA)).toString('base64')}`,
     iat, nbf: iat, exp, cnf: { jwk: holderJwk },
-    status: { status_list: { idx: TEST_KEY_STATUS_IDX, uri: TEST_KEY_STATUS_URI } },
+    status: { status_list: { idx: statusIdx, uri: TEST_KEY_STATUS_URI } },
     // A decimal text of 63 random bits, with no zero first (Part 1 5.2-07).
     rev_id: ((BigInt(`0x${Buffer.from(random(8)).toString('hex')}`) >> 1n) | (1n << 62n)).toString(),
-    business: { country: TEST_BUSINESS.country, legal_form: TEST_BUSINESS.legal_form, _sd: filled(digests.business, 7) },
+    business: { country: business.country, legal_form: business.legal_form, _sd: filled(digests.business, 7) },
     facts: { vat_number_valid: true, activity_registered_at_least_years: 3, tax_portal_access_proven: true, _sd: filled([], 4) },
     checked: {
-      'business.country': entry('PT-AT', 'tax-portal-login'), 'business.legal_form': entry('PT-AT', 'tax-portal-login'),
+      // A company's form comes from its register (BRIS), never from the tax authority (Part 7 OBT-PT-6-03).
+      'business.country': entry('PT-AT', 'tax-portal-login'), 'business.legal_form': business.legal_form === 'company' ? entry('BRIS', 'business-register') : entry('PT-AT', 'tax-portal-login'),
       'facts.vat_number_valid': entry('VIES', 'vies'), 'facts.activity_registered_at_least_years': entry('PT-AT', 'tax-register'),
       'facts.tax_portal_access_proven': entry('PT-AT', 'tax-portal-login'), _sd: filled(digests.checked, 9),
     },
@@ -150,7 +160,7 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
   // First: nothing of a world is ever committed by accident.
   fs.writeFileSync(path.join(folder, '.gitignore'), '*\n');
   const pair = () => subtle.generateKey(P256, true, ['sign', 'verify']);
-  const [authority, seal, holder, agent] = [await pair(), await pair(), await pair(), await pair()];
+  const [authority, seal, holder, agent, shop] = [await pair(), await pair(), await pair(), await pair(), await pair()];
   const serial = () => { const b = random(16); b[0] = (b[0] & 0x7f) | 0x01; return b; };
   const dates = { notBefore: new Date(start * 1000), notAfter: new Date(end * 1000) };
   const authorityDer = await certificate({ subject: AUTHORITY_NAME, issuer: AUTHORITY_NAME, publicKey: authority.publicKey, signerKey: authority.privateKey, serial: serial(), ...dates, ca: true, subtle });
@@ -159,6 +169,8 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
   const crlDer = await emptyCrl({ issuer: AUTHORITY_NAME, signerKey: authority.privateKey, number: 1, thisUpdate: dates.notBefore, nextUpdate: dates.notAfter, subtle });
   const holderJwk = await subtle.exportKey('jwk', holder.privateKey);
   const key = await issueKey({ sealKey: seal.privateKey, sealDer, holderJwk: publicJwk(holderJwk), iat: start, exp: end, random, subtle });
+  const shopJwk = await subtle.exportKey('jwk', shop.privateKey);
+  const shopKey = await issueKey({ sealKey: seal.privateKey, sealDer, holderJwk: publicJwk(shopJwk), iat: start, exp: end, random, subtle, business: TEST_SHOP, statusIdx: TEST_SHOP_KEY_STATUS_IDX });
   const agentJwk = await subtle.exportKey('jwk', agent.privateKey);
   const permit = await signPermit({ holderKey: holder.privateKey, agentJwk: publicJwk(agentJwk), keyDigest: await nameOf('obt-key:sha256:', key, subtle), iat: start, exp: end, random, subtle });
   const write = (name, data) => fs.writeFileSync(path.join(folder, name), data);
@@ -169,12 +181,14 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
   write(WORLD_FILES.holderKey, privateFile('the holder of the test Business Key', holderJwk));
   write(WORLD_FILES.permit, permit);
   write(WORLD_FILES.agentKey, privateFile('the test agent (the key of its Agent Permit)', agentJwk));
+  write(WORLD_FILES.shopKey, shopKey);
+  write(WORLD_FILES.shopHolderKey, privateFile('the holder of the test shop\'s Business Key', shopJwk));
   write(WORLD_FILES.world, `${JSON.stringify({
     format: WORLD_FORMAT,
-    TEST_ONLY: 'A TEST world of the OBT test kit. Nothing in it is real: the authority, the issuer, the business and its Business Key are made up, and the authority is on no issuer list.',
+    TEST_ONLY: 'A TEST world of the OBT test kit. Nothing in it is real: the authority, the issuer, the two businesses and their Business Keys are made up, and the authority is on no issuer list.',
     made: new Date(start * 1000).toISOString(), ends: new Date(end * 1000).toISOString(),
     issuer: TEST_ISSUER, issuerId: TEST_ISSUER_ID, sealPolicy: TEST_SEAL_POLICY, crlUri: TEST_CRL_URI, keyStatusUri: TEST_KEY_STATUS_URI, keyStatusIdx: TEST_KEY_STATUS_IDX,
-    permitStatusUri: TEST_PERMIT_STATUS_URI, permitStatusIdx: TEST_PERMIT_STATUS_IDX,
+    permitStatusUri: TEST_PERMIT_STATUS_URI, permitStatusIdx: TEST_PERMIT_STATUS_IDX, shopKeyStatusIdx: TEST_SHOP_KEY_STATUS_IDX,
   }, null, 1)}\n`);
   return loadWorld(folder, { subtle });
 }
@@ -186,7 +200,9 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
  *                                   the one trust anchor, its issuer and seal policy, the CRL, the type metadata, and
  *                                   a status list that the test seal signs for `now` (ten minutes of life, a ttl of
  *                                   60 seconds). The caller adds its own `checkClaims`, `audience` and `nonce`.
- *   statusList({ now, cancelled })  a status list token of the key's list for `now`; `cancelled` true: the key reads invalid
+ *   statusList({ now, cancelled, shopCancelled })
+ *                                   a status list token of the keys' list for `now`; `cancelled` true: the key reads
+ *                                   invalid; `shopCancelled` true: the test shop's key does
  *   presentKey({ audience, nonce, hide, now })
  *                                   the key as its holder shows it: with a fresh KB-JWT for that audience and nonce.
  *                                   `hide`: the members to keep back, of `name`, `tax_id`, `vat_id` (default: none)
@@ -199,12 +215,34 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
  *                                   permit that is shown the `audience` and the `nonce`.
  *   permitStatusList({ now, cancelled })   a status list token of the permits' list; `cancelled`: the permit reads invalid
  *   presentPermit({ audience, nonce, now })   the permit as the agent shows it: with a fresh KB-JWT of the agent's key
- *   httpCall({ method, target, audience, nonce, content, contentType, hide, withPermit, now })
+ *   httpCall({ method, target, audience, nonce, content, contentType, hide, withPermit, steps, now })
  *                                   a call over HTTP that presents (Part 4): { binding, method, target, fields, content }.
  *                                   `audience`: the receiver's id (its origin); `nonce`: the nonce that the receiver
  *                                   gave. `withPermit` true: the agent calls (the proof is on the permit, signed with
  *                                   the agent's key); else the business's own software calls (the proof is on the key).
- *                                   `hide`: the members of the key to keep back.
+ *                                   `hide`: the members of the key to keep back. `steps`: the deal steps that the
+ *                                   call carries, each in its compact form (the field `OBT-Step`, Part 4 5.1-01).
+ *   shop                            the test shop, the other side of a test deal: { key, keyDigest, holderJwk,
+ *                                   presentKey({ audience, nonce, hide, now }), statusList({ now, cancelled }),
+ *                                   httpCall({ ... }) }. Its key is under the same test issuer, so `checkOptions`
+ *                                   checks it too. Its `httpCall` is a call FROM the shop (it has no agent: no
+ *                                   `withPermit`). null in a world that an earlier kit made.
+ *   signStep(payload, { by, version })
+ *                                   a deal step (Part 11): { compact, digest, payload }. `by`: who signs: `business`
+ *                                   (default), `shop`, or `agent` (the step then names the test permit). `version`:
+ *                                   0 (default) or 1. The kit signs what it is given: it checks no payload.
+ *   deal({ now, version, amount, currency, withAgent })
+ *                                   one small deal with made-up terms: { deal, request, quote, accept, texts }. The
+ *                                   business (or its agent) asks two minutes before `now`, the shop quotes one minute
+ *                                   before `now` (open for 7 days, and not past the end of the world: a step ends
+ *                                   before its key), the business accepts at `now`. `now` is in the life of the
+ *                                   world (else a RangeError that says so), and no step is dated before its start.
+ *                                   `texts`: the two terms documents, as texts.
+ *   gotNote(step, { by, at })       the got note of the step's receiver (Part 11 clause 7.1), in its compact form.
+ *                                   For a cancel note: the got note of the one that took it (`by`, default the shop).
+ *   refusalNote(step, code, { by, at })   its refusal note with that code (clause 7.2)
+ *   cancelNote({ now, by })         the business's cancel note for the test permit (Part 2 clause 9.1; version 1,
+ *                                   draft): { compact, digest }
  */
 export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = {}) {
   const read = (name) => fs.readFileSync(path.join(folder, name));
@@ -215,54 +253,159 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
   const sealKey = await privateOf(WORLD_FILES.sealKey);
   const holderKey = await privateOf(WORLD_FILES.holderKey);
   const agentKey = await privateOf(WORLD_FILES.agentKey);
+  // The test shop: in each world of this kit. A world of an earlier kit has none, and still loads.
+  const shopFiles = [WORLD_FILES.shopKey, WORLD_FILES.shopHolderKey].filter((name) => fs.existsSync(path.join(folder, name)));
+  if (shopFiles.length === 1) throw new RangeError(`${folder} holds ${shopFiles[0]} and not the other file of the test shop: the world is not whole. Make a new world`);
+  const hasShop = shopFiles.length === 2;
+  /** The first second of the world, and its end: its keys are in force from the one to the other. A test deal is made between them, and no step of it is open after the end. */
+  const madeAt = Math.floor(new Date(about.made).getTime() / 1000);
+  const endsAt = Math.floor(new Date(about.ends).getTime() / 1000);
+  const shopHolderKey = hasShop ? await privateOf(WORLD_FILES.shopHolderKey) : null;
+  const shopIdx = Number.isSafeInteger(about.shopKeyStatusIdx) ? about.shopKeyStatusIdx : TEST_SHOP_KEY_STATUS_IDX;
   const permit = read(WORLD_FILES.permit).toString('utf8');
   const agentJwk = JSON.parse(Buffer.from(permit.split('~')[0].split('.')[1], 'base64url').toString('utf8')).cnf.jwk;
   const authorityDer = new Uint8Array(read(WORLD_FILES.authority)); const sealDer = new Uint8Array(read(WORLD_FILES.seal)); const crlDer = new Uint8Array(read(WORLD_FILES.crl));
-  const key = read(WORLD_FILES.key).toString('utf8');
-  const [jwt, ...shown] = key.split('~').filter((x) => x !== '');
-  const holderJwk = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString('utf8')).cnf.jwk;
-  // Each disclosure by the member that it shows: `name`, and `business.name` for its entry of `checked`.
-  const byName = new Map(shown.map((d) => [JSON.parse(Buffer.from(d, 'base64url').toString('utf8'))[1], d]));
   const HIDEABLE = ['name', 'tax_id', 'vat_id'];
+  const kbOf = async (claims, signer) => signJws({ typ: 'kb+jwt', alg: 'ES256' }, claims, signer, subtle);
+  /** A Business Key of the world as its holder holds it: the key as issued, its name, and how the holder shows it. */
+  const holderOf = async (issued, signer) => {
+    const [jwt, ...shown] = issued.split('~').filter((x) => x !== '');
+    // Each disclosure by the member that it shows: `name`, and `business.name` for its entry of `checked`.
+    const byName = new Map(shown.map((d) => [JSON.parse(Buffer.from(d, 'base64url').toString('utf8'))[1], d]));
+    /** The key as shown: the members that are not held back, each with its entry of `checked` (Part 1 6.2-04). No KB-JWT. */
+    const keyShown = (hide) => {
+      if (!Array.isArray(hide) || !hide.every((m) => HIDEABLE.includes(m)) || new Set(hide).size !== hide.length) throw new TypeError(`hide names members of ${HIDEABLE.join(', ')}, each once`);
+      return `${[jwt, ...HIDEABLE.filter((m) => !hide.includes(m)).flatMap((m) => [byName.get(m), byName.get(`business.${m}`)])].join('~')}~`;
+    };
+    return {
+      key: issued, holderJwk: JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString('utf8')).cnf.jwk, keyDigest: await nameOf('obt-key:sha256:', issued, subtle), keyShown,
+      async presentKey({ audience, nonce, hide = [], now = new Date() } = {}) {
+        if (typeof audience !== 'string' || audience === '' || typeof nonce !== 'string' || nonce === '') throw new TypeError('presentKey needs the audience and the nonce of the one that the key is shown to');
+        const head = keyShown(hide);
+        return `${head}${await kbOf({ iat: secondsOf(now), aud: audience, nonce, sd_hash: b64u(await sha256(subtle, head)) }, signer)}`;
+      },
+    };
+  };
+  const business = await holderOf(read(WORLD_FILES.key).toString('utf8'), holderKey);
+  const shop = hasShop ? await holderOf(read(WORLD_FILES.shopKey).toString('utf8'), shopHolderKey) : null;
+  const { key, holderJwk } = business;
+  const permitDigest = await nameOf('obt-permit:sha256:', permit, subtle);
 
-  /** A status list of one bit for each of 64 entries, signed for `now`: ten minutes of life, a ttl of 60 seconds. */
+  /** A status list of one bit for each of 64 entries, signed for `now`: ten minutes of life, a ttl of 60 seconds. `set`: the entries that read invalid. */
   const { deflateSync } = await import('node:zlib');
-  const listOf = (header, uri, idx, signer) => async ({ now = new Date(), cancelled = false } = {}) => {
+  const listOf = (header, uri, signer) => async (now, set) => {
     const t = secondsOf(now);
     const bits = new Uint8Array(8);
-    if (cancelled) bits[idx >> 3] |= 1 << (idx & 7);
+    for (const idx of set) bits[idx >> 3] |= 1 << (idx & 7);
     return signJws(header, { sub: uri, iat: t - 60, exp: t + 540, ttl: 60, status_list: { bits: 1, lst: b64u(deflateSync(bits)) } }, signer, subtle);
   };
   // A permit's list is signed with the business's holder key, with no certificate (Part 2 9-03).
-  const permitStatusList = listOf({ typ: 'statuslist+jwt', alg: 'ES256' }, about.permitStatusUri, about.permitStatusIdx, holderKey);
-  /** The key as shown: the members that are not held back, each with its entry of `checked` (Part 1 6.2-04). No KB-JWT. */
-  const keyShown = (hide) => {
-    if (!Array.isArray(hide) || !hide.every((m) => HIDEABLE.includes(m)) || new Set(hide).size !== hide.length) throw new TypeError(`hide names members of ${HIDEABLE.join(', ')}, each once`);
-    return `${[jwt, ...HIDEABLE.filter((m) => !hide.includes(m)).flatMap((m) => [byName.get(m), byName.get(`business.${m}`)])].join('~')}~`;
+  const permitList = listOf({ typ: 'statuslist+jwt', alg: 'ES256' }, about.permitStatusUri, holderKey);
+  const permitStatusList = async ({ now = new Date(), cancelled = false } = {}) => permitList(now, cancelled ? [about.permitStatusIdx] : []);
+  // The keys' list is signed with the test issuer's seal, under its certificate (Part 3 9.3-01). Both test keys are on it.
+  const keyList = listOf({ typ: 'statuslist+jwt', alg: 'ES256', x5c: [Buffer.from(sealDer).toString('base64')] }, about.keyStatusUri, sealKey);
+  const statusList = async ({ now = new Date(), cancelled = false, shopCancelled = false } = {}) => keyList(now, [...(cancelled ? [about.keyStatusIdx] : []), ...(shopCancelled ? [shopIdx] : [])]);
+
+  // ---- the steps of a deal, and the notes (Part 11; the cancel note: Part 2 clause 9.1, version 1, draft) ----
+  // Who signs: the business's holder key, the shop's holder key, or the agent's key (with the test permit).
+  const signers = {
+    business: { key: holderKey, digest: business.keyDigest },
+    agent: { key: agentKey, digest: business.keyDigest, permit: permitDigest },
+    ...(shop === null ? {} : { shop: { key: shopHolderKey, digest: shop.keyDigest } }),
   };
-  const kbOf = async (claims, signer) => signJws({ typ: 'kb+jwt', alg: 'ES256' }, claims, signer, subtle);
-  // The key's list is signed with the test issuer's seal, under its certificate (Part 3 9.3-01).
-  const statusList = listOf({ typ: 'statuslist+jwt', alg: 'ES256', x5c: [Buffer.from(sealDer).toString('base64')] }, about.keyStatusUri, about.keyStatusIdx, sealKey);
+  const signerOf = (by) => {
+    if (by === 'shop' && shop === null) throw new RangeError(NO_SHOP);
+    if (typeof by !== 'string' || !Object.hasOwn(signers, by)) throw new TypeError('`by` names who signs: business, shop or agent');
+    return signers[by];
+  };
+  /** The name of a step or a note: over its header and its payload as sent (Part 11 OBT-TRM-6.2-01). */
+  const digestOf = async (compact) => `sha256:${b64u(await sha256(subtle, compact.slice(0, compact.lastIndexOf('.'))))}`;
+  /** A step or a note that a caller gives: its compact form, or what signStep or cancelNote answered. Its header and payload, read. */
+  const given = (step) => {
+    const compact = typeof step === 'string' ? step : step !== null && typeof step === 'object' ? step.compact : undefined;
+    try {
+      const parts = compact.split('.');
+      if (parts.length !== 3) throw new Error('parts');
+      const [header, payload] = [0, 1].map((i) => JSON.parse(Buffer.from(parts[i], 'base64url').toString('utf8')));
+      if (header === null || typeof header !== 'object' || payload === null || typeof payload !== 'object') throw new Error('objects');
+      return { compact, header, payload };
+    } catch { throw new TypeError('a step or a note is given in its compact form, or as what signStep or cancelNote answered'); }
+  };
+  const signStep = async (payload, { by = 'business', version = 0 } = {}) => {
+    if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) throw new TypeError('signStep signs the payload of a step: an object');
+    if (version !== 0 && version !== 1) throw new TypeError('version is 0 or 1');
+    const signer = signerOf(by);
+    // A step that a permit's key signs names that permit (Part 11 OBT-TRM-9-04): the kit adds the test permit for the agent.
+    const body = signer.permit !== undefined && payload.permit === undefined ? { ...payload, permit: signer.permit } : payload;
+    const compact = await signJws({ alg: 'ES256', typ: STEP_TYPS[version] }, body, signer.key, subtle);
+    // The payload as signed: read back from the step, so it is no object of the caller's.
+    return { compact, digest: await digestOf(compact), payload: JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8')) };
+  };
+  /** A got note or a refusal note of `by` for a step: `member` is `got` or `refused`. For a cancel note, the got note names it in `note`. */
+  const noteOf = async (typ, member, step, more, { by, at = new Date() } = {}) => {
+    const { compact, header, payload } = given(step);
+    const forCancel = header.typ === CANCEL_TYP;
+    if (forCancel && member !== 'got') throw new TypeError('a cancel note gets a got note, and no refusal note');
+    // The note is from the one that the step was sent to. A cancel note names no receiver: the shop, unless `by` says another.
+    const who = by ?? (forCancel ? 'shop' : shop !== null && payload.to === shop.keyDigest ? 'shop' : payload.to === business.keyDigest ? 'business' : null);
+    if (who === null) throw new TypeError('the step is to a business that is not of this world: name who signs the note with `by`');
+    const signer = signerOf(who);
+    const body = { [forCancel ? 'note' : member]: await digestOf(compact), ...more, at: secondsOf(at, 'at'), from: signer.digest, to: payload.from, ...(signer.permit === undefined ? {} : { permit: signer.permit }) };
+    return signJws({ alg: 'ES256', typ }, body, signer.key, subtle);
+  };
+  /** A call over HTTP that presents (Part 4), from one of the two businesses. `agent`: its test agent ({ permit, key }), or null. */
+  const httpCallOf = (holder, ownKey, agent) => async ({ method = 'POST', target, audience, nonce, content, contentType = 'application/json', hide = [], withPermit = false, steps, now = new Date() } = {}) => {
+    if (typeof target !== 'string' || !target.startsWith('/')) throw new TypeError('httpCall needs the target of the request: a path that starts with /');
+    if (withPermit && agent === null) throw new TypeError('the test shop has no agent: its own software calls (withPermit is for the first business)');
+    if (typeof audience !== 'string' || audience === '' || typeof nonce !== 'string' || nonce === '') throw new TypeError('httpCall needs the audience (the receiver\'s id) and the nonce that the receiver gave');
+    if (content !== undefined && !(content instanceof Uint8Array)) throw new TypeError('content is the bytes of the request, or it is left out');
+    if (steps !== undefined && (!Array.isArray(steps) || steps.length === 0 || !steps.every((x) => typeof x === 'string' && x !== ''))) throw new TypeError('steps is a list of deal steps, each in its compact form, or it is left out');
+    // The steps of the call, then the credentials with no KB-JWT; then the proof over the whole call, on the permit when there is one.
+    const fields = [...(content === undefined ? [] : [['Content-Type', contentType]]), ...(steps === undefined ? [] : [['OBT-Step', steps.join(',')]]), ['OBT-Key', holder.keyShown(hide)], ...(withPermit ? [['OBT-Permit', agent.permit]] : [])];
+    const call = { binding: 'http', method, target, fields, ...(content === undefined ? {} : { content }) };
+    const claims = await callProofOf(call, { aud: audience, nonce, iat: secondsOf(now) }, subtle);
+    fields.at(-1)[1] += await kbOf(claims, withPermit ? agent.key : ownKey);
+    return call;
+  };
   return {
     folder, made: new Date(about.made), ends: new Date(about.ends), key, holderJwk,
-    keyDigest: await nameOf('obt-key:sha256:', key, subtle), permit, permitDigest: await nameOf('obt-permit:sha256:', permit, subtle), agentJwk,
+    keyDigest: business.keyDigest, permit, permitDigest, agentJwk,
+    shop: shop === null ? null : { key: shop.key, keyDigest: shop.keyDigest, holderJwk: shop.holderJwk, presentKey: shop.presentKey, statusList: async ({ now = new Date(), cancelled = false } = {}) => statusList({ now, shopCancelled: cancelled }), httpCall: httpCallOf(shop, shopHolderKey, null) },
+    signStep,
+    async deal({ now = new Date(), version = 0, amount = '120.00', currency = 'EUR', withAgent = false } = {}) {
+      if (shop === null) throw new RangeError(NO_SHOP);
+      const t = secondsOf(now);
+      // A deal is made in the life of the world: its keys sign nothing before the world starts, and they have ended at its end.
+      if (t < madeAt) throw new RangeError(`this world starts on ${String(about.made).slice(0, 10)}: \`now\` is before it`);
+      if (t >= endsAt) throw new RangeError(`this world ended on ${String(about.ends).slice(0, 10)}: make a new one`);
+      // The request two minutes before `now` and the quote one minute before `now`, and neither before the world's start.
+      const requestAt = Math.max(t - 120, madeAt); const quoteAt = Math.max(t - 60, madeAt);
+      const by = withAgent ? 'agent' : 'business';
+      const dealId = b64u(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+      // Two made-up terms documents in plain text. A step names its document by the digest of its bytes.
+      const texts = { request: 'A TEST request of an OBT test world (not real): 10 test widgets.\n', quote: 'A TEST quote of an OBT test world (not real): 10 test widgets, at the price that the step states.\n' };
+      const termsOf = async (text) => ({ digest: `sha256:${b64u(await sha256(subtle, text))}`, media_type: 'text/plain' });
+      const request = await signStep({ kind: 'request', deal: dealId, from: business.keyDigest, to: shop.keyDigest, terms: await termsOf(texts.request), terms_form: 'obt-text-1', iat: requestAt }, { by, version });
+      const quote = await signStep({ kind: 'quote', deal: dealId, answers: request.digest, from: shop.keyDigest, to: business.keyDigest, terms: await termsOf(texts.quote), terms_form: 'obt-text-1', amount, currency, payment_days: 30, payment_methods: [{ means: 'bank_transfer' }], governing_law: 'PT', until: Math.min(quoteAt + 7 * 86400, endsAt), iat: quoteAt }, { by: 'shop', version });
+      const accept = await signStep({ kind: 'accept', deal: dealId, answers: quote.digest, from: business.keyDigest, to: shop.keyDigest, iat: t }, { by, version });
+      return { deal: dealId, request, quote, accept, texts };
+    },
+    gotNote: (step, o) => noteOf(GOT_TYP, 'got', step, {}, o),
+    async refusalNote(step, code, o) {
+      if (typeof code !== 'string' || code === '') throw new TypeError('refusalNote needs the code that the step was refused for');
+      return noteOf(REFUSED_TYP, 'refused', step, { code }, o);
+    },
+    async cancelNote({ now = new Date(), by = 'business' } = {}) {
+      const compact = await signJws({ alg: 'ES256', typ: CANCEL_TYP }, { obt: 1, from: business.keyDigest, permit: permitDigest, iat: secondsOf(now) }, signerOf(by).key, subtle);
+      return { compact, digest: await digestOf(compact) };
+    },
     permitStatusList,
     permitOptions: ({ now = new Date() } = {}) => ({ now, typeMetadata: PERMIT_TYPE_METADATA, fetchStatusList: async () => permitStatusList({ now }) }),
     async presentPermit({ audience, nonce, now = new Date() } = {}) {
       if (typeof audience !== 'string' || audience === '' || typeof nonce !== 'string' || nonce === '') throw new TypeError('presentPermit needs the audience and the nonce of the one that the permit is shown to');
       return `${permit}${await kbOf({ iat: secondsOf(now), aud: audience, nonce, sd_hash: b64u(await sha256(subtle, permit)) }, agentKey)}`;
     },
-    async httpCall({ method = 'POST', target, audience, nonce, content, contentType = 'application/json', hide = [], withPermit = false, now = new Date() } = {}) {
-      if (typeof target !== 'string' || !target.startsWith('/')) throw new TypeError('httpCall needs the target of the request: a path that starts with /');
-      if (typeof audience !== 'string' || audience === '' || typeof nonce !== 'string' || nonce === '') throw new TypeError('httpCall needs the audience (the receiver\'s id) and the nonce that the receiver gave');
-      if (content !== undefined && !(content instanceof Uint8Array)) throw new TypeError('content is the bytes of the request, or it is left out');
-      // The credentials first, with no KB-JWT; then the proof over the whole call, on the permit when there is one.
-      const fields = [...(content === undefined ? [] : [['Content-Type', contentType]]), ['OBT-Key', keyShown(hide)], ...(withPermit ? [['OBT-Permit', permit]] : [])];
-      const call = { binding: 'http', method, target, fields, ...(content === undefined ? {} : { content }) };
-      const claims = await callProofOf(call, { aud: audience, nonce, iat: secondsOf(now) }, subtle);
-      fields.at(-1)[1] += await kbOf(claims, withPermit ? agentKey : holderKey);
-      return call;
-    },
+    httpCall: httpCallOf(business, holderKey, { permit, key: agentKey }),
     statusList,
     checkOptions: ({ now = new Date() } = {}) => ({
       trustAnchors: [authorityDer], trustAnchorIssuers: [[about.issuerId]], trustAnchorPolicies: [{ [about.issuerId]: [about.sealPolicy] }],
@@ -270,10 +413,6 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
       now, typeMetadata: TYPE_METADATA,
       fetchStatusList: async () => statusList({ now }),
     }),
-    async presentKey({ audience, nonce, hide = [], now = new Date() } = {}) {
-      if (typeof audience !== 'string' || audience === '' || typeof nonce !== 'string' || nonce === '') throw new TypeError('presentKey needs the audience and the nonce of the one that the key is shown to');
-      const head = keyShown(hide);
-      return `${head}${await kbOf({ iat: secondsOf(now), aud: audience, nonce, sd_hash: b64u(await sha256(subtle, head)) }, holderKey)}`;
-    },
+    presentKey: business.presentKey,
   };
 }

@@ -42,6 +42,14 @@ export const GOT_ACT: 'got';
 /** A note of clause 7 in its compact form, read: its parts, or the refusal that `fail` builds. Not for a caller. */
 export type NoteParts = { ok: true; signingInput: string; signature: Uint8Array; header: Record<string, unknown>; payload: Record<string, unknown> };
 export function readNote<R>(compact: unknown, fail: (code: string, detail: string) => R): NoteParts | R;
+/** A note that is in its form (Part 11 OBT-TRM-7-09): its parts, and the step digest that it names. */
+export type NoteForm = NoteParts & { digest: string };
+/**
+ * The FORM of a got note, and nothing more: its compact form, its header, its exact members and the form of each. It
+ * reads no step, makes no hash and checks no signature; checkGot runs it first. A note that is not in its form gets
+ * the refusal that checkGot gives for it.
+ */
+export function gotFormOf(note: unknown): NoteForm | Extract<GotCheckResult, { ok: false }>;
 /**
  * OBT-TRM-7-10: the key that signed a note: the holder key of `from`, or a permit of `from` with the act `got`. A
  * refusal, or null. The one check for the three notes of clause 7 (got, refusal, payment). Not for a caller.

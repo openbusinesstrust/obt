@@ -140,12 +140,16 @@ export async function signerFails(p, signer, r, subtle, fail, act = GOT_ACT) {
  *            form (it needs nothing that the checker holds)
  *   says     (payload) => what the result of a note that passes names more
  */
-export async function checkNote(note, options, form) {
+/**
+ * The FORM of a note of clause 7, and nothing more (OBT-TRM-7-09, and for a refusal note its code, 7-18): its compact
+ * form, its header, its exact members, and the form of each member. It reads no step, makes no hash and checks no
+ * signature. checkNote runs it first. A caller that must ask someone for the signer's key before the note check (the
+ * mandate replay asks its reader) runs it before it asks: so what it hands over is a payload in its form.
+ * It gives the note as readNote reads it, with `digest` (the step digest that the note names), or the refusal that
+ * the note check gives for a note that is not in its form. Not for a caller: gotFormOf (here), refusedFormOf (refused.mjs).
+ */
+export function noteFormOf(note, form) {
   const fail = (code, detail) => ({ ok: false, code, rule: form.codes[code], detail });
-  const { step, signer, sentAt, answeredAt, subtle = globalThis.crypto.subtle } = options;
-  if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
-  if ((sentAt === undefined) !== (answeredAt === undefined)) throw new TypeError('sentAt and answeredAt come together; leave both out for a third party');
-  if (sentAt !== undefined && (!isDate(sentAt) || !isDate(answeredAt) || answeredAt < sentAt)) throw new TypeError('sentAt and answeredAt are NumericDates, in that order');
   const r = readNote(note, fail);
   if (!r.ok) return r;
   const h = r.header;
@@ -159,6 +163,22 @@ export async function checkNote(note, options, form) {
     || (p.permit !== undefined && (typeof p.permit !== 'string' || !PERMIT.test(p.permit))) || !form.more.every((name) => typeof p[name] === 'string')) return fail('bad_payload', 'a member is not in its form');
   const more = form.also ? form.also(p, fail) : null;
   if (more !== null) return more;
+  return { ...r, digest };
+}
+/** The form of a got note, alone: see noteFormOf. */
+export const gotFormOf = (note) => noteFormOf(note, GOT_FORM);
+
+export async function checkNote(note, options, form) {
+  const fail = (code, detail) => ({ ok: false, code, rule: form.codes[code], detail });
+  const { step, signer, sentAt, answeredAt, subtle = globalThis.crypto.subtle } = options;
+  if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
+  if ((sentAt === undefined) !== (answeredAt === undefined)) throw new TypeError('sentAt and answeredAt come together; leave both out for a third party');
+  if (sentAt !== undefined && (!isDate(sentAt) || !isDate(answeredAt) || answeredAt < sentAt)) throw new TypeError('sentAt and answeredAt are NumericDates, in that order');
+  // ---- the form (7-09), by the one function that reads it ----
+  const r = noteFormOf(note, form);
+  if (!r.ok) return r;
+  const p = r.payload;
+  const { digest } = r;
 
   // ---- what the note is for: a step, or what the form itself names (`about`: a cancel note) ----
   if (form.about) {

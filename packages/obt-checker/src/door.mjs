@@ -4,8 +4,8 @@
 //   header   {"alg":"ES256","typ":"obt-door+jwt"}
 //   payload  {"from":"<key digest>","iat":<NumericDate>,"exp":<NumericDate>,"door":"<https URI>","key":"<https URI>",
 //             "takes":{"versions":[0,1],"kinds":[...],"bindings":[...]}}  and "standing":[{"uri","step","for":[...]}]
-// `takes` may also hold "types" (the credential types the business takes), and values of a later version in its lists:
-// a reader ignores a value that it does not know (5.4-04). A host with more than one Business Key serves the file of
+// `takes` may also hold "types" (the credential types the business takes), "needs", values of a later version in its
+// lists, and members of a later version: a reader ignores a value and a member that it does not know (5.4-04). A host with more than one Business Key serves the file of
 // each key at /.well-known/obt-door?from=<its key digest> (5.4-02).
 // `door` is there exactly when `takes.bindings` holds `http`: a business that takes steps over MCP or A2A only names
 // no door. It is served at /.well-known/obt-door, and when it names a door, of the door's own host. It is no step and no register: each business serves
@@ -45,7 +45,7 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
 import { IAT_TOLERANCE } from './step.mjs';
-import { needsFault } from './present.mjs';
+import { needsRead } from './present.mjs';
 
 export const DOOR_TYP = 'obt-door+jwt';
 /** Where a business serves its door file, on the host of its door. */
@@ -197,14 +197,19 @@ function payloadFault(p) {
   if (has(p, 'door') && placeOf(p.door, 256, true).path === DOOR_PATH) return '`door` is the place of the door file: a GET there is the file, not the steps of a deal';
   if (placeOf(p.key, 256, true) === null) return '`key` is not an https URI of at most 256 characters, with no query and no fragment';
   const t = p.takes;
-  if (!isObject(t) || !['versions', 'kinds', 'bindings'].every((k) => has(t, k)) || !Object.keys(t).every((k) => ['versions', 'kinds', 'bindings', 'types', 'needs'].includes(k))) return '`takes` has exactly versions, kinds and bindings, and types and needs when the business names them';
+  // 5.4-04: a later version adds a MEMBER to `takes` (as version 1 added `needs`), and one door file serves the
+  // readers of every version. So a reader does not read a member of `takes` that it does not know: no form, no value.
+  // The three members of every version are there, and each member that this version knows has its form.
+  if (!isObject(t) || !['versions', 'kinds', 'bindings'].every((k) => has(t, k))) return '`takes` is an object with versions, kinds and bindings';
   if (!isVersions(t.versions)) return '`takes.versions` is a list of one or more whole numbers from 0, each once, lowest first';
   if (!isNames(t.kinds, DOOR_KINDS)) return '`takes.kinds` is a list of one or more names of 1 to 32 lower-case letters and `_`, each once: the kinds of Annex D in their order, before any other name';
   if (!isNames(t.bindings, DOOR_BINDINGS)) return '`takes.bindings` is a list of one or more names of 1 to 32 lower-case letters and `_`, each once: http, mcp and a2a in that order, before any other name';
   // A standing step is published, never sent to a door (the NOTE of 5.4): this version knows that kind, and that no door takes it.
   if (t.kinds.includes('standing')) return '`takes.kinds` holds no `standing`: a standing step is published, never sent to a door';
   // `needs` (version 1, draft): the members of a caller's Business Key that a call at this door must show.
-  if (has(t, 'needs') && needsFault(t.needs) !== null) return '`takes.needs` is a list of 1 to 7 members of a Business Key that a holder may hide, each once, in the order of Part 1 OBT-KEY-6.2-01';
+  // A reader ignores a NAME that it does not know, as it ignores a member of `takes` that it does not know: the door
+  // itself holds a call to its ask. The names that this version knows keep their form: each once, in their order.
+  if (has(t, 'needs') && needsRead(t.needs) === null) return '`takes.needs` is a list of 1 to 32 member names of a Business Key, each once; the members that this version knows in the order of Part 1 OBT-KEY-6.2-01';
   if (has(t, 'types') && !isTypes(t.types)) return '`takes.types` is a list of 1 to 16 https URIs of at most 256 characters, with no query and no fragment, each once';
   if (has(p, 'door') !== t.bindings.includes('http')) return '`door` is there exactly when `takes.bindings` holds http';
   if (has(p, 'standing')) {
@@ -362,9 +367,10 @@ export async function checkDoor(compact, options = {}) {
     if (now >= p.exp) return fail('door_expired', 'the reader\'s clock is at or after the `exp`');
   }
   // 5.4-04: "A reader ignores a value of `versions`, `kinds`, `bindings` or `types` that it does not know". The answer
-  // holds the versions, kinds and bindings that this version knows. `types` is the stated list (null: none stated,
+  // holds the versions, kinds and bindings that this version knows, and no member of `takes` that it does not know.
+  // `needs`: the member names that this version knows; null when the file names none of them (for this reader: no ask). `types` is the stated list (null: none stated,
   // the version 0 types): which type a reader knows is the caller's, who holds the type metadata.
-  const takes = { versions: knownOf(p.takes.versions, DOOR_VERSIONS), kinds: knownOf(p.takes.kinds, DOOR_KINDS), bindings: knownOf(p.takes.bindings, DOOR_BINDINGS), types: has(p.takes, 'types') ? [...p.takes.types] : null, needs: has(p.takes, 'needs') ? [...p.takes.needs] : null };
+  const takes = { versions: knownOf(p.takes.versions, DOOR_VERSIONS), kinds: knownOf(p.takes.kinds, DOOR_KINDS), bindings: knownOf(p.takes.bindings, DOOR_BINDINGS), types: has(p.takes, 'types') ? [...p.takes.types] : null, needs: has(p.takes, 'needs') && needsRead(p.takes.needs).length > 0 ? needsRead(p.takes.needs) : null };
   return {
     ok: true, code: 'ok', from: p.from, door: p.door ?? null, key: p.key,
     takes, takesNothing: takes.versions.length === 0 || takes.kinds.length === 0 || takes.bindings.length === 0,

@@ -765,7 +765,11 @@ entry; a held step that lapsed and was never signed; a `decline` signed on silen
 does not hold), `bad_mandate` also for a halt that changes its approvers and for a version whose `dct:replaces` is not
 the `uid` before it, `bad_record` (a broken chain, a `seq` out of order, an entry with a line feed, a lapsed step whose `then` is not the
 version's `obt:onSilence`, an `at` that goes back, a fact after its check, a version out of the order of the chain,
-a version never put in force), and `bad_export` also for a kept step that is not a step of Part 11.
+a version never put in force), and `bad_export` also for a kept step that is not a step of Part 11. Version 1 (draft):
+exports with the other side's notes (Part 2 11.3-11) and the readers' keys in `signers`: a note for each step, for
+one of two, for none; no key held; another key; a note of a business the step was not sent to; refusal notes and got
+notes in each order and word; an ended key; 300 and 301 seconds before the send; notes that back no step; a breach
+with a note; totals with 0, 1 and 2 notes; and `bad_export` for notes not in their form.
 
 The mandates are ODRL 2.2 for tools that know nothing of OBT. `packages/obt-checker/test/mandateOdrl.test.ts` takes
 every mandate of the three files that `checkMandate` passes, and the example of Part 2 Annex C.10, and reads each as
@@ -786,7 +790,7 @@ vectors, which an independent writer made from this text alone.
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-6.10-01 | A checker of mandates conforms when it gives each mandate vector's code, and the answer, `because` and `consent` of each step vector. A checker that names its codes otherwise maps them one to one. |
-| OBT-CHK-6.10-02 | A replay checker conforms when it gives each replay vector's verdict and the code of each of its steps. A checker that names its codes otherwise maps them one to one. |
+| OBT-CHK-6.10-02 | A replay checker conforms when it gives each replay vector's verdict and the code of each of its steps, and, from version 1 (draft, Part 2 11.3-11), what each step rests on, the counts of each total and the notes that back no step. A checker that names its codes otherwise maps them one to one. |
 | OBT-CHK-6.10-03 | A software that signs for a business and claims to be replayable (Part 2 11-16) is tested by its maker in two runs, each step of the run written down: its engine answers each step vector's question with the vector's answer, `because` and `consent`; and the export it makes of a run of its own (versions, approvals, steps) replays with each step `ok` or `approved`. |
 | OBT-CHK-6.10-04 | A new rule of Part 2 clause 11.2 or 11.3, or a new code of the reference checker, comes with a vector in the same change. |
 
@@ -794,8 +798,11 @@ vectors, which an independent writer made from this text alone.
 
 A developer who builds a checker, a receiver or an agent needs a Business Key whose holder key it holds. The test kit
 [i.5] makes one on the developer's own machine: a test authority, a test issuer's seal under it, a Business Key of a
-made-up business with its holder key, a test agent with an Agent Permit the business signed, and the status lists of
-both, with the options a checker needs to trust them. Its private keys are written to the world's own folder and go
+made-up business with its holder key, a test agent with an Agent Permit the business signed, a second made-up business
+(a shop) with its own Business Key and holder key, and the status lists, with the options a checker needs to trust
+them. It signs the steps of a small deal between the two (a request, a quote and an accept), each side's got note or
+refusal note, and a cancel note of the permit (Part 2 9.1, version 1, draft), so a receiver or an agent can be tried
+on a whole flow. Its private keys are written to the world's own folder and go
 nowhere else; the folder tells git to take none of it. The kit is no issuer: its authority is on no issuer list, so
 no checker trusts its keys unless it is given those options. Every name says TEST or "(not real)", every address is
 under the reserved name `.example` (except the standard's own identifiers of the key's type and its evidence types),
@@ -1002,4 +1009,5 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 8 December 2026 | 6.2: the known gap of the receipt's and the key's status list reader is closed: every reader of a status list holds the time rules of Part 3 9.3-01 and 9.3-02, and the vectors cover each. |
 | v0 working draft | 8 December 2026 | 5.2 and 5.3-03: a status list dated more than 300 seconds after the check is not read (`list_not_yet`, Part 3 9.3-02): no status for a receipt, `do_not_rely` for a key. |
 | v0 working draft | 8 December 2026 | 6.9: a permit's `status` step also has `list_not_yet` (a list dated after the checker's clock, Part 2 9-03) and `permit_cancelled` (a cancel note, Part 2 9.1, version 1 draft). |
-| v0 working draft | 9 December 2026 | 6.11 (new, informative): a test world - the test kit [i.5] makes, on a developer's own machine, a Business Key whose holder key the developer holds and a test agent with an Agent Permit; its private keys stay in the world's own folder; it is no issuer and no second reference issuer, and no checker trusts it without the options it writes. |
+| v0 working draft | 9 December 2026 | 6.11 (new, informative): a test world - the test kit [i.5] makes, on a developer's own machine, a Business Key whose holder key the developer holds and a test agent with an Agent Permit; its private keys stay in the world's own folder; it is no issuer and no second reference issuer, and no checker trusts it without the options it writes; it also holds a second made-up business (a shop), and signs a small deal, notes and a cancel note between them. |
+| v0 working draft | 9 December 2026 | 6.10-02: a replay checker of version 1 also gives what each step rests on, the counts of each total and the notes that back no step (Part 2 11.3-11, version 1, draft); the vectors of the notes. |

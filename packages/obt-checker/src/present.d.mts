@@ -18,6 +18,16 @@ export const NEEDS_META: 'eu.openbusinesstrust/needs';
 export function needsFault(needs: unknown): string | null;
 /** The ask of the field `OBT-Needs` (the names, a comma between them), or null when the text is no ask. */
 export function needsOfText(text: unknown): KeyAskMember[] | null;
+/** A reader of an ask reads at most this many names. */
+export const ASK_MAX_NAMES: number;
+/**
+ * An ask as a READER reads it (a door file's `takes.needs`, `OBT-Needs`, the ask of an MCP or an A2A answer): the
+ * names that this version knows, in their order; `[]`: in its form, and it names none that this version knows; null:
+ * no ask in its form. A name that this version does not know is ignored (a later version may add one).
+ */
+export function needsRead(needs: unknown): KeyAskMember[] | null;
+/** The ask of a list (MCP, A2A): the names that this version knows, or null: no ask for this reader. */
+export function needsOfList(list: unknown): KeyAskMember[] | null;
 /** The members of an ask that a checked Business Key does not show (`claims`: what the key check gives back). */
 export function membersNotShown(claims: unknown, needs: readonly KeyAskMember[]): KeyAskMember[];
 /**

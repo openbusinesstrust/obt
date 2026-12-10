@@ -29,4 +29,16 @@ describe('🔴 DRAFT, the got note: each vector gets its code', () => {
   it.each(file.throws.map((t) => [t.name, t] as const))('the checker\'s own error, never an answer: %s', async (_name, t) => {
     expect(await runGotThrow(t, got)).toEqual([]);
   });
+  it('🔴 the form of a note alone (gotFormOf) is the form that the check holds: the same code for each vector, and no other refusal', () => {
+    const FORM = ['not_compact', 'bad_base64url', 'not_json', 'bad_header', 'bad_payload'];
+    let refusedByForm = 0;
+    for (const v of file.vectors) {
+      const form = got.gotFormOf(v.note);
+      if (FORM.includes(v.expect.code)) { refusedByForm += 1; expect([form.ok, form.ok ? null : form.code, form.ok ? null : form.rule], v.name).toEqual([false, v.expect.code, got.GOT_CODES[v.expect.code as keyof typeof got.GOT_CODES]]); }
+      else expect([form.ok, form.ok ? typeof form.digest : null, form.ok ? typeof form.payload.at : null], v.name).toEqual([true, 'string', 'number']);
+    }
+    expect(refusedByForm).toBeGreaterThanOrEqual(5);
+    // It takes the note alone: no step, no key, no option.
+    expect(got.gotFormOf.length).toBe(1);
+  });
 });

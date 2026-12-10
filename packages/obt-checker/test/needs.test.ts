@@ -5,7 +5,7 @@
  * receiver's own errors, and the seam to a REAL key check (the example keys of the fixtures). Nothing is mocked.
  */
 import { describe, it, expect } from 'vitest';
-import { askWithinDoor, checkCall, KEY_ASK_MEMBERS, membersNotShown, needsFault, needsOfText, NEEDS_FIELD, NEEDS_META, CALL_CODES, type KeyAskMember } from '../src/present.mjs';
+import { askWithinDoor, checkCall, KEY_ASK_MEMBERS, membersNotShown, needsFault, needsOfText, needsOfList, needsRead, ASK_MAX_NAMES, NEEDS_FIELD, NEEDS_META, CALL_CODES, type KeyAskMember } from '../src/present.mjs';
 import { receiveCall, httpAnswerOf, mcpAnswerOf, a2aAnswerOf } from '../src/receive.mjs';
 import { checkKey } from '../src/index.mjs';
 import { checkKeyClaims } from '../rules/key-rules.mjs';
@@ -49,7 +49,45 @@ describe('🔒 a receiver\'s ask: the members of a Business Key that a call must
     // The file names no ask: an answer may ask for nothing.
     expect(askWithinDoor(['business.name'], null)).toBe(false);
     // What is no ask in its form is never followed.
-    for (const bad of [undefined, null, [], 'business.name', ['business.country'], ['business.vat_id', 'business.name']]) expect(askWithinDoor(bad, SEVEN), JSON.stringify(bad)).toBe(false);
+    for (const bad of [undefined, null, [], 'business.name', ['Business.country'], ['business.vat_id', 'business.name'], ['business.name', 'business.name']]) expect(askWithinDoor(bad, SEVEN), JSON.stringify(bad)).toBe(false);
+  });
+  it('🔴 a READER of an ask ignores a name that it does not know; the names that it knows keep their form', () => {
+    const LATER = 'facts.later_member';
+    expect(ASK_MAX_NAMES).toBe(32);
+    // The names that this version knows, in their order; a name of a later version at any place is ignored.
+    expect(needsRead(['business.name', LATER, 'business.vat_id'])).toEqual(['business.name', 'business.vat_id']);
+    expect(needsRead([LATER, 'business.name'])).toEqual(['business.name']);
+    expect(needsRead(['business.lei', 'checked.later', 'more.later.still'])).toEqual(['business.lei']);
+    expect(needsRead(SEVEN)).toEqual(SEVEN);
+    // In its form, and it names none that this version knows: for this reader it is no ask.
+    expect([needsRead([LATER]), needsOfList([LATER]), needsOfText(LATER)]).toEqual([[], null, null]);
+    // `business.country` is a member that a key always shows: no member that a holder may hide, so it is ignored too.
+    expect([needsRead(['business.country', 'business.name']), needsOfList(['business.country'])]).toEqual([['business.name'], null]);
+    // The three places a caller reads an ask: the field (HTTP), a list (MCP, A2A).
+    expect(needsOfText(`business.name,${LATER},business.lei`)).toEqual(['business.name', 'business.lei']);
+    expect(needsOfList(['business.name', LATER, 'business.lei'])).toEqual(['business.name', 'business.lei']);
+    // 32 names are read; 33 are no ask. A name has 64 characters at most.
+    const many = (n: number) => [...SEVEN, ...Array.from({ length: n - 7 }, (_, i) => `facts.later_${i}`)];
+    expect([needsRead(many(32)), needsRead(many(33)), needsOfText(many(32).join(',')), needsOfText(many(33).join(','))]).toEqual([SEVEN, null, SEVEN, null]);
+    expect([needsRead([`facts.${'a'.repeat(58)}`]), needsRead([`facts.${'a'.repeat(59)}`])]).toEqual([[], null]);
+    // No ask in its form: a name that is no member name, a name twice (known or not), known names out of their order.
+    const bad: unknown[] = [undefined, null, 'business.name', {}, [], ['name'], ['business'], ['business.'], ['.name'], ['business..name'], ['Business.name'], ['business.Name'], ['business.na me'], ['business.name '],
+      ['1business.name'], [7], [null], [['business.name']], new Array(2), [LATER, LATER], ['business.name', 'business.name'], ['business.vat_id', LATER, 'business.name'], ['business.name', 7]];
+    for (const b of bad) expect([needsRead(b), needsOfList(b)], JSON.stringify(b)).toEqual([null, null]);
+    // The RECEIVER's own ask stays strict: it asks only for what its own version knows.
+    expect(typeof needsFault(['business.name', LATER])).toBe('string');
+    expect(typeof needsFault(['business.country'])).toBe('string');
+  });
+  it('🔴 an ask in an answer with a name of a later version: the caller compares the names that it knows with the door file', () => {
+    const LATER = 'facts.later_member';
+    // The door file's `takes.needs` as checkDoor gives it holds only known names (null: none of them).
+    expect(askWithinDoor(['business.name', LATER], ['business.name'])).toBe(true);
+    expect(askWithinDoor(['business.name', LATER], ['business.vat_id'])).toBe(false);
+    expect(askWithinDoor(['business.name', LATER], null)).toBe(false);
+    // An ask that names no member that this version knows asks this caller for nothing: it is within every door.
+    expect([askWithinDoor([LATER], null), askWithinDoor([LATER], ['business.name']), askWithinDoor(['business.country'], null)]).toEqual([true, true, true]);
+    // Not in its form: within none.
+    expect([askWithinDoor([LATER, LATER], SEVEN), askWithinDoor(['Later'], SEVEN)]).toEqual([false, false]);
   });
 });
 

@@ -109,6 +109,16 @@
         "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
       }
     },
+    "notes": {
+      "description": "Version 1 (draft). What backs the steps that the business sent, beyond its own record: the other side's got notes and refusal notes for those steps (Part 11 clauses 7.1 and 7.2), each in its compact form, in any order. A replay says for each step whether such a note backs it (Part 2 clause 11.3). A note of another deal stays out, as an entry of another deal does (11.3-07).",
+      "type": "array",
+      "maxItems": 65536,
+      "items": {
+        "type": "string",
+        "maxLength": 65536,
+        "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+      }
+    },
     "record": {
       "type": "array",
       "minItems": 1,

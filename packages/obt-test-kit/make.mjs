@@ -14,6 +14,7 @@ export async function main(args) {
     ...fs.readdirSync(world.folder).sort().map((name) => `  ${name}${name.includes('.private.') ? '   a private key of this TEST world: never commit it' : name === '.gitignore' ? '   holds *: git takes nothing of this folder' : ''}`),
     '',
     `The Business Key is ${WORLD_FILES.key}: a made-up sole trader. Its holder key is ${WORLD_FILES.holderKey}.`,
+    `The test shop's Business Key is ${WORLD_FILES.shopKey}: a made-up company, the other side of a test deal. Its holder key is ${WORLD_FILES.shopHolderKey}.`,
     'No checker trusts this world by itself: its authority is on no issuer list. Give a checker the options of loadWorld(folder).checkOptions().',
     '',
     `Next:  node packages/obt-test-kit/check.mjs ${args[0]}`,

@@ -71,7 +71,11 @@ export async function runStepVector(v, file, modules = {}) {
 export async function runReplayVector(v, file, modules = {}) {
   const m = await load(modules);
   const exported = exportOf(v, file);
-  const r = await m.replay.replayMandate(exported, v.no_rules ? {} : { rules: m.rules });
+  // What a step rests on (version 1, draft). The notes are the export's own (`notes`, see exportOf). `signers`: the
+  // key digests whose Business Keys the reader holds (the file's `signers`), each with the members that this vector
+  // changes (`exp`).
+  const signerOf = v.signers === undefined ? undefined : (p) => (Object.hasOwn(v.signers, p.from) ? { ...file.signers[p.from], ...v.signers[p.from] } : undefined);
+  const r = await m.replay.replayMandate(exported, v.no_rules ? {} : { rules: m.rules, ...(signerOf ? { signerOf } : {}) });
   // The steps are compared in no set order (Part 2 clause 11.3 sets none): both lists sorted by step digest.
   const byStep = (list) => [...list].sort((x, y) => (x.step < y.step ? -1 : x.step > y.step ? 1 : 0));
   const got = { verdict: r.verdict };
@@ -80,6 +84,16 @@ export async function runReplayVector(v, file, modules = {}) {
     got.steps = byStep(r.steps.map((s) => ({ step: s.step, code: s.code })));
     expected.steps = byStep(v.expect.steps);
   }
+  if (v.expect.rests !== undefined) {
+    got.rests = byStep(r.steps.map((s) => ({ step: s.step, ...s.rests })));
+    expected.rests = byStep(v.expect.rests);
+    got.rests_sum = r.rests; expected.rests_sum = v.expect.rests_sum;
+  }
+  if (v.expect.totals !== undefined) {
+    got.totals = byStep(r.steps.filter((s) => s.totals !== undefined).map((s) => ({ step: s.step, totals: s.totals })));
+    expected.totals = byStep(v.expect.totals);
+  }
+  if (v.expect.note_problems !== undefined) { got.note_problems = r.notes?.problems; expected.note_problems = v.expect.note_problems; }
   if (v.expect.first_approvers !== undefined) {
     got.first_approvers = [...(r.firstApprovers ?? [])].sort();
     expected.first_approvers = [...v.expect.first_approvers].sort();
@@ -89,7 +103,7 @@ export async function runReplayVector(v, file, modules = {}) {
 
 /**
  * The export a replay vector describes. `export_raw` is the value as it is (for an export whose form is the point).
- * Else `export` is an export whose mandates, approvals and kept steps may name a piece of the file's `pieces` by name:
+ * Else `export` is an export whose mandates, approvals, kept steps and notes may name a piece of the file's `pieces` by name:
  * a mandate as {"piece": name} (its bytes, as base64url), an approval as {"piece": name} (the record), a kept step's
  * `step` as {"piece": name} (its compact JWS), a step of `not_sent` as {"piece": name} (the signing input of that
  * step). A record entry is the entry's exact text, or {"left_out": digest}.
@@ -106,6 +120,8 @@ export function exportOf(v, file) {
   if (Array.isArray(e.mandates)) e.mandates = e.mandates.map((x) => piece('mandates', x));
   if (Array.isArray(e.approvals)) e.approvals = e.approvals.map((x) => piece('approvals', x));
   if (Array.isArray(e.kept)) e.kept = e.kept.map((k) => ({ ...k, step: piece('steps', k.step) }));
+  // A note of the export (version 1, draft): {"piece": name} is pieces.notes[name], the note in its compact form.
+  if (Array.isArray(e.notes)) e.notes = e.notes.map((x) => piece('notes', x));
   // A step that was not sent: {"piece": name} is the signing input of that step piece (its compact JWS with no signature).
   if (Array.isArray(e.not_sent)) e.not_sent = e.not_sent.map((x) => { const jws = piece('steps', x); return jws === x || typeof jws !== 'string' ? jws : jws.split('.').slice(0, 2).join('.'); });
   return e;

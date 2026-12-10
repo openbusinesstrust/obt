@@ -19,7 +19,7 @@
 //   stepCode   the code the receiver refused the step for (the note's `code`)
 //   word       that code's word (Part 11 9-12, Part 4 OBT-PRS-6-06): 'final' or 'again'
 // A refusal of the note: { ok: false, code, rule, detail }. `rule` is the row of Part 11 the code comes from.
-import { checkNote, GOT_CODES } from './got.mjs';
+import { checkNote, noteFormOf, GOT_CODES } from './got.mjs';
 import { STEP_CODES, againOrFinal } from './step.mjs';
 
 export const REFUSED_TYP = 'obt-refused+jwt';
@@ -44,3 +44,5 @@ const REFUSED_FORM = Object.freeze({
 });
 
 export const checkRefused = (note, options = {}) => checkNote(note, options, REFUSED_FORM);
+/** The form of a refusal note, alone (7-09, and its code, 7-18): no step, no hash, no signature. See noteFormOf of got.mjs. */
+export const refusedFormOf = (note) => noteFormOf(note, REFUSED_FORM);

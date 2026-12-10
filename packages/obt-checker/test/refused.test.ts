@@ -36,6 +36,19 @@ describe('🔴 DRAFT, the refusal note: each vector gets its code', () => {
   it.each(file.throws.map((t) => [t.name, t] as const))('the checker\'s own error, never an answer: %s', async (_name, t) => {
     expect(await runRefusedThrow(t, refused)).toEqual([]);
   });
+  it('🔴 the form of a refusal note alone (refusedFormOf) is the form that the check holds, with its code (7-18)', () => {
+    const FORM = ['not_compact', 'bad_base64url', 'not_json', 'bad_header', 'bad_payload', 'bad_code'];
+    let refusedByForm = 0;
+    for (const v of file.vectors) {
+      const form = refused.refusedFormOf(v.note);
+      if (FORM.includes(v.expect.code)) { refusedByForm += 1; expect([form.ok, form.ok ? null : form.code], v.name).toEqual([false, v.expect.code]); }
+      else expect([form.ok, form.ok ? typeof form.payload.code : null], v.name).toEqual([true, 'string']);
+    }
+    expect(refusedByForm).toBeGreaterThanOrEqual(6);
+    // A got note is no refusal note in its form, and the other way.
+    const gotNote = file.vectors.find((v) => v.expect.code === 'ok')!.note;
+    expect(got.gotFormOf(gotNote).ok).toBe(false);
+  });
   it('the types: a note that passes names the code it carries and its word', async () => {
     const v = file.vectors[0]!;
     const r: refused.RefusedCheckResult = await refused.checkRefused(v.note, v.options as refused.RefusedCheckOptions);

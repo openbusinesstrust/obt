@@ -7,12 +7,12 @@ export type DoorCode = 'ok' | 'not_compact' | 'bad_base64url' | 'not_json' | 'ba
 export type DoorRowNotChecked = 'served_at' | 'time';
 /**
  * What a door takes, as this version reads it (OBT-PRS-5.4-04): the versions, kinds and bindings that it KNOWS (a value
- * of a later version is ignored), and `types`: the credential types (`vct`) that the file names, or null when it names
+ * of a later version is ignored, and so is a member of `takes` of a later version: the answer does not hold it), and `types`: the credential types (`vct`) that the file names, or null when it names
  * none (the version 0 types). The reader does not filter `types`.
  */
 export interface DoorTakes {
   versions: Array<0 | 1>; kinds: DoorKind[]; bindings: DoorBinding[]; types: string[] | null;
-  /** `takes.needs` (version 1, draft): the members of a caller's Business Key that a call at this door must show; null: none. */
+  /** `takes.needs` (version 1, draft): the members of a caller's Business Key that a call at this door must show, of those that this version knows (a name of a later version is ignored); null: none of them. */
   needs: string[] | null;
 }
 /** `takes.types` names at most this many credential types. */

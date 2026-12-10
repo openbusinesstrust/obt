@@ -110,11 +110,48 @@ export function needsFault(needs) {
   }
   return null;
 }
-/** The ask of the field `OBT-Needs`: the names, separated by a comma with no space. null: the text is no ask. */
+/**
+ * A READER of an ask (a door file's `takes.needs`, the field `OBT-Needs`, the ask of an MCP or an A2A answer) reads at
+ * most this many names, each in the form of a member name. A later version may let a holder hide a member that this
+ * version does not know: an older reader IGNORES a name that it does not know. That is safe, because the door itself
+ * holds a call to its ask (it refuses `member_not_shown`): the reader only shows less than a newer one would.
+ */
+export const ASK_MAX_NAMES = 32;
+/** The form of a member name in an ask: lower-case words joined by a full stop, 64 characters at most (`business.vat_id`). */
+const ASK_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/u;
+/**
+ * An ask AS A READER READS IT: the names of it that this version knows, in the order of Part 1 OBT-KEY-6.2-01.
+ *   null   it is no ask in its form: no list of 1 to ASK_MAX_NAMES names, a name that is no member name, a name
+ *          twice, or two names that this version knows out of their order
+ *   []     an ask in its form that names no member that this version knows: for this reader it is no ask
+ * A name that this version does not know may stand at any place: a later version puts a new member where its own
+ * order has it. (The RECEIVER's own ask stays strict: needsFault. A receiver asks only for what its own version knows.)
+ */
+export function needsRead(needs) {
+  if (!Array.isArray(needs) || needs.length < 1 || needs.length > ASK_MAX_NAMES) return null;
+  const seen = new Set(); const known = [];
+  let last = -1;
+  // Read by index ([...needs]): a hole is no name.
+  for (const name of [...needs]) {
+    if (typeof name !== 'string' || name.length > 64 || !ASK_NAME.test(name) || seen.has(name)) return null;
+    seen.add(name);
+    const at = KEY_ASK_MEMBERS.indexOf(name);
+    if (at < 0) continue; // a member of a later version: ignored
+    if (at <= last) return null;
+    last = at;
+    known.push(name);
+  }
+  return known;
+}
+/** The ask of a list (MCP: beside the nonce; A2A: `needs` of the entry, or of the error detail's metadata once its JSON text is read): the names that this version knows, or null: no ask for this reader. */
+export function needsOfList(list) {
+  const known = needsRead(list);
+  return known === null || known.length === 0 ? null : known;
+}
+/** The ask of the field `OBT-Needs`: the names, separated by a comma with no space; the ones that this version knows. null: no ask for this reader. */
 export function needsOfText(text) {
-  if (typeof text !== 'string' || text === '' || text.length > 256) return null;
-  const needs = text.split(',');
-  return needsFault(needs) === null ? needs : null;
+  if (typeof text !== 'string' || text === '' || text.length > ASK_MAX_NAMES * 65) return null;
+  return needsOfList(text.split(','));
 }
 /**
  * The members of an ask that a checked Business Key does not show. `claims`: the claims that the key check gives
@@ -131,11 +168,15 @@ export function membersNotShown(claims, needs) {
  * For a CALLER: may it follow an ask that came in an answer (the field `OBT-Needs`, beside the nonce)? That ask is not
  * signed. Where the receiver serves a door file, the signed file decides: the caller follows the ask only when the
  * file's `takes.needs` names every member of it, and refuses an ask that names more. `doorNeeds`: `takes.needs` of
- * the door file as checkDoor gives it (null: the file names none, so an answer may ask for nothing).
+ * the door file as checkDoor gives it (null: the file names none that this version knows, so an answer may ask for
+ * none). Both are read as a reader reads an ask (needsRead): a name that this version does not know is ignored on
+ * both sides, since the caller can show no such member. An ask that names no member that this version knows asks
+ * this caller for nothing: it is within every door. An ask that is not in its form is within none.
  */
 export function askWithinDoor(ask, doorNeeds) {
-  if (needsFault(ask) !== null) return false;
-  return Array.isArray(doorNeeds) && ask.every((name) => doorNeeds.includes(name));
+  const known = needsRead(ask);
+  if (known === null) return false;
+  return known.every((name) => Array.isArray(doorNeeds) && doorNeeds.includes(name));
 }
 
 const enc = new TextEncoder();

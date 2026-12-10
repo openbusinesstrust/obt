@@ -1,7 +1,9 @@
 // The replay (OBT Part 2 clause 11.3, 11.3-08 to 11.3-10): the fixed check of 11.2 run again over an export, so that a
 // party the business chose (its auditor, its insurer, a court, an arbiter) sees whether each step the business's
 // software signed fits a mandate version its approvers approved, or an approval of that step. It takes the export and
-// nothing else: it reads no network and holds no key. The same export gives the same answer to everyone.
+// nothing else: it reads no network and holds no key. The codes and the verdict depend on the export alone: the same
+// export gives the same codes and the same verdict to everyone. What a step RESTS ON (below) also depends on the keys
+// that the reader gives (`signerOf`): two readers who hold other keys may read other marks, never other codes.
 //
 // replayMandate(exported, { rules, subtle? }) answers { verdict, code, detail, steps, firstApprovers }:
 //   verdict   'ok' | 'not_checked' | 'breach' when the export could be read; else the export's code
@@ -14,6 +16,50 @@
 //   `rules`   the mandate rules bundle (rules/mandate-rules.mjs): { checkMandateData, checkRecordEntryData,
 //             checkExportData, checkStepClaims }
 //
+// WHAT A STEP RESTS ON (version 1, draft). An export is the business's own record: its checks, its totals and the
+// times of its steps are its own word. What another party signed is stronger. So the replay also says, for each step
+// that the business signed, what backs it beyond that record. It changes no code and no verdict.
+//   the export's `notes` (optional, 11.3-06): the other side's got notes and refusal notes (Part 11 clauses 7.1 and
+//               7.2) for steps of the export that the business sent, each in its compact form. The replay takes the
+//               export and nothing else (11.3-08): it reads the notes there, and nowhere beside it
+//   `signerOf`  (option) (payload, at) => the Business Key ({ keyDigest, publicKey, exp }) or the Agent Permit
+//               ({ permitDigest, publicKey, subId, acts, admExp }) that the READER holds, and checked for the time `at`,
+//               for the signer of a note; undefined when it holds none. As replayDeal's hook. The replay itself still
+//               holds no key: a note counts only when the reader gave the key that it verifies with.
+//   each step gets `rests`:
+//     { on: 'got_note', by, at }            the other side signed that it took the step, at `at` (`by`: its key digest)
+//     { on: 'refusal_note', by, at, code, word }   the other side signed that it refused the step, and why
+//     { on: 'own_word', why }               no signature of another party: `no_note` (none was given for the step),
+//                                           `note_not_checked` (the reader holds no key for the note's signer),
+//                                           `note_refused` (a note for the step did not pass its check)
+//     A got note and a refusal note that both pass (Part 11 OBT-TRM-7-13, 7-19, by the one function of the deal
+//     record, notesOf of deal.mjs; an export states no time at which the business got a note, so the notes' own
+//     times decide): a refusal whose word is `final` decides; after a refusal whose word is `again`, a got note counts
+//     when the time that it states is LATER than the refusal note's (the receiver could not take the step at first,
+//     and took it later), else the refusal decides. Of several got notes the latest counts; of several refusal notes
+//     a final one, else the latest.
+//   a step whose check read a total or a count (11.2-22) also gets `totals`: for each such operand
+//     { operand, steps, gotNote, refusalNote, ownWord, complete }   how many steps the total counts at that check (the
+//                                           step itself among them when it commits to pay), and what each rests on. A
+//                                           step that was never sent rests on the business's own word. `complete` is
+//                                           false when the replay does not hold every step of the total: an entry
+//                                           before the check is left out, or a step in the operand's window is an
+//                                           accept of a step that the export lacks. A step whose code is `not_checked`
+//                                           gets no `totals`.
+//   the answer gets `rests`: { steps, gotNote, refusalNote, ownWord } over its distinct steps, and `notes`: { given,
+//     problems: [{ note, code }] } (`note`: the place in the export's list) for each note that backs no step:
+//     the first that applies of: `note_twice` (the same text again: it is read once), `not_a_note`, `no_such_step`,
+//     `too_many_notes`, the code of the note's own form (`bad_header`, `bad_payload`, `bad_code`, ...),
+//     `wrong_parties`, `no_signer`, the code of the note's own check, `signer_ended`, `before_send`.
+//   THE WORK THAT AN EXPORT CAN ASK FOR is bounded, whatever its notes hold: a note text is read once; each note
+//     costs one parse; for ONE step the first REPLAY_NOTES_PER_STEP (8) notes, in the order of `notes`, are read
+//     further. Such a note is first held to its own form (gotFormOf, refusedFormOf: no step, no key) and to the
+//     step's parties (it names the step by the replay's own digest of it). Only then is the reader's hook asked.
+//     THE HOOK: at most ONE call for each note that is read so far, so at most 8 for one step. It is given a payload
+//     that is in its form (its `from` is a key digest, its `permit` a permit digest or absent, its `at` a NumericDate),
+//     and the time that the note states: what a key was at a time is the reader's to say. The replay asks once for
+//     each (signer, permit, time); the note picks the time, so that is no bound of its own. Then ONE check of the note.
+//
 // What the replay does not read, and why:
 //   - a step's signature: the replay asks whether a step fits a mandate, not who signed it. A step's signature, its
 //     key and its permit are the step check's (Part 11 clause 9) and the permit check's (Part 2 clause 8).
@@ -23,8 +69,11 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkApproval } from './approval.mjs';
+import { checkGot, gotFormOf } from './got.mjs';
+import { checkRefused, refusedFormOf, refusalWordOf } from './refused.mjs';
 import { stepDigestOf, STEP_TYPS, version1OnlyOf } from './step.mjs';
-import { checkMandate, checkMandateStep, inWindowOf, isHalt, payCommitmentOf, signerOf } from './mandate.mjs';
+import { checkMandate, checkMandateStep, inWindowOf, isHalt, payCommitmentOf, signerOf as stepSignerOf } from './mandate.mjs';
+import { notesOf } from './deal.mjs';
 
 /** OBT-PMT-11.3-08 (3): the seconds a step's `iat` may be from the logged time of its check. */
 export const IAT_TOLERANCE = 300;
@@ -32,10 +81,103 @@ export const REPLAY_STEP_CODES = ['ok', 'approved', 'breach', 'not_checked', 'fa
 export const REPLAY_EXPORT_CODES = ['bad_export', 'bad_mandate', 'version_not_approved', 'bad_record', 'no_rules'];
 const BREACHES = new Set(['breach', 'fact_mismatch', 'answer_mismatch', 'version_not_in_force']);
 const TOTALS = new Set(['obt:monthTotal', 'obt:dayTotal', 'obt:monthCount', 'obt:dayCount', 'obt:hourCount']);
+/** What a step may rest on (version 1, draft). */
+export const REPLAY_RESTS = Object.freeze(['got_note', 'refusal_note', 'own_word']);
+/**
+ * The most notes that the replay reads for ONE step. A step has one receiver, which gives at most a got note and a
+ * refusal note for it (and a note again after a refusal with the word `again`): 8 is room enough. A later note for
+ * the step is `too_many_notes`.
+ */
+export const REPLAY_NOTES_PER_STEP = 8;
 
 const enc = new TextEncoder();
 const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
-const refuse = (code, detail) => ({ verdict: code, code, detail, steps: [], firstApprovers: [] });
+const refuse = (code, detail) => ({ verdict: code, code, detail, steps: [], firstApprovers: [], rests: { steps: 0, gotNote: 0, refusalNote: 0, ownWord: 0 }, notes: { given: 0, problems: [] } });
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** Had the key or the permit that signed a note ended at the time that the note states (Part 11 9-03, 9-04)? */
+const endedAt = (signer, at) => isObject(signer) && ((Number.isSafeInteger(signer.exp) && !(at < signer.exp)) || (Number.isSafeInteger(signer.admExp) && !(at < signer.admExp)));
+
+/**
+ * What each step of a replay rests on: see the head of this file. `steps`: the replay's steps; `kept`: the kept
+ * steps by digest; `totalsRead`: for a step whose check read a total or a count, the digests that each operand counts.
+ * `notes`: the export's own list, held to its form by the export's data rules (compact texts, a bounded list).
+ * The work is bounded (the head of this file): a text is read once, at most REPLAY_NOTES_PER_STEP notes for one step
+ * go past the parse, a note's form and the step's parties are held before any key, the reader's hook is asked at most
+ * once for each note that is read so far, and a note is checked once.
+ */
+async function restsOf({ steps, kept, totalsRead, notes, signerOf, subtle }) {
+  const problems = [];
+  const byStep = new Map();
+  const read = new Set();
+  for (const [i, text] of notes.entries()) {
+    // The same text again backs nothing more: it is read once.
+    if (read.has(text)) { problems.push({ note: i, code: 'note_twice' }); continue; }
+    read.add(text);
+    let named = null; let payload = null;
+    try { payload = json(b64urlToBytes(text.split('.')[1])); } catch { payload = null; }
+    if (isObject(payload)) named = typeof payload.got === 'string' ? ['got', payload.got] : typeof payload.refused === 'string' ? ['refused', payload.refused] : null;
+    if (named === null) { problems.push({ note: i, code: 'not_a_note' }); continue; }
+    if (!byStep.has(named[1])) byStep.set(named[1], []);
+    byStep.get(named[1]).push({ i, kind: named[0], text, payload });
+  }
+  // The reader's hook: asked once for each signer (its key, its permit) and time.
+  const asked = new Map();
+  const readerHolds = (payload, at) => {
+    const id = JSON.stringify([payload.from, payload.permit ?? null, at]);
+    if (!asked.has(id)) asked.set(id, (async () => signerOf(payload, at))());
+    return asked.get(id);
+  };
+  const latest = (list) => list.reduce((best, x) => (best === null || x.at > best.at ? x : best), null);
+  const on = new Map(); // a step's digest -> what it rests on
+  for (const s of steps) {
+    if (on.has(s.step)) continue;
+    const k = kept.get(s.step);
+    const candidates = byStep.get(s.step) ?? [];
+    byStep.delete(s.step);
+    const gots = []; const refusals = []; let why = 'no_note';
+    for (const [n, c] of candidates.entries()) {
+      if (n >= REPLAY_NOTES_PER_STEP) { problems.push({ note: c.i, code: 'too_many_notes' }); continue; }
+      // Before any key. (1) The note's own form (Part 11 7-09): the reader's hook never sees a payload that is not in
+      // its form. (2) The replay's own gate: the note names this step by the replay's own digest of it (above), and it
+      // is from the business that the step was sent to, to the business that signed the step (7-12).
+      const form = (c.kind === 'got' ? gotFormOf : refusedFormOf)(c.text);
+      if (!form.ok) { problems.push({ note: c.i, code: form.code }); why = 'note_refused'; continue; }
+      const note = form.payload;
+      if (note.from !== k.payload.to || note.to !== k.payload.from) { problems.push({ note: c.i, code: 'wrong_parties' }); why = 'note_refused'; continue; }
+      const signer = signerOf === undefined ? undefined : await readerHolds(note, note.at);
+      if (signer === undefined || signer === null) { problems.push({ note: c.i, code: 'no_signer' }); if (why === 'no_note') why = 'note_not_checked'; continue; }
+      // ONE check of the note: its form, its step, its key (a signature).
+      const r = await (c.kind === 'got' ? checkGot : checkRefused)(c.text, { step: k.compact, signer, subtle });
+      const fault = !r.ok ? r.code : endedAt(signer, r.at) ? 'signer_ended' : r.at < k.at - IAT_TOLERANCE ? 'before_send' : null;
+      if (fault !== null) { problems.push({ note: c.i, code: fault }); why = 'note_refused'; continue; }
+      if (c.kind === 'got') gots.push({ by: note.from, at: r.at });
+      else refusals.push({ by: note.from, at: r.at, code: r.stepCode, word: refusalWordOf(r.stepCode) });
+    }
+    // The two notes of one step (Part 11 7-13, 7-19), by the deal record's own function. The export states no time at
+    // which the business got a note, so notesOf reads the notes' own times: a final refusal decides, and after an
+    // `again` refusal the got note counts when it states a later time.
+    const got = latest(gots);
+    const refusal = refusals.find((x) => x.word === 'final') ?? latest(refusals);
+    const refusalDecides = refusal !== null && (got === null || notesOf({ at: k.at, reached: got.at, refusal: { code: refusal.code, at: refusal.at } }).void === 'got');
+    on.set(s.step, refusalDecides ? { on: 'refusal_note', ...refusal } : got !== null ? { on: 'got_note', ...got } : { on: 'own_word', why });
+  }
+  // A note for a step that is no step of the result (a step that the business got, or one that the export lacks).
+  for (const list of byStep.values()) for (const c of list) problems.push({ note: c.i, code: 'no_such_step' });
+  problems.sort((x, y) => x.note - y.note);
+  const tally = (digests) => {
+    const t = { steps: digests.length, gotNote: 0, refusalNote: 0, ownWord: 0 };
+    // A counted step that is no step of the result was never signed (it waits, or lapsed): the business's own word.
+    for (const d of digests) { const r = on.get(d)?.on ?? 'own_word'; t[r === 'got_note' ? 'gotNote' : r === 'refusal_note' ? 'refusalNote' : 'ownWord'] += 1; }
+    return t;
+  };
+  const marked = steps.map((s) => {
+    const reads = totalsRead.get(s.step);
+    // A step that the replay could not check has no total that the replay can speak for.
+    return { ...s, rests: on.get(s.step), ...(reads && reads.length > 0 && s.code !== 'not_checked' ? { totals: reads.map((x) => ({ operand: x.operand, ...tally(x.steps), complete: x.complete })) } : {}) };
+  });
+  const { steps: count, ...kinds } = tally([...on.keys()]);
+  return { steps: marked, rests: { steps: count, ...kinds }, notes: { given: notes.length, problems } };
+}
 const json = (bytes) => parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
 const bytesOf = (b64) => { try { return b64urlToBytes(b64); } catch { return null; } };
 /**
@@ -53,7 +195,10 @@ const constraintsOf = (m) => [...(m.permission ?? []), ...(m.prohibition ?? [])]
 
 /** OBT-PMT-11.3-08: replay an export. */
 export async function replayMandate(exported, options = {}) {
-  const { rules, subtle = globalThis.crypto.subtle } = options;
+  const { rules, signerOf, subtle = globalThis.crypto.subtle } = options;
+  // The reader's own part. The notes are the export's (`notes`): there is no option for them.
+  if (options.notes !== undefined) throw new TypeError('there is no notes option: the replay takes an export and nothing else, and reads the notes in the export (11.3-06, 11.3-08)');
+  if (signerOf !== undefined && typeof signerOf !== 'function') throw new TypeError('signerOf gives the key or the permit that the reader holds for the signer of a note: a function, or left out');
   if (!rules || !['checkMandateData', 'checkRecordEntryData', 'checkExportData', 'checkStepClaims'].every((f) => typeof rules[f] === 'function')) {
     return refuse('no_rules', 'no mandate data rules were given: the replay cannot read the export');
   }
@@ -192,6 +337,7 @@ export async function replayMandate(exported, options = {}) {
   const readBy = (check) => {
     const history = [];
     const unknown = [];
+    const countedSteps = []; // the same steps as `history`, by digest: for what a total rests on
     for (const [digest, checks] of counted) {
       if (checks[0].seq >= check.seq) break; // `counted` is in the order of each step's first such check
       if (digest === check.step) continue;
@@ -205,9 +351,22 @@ export async function replayMandate(exported, options = {}) {
       if (!k) continue; // not reached: a step that counts is in the export, or the export was refused
       if (k.payload.kind === 'accept' && !answered) { unknown.push(latest.at); continue; }
       const p = payCommitmentOf(k.payload, answered);
-      if (p.pays) history.push({ time: latest.at, amount: p.amount, currency: p.currency });
+      if (p.pays) { history.push({ time: latest.at, amount: p.amount, currency: p.currency }); countedSteps.push({ step: digest, time: latest.at }); }
     }
-    return { history, unknown };
+    return { history, unknown, countedSteps };
+  };
+  /** For a step whose check read a total or a count: the digests that each such operand counts at that check. */
+  const totalsRead = new Map();
+  const readsOf = (check, k, { countedSteps, unknown }) => {
+    const v = versionOf.get(check.mandate);
+    if (!v) return [];
+    const operands = [...new Set(constraintsOf(v.mandate).map((x) => x.leftOperand).filter((operand) => TOTALS.has(operand)))];
+    const answered = k.payload.kind === 'accept' ? kept.get(k.payload.answers)?.payload : undefined;
+    const own = payCommitmentOf(k.payload, answered).pays ? [check.step] : [];
+    // Not complete: an entry before the check is left out (it may hold a step that counts), or a step in the window
+    // is an accept of a step that the export lacks (its money is unknown): the same two cases as `not_checked` reads.
+    return operands.map((operand) => ({ operand, steps: [...countedSteps.filter((h) => inWindowOf(operand, h.time, check.at)).map((h) => h.step), ...own],
+      complete: check.leftOutBefore === 0 && !unknown.some((at) => inWindowOf(operand, at, check.at)) }));
   };
   const steps = [];
   const factsOf = (d) => { if (!facts.has(d)) facts.set(d, { keys: new Map(), quotes: null, outside: {} }); return facts.get(d); };
@@ -242,7 +401,9 @@ export async function replayMandate(exported, options = {}) {
       if (!inForce || k.payload.from !== inForce.mandate.assigner) return refuse('bad_export', `${e.step} is not a step of the business the version in force names`);
       if (!signedAt.has(e.step)) signedAt.set(e.step, e.seq);
       const c = checked.get(e.step);
-      steps.push(await replayStep(e, k, { checked: c, inForceAtSigning: inForce, facts: facts.get(e.step), approvals: approved.get(e.step) ?? [], lapsed, kept, ...(c ? readBy(c) : { history: [], unknown: [] }), approvalByDigest, leftOutNow: e.leftOutBefore, subtle }));
+      const readNow = c ? readBy(c) : { history: [], unknown: [], countedSteps: [] };
+      if (c && !totalsRead.has(e.step)) totalsRead.set(e.step, readsOf(c, k, readNow));
+      steps.push(await replayStep(e, k, { checked: c, inForceAtSigning: inForce, facts: facts.get(e.step), approvals: approved.get(e.step) ?? [], lapsed, kept, history: readNow.history, unknown: readNow.unknown, approvalByDigest, leftOutNow: e.leftOutBefore, subtle }));
     }
   }
   if (nextVersion !== versions.length) return refuse('bad_record', 'a version of the export never comes into force in the record');
@@ -256,7 +417,9 @@ export async function replayMandate(exported, options = {}) {
     if (lapsed.has(s.step) && signedAt.has(s.step) && !BREACHES.has(s.code)) steps[i] = { ...s, code: 'breach', detail: 'the record says that the step lapsed, and the business signed it (11.3-04)' };
   }
   const verdict = steps.some((s) => BREACHES.has(s.code)) ? 'breach' : steps.some((s) => s.code === 'not_checked') ? 'not_checked' : 'ok';
-  return { verdict, code: verdict, detail: `${steps.length} step(s) replayed`, steps, firstApprovers: versions[0].mandate['obt:approvers'].map((a) => a.uid) };
+  // What each step rests on. It reads the notes and the reader's keys, and changes no code and no verdict.
+  const backed = await restsOf({ steps, kept, totalsRead, notes: exported.notes ?? [], signerOf, subtle });
+  return { verdict, code: verdict, detail: `${steps.length} step(s) replayed`, steps: backed.steps, firstApprovers: versions[0].mandate['obt:approvers'].map((a) => a.uid), rests: backed.rests, notes: backed.notes };
 }
 
 /** (5) to (7) for one `signed` entry. */
@@ -294,7 +457,7 @@ async function replayStep(e, k, ctx) {
   const ownGroup = groups.find((g) => g.includes(v.mandate.assigner));
   const ownSender = ownGroup?.find((key) => senders.has(key));
   if (ownSender !== undefined) return out('fact_mismatch', `a listed quote is from ${ownSender}, which the fact names as the business itself: it is no quote of another business`);
-  const question = { step: k.payload, answered, time: c.at, quotes, ...(groups.length ? { sameBusiness: groups } : {}), history: ctx.history, outside: f.outside, signer: signerOf(k.payload) };
+  const question = { step: k.payload, answered, time: c.at, quotes, ...(groups.length ? { sameBusiness: groups } : {}), history: ctx.history, outside: f.outside, signer: stepSignerOf(k.payload) };
   /** The approver that the answer names (`consent`) and that approved this step by a record that passes 12-07, or null. */
   const approverOf = async (consent) => {
     for (const digest of ctx.approvals) {
