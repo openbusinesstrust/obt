@@ -123,6 +123,25 @@ describe('🔴 DRAFT, Present: the nonce store of one process (OBT-PRS-4.3)', ()
   });
 });
 
+describe('🔴 the one reader of a call proof (OBT Part 0, the naming rule): callNamedBy', () => {
+  const good = { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt: { call: 'sha256:x' } };
+  it('the closed form names its call: exactly iat, aud, nonce, sd_hash and obt, and obt exactly call', () => {
+    expect([...present.CALL_PROOF_TOP]).toEqual(['iat', 'aud', 'nonce', 'sd_hash']);
+    expect(present.callNamedBy(good)).toBe('sha256:x');
+  });
+  it('any other form names no call (null): a receiver that reads a KB-JWT\'s claims itself never reads obt.call by hand', () => {
+    const others: unknown[] = [
+      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt_call: 'sha256:x' }, { ...good, obt_call: 'sha256:x' }, { ...good, call: 'sha256:x' },
+      { ...good, exp: 2 }, { ...good, jti: 'j' }, { ...good, obt: { call: 'sha256:x', more: 1 } }, { ...good, obt: { call: 'sha256:x', iat: 1 } },
+      { ...good, obt: { call: 7 } }, { ...good, obt: {} }, { ...good, obt: null }, { ...good, obt: ['sha256:x'] }, { ...good, obt: 'sha256:x' },
+      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h' }, null, 'sha256:x', [], undefined, 7,
+      // Each of the four claims of RFC 9901 is required, not only allowed (a proof without one is no KB-JWT).
+      { obt: { call: 'sha256:x' } }, ...present.CALL_PROOF_TOP.map((n) => Object.fromEntries(Object.entries(good).filter(([k]) => k !== n))),
+    ];
+    for (const other of others) expect(present.callNamedBy(other), JSON.stringify(other)).toBeNull();
+  });
+});
+
 describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a signature, checkCall)', () => {
   const subtle = webcrypto.subtle as unknown as SubtleCrypto;
   const b64u = (b: Uint8Array | string) => Buffer.from(b).toString('base64url');
@@ -248,7 +267,9 @@ describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a sig
     // The receiver.
     const options = { receiver, now, checkKey: () => keyResult, keySealed: () => true, takeNonce: (n: string) => store.take(n) };
     const got = await present.checkCall(sent, options);
-    expect(got).toMatchObject({ ok: true, code: 'ok', obtCall: claims.obt_call, nonce: claims.nonce, signedWith: 'key' });
+    expect(got).toMatchObject({ ok: true, code: 'ok', obtCall: claims.obt.call, nonce: claims.nonce, signedWith: 'key' });
+    // What the caller's writer gave is what the one reader of a call proof reads back.
+    expect(present.callNamedBy(claims)).toBe(got.ok ? got.obtCall : undefined);
     // The same call a second time: its nonce was spent.
     expect(await present.checkCall(sent, options)).toMatchObject({ ok: false, code: 'bad_nonce' });
     // 🔴 A key that states ANOTHER holder key than the one that signs: refused at row (3), and the receiver's key check is
@@ -269,7 +290,7 @@ describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a sig
 
 describe('🔴 DRAFT, Present on the REAL key check (the seam: checkCall, checkKey, the reader of the KB-JWT)', () => {
   // The landed Business Key fixtures (Part 1): a real key under the example root, shown with a real KB-JWT for
-  // https://checker.example and the nonce of the key vectors. Their KB-JWT has no `obt_call` (Part 1 has none), so the
+  // https://checker.example and the nonce of the key vectors. Their KB-JWT has no `obt` with the digest of a call (Part 1 has none), so the
   // furthest a call with them gets is the digest row: call_changed.
   const kv = readKeyVectors() as { defaults: Record<string, unknown> & { now: string; audience: string; nonce: string } };
   const text = (name: string) => fs.readFileSync(path.join(FIXTURES, name), 'utf8').trim();

@@ -64,6 +64,7 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url, keyDigestOf, keyStepsNotMade } from './index.mjs';
 import { checkPartNoteClaims, checkPartsFile } from '../rules/part-rules.mjs';
+import { readClaims } from './obtClaim.mjs';
 
 export const PART_TYP = 'obt-part+jwt';
 export const PARTS_FILE_MEDIA_TYPE = 'application/obt-parts+json';
@@ -111,6 +112,23 @@ export async function shownDigestOf(presentation, subtle = globalThis.crypto.sub
 /** A note's `for` (8.8): over the ASCII of the salt, a full stop and the step digest of the subcontractor's `deliver`. */
 export async function forDigestOf(salt, stepDigest, subtle = globalThis.crypto.subtle) {
   return digestOf(subtle, 'sha256:', `${salt}.${stepDigest}`);
+}
+
+/**
+ * The names of the top level of a part note (OBT Part 0, the naming rule): `exp`, with its registered meaning. Its
+ * other members (`for`, `from`, `to`, `shown`) are OBT's own: members of `obt`.
+ */
+export const PART_TOP = Object.freeze(['exp']);
+/**
+ * A part note's payload AS SIGNED, held to its data rules (8.8-05: its schema, which holds the two levels of the
+ * naming rule too), and then read: { ok: true, claims } with its claims as ONE flat object, or { ok: false, failures }.
+ */
+function partClaimsOf(signed) {
+  // The rules first, on the payload as signed; then the read, which holds for a payload that the rules take.
+  const data = checkPartNoteClaims(signed);
+  if (!data.ok) return { ok: false, failures: data.failures };
+  const levels = readClaims(signed, PART_TOP);
+  return levels.ok ? { ok: true, claims: levels.claims } : { ok: false, failures: [levels.detail] };
 }
 
 /** The parts of a compact part note (8.8-05), or null: three base64url parts, a header and a payload that are I-JSON objects. */
@@ -301,9 +319,10 @@ export async function checkParts(deliver, partsFile, options = {}) {
     if (Object.keys(note.header).sort().join(',') !== 'alg,typ' || note.header.alg !== 'ES256' || note.header.typ !== PART_TYP) {
       fail('part_malformed', `the header is not exactly alg ES256 and typ ${PART_TYP} (8.8-05)`); continue;
     }
-    const claims = checkPartNoteClaims(note.payload);
+    // The data rules take the payload as signed. `p` is then the note's claims as one flat object.
+    const claims = partClaimsOf(note.payload);
     if (!claims.ok) { fail('part_malformed', claims.failures.join('; ')); continue; }
-    const p = note.payload;
+    const p = claims.claims;
 
     // ---- rule 2: the note is for the seller ----
     if (!group.has(p.to)) { fail('part_not_for_the_seller', '`to` is no key digest of this deal\'s seller'); continue; }

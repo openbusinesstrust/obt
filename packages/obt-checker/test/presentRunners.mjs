@@ -77,7 +77,7 @@ export async function runPresentVector(v, m) {
   if (base.code !== undefined ? base.code !== v.expect.base : v.expect.base !== 'ok') problems.push(`callBaseOf gives ${base.ok === true ? 'a call base' : base.code}, wanted ${v.expect.base}`);
   if (v.expect.lines !== undefined) {
     if (!same(base.lines, v.expect.lines)) problems.push(`the call base is ${show(base.lines)}, wanted ${show(v.expect.lines)}`);
-    if (v.expect.obtCall !== undefined && base.obtCall !== v.expect.obtCall) problems.push(`obt_call is ${base.obtCall}, wanted ${v.expect.obtCall}`);
+    if (v.expect.obtCall !== undefined && base.obtCall !== v.expect.obtCall) problems.push(`the call digest is ${base.obtCall}, wanted ${v.expect.obtCall}`);
     let digest;
     try { digest = await m.callDigestOf(v.expect.lines); } catch (e) { digest = `a throw: ${String(e).slice(0, 120)}`; }
     if (v.expect.obtCall !== undefined && digest !== v.expect.obtCall) problems.push(`callDigestOf gives ${digest}, wanted ${v.expect.obtCall}`);

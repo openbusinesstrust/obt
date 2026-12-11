@@ -39,7 +39,7 @@ export async function runRealCall(real, m, digests, checkKey) {
   try {
     const base = await m.callBaseOf(real.call);
     if (base.ok !== true || textOf(base.lines) !== textOf(real.base)) p(`the call base is ${textOf(base.lines ?? base)}, wanted ${textOf(real.base)}`);
-    else if (base.obtCall !== real.expect.obtCall) p(`obt_call is ${base.obtCall}, wanted ${real.expect.obtCall}`);
+    else if (base.obtCall !== real.expect.obtCall) p(`the call digest is ${base.obtCall}, wanted ${real.expect.obtCall}`);
   } catch (e) { p(`the call base: it threw ${String(e).slice(0, 160)}`); }
   // One changed part of the call at a time: the digest row refuses it. A call with a content, and one more field of OBT.
   const changes = [
@@ -106,7 +106,7 @@ export async function runRealPermitCall(real, m, digests, checks) {
   try {
     const base = await m.callBaseOf(real.call);
     if (base.ok !== true || textOf(base.lines) !== textOf(real.base)) p(`the call base is ${textOf(base.lines ?? base)}, wanted ${textOf(real.base)}`);
-    else if (base.obtCall !== real.expect.obtCall) p(`obt_call is ${base.obtCall}, wanted ${real.expect.obtCall}`);
+    else if (base.obtCall !== real.expect.obtCall) p(`the call digest is ${base.obtCall}, wanted ${real.expect.obtCall}`);
   } catch (e) { p(`the call base: it threw ${String(e).slice(0, 160)}`); }
 
   // One thing changed at a time. [name, call, key check, permit check, code, word, what the receiver was asked]

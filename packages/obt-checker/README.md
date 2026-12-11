@@ -7,6 +7,30 @@ WebCrypto.
 
 Not on npm yet (`private: true`).
 
+**The naming rule (OBT Part 0), in the middle of its roll-out.** In an OBT document that is a JWT, the top level holds
+only names that IANA registers and that OBT uses with the registered meaning (`iat`, `exp`, `iss`, ...), the names of
+SD-JWT and SD-JWT VC, the claims of ETSI TS 119 472-1 that a credential uses, and one claim `obt`. Every name of OBT's own is a member of `obt`. `./claim` is the one module
+that knows it (`readClaims`, `claimsOf`). The documents that are in that form today: the deal step
+(`{ "iat": ..., "obt": { "kind": ..., "from": ..., "to": ..., ... } }`, and `status` at the top level of a standing step),
+the part note (`{ "exp": ..., "obt": { "for", "from", "to", "shown" } }`), the got note, the refusal note and the payment
+note (`{ "obt": { ... } }`: every member is OBT's own), and the cancel note
+(`{ "iat": ..., "obt": { "from": ..., "permit": ... } }`), the door file
+(`{ "iat": ..., "exp": ..., "obt": { "from", "key", "takes", "door", "standing" } }`) and the proof of a call: the KB-JWT of a
+call holds exactly `iat`, `aud`, `nonce`, `sd_hash` and `obt`, and `obt` holds exactly `call`, the digest of the call
+(before the rule: `obt_call` at the top level). `callNamedBy(kbClaims)` of `./present` is the one reader of it, and
+`checkCall` holds a call to it. A KB-JWT that is no call's (a key or a permit shown to a checker) has no name of OBT's
+own, so it needs no `obt`; the key check and the permit check do not read `obt` (the proof of a call passes them too).
+A receiver that reads its own door file by hand finds `takes` in `obt`: an absent `takes` option of `receiveCall` means
+"every version and kind", so take it from `checkDoor`'s answer. A document in the form of before the rule (its members at the
+top level) is refused: `bad_payload` for a step, a note and a door file, `part_malformed` for a part note,
+`call_changed` for the proof of a call. The answers of the
+checks do not change: a check still names a document's members by their own names (`payload.kind`, `payload.from`,
+`at`): `payload` in an answer is the document's claims as one flat object, the names of its top level and the members
+of `obt`. `stepMembersOf(compact)` of `./step` gives the same for a step that you hold. A function that takes a step
+by its members takes that flat object, never the payload as signed: `checkMandateStep`, `payCommitmentOf` and `signerOf`
+of `./mandate`, `matchInvoice` of `./invoice` (its `terms`) and `version1OnlyOf` of `./step` answer a payload as signed
+with a TypeError. The Agent Permit, the Business Key and the receipt follow.
+
 ## Try it in a minute
 
 After a clone, with Node 20 or newer and no install:
@@ -272,7 +296,7 @@ const permit = await checkPermit(permitCompact, {
   audience, nonce, requireHolderBinding: true,  // in a call: this receiver, its nonce, and a KB-JWT required
 });
 // permit.verdict: 'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer'; permit.steps: each step and its code;
-// permit.kbClaims: the KB-JWT's claims (a receiver reads obt_call and the nonce there, Part 4)
+// permit.kbClaims: the KB-JWT's payload as signed (a receiver reads the nonce there, and the call with callNamedBy of ./present; checkCall does both)
 const step = await checkStep(stepCompact, { receivedAt, signer: permit.signer, own, record });
 ```
 
@@ -300,8 +324,9 @@ standing step's) is refused when its `ttl` is more than its life (`exp` minus `i
 such a list is a broken list also when it has expired.
 
 **The cancel note (version 1, draft).** `./cancel`: `checkCancelNote(note, { signer, now })` checks a business's
-signed word that one of its Agent Permits is cancelled: a JWS with the header `alg` ES256 and `typ` `obt-cancel+jwt`
-and exactly the members `obt` (1), `from`, `permit` and `iat`, signed with the holder key of the Business Key that
+signed word that one of its Agent Permits is cancelled: a JWS with the header `alg` ES256 and `typ` `obt-cancel+jwt`, with
+`iat` at its top level, and in its object `obt` exactly `from` and `permit` (the `typ` names the note: it has no other
+version mark), signed with the holder key of the Business Key that
 `from` names and with no other key. `signer` is the Business Key that the receiver holds for that business: a receiver
 takes a note from no other. `makeCancelStore()` is what a receiver remembers: `take(checked)` gives the time it first
 took a note for that permit (at most 64 notes of one business; past it `busy`, and `keptListsUsable(from)` is false),

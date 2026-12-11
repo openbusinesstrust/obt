@@ -15,7 +15,11 @@ export function checkMandate(bytes: Uint8Array, options: { rules: MandateDataRul
   ok: boolean; code: MandateCode; rule?: string; detail: string; mandate?: Mandate; digest?: string;
 }>;
 export function isHalt(mandate: Mandate): boolean;
-/** A step's payload (OBT Part 11 clause 5). */
+/**
+ * A step (OBT Part 11 clause 5) by its members as ONE flat object: what `checkStep` answers in `payload`, and what
+ * `stepMembersOf` of `./step` gives for a step that the caller holds. Never the payload as signed (`iat` and `obt`):
+ * a function that takes a StepPayload answers that with a TypeError.
+ */
 export type StepPayload = Record<string, unknown> & { kind: string; iat: number };
 export interface MandateQuestion {
   step: StepPayload;

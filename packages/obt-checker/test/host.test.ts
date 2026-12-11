@@ -193,7 +193,7 @@ describe('🔴 what the host refuses', () => {
 describe('🔒 the folder of an address', () => {
   it('the issuer segment, then at least one safe segment; anything else is no folder', () => {
     expect(folderOf(`${OBT_STATUS_BASE}issuer-example/receipts/1`)).toBe('issuer-example');
-    for (const bad of [`${OBT_STATUS_BASE}issuer-example`, `${OBT_STATUS_BASE}Issuer-example/1`, `${OBT_STATUS_BASE}issuer-example//1`, `${OBT_STATUS_BASE}issuer-example/./1`, `${OBT_STATUS_BASE}issuer-example/1#x`, 'http://openbusinesstrust.eu/status/tytle/1']) {
+    for (const bad of [`${OBT_STATUS_BASE}issuer-example`, `${OBT_STATUS_BASE}Issuer-example/1`, `${OBT_STATUS_BASE}issuer-example//1`, `${OBT_STATUS_BASE}issuer-example/./1`, `${OBT_STATUS_BASE}issuer-example/1#x`, 'http://openbusinesstrust.eu/status/issuer-example/1']) {
       expect(folderOf(bad), bad).toBeNull();
     }
   });

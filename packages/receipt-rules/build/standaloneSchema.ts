@@ -86,7 +86,9 @@ export function standaloneSchemaPlugin(used?: Set<SchemaSeam>): Plugin {
   return {
     name: 'obt-standalone-schema',
     setup(b) {
-      b.onLoad({ filter: /(receipt|key|step|permit|partNote|partsFile)SchemaValidator\.ts$/ }, (args) => {
+      // The filter is a first cut only (every schema validator module): the list of seams decides. A filter that named
+      // the seams one by one left out the three of the mandate, and their bundle then carried ajv's own compiler.
+      b.onLoad({ filter: /SchemaValidator\.ts$/ }, (args) => {
         const seam = SCHEMA_SEAMS.find((s) => s.seam === path.resolve(args.path));
         if (!seam) return undefined;
         used?.add(seam);

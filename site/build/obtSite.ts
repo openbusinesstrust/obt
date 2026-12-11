@@ -81,6 +81,9 @@ const TYPE_METADATA = path.join(FIXTURES, 'type-metadata.json');
  * keys) and the key type's metadata its `vct#integrity` names. */
 const TRY_KEY_DATA = path.join(SITE_DIR, 'src/tryKeyData.json');
 const KEY_TYPE_METADATA = path.join(FIXTURES, 'key-type-metadata.json');
+/** "Try a part", the audit tab: two mandate exports of a test business (site/src/tryAuditData.json, made once by the
+ * OBT test kit with fresh test keys). */
+const TRY_AUDIT_DATA = path.join(SITE_DIR, 'src/tryAuditData.json');
 /** "Try a part", the Agent Permit tab: the permit type's metadata its `vct#integrity` names (OBT Part 2 clause 6.3).
  * Its business and holder key are the key tab's; the agent's key is made in the page. */
 const SPEC_DIR = path.join(SITE_DIR, '../spec');
@@ -210,6 +213,13 @@ export function tryKeyRawOf(): Record<string, unknown> {
   return { ...raw, typeMetadata: fs.readFileSync(KEY_TYPE_METADATA).toString('base64') };
 }
 
+/** The audit tab's data as the page holds it: the test kit's file, without its comment. */
+export function tryAuditRawOf(): Record<string, unknown> {
+  const raw = JSON.parse(fs.readFileSync(TRY_AUDIT_DATA, 'utf8')) as Record<string, unknown>;
+  delete raw.$comment;
+  return raw;
+}
+
 /** The Agent Permit tab's data as the page holds it: the permit type's metadata. */
 export function tryPermitRawOf(): Record<string, unknown> {
   return { typeMetadata: fs.readFileSync(PERMIT_TYPE_METADATA).toString('base64') };
@@ -245,6 +255,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
     typeMetadata: fs.readFileSync(TYPE_METADATA).toString('base64'),
     tryKey: tryKeyRawOf(),
     tryPermit: tryPermitRawOf(),
+    tryAudit: tryAuditRawOf(),
     // The tested engine versions, so the page's card and its list read the same listing as an issuer's receipt page.
     engineListing: engines.listing,
     // The page's language: the script picks its words by it (siteWords.ts).
@@ -277,7 +288,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
   const inputs = [
     ...bundled.inputs,
     TEMPLATE, ISSUERS, TIME_STAMP_AUTHORITIES, TYPE_METADATA, ...Object.values(EXAMPLE_FILES).map((f) => path.join(FIXTURES, f)),
-    TRY_KEY_DATA, KEY_TYPE_METADATA, PERMIT_TYPE_METADATA,
+    TRY_KEY_DATA, KEY_TYPE_METADATA, PERMIT_TYPE_METADATA, TRY_AUDIT_DATA,
     VIEW_STYLE_FILE, WORDS_FILE, SITE_WORDS_FILE, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
   ];
   const sha = inputsSha256(inputs, { site: SITE_DIR, spec: SPEC_DIR });

@@ -14,7 +14,8 @@
 //               a seller that renewed its Business Key is still the deal's seller. Left out: each key is a business
 //               by itself, and only the key the deal names is the seller's.
 //   agreement   the step digest of the step that made the agreement (the accept, or the order over a standing step)
-//   terms       the payload of the step with the agreed terms (OBT-TRM-8.3-02)
+//   terms       the step with the agreed terms (OBT-TRM-8.3-02), by its members as ONE flat object (what checkStep
+//               answers in `payload`); the payload as signed is a TypeError
 //   named       what the caller read in the contract reference (EN 16931 BT-12) and the purchase order reference
 //               (BT-13) of the document the receipt binds (OBT-TRM-8.6-01): one text, or a list of the 1 to 2 texts.
 //               A text that is no step digest (a purchase order number) names no agreement of a deal. Leave it out
@@ -41,6 +42,8 @@
 export const INVOICE_CODES = ['ok', 'no_receipt', 'not_bound', 'no_key', 'key_of_another', 'nothing_to_pay', 'names_no_agreement', 'names_differ', 'names_another',
   'seller_id_hidden', 'key_id_hidden', 'invoice_not_of_seller', 'invoice_not_to_buyer', 'wrong_currency'];
 
+import { notAsSigned } from './obtClaim.mjs';
+
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/u;
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
@@ -55,7 +58,8 @@ export function matchInvoice(options = {}) {
   if (buyer !== undefined && (typeof buyer !== 'string' || !KEY.test(buyer))) throw new TypeError('buyer is the key digest of the deal\'s buyer, or it is left out');
   if (typeof seller !== 'string' || !KEY.test(seller)) throw new TypeError('seller is the key digest of the deal\'s seller');
   if (typeof agreement !== 'string' || !DIGEST.test(agreement)) throw new TypeError('agreement is the step digest of the step that made the agreement');
-  if (!isObject(terms)) throw new TypeError('terms is the payload of the step with the agreed terms');
+  if (!isObject(terms)) throw new TypeError('terms is the step with the agreed terms, by its members as one flat object');
+  notAsSigned(terms, 'terms');
   // Each list is read by index ([...x]): `every` alone passes over a hole.
   const read = named === undefined ? [] : typeof named === 'string' ? [named] : named;
   if (!Array.isArray(read) || (Array.isArray(named) && (named.length < 1 || named.length > 2)) || ![...read].every((x) => typeof x === 'string')) {

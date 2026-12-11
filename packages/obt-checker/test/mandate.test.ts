@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { MANDATE_CODES, signerOf } from '../src/mandate.mjs';
+import { MANDATE_CODES, payCommitmentOf, signerOf } from '../src/mandate.mjs';
 import { runMandateVector, runStepVector } from './mandateRunners.mjs';
 import type { MandateVector, StepVector } from './mandateRunners.mjs';
 
@@ -59,6 +59,35 @@ describe('🔴 OBT-PMT-11.2-21 to 11.2-27: each step vector gets its answer, bec
     // A `permit` that is present and is no permit digest names no signer: it never reads as the holder key.
     for (const bad of [null, 'own', [permit], 7]) expect(() => signerOf({ kind: 'offer', iat: 1, permit: bad as never }), JSON.stringify(bad)).toThrow(TypeError);
     await expect(asked(agent, [permit] as never), 'a signer that is a list').rejects.toThrow(TypeError);
+  });
+  // A step is asked by its members as one flat object. Its payload as signed holds them in `obt`: read as it is, it
+  // would be a step of no kind, with no permit and no amount, and the check would answer from that.
+  it('🔴 a step given as its payload as signed gets no answer (a TypeError): not from the check, not from signerOf, not from payCommitmentOf', async () => {
+    const mandate = await import('../src/mandate.mjs');
+    type Q = { step: Record<string, unknown>; answered?: Record<string, unknown>; signer: string };
+    const signedOf = (step: Record<string, unknown> = {}): Record<string, unknown> => { const { iat, status, ...own } = step; return { iat, ...(status === undefined ? {} : { status }), obt: own }; };
+    // The runner builds the question from the vector, with the real mandate; `change` changes it on its way to the real check.
+    let seen: Q | undefined;
+    const asked = (v: StepVector, change: (q: Q) => Q) => runStepVector(v, steps, {
+      mandate: { ...mandate, checkMandateStep: (m: never, q: Q) => { seen = q; return mandate.checkMandateStep(m, change(q) as never); } },
+    });
+    const accept = steps.vectors.find((v) => v.question.answered !== undefined);
+    const agent = steps.vectors.find((v) => v.question.signer !== 'own');
+    if (!accept || !agent) throw new Error('the file has a step that answers another, and a step of an agent');
+    // The control: the vector as it is gets its answer.
+    expect((await asked(accept, (q) => q)).got).toEqual(accept.expect);
+    const a = seen as Q;
+    await expect(asked(accept, (q) => ({ ...q, step: signedOf(q.step) })), 'the step as signed').rejects.toThrow(TypeError);
+    await expect(asked(accept, (q) => ({ ...q, answered: signedOf(q.answered) })), 'the answered step as signed').rejects.toThrow(TypeError);
+    expect(payCommitmentOf(a.step as never, a.answered as never)).toHaveProperty('pays');
+    expect(() => payCommitmentOf(signedOf(a.step) as never, a.answered as never)).toThrow(TypeError);
+    expect(() => payCommitmentOf(a.step as never, signedOf(a.answered) as never)).toThrow(TypeError);
+    // An agent's step as signed: never read as a step of the holder key.
+    expect((await asked(agent, (q) => q)).got).toEqual(agent.expect);
+    const b = seen as Q;
+    expect(signerOf(b.step as never)).toBe(b.signer);
+    expect(() => signerOf(signedOf(b.step) as never)).toThrow(TypeError);
+    await expect(asked(agent, (q) => ({ ...q, step: signedOf(q.step), signer: 'own' })), 'an agent\'s step as signed, asked as the holder key').rejects.toThrow(TypeError);
   });
   // obt:quotesHeld counts businesses, and the check sees key digests: the question names the keys that are one business.
   it('🔴 obt:quotesHeld: two keys of one business are one sender, an ended quote is not held, and a group of a wrong form gets no answer', async () => {

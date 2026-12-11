@@ -300,8 +300,9 @@ describe('🔒 the door: a receiver\'s whole word on one cancel note', () => {
   const OWN = KEY(77);
   const receiver = { keyDigest: OWN, publicKey: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y } };
   const b64u = (v: unknown) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
-  const signGot = async (values: Record<string, unknown>, typ: string = GOT_TYP) => {
-    const input = `${b64u({ alg: 'ES256', typ })}.${b64u(values)}`;
+  // The receiver's own signer. A got note has every member in `obt` (Part 0, the naming rule); `flat`: as before the rule.
+  const signGot = async (values: Record<string, unknown>, typ: string = GOT_TYP, flat = false) => {
+    const input = `${b64u({ alg: 'ES256', typ })}.${b64u(flat ? values : { obt: values })}`;
     return `${input}.${Buffer.from(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, new TextEncoder().encode(input))).toString('base64url')}`;
   };
   const good = file.vectors.find((v) => v.name === 'a cancel note')!;
@@ -386,6 +387,8 @@ describe('🔒 the door: a receiver\'s whole word on one cancel note', () => {
     const wrong: Array<(v: Record<string, unknown>) => Promise<unknown>> = [
       async (v) => signGot({ ...v, at: (v.at as number) + 1 }), async (v) => signGot({ ...v, note: `sha256:${'A'.repeat(43)}` }), async (v) => signGot({ ...v, to: OWN }), async (v) => signGot({ ...v, from: KEY(5) }),
       async (v) => signGot({ ...v, got: v.note }), async (v) => signGot(v, 'obt-refused+jwt'), async () => 'no note', async () => null,
+      // A signer that gives the word in the form of before the naming rule: its members at the top level.
+      async (v) => signGot(v, GOT_TYP, true),
     ];
     for (const sign of wrong) await expect(door(good, undefined, { signGot: sign }).result).rejects.toThrow(TypeError);
     for (const bad of [{ now: T }, { takes: undefined }, { takes: 'yes' }, { own: 'me' }, { keyOf: null }, { signGot: 'sign' }, { store: {} }, { store: null }]) await expect(door(good, undefined, bad).result, JSON.stringify(bad)).rejects.toThrow(TypeError);

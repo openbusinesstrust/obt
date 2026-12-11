@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { TEST_MANDATE, TEST_OWNER_ORIGIN, TEST_OWNER_RP_ID } from '../src/index.mjs';
 import { makeWorld, loadWorld, WORLD_DAYS, WORLD_FILES, WORLD_FORMAT, TEST_BUSINESS, TEST_SHOP, TEST_SHOP_KEY_STATUS_IDX, TEST_ISSUER, TEST_ISSUER_ID, TEST_SEAL_POLICY, TEST_CRL_URI, TEST_KEY_STATUS_URI,
   TEST_PERMIT_STATUS_URI, TEST_PERMIT_ACTS } from '../src/index.mjs';
 import { checkerOf, checkerModule } from '../src/checker.mjs';
@@ -311,7 +312,7 @@ test('the two commands: make writes a world and says what it is; check says vali
   assert.match(checked.stdout, /^verdict: valid \(every step ran\)\nstatus: {2}valid\n/);
   assert.match(checked.stdout, /^the key shows: country = PT; legal_form = sole_trader; name = Test Trader \(not real\); tax_id = PT000000000; vat_id = PT000000000$/m);
   // Then the test shop's key, a test deal and a cancel note, each by the reference checker.
-  assert.match(checked.stdout, /\nthe test shop's key: valid\na test deal, each step as its receiver checks it: request ok, quote ok, accept ok\nthe shop's got note for the accept: ok\na cancel note for the test permit: ok; the permit after a receiver took it: permit_cancelled\n$/);
+  assert.match(checked.stdout, /\nthe test shop's key: valid\na test deal, each step as its receiver checks it: request ok, quote ok, accept ok\nthe shop's got note for the accept: ok\na cancel note for the test permit: ok; the permit after a receiver took it: permit_cancelled\na test mandate export, replayed: ok; its steps: ok \(the shop's got note\), ok \(the shop's got note\), approved \(the business's own word\)\nthe same export with the large accept not approved: breach\n$/);
   assert.match(made.stdout, /TEST-shop-holder-key\.private\.json {3}a private key of this TEST world: never commit it/);
   assert.match(made.stdout, /The test shop's Business Key is TEST-shop-business-key\.sd-jwt: a made-up company/);
   const hidden = run('check.mjs', folder, '--hide', 'name,vat_id');
@@ -362,12 +363,12 @@ for (const version of [0, 1]) {
     const d = await world.deal({ now: NOW, version });
     assert.deepEqual([d.request, d.quote, d.accept].map((x) => tokenOf(x.compact).header), Array(3).fill({ alg: 'ES256', typ: version === 0 ? 'obt-step+jwt' : 'obt-step-1+jwt' }));
     // This world starts at NOW: no step is dated before the start of the world, so each of the three is dated NOW.
-    assert.deepEqual([d.request.payload.iat, d.quote.payload.iat, d.accept.payload.iat, d.quote.payload.until], [T, T, T, T + 7 * 86400]);
+    assert.deepEqual([d.request.members.iat, d.quote.members.iat, d.accept.members.iat, d.quote.members.until], [T, T, T, T + 7 * 86400]);
     // An hour into the world: the request two minutes before `now`, the quote one minute before, the accept at `now`.
     const later = await world.deal({ now: at(3600), version });
-    assert.deepEqual([later.request.payload.iat, later.quote.payload.iat, later.accept.payload.iat, later.quote.payload.until], [T + 3480, T + 3540, T + 3600, T + 3540 + 7 * 86400]);
+    assert.deepEqual([later.request.members.iat, later.quote.members.iat, later.accept.members.iat, later.quote.members.until], [T + 3480, T + 3540, T + 3600, T + 3540 + 7 * 86400]);
     assert.equal((await checkStep(later.accept.compact, { receivedAt: T + 3600, signer: BUSINESS, own: [world.shop.keyDigest], answered: later.quote.compact, record: RECORD })).code, 'ok');
-    assert.deepEqual([d.quote.payload.answers, d.accept.payload.answers, d.accept.payload.deal], [d.request.digest, d.quote.digest, d.deal]);
+    assert.deepEqual([d.quote.members.answers, d.accept.members.answers, d.accept.members.deal], [d.request.digest, d.quote.digest, d.deal]);
     const request = await checkStep(d.request.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], record: RECORD, terms: bytes(d.texts.request) });
     const quote = await checkStep(d.quote.compact, { receivedAt: T, signer: SHOP, own: [world.keyDigest], answered: d.request.compact, record: RECORD, terms: bytes(d.texts.quote) });
     const accept = await checkStep(d.accept.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD });
@@ -390,7 +391,7 @@ test('a deal late in the life of a world: the quote ends with the world, and the
   for (const days of [22, 24, 29]) {
     const now = at(days * 86400); const t = T + days * 86400;
     const d = await world.deal({ now });
-    assert.equal(d.quote.payload.until, Math.min(t - 60 + 7 * 86400, ENDS), `day ${days}`);
+    assert.equal(d.quote.members.until, Math.min(t - 60 + 7 * 86400, ENDS), `day ${days}`);
     const quote = await checkStep(d.quote.compact, { receivedAt: t, signer: SHOP, own: [world.keyDigest], answered: d.request.compact, record: RECORD });
     assert.deepEqual([quote.ok, quote.code], [true, 'ok'], `day ${days}: ${JSON.stringify(quote)}`);
     assert.equal((await checkStep(d.accept.compact, { receivedAt: t, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD })).code, 'ok', `day ${days}`);
@@ -401,7 +402,7 @@ test('a deal is made in the life of the world: not before its start, and not at 
   // The last second of the world: a deal is made, and the checker takes its quote and its accept.
   const last = ENDS - 1;
   const d = await world.deal({ now: new Date(last * 1000) });
-  assert.deepEqual([d.accept.payload.iat, d.quote.payload.iat, d.quote.payload.until], [last, last - 60, ENDS]);
+  assert.deepEqual([d.accept.members.iat, d.quote.members.iat, d.quote.members.until], [last, last - 60, ENDS]);
   assert.equal((await checkStep(d.quote.compact, { receivedAt: last, signer: SHOP, own: [world.keyDigest], answered: d.request.compact, record: RECORD })).code, 'ok');
   // At its end the keys have ended: no deal, and the message says what to do.
   for (const now of [new Date(ENDS * 1000), at(40 * 86400)]) await assert.rejects(world.deal({ now }), /^RangeError: this world ended on 2027-03-31: make a new one$/);
@@ -411,14 +412,14 @@ test('a deal is made in the life of the world: not before its start, and not at 
 
 test('a deal with an amount and a currency of the caller\'s', async () => {
   const d = await world.deal({ now: NOW, amount: '75.50', currency: 'USD' });
-  assert.deepEqual([d.quote.payload.amount, d.quote.payload.currency], ['75.50', 'USD']);
+  assert.deepEqual([d.quote.members.amount, d.quote.members.currency], ['75.50', 'USD']);
   assert.equal((await checkStep(d.quote.compact, { receivedAt: T, signer: SHOP, own: [world.keyDigest], answered: d.request.compact, record: RECORD })).code, 'ok');
   assert.deepEqual([typeof d.texts.request, typeof d.texts.quote], ['string', 'string']);
 });
 
 test('the test agent signs the business\'s steps of a deal, under the test permit', async () => {
   const d = await world.deal({ now: NOW, withAgent: true });
-  assert.deepEqual([d.request.payload.permit, d.accept.payload.permit, d.quote.payload.permit], [world.permitDigest, world.permitDigest, undefined]);
+  assert.deepEqual([d.request.members.permit, d.accept.members.permit, d.quote.members.permit], [world.permitDigest, world.permitDigest, undefined]);
   const permit = await permitCheck(world, await world.presentPermit({ audience: AUD, nonce: 'nonce-1', now: NOW }));
   assert.equal(permit.verdict, 'valid');
   const r = await checkStep(d.accept.compact, { receivedAt: T, signer: permit.signer, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD });
@@ -435,21 +436,46 @@ test('signStep signs what it is given, by the signer that is named; it checks no
   assert.equal(bad.digest, `sha256:${Buffer.from(await globalThis.crypto.subtle.digest('SHA-256', bytes(bad.compact.slice(0, bad.compact.lastIndexOf('.'))))).toString('base64url')}`);
   // The payload is signed as given; only the agent's step gets the test permit, when it names none.
   assert.deepEqual(tokenOf(bad.compact).payload, bad.payload);
-  assert.equal((await world.signStep({ kind: 'request' }, { by: 'agent' })).payload.permit, world.permitDigest);
-  assert.equal((await world.signStep({ kind: 'request', permit: 'obt-permit:sha256:another' }, { by: 'agent' })).payload.permit, 'obt-permit:sha256:another');
-  assert.equal((await world.signStep({ kind: 'request' }, { by: 'shop' })).payload.permit, undefined);
+  // The two levels (the naming rule, Part 0): `iat` at the top level, every other member in `obt`; and the same as one object.
+  assert.deepEqual(bad.payload, { iat: T, obt: { kind: 'accept', deal: d.deal, answers: d.request.digest, from: world.keyDigest, to: world.shop.keyDigest } });
+  assert.deepEqual(bad.members, { iat: T, kind: 'accept', deal: d.deal, answers: d.request.digest, from: world.keyDigest, to: world.shop.keyDigest });
+  assert.deepEqual((await world.signStep({ kind: 'standing', from: world.shop.keyDigest, status: { status_list: { idx: 1, uri: 'https://shop.example/s' } }, iat: T }, { by: 'shop' })).payload, { status: { status_list: { idx: 1, uri: 'https://shop.example/s' } }, iat: T, obt: { kind: 'standing', from: world.shop.keyDigest } });
+  // `asGiven`: the object is signed as it is. So a developer makes a step in the form of before the rule, which a receiver refuses.
+  const old = await world.signStep({ kind: 'accept', deal: d.deal, answers: d.quote.digest, from: world.keyDigest, to: world.shop.keyDigest, iat: T }, { asGiven: true });
+  assert.deepEqual(Object.keys(old.payload), ['kind', 'deal', 'answers', 'from', 'to', 'iat']);
+  assert.deepEqual((({ ok, code }) => [ok, code])(await checkStep(old.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD })), [false, 'bad_payload']);
+  // Each registered JWT name goes to the top level, where the rule puts it (a step holds two of them: a step with
+  // another one is in its two levels, and a receiver refuses it). The kit's list is the checker's.
+  const { TOP_NAMES, readClaims } = await import('../../obt-checker/src/obtClaim.mjs');
+  for (const name of TOP_NAMES) assert.deepEqual((await world.signStep({ kind: 'x', [name]: 1 })).payload, { [name]: 1, obt: { kind: 'x' } }, name);
+  const withExp = await world.signStep({ kind: 'accept', deal: d.deal, answers: d.quote.digest, from: world.keyDigest, to: world.shop.keyDigest, iat: T, exp: T + 60 });
+  assert.equal(readClaims(withExp.payload, ['iat', 'status', 'exp']).ok, true);
+  assert.deepEqual((({ ok, code }) => [ok, code])(await checkStep(withExp.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD })), [false, 'bad_payload']);
+  // A member with any name is a member: `__proto__` is signed in `obt`, and sets nothing.
+  const odd = await world.signStep(JSON.parse('{"kind":"x","iat":1,"__proto__":{"kind":"y"}}'));
+  assert.equal(Buffer.from(odd.compact.split('.')[1], 'base64url').toString('utf8'), '{"iat":1,"obt":{"kind":"x","__proto__":{"kind":"y"}}}');
+  // `asGiven` adds nothing: the agent's step then names no permit.
+  assert.deepEqual((await world.signStep({ iat: 1, obt: { kind: 'x' } }, { by: 'agent', asGiven: true })).payload, { iat: 1, obt: { kind: 'x' } });
+  assert.equal(typeof (await world.signStep({ kind: 'x', iat: 1 }, { by: 'agent' })).payload.obt.permit, 'string');
+  // The members hold no `obt`: the kit makes it.
+  await assert.rejects(world.signStep({ iat: T, obt: { kind: 'request' } }), /give no `obt`/);
+  await assert.rejects(world.signStep({ kind: 'request' }, { asGiven: 'yes' }), TypeError);
+  assert.equal((await world.signStep({ kind: 'request' }, { by: 'agent' })).members.permit, world.permitDigest);
+  assert.equal((await world.signStep({ kind: 'request', permit: 'obt-permit:sha256:another' }, { by: 'agent' })).members.permit, 'obt-permit:sha256:another');
+  assert.equal((await world.signStep({ kind: 'request' }, { by: 'shop' })).members.permit, undefined);
   for (const [payload, o] of [[null, {}], ['a step', {}], [[], {}], [{}, { version: 2 }], [{}, { by: 'someone' }], [{}, { by: 7 }]]) await assert.rejects(world.signStep(payload, o), TypeError);
   // The answered payload is the payload as signed: no object of the caller's, and with no member that JSON does not hold.
   const mine = { kind: 'request', left: undefined };
   const signed = await world.signStep(mine);
   mine.kind = 'changed';
-  assert.deepEqual([signed.payload, tokenOf(signed.compact).payload], [{ kind: 'request' }, { kind: 'request' }]);
+  assert.deepEqual([signed.payload, tokenOf(signed.compact).payload, signed.members], [{ obt: { kind: 'request' } }, { obt: { kind: 'request' } }, { kind: 'request' }]);
 });
 
 test('the notes of the other side: a got note and a refusal note of the step\'s receiver', async () => {
   const d = await world.deal({ now: NOW });
   const got = await world.gotNote(d.accept, { at: at(1) });
-  assert.deepEqual(tokenOf(got), { header: { alg: 'ES256', typ: 'obt-got+jwt' }, payload: { got: d.accept.digest, at: T + 1, from: world.shop.keyDigest, to: world.keyDigest } });
+  // Every member of a note is OBT's own: it is in `obt` (the naming rule, Part 0).
+  assert.deepEqual(tokenOf(got), { header: { alg: 'ES256', typ: 'obt-got+jwt' }, payload: { obt: { got: d.accept.digest, at: T + 1, from: world.shop.keyDigest, to: world.keyDigest } } });
   const g = await checkGot(got, { step: d.accept.compact, signer: SHOP, sentAt: T, answeredAt: T + 2 });
   assert.deepEqual([g.ok, g.code, g.complete], [true, 'ok', true], JSON.stringify(g));
   // The step in its compact form is taken as well; the business signs the note for a step that it got.
@@ -463,7 +489,7 @@ test('the notes of the other side: a got note and a refusal note of the step\'s 
   assert.deepEqual([byAgent.ok, byAgent.code], [false, 'act_not_permitted']);
   // A refusal note names the code that the receiver refused the step for.
   const refused = await world.refusalNote(d.accept, 'answered_closed', { at: at(1) });
-  assert.deepEqual(tokenOf(refused), { header: { alg: 'ES256', typ: 'obt-refused+jwt' }, payload: { refused: d.accept.digest, code: 'answered_closed', at: T + 1, from: world.shop.keyDigest, to: world.keyDigest } });
+  assert.deepEqual(tokenOf(refused), { header: { alg: 'ES256', typ: 'obt-refused+jwt' }, payload: { obt: { refused: d.accept.digest, code: 'answered_closed', at: T + 1, from: world.shop.keyDigest, to: world.keyDigest } } });
   const r = await checkRefused(refused, { step: d.accept.compact, signer: SHOP });
   assert.deepEqual([r.ok, r.code, r.stepCode, r.word], [true, 'ok', 'answered_closed', 'final'], JSON.stringify(r));
   await assert.rejects(world.refusalNote(d.accept, ''), TypeError);
@@ -473,7 +499,7 @@ test('the notes of the other side: a got note and a refusal note of the step\'s 
   // A step to a business that is not of this world: the caller names who signs.
   const away = await world.signStep({ kind: 'request', from: world.keyDigest, to: 'obt-key:sha256:another' });
   await assert.rejects(world.gotNote(away), /not of this world/);
-  assert.equal(tokenOf(await world.gotNote(away, { by: 'shop' })).payload.from, world.shop.keyDigest);
+  assert.equal(tokenOf(await world.gotNote(away, { by: 'shop' })).payload.obt.from, world.shop.keyDigest);
 });
 
 test('a call over HTTP that carries a step: the receiver takes the step, and its got note passes the sender\'s check', async () => {
@@ -515,7 +541,8 @@ test('a call over HTTP that carries a step: the receiver takes the step, and its
 
 test('a cancel note for the test permit: a receiver takes it, and from then it refuses the permit', async () => {
   const cancel = await world.cancelNote({ now: NOW });
-  assert.deepEqual(tokenOf(cancel.compact), { header: { alg: 'ES256', typ: 'obt-cancel+jwt' }, payload: { obt: 1, from: world.keyDigest, permit: world.permitDigest, iat: T } });
+  // A cancel note: `iat` (a registered name) at the top level; `from` and `permit` (OBT's own) in `obt`.
+  assert.deepEqual(tokenOf(cancel.compact), { header: { alg: 'ES256', typ: 'obt-cancel+jwt' }, payload: { iat: T, obt: { from: world.keyDigest, permit: world.permitDigest } } });
   const key = { keyDigest: world.keyDigest, publicKey: world.holderJwk };
   const note = await checkCancelNote(cancel.compact, { signer: key, now: NOW });
   assert.deepEqual([note.ok, note.code, note.from, note.permit, note.digest], [true, 'ok', world.keyDigest, world.permitDigest, cancel.digest], JSON.stringify(note));
@@ -533,7 +560,7 @@ test('a cancel note for the test permit: a receiver takes it, and from then it r
   assert.deepEqual([after.verdict, stepOf(after, 'status')], ['do_not_rely', [false, 'permit_cancelled']]);
   // The got note of the one that took it names the cancel note, and passes the business's check of it.
   const got = await world.gotNote(cancel, { at: at(1) });
-  assert.deepEqual(tokenOf(got).payload, { note: cancel.digest, at: T + 1, from: world.shop.keyDigest, to: world.keyDigest });
+  assert.deepEqual(tokenOf(got).payload, { obt: { note: cancel.digest, at: T + 1, from: world.shop.keyDigest, to: world.keyDigest } });
   const g = await checkCancelGot(got, { cancel: cancel.compact, signer: SHOP, sentAt: T, answeredAt: T + 2 });
   assert.deepEqual([g.ok, g.code, g.note], [true, 'ok', cancel.digest], JSON.stringify(g));
   assert.deepEqual(typeof door.got === 'string' ? (await checkCancelGot(door.got, { cancel: cancel.compact, signer: SHOP })).ok : 'no got note in the answer', true);
@@ -562,8 +589,9 @@ test('a world of an earlier kit (no test shop) still loads: its key and its agen
   assert.deepEqual(oldCall.fields.map(([name]) => name), ['OBT-Key', 'OBT-Permit']);
   assert.equal((await check(old, await old.presentKey({ audience: AUD, nonce: 'nonce-1', now }), { now, fetchStatusList: async () => old.statusList({ now, cancelled: true }) })).status, 'invalid');
   const toOld = await old.signStep({ kind: 'quote', from: 'obt-key:sha256:another', to: old.keyDigest });
-  assert.equal(tokenOf(await old.gotNote(toOld, { at: now })).payload.from, old.keyDigest);
+  assert.equal(tokenOf(await old.gotNote(toOld, { at: now })).payload.obt.from, old.keyDigest);
   await assert.rejects(old.deal(), /no test shop/);
+  await assert.rejects(old.mandateExport(), /no test shop/);
   await assert.rejects(old.signStep({}, { by: 'shop' }), /no test shop/);
   await assert.rejects(old.gotNote(await old.cancelNote({ now })), /no test shop/);
   // The command says so too, and still says valid for the key.
@@ -621,4 +649,189 @@ test('the check command on a world that has ended: the key is not valid, and one
   assert.match(checked.stdout, /^verdict: (?!valid)/);
   assert.match(checked.stdout, /\nthis world ended on \d{4}-\d{2}-\d{2}: make a new one\n$/);
   assert.doesNotMatch(checked.stdout, /a test deal/);
+});
+
+// ---- a test mandate export, read by the reference replay ----
+const { replayMandate } = await checkerModule('mandate-replay');
+const mandateRules = await checkerModule('mandate-rules');
+const { checkApproval } = await checkerModule('approval');
+const HOUR = at(3600); const TH = T + 3600;
+const json = (b64) => JSON.parse(Buffer.from(b64, 'base64url').toString('utf8'));
+const shape = (r) => ({ verdict: r.verdict, steps: r.steps.map((x) => [x.step, x.code]), rests: r.steps.map((x) => x.rests), totals: r.steps.map((x) => x.totals.map((q) => [q.operand, q.steps, q.gotNote, q.refusalNote, q.ownWord, q.complete])) });
+
+test('a test mandate export: the reference replay reads it as ok, and says what each step rests on', async () => {
+  const made = await world.mandateExport({ now: HOUR });
+  const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+  const { request, accept, largeAccept } = made.steps;
+  assert.deepEqual(shape(r), {
+    verdict: 'ok',
+    steps: [[request.digest, 'ok'], [accept.digest, 'ok'], [largeAccept.digest, 'approved']],
+    // The shop signed that it took the two steps of the first deal; the large accept rests on the business's own word.
+    rests: [{ on: 'got_note', by: world.shop.keyDigest, at: TH - 477 }, { on: 'got_note', by: world.shop.keyDigest, at: TH - 357 }, { on: 'own_word', why: 'no_note' }],
+    // The monthly total at each check: no step at the request; the small accept itself; then both accepts.
+    totals: [[['obt:monthTotal', 0, 0, 0, 0, true]], [['obt:monthTotal', 1, 1, 0, 0, true]], [['obt:monthTotal', 2, 1, 0, 1, true]]],
+  });
+  assert.deepEqual([r.rests, r.notes, r.firstApprovers], [{ steps: 3, gotNote: 2, refusalNote: 0, ownWord: 1 }, { given: 2, problems: [] }, [made.approver.uid]]);
+  assert.deepEqual(made.answers, { request: 'yes', accept: 'yes', largeAccept: 'ask' });
+  // The export: one object in its form.
+  const e = made.export;
+  assert.deepEqual(Object.keys(e), ['type', 'mandates', 'approvals', 'kept', 'notes', 'record', 'timestamps']);
+  assert.deepEqual([e.type, e.mandates.length, e.approvals.length, e.kept.length, e.notes.length, e.record.length, e.timestamps], ['obt-mandate-export-1', 1, 2, 5, 2, 8, []]);
+  assert.deepEqual(e.record.map((line) => JSON.parse(line).event), ['mandate', 'checked', 'signed', 'checked', 'signed', 'checked', 'approved', 'signed']);
+  assert.deepEqual(e.kept.map((k) => k.at), [TH - 478, TH - 415, TH - 358, TH - 235, TH - 29]);
+  assert.equal(JSON.stringify(e), JSON.stringify(JSON.parse(JSON.stringify(e)))); // plain JSON: it can be written to a file as it is
+  // The mandate: the test business's own, with the made-up rules and the test owner.
+  const mandate = json(e.mandates[0]);
+  assert.deepEqual([mandate.assigner, mandate.uid, mandate['obt:approvers'].length, mandate['obt:approvers'][0].uid], [world.keyDigest, made.mandate.uid, 1, made.approver.uid]);
+  assert.deepEqual([mandate['obt:approvers'][0]['obt:origin'], mandate['obt:approvers'][0]['obt:rpId']], [TEST_OWNER_ORIGIN, TEST_OWNER_RP_ID]);
+  assert.match(new URL(TEST_OWNER_ORIGIN).hostname, /\.example$/);
+  assert.match(TEST_OWNER_RP_ID, /\.example$/);
+  assert.deepEqual({ ...TEST_MANDATE }, { currency: 'EUR', alone: '500.00', month: '1000.00', small: '120.00', large: '900.00' });
+  // Why each check answered as it did, as the record logs it: the large accept is over the limit for one accept, and
+  // with the small one of the same month it takes the month over its total. The check read both accepts for that.
+  const checks = e.record.map((line) => JSON.parse(line)).filter((x) => x.event === 'checked');
+  assert.deepEqual(checks.map((x) => [x.answer, x.because, x.consent]), [['yes', [], undefined], ['yes', [], undefined], ['ask', ['month', 'price'], [made.approver.uid]]]);
+  const alone = mandate.permission.find((p) => p.uid.endsWith('#alone')).constraint;
+  assert.deepEqual([alone.find((c) => c.leftOperand === 'obt:amount').rightOperand['@value'], alone.find((c) => c.leftOperand === 'obt:monthTotal').rightOperand['@value']], [TEST_MANDATE.alone, TEST_MANDATE.month]);
+  assert.deepEqual([made.steps.quote.members.amount, made.steps.largeQuote.members.amount], [TEST_MANDATE.small, TEST_MANDATE.large]);
+  // The owner's approval of the large accept passes the reference check of an approval, with the key that the mandate names.
+  const approval = await checkApproval(e.approvals[1], largeAccept.compact, { publicKey: made.approver.publicKey, origin: made.approver.origin, rpId: made.approver.rpId });
+  assert.deepEqual([approval.ok, approval.code], [true, 'ok'], JSON.stringify(approval));
+  // Each of the five steps is a step that its receiver's check takes, at the time that the export keeps for it, with
+  // its terms document; and each of the shop's two notes passes the business's check of it.
+  const st = made.steps;
+  const taken = [
+    await checkStep(st.request.compact, { receivedAt: TH - 478, signer: BUSINESS, own: [world.shop.keyDigest], record: RECORD, terms: bytes(made.texts.request) }),
+    await checkStep(st.quote.compact, { receivedAt: TH - 415, signer: SHOP, own: [world.keyDigest], answered: st.request.compact, record: RECORD, terms: bytes(made.texts.quote) }),
+    await checkStep(accept.compact, { receivedAt: TH - 358, signer: BUSINESS, own: [world.shop.keyDigest], answered: st.quote.compact, record: RECORD }),
+    await checkStep(st.largeQuote.compact, { receivedAt: TH - 235, signer: SHOP, own: [world.keyDigest], record: RECORD, terms: bytes(made.texts.largeQuote) }),
+    await checkStep(largeAccept.compact, { receivedAt: TH - 29, signer: BUSINESS, own: [world.shop.keyDigest], answered: st.largeQuote.compact, record: RECORD }),
+  ];
+  assert.deepEqual(taken.map((x) => [x.code, x.complete]), Array(5).fill(['ok', true]), JSON.stringify(taken.filter((x) => !x.ok)));
+  assert.deepEqual(Object.keys(made.texts), ['request', 'quote', 'largeQuote']);
+  const noted = [await checkGot(e.notes[0], { step: st.request.compact, signer: SHOP, sentAt: TH - 478, answeredAt: TH - 476 }), await checkGot(e.notes[1], { step: accept.compact, signer: SHOP, sentAt: TH - 358, answeredAt: TH - 356 })];
+  assert.deepEqual(noted.map((x) => [x.code, x.complete]), [['ok', true], ['ok', true]]);
+});
+
+test('a test mandate export for a reader with no key of the shop: the same verdict and codes, and the notes are not checked', async () => {
+  const made = await world.mandateExport({ now: HOUR });
+  const [withKey, withNone] = [await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf }), await replayMandate(made.export, { rules: mandateRules })];
+  assert.deepEqual([withNone.verdict, withNone.steps.map((x) => x.code)], [withKey.verdict, withKey.steps.map((x) => x.code)]);
+  assert.deepEqual(withNone.steps.map((x) => x.rests), [{ on: 'own_word', why: 'note_not_checked' }, { on: 'own_word', why: 'note_not_checked' }, { on: 'own_word', why: 'no_note' }]);
+  assert.deepEqual(withNone.notes.problems, [{ note: 0, code: 'no_signer' }, { note: 1, code: 'no_signer' }]);
+  // The hook gives the shop's key for a note of the shop, and nothing for any other signer.
+  assert.deepEqual(made.signerOf({ from: world.shop.keyDigest }), { keyDigest: world.shop.keyDigest, publicKey: world.shop.holderJwk, exp: ENDS });
+  for (const other of [{ from: world.keyDigest }, { from: world.shop.keyDigest, permit: world.permitDigest }, {}, null, 'a note']) assert.equal(made.signerOf(other), undefined);
+  // With a time: only in the life of the shop's key. The same key as data, to keep beside a file.
+  const note = { from: world.shop.keyDigest };
+  assert.deepEqual([made.signerOf(note, T) !== undefined, made.signerOf(note, ENDS - 1) !== undefined, made.signerOf(note, T - 1), made.signerOf(note, ENDS), made.signerOf(note, 0), made.signerOf(note, 1.5), made.signerOf(note, 'now')], [true, true, undefined, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(made.shopSigner, { keyDigest: world.shop.keyDigest, publicKey: world.shop.holderJwk, nbf: T, exp: ENDS });
+  const fromData = await replayMandate(JSON.parse(JSON.stringify(made.export)), { rules: mandateRules, signerOf: (p) => (p.from === made.shopSigner.keyDigest ? made.shopSigner : undefined) });
+  assert.deepEqual(fromData.steps.map((x) => x.rests.on), ['got_note', 'got_note', 'own_word']);
+});
+
+test('a test mandate export with the large accept not approved: the replay says breach', async () => {
+  const made = await world.mandateExport({ now: HOUR, unapproved: true });
+  const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+  assert.deepEqual([r.verdict, r.steps.map((x) => x.code)], ['breach', ['ok', 'ok', 'breach']]);
+  assert.match(r.steps[2].detail, /no approver it names approved this step/);
+  assert.deepEqual([made.export.approvals.length, made.export.record.map((line) => JSON.parse(line).event)], [1, ['mandate', 'checked', 'signed', 'checked', 'signed', 'checked', 'signed']]);
+  assert.deepEqual(made.answers, { request: 'yes', accept: 'yes', largeAccept: 'ask' });
+  for (const unapproved of ['yes', 1, null]) await assert.rejects(world.mandateExport({ now: HOUR, unapproved }), /^TypeError: unapproved is true or false$/);
+  for (const options of [null, 'now', 7]) await assert.rejects(world.mandateExport(options), /^TypeError: mandateExport takes its options as an object/);
+});
+
+test('each test mandate export has an owner, a mandate and deals of its own, and holds no private key', async () => {
+  const [one, two] = [await world.mandateExport({ now: HOUR }), await world.mandateExport({ now: HOUR })];
+  assert.notEqual(one.approver.uid, two.approver.uid);
+  assert.notEqual(one.mandate.digest, two.mandate.digest);
+  assert.notEqual(one.mandate.uid, two.mandate.uid);
+  assert.notEqual(one.steps.request.members.deal, two.steps.request.members.deal);
+  assert.notEqual(one.steps.request.members.deal, one.steps.largeQuote.members.deal);
+  assert.match(one.mandate.uid, /^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  // What the call gives back holds public keys only: no member `d` of a private key, at any depth.
+  const members = new Set();
+  const walk = (o) => { if (o !== null && typeof o === 'object') for (const [k, v] of Object.entries(o)) { members.add(k); walk(v); } };
+  walk(one); walk(json(one.export.mandates[0]));
+  assert.equal(members.has('d'), false);
+  // One passkey has one credential id: the owner's two approvals name the same one. Another export, another one.
+  assert.equal(one.export.approvals[0].credentialId, one.export.approvals[1].credentialId);
+  assert.notEqual(one.export.approvals[0].credentialId, two.export.approvals[0].credentialId);
+  // Beside its one function, what the call gives back is plain data: it is its own JSON form (so it hides no key object).
+  const { signerOf: _hook, ...data } = one;
+  assert.deepEqual(JSON.parse(JSON.stringify(data)), data);
+  // The call writes no file: the world's folder holds what it held.
+  const before = fs.readdirSync(world.folder).sort();
+  await world.mandateExport({ now: HOUR });
+  assert.deepEqual(fs.readdirSync(world.folder).sort(), before);
+  // An approval of one export approves nothing of another: the other mandate names another owner.
+  const mixed = { ...two.export, approvals: one.export.approvals };
+  assert.equal((await replayMandate(mixed, { rules: mandateRules, signerOf: two.signerOf })).verdict, 'version_not_approved');
+});
+
+test('a test mandate export is made in the life of the world: its first second, its last second, and not outside', async () => {
+  for (const now of [NOW, new Date((ENDS - 1) * 1000)]) {
+    const made = await world.mandateExport({ now });
+    const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+    assert.deepEqual([r.verdict, r.steps.map((x) => x.code), r.steps.map((x) => x.rests.on)], ['ok', ['ok', 'ok', 'approved'], ['got_note', 'got_note', 'own_word']], now.toISOString());
+    // No step and no entry is dated before the world's start, and no quote is open after its end.
+    for (const k of made.export.kept) assert.ok(k.at >= T && k.at < ENDS, now.toISOString());
+    for (const line of made.export.record) assert.ok(JSON.parse(line).at >= T, now.toISOString());
+    for (const q of [made.steps.quote, made.steps.largeQuote]) assert.ok(q.members.iat >= T && q.members.until <= ENDS, now.toISOString());
+  }
+  await assert.rejects(world.mandateExport({ now: new Date(ENDS * 1000) }), /^RangeError: this world ended on 2027-03-31: make a new one$/);
+  await assert.rejects(world.mandateExport({ now: at(-1) }), /^RangeError: this world starts on 2027-03-01: `now` is before it$/);
+  await assert.rejects(world.mandateExport({ now: 'today' }), TypeError);
+});
+
+test('a test mandate export made just after the start of a month: the monthly total of the large accept counts that month only', async () => {
+  // A world of its own, so that a month ends inside its life.
+  const w = await makeWorld(place(), { now: new Date('2027-02-20T00:00:00Z') });
+  // The small accept is checked on 28 February at 23:57, the large one on 1 March at 00:01.
+  const made = await w.mandateExport({ now: new Date('2027-03-01T00:03:00Z') });
+  const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+  assert.deepEqual([r.verdict, r.steps.map((x) => x.code)], ['ok', ['ok', 'ok', 'approved']]);
+  assert.deepEqual(r.steps.map((x) => x.totals.map((q) => [q.steps, q.gotNote, q.ownWord, q.complete])), [[[0, 0, 0, true]], [[1, 1, 0, true]], [[1, 0, 1, true]]]);
+  // In its own month the large accept is within the monthly total: the check names the price alone.
+  assert.deepEqual(JSON.parse(made.export.record[5]).because, ['price']);
+});
+
+test('a test mandate export in the first minutes of a world, where only some of its times are held at the start', async () => {
+  for (const seconds of [1, 30, 120, 360, 599]) {
+    for (const unapproved of [false, true]) {
+      const now = at(seconds);
+      const made = await world.mandateExport({ now, unapproved });
+      const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+      assert.deepEqual([r.verdict, r.steps.map((x) => x.code)], unapproved ? ['breach', ['ok', 'ok', 'breach']] : ['ok', ['ok', 'ok', 'approved']], `${seconds} s, unapproved ${unapproved}`);
+      // The record's times never go back; nothing is dated before the world's start, or after `now`.
+      const times = made.export.record.map((line) => JSON.parse(line).at);
+      assert.deepEqual(times, [...times].sort((x, y) => x - y), `${seconds} s`);
+      for (const time of [...times, ...made.export.kept.map((k) => k.at)]) assert.ok(time >= T && time <= T + seconds, `${seconds} s: ${time - T}`);
+    }
+  }
+});
+
+test('a test mandate export around the start of a month, second by second: which accepts the monthly total counts', async () => {
+  const w = await makeWorld(place(), { now: new Date('2027-02-20T00:00:00Z') });
+  const month = Math.floor(new Date('2027-03-01T00:00:00Z').getTime() / 1000);
+  // The large accept is checked 120 s before `now`, the small one 360 s before it.
+  for (const [seconds, total, because] of [[119, [2, 1, 1], ['month', 'price']], [120, [1, 0, 1], ['price']], [359, [1, 0, 1], ['price']], [360, [2, 1, 1], ['month', 'price']]]) {
+    const made = await w.mandateExport({ now: new Date((month + seconds) * 1000) });
+    const r = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+    assert.deepEqual([r.verdict, r.steps[2].totals.map((q) => [q.steps, q.gotNote, q.ownWord]), JSON.parse(made.export.record[5]).because], ['ok', [total], because], `${seconds} s after the start of the month`);
+  }
+});
+
+test('a test mandate export changed by hand, as the README says: the replay names each change', async () => {
+  const made = await world.mandateExport({ now: HOUR });
+  const replay = (e) => replayMandate(e, { rules: mandateRules, signerOf: made.signerOf });
+  const e = made.export;
+  // One character of a line of the record.
+  const line = e.record[3]; const changed = `${line.slice(0, -2)}${line.at(-2) === '1' ? '2' : '1'}}`;
+  assert.equal((await replay({ ...e, record: [...e.record.slice(0, 3), changed, ...e.record.slice(4)] })).verdict, 'bad_record');
+  // The first approval (of the mandate version) taken out.
+  assert.equal((await replay({ ...e, approvals: e.approvals.slice(1) })).verdict, 'version_not_approved');
+  // The large quote taken out of the kept steps: the replay cannot check the large accept.
+  const r = await replay({ ...e, kept: e.kept.filter((k) => k.step !== made.steps.largeQuote.compact) });
+  assert.deepEqual([r.verdict, r.steps.map((x) => x.code)], ['not_checked', ['ok', 'ok', 'not_checked']]);
 });

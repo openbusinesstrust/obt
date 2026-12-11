@@ -2,29 +2,30 @@
  "description": "Test vectors for the check of a cancel note (OBT Part 2, version 1, draft): a business's signed word that one of its Agent Permits is cancelled. Each vector: a note in its compact form, the inputs of its check, and the answer.",
  "stand_ins": "The keys are test keys, made for this file; their private keys are thrown away. No Business Key and no permit is made: options.signer is what a receiver holds of a Business Key (its key digest and its holder key).",
  "options": "now: the time of the check. signer: the Business Key that the checker holds for the note's from ({ keyDigest, publicKey }), or null. note_is: when present, the checker is given this value in the place of the note text.",
+ "form": "The naming rule (OBT Part 0): a cancel note has `iat` at its top level and `from` and `permit` in its object `obt`; a got note has every member in `obt`.",
  "expect": "ok, code; for a note that is taken also from, permit, iat and digest (the name of the note: sha256: and the base64url SHA-256 of its header and payload as sent).",
  "vectors": [
   {
    "name": "a cancel note",
-   "about": "Exactly obt, from, permit and iat, signed with the holder key of the Business Key that from names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.o2i8COfvb0f9U451EaYr_CaoTExUzg_eSevnq0TbtXDffSkPwvuwnydgpjXC4wwN_Bq1QFR5lDz9tNBr-TZ7Pg",
+   "about": "Exactly iat at the top level, and in obt exactly from and permit, signed with the holder key of the Business Key that from names",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.QP7fexcgnKIKPveqorafjs2Pr4Ey4ZxiZIOlO6RAL3AxmVSViady-Nou73ZJASsAIYFCnzcXlzwkKcFIsMUUpw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:LGOiXcNKhms-5yQMLESOZv_MXBs2-NGUFRLF8qakC8I",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:NGU7pm180_Q5cCJNgNZotoK9U3x0pBsLqLczoXvz06M",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 1801483180
    }
@@ -32,24 +33,24 @@
   {
    "name": "a header with typ first",
    "about": "The two members of the header in the other order",
-   "note": "eyJ0eXAiOiJvYnQtY2FuY2VsK2p3dCIsImFsZyI6IkVTMjU2In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.m0uHu81TDmLr-ZGMN534UAsEB1z1BTsbP4_UIuwSGYTYTEXyziGL8RfyEZAPSWdhGdhwzM6YoaPulslNAhG_CA",
+   "note": "eyJ0eXAiOiJvYnQtY2FuY2VsK2p3dCIsImFsZyI6IkVTMjU2In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.kUeuCzIRlWULTtWxNbAZe5eDxIpNPJzUq0foIObrAX9H1HmknkqmHDnXlo8sA6dg-EyC9VF533BT-OANGaUUpw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:D4njQ6f6IGalP61Kr41oPeZOFyQUzsUCgGl-YI4_CD8",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:WnCMZnpVneIAPlaRHhwFPJxwL1pYPB-p9Zb_h1KOjuc",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 1801483180
    }
@@ -57,24 +58,24 @@
   {
    "name": "a note dated 300 seconds after the check",
    "about": "The room for two clocks",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzUwMH0.1F_v98Hu9U2zl7pZJsm2sV8W4ASmni0VUinELq6sPtrWzBF5j-fSjF2e2GAtNICPmqj3_YdeIdmDHyUimuGfJg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODM1MDAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.1VC8kOFSUTSo8gIGu45FZHgk7t2qe1JytSGYN3wZzzNYfPtSA2RJeJlC7ZKxE85LJotzwBSPEQZsii08p4zmCw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:6SFTjOQ4Up-MePAufXc4lAA7vX3Dcu5cNDbUeb-_Gz8",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:acKaHdSJgU8XFOcQ1Q0U9U284yH1kIN26SODebMhqro",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 1801483500
    }
@@ -82,24 +83,24 @@
   {
    "name": "a note of ten years ago",
    "about": "An old note is still a cancel: a cancel is final",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTQ4NjEyMzIwMH0.NX1MN5cwAJ_VnmFjKJBbnUP0LHTS1BgiDExNQmCPGaMSekrJgWkIeKtQXGrai9AL_AXKUcd2HzNORixLrClKdw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE0ODYxMjMyMDAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.VTar8nzwr429-P39d8RGVQ-4G51gq0I1G1LG5cQ6YD2FXgidYwXulBYhvEsJsBMXPUmwaNexPYD4uUukkI0S4A",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:GL8TthXPKK9xsHOn2gD-2KK5dQfiH-NjrVZAcz_1Jo0",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:PcLlxT2j56c6lp2-f-auH-gb4QX5pV7DR7Ar513BCZ4",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 1486123200
    }
@@ -107,24 +108,24 @@
   {
    "name": "a note of the first second of 1970",
    "about": "iat is 0, the first date",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MH0.7C9A0b7GFp-nWqRTlXGWfU9z0-7qqs-SxPR1aDaGJluhrFYoP-ToWO1OviSb22qQ-vCKWVCwn3_yCkDkNqD_AQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.EBpQYGy_6QbEPCTNWxmDXbzYQ1rHaEQWyeEzgS1I3jhhobynIQZH5Q-PE-DQqOwrCa8aZ1do5nyak0a2_Q9qjg",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:7O95HPzkd4sUIDz-pKpaSR1RFtI57wMtld6Y8RyvYw0",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:UjbjPqPNHyRh6tvXR2Yw9h2ByRmd7IQtMTBA0iVnkLU",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 0
    }
@@ -132,16 +133,16 @@
   {
    "name": "two parts",
    "about": "A compact JWS has three parts",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -153,16 +154,16 @@
   {
    "name": "four parts",
    "about": "A compact JWS has three parts",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -178,12 +179,12 @@
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     },
     "note_is": null
@@ -196,16 +197,16 @@
   {
    "name": "a line end after the note",
    "about": "A note is read as sent: nothing is trimmed",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ\n",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ\n",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -217,16 +218,16 @@
   {
    "name": "a space before the note",
    "about": "A note is read as sent",
-   "note": " eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+   "note": " eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -238,16 +239,16 @@
   {
    "name": "a signature with padding",
    "about": "base64url has no padding",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ=",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ=",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -259,16 +260,16 @@
   {
    "name": "a payload that is no JSON",
    "about": "The payload is I-JSON",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MA.g-QziSeAPKUH4mAs1IoKorXYoDMXyMkMP2nvIxT-5duedTsnNftuafujxHZmx7lmvprmIFeJpv-PJDe0cFo0lg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifQ.fRo4IDYzXZFd-ExMLu07obUwee3b68mUeKTBhMaBv3lg5a6oI6KOrTeUW7ql98X9g0YEBOdNmP3uEmwDGXtUJw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -280,16 +281,16 @@
   {
    "name": "a payload with permit twice",
    "about": "A member name twice is no I-JSON: two parsers would read two permits",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.Pnu9umay8iG3HumyQmBcNTT4EAmJ6AMjkaDSXyR19LzvlNIm8DKVbVmi3ZfcO3TnsHwRitI1fH4B1ChRPySCkQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.dPBXR256q5CHS-NYVsOSiVcSSdCMEK9y_npt7ubXdFL381QHRJDt5EcG5nxNMazgAoSlgflMfyAaJzWVH9zPFw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -301,16 +302,16 @@
   {
    "name": "a payload that is a list",
    "about": "The payload is a JSON object",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.WzEsIm9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwxODAxNDgzMTgwXQ.jWIgGl7jYEivU-zTcMYUNGI0q3D1Mc5DzwFWga99gbB9-hOPoGYgeOlUirIyM9CXe02ExWB9MFMfBXJwv-7N8A",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.WzEsIm9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwxODAxNDgzMTgwXQ.K18E8uAHKHXyPUa-d4yxgFnaffIXVMFjg1fBnMso_y1MBpm91oMG-WGzYv2JExlK87ihFN321Y5mcKJXenY9jA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -322,16 +323,16 @@
   {
    "name": "another typ",
    "about": "The header is exactly alg ES256 and typ obt-cancel+jwt (here: a got note's typ)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.-DAyHLln6GBoTfwllPvDZBVzkyzAf6oZbZQCRHXignZ6ArejYqNBfbafXtOGn1L-l3pv7qjNe_OkzfdQ2xRnAw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwiaWF0IjoxODAxNDgzMTgwfX0.kaJWbkd5LAmKuZfFcpFYzwsabZNc7Q1jyJultrUGrf9bXqVo2OknDrDVteIQeAMV2d_p5tc5geFOhcqXCgvVcQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -343,16 +344,16 @@
   {
    "name": "another alg in the header",
    "about": "alg is ES256",
-   "note": "eyJhbGciOiJFUzM4NCIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.ldtXSQOdD3y2CfJm0WsJSQ1EvAbQy2n9wM3rFJSzF8wdkhFFiowToX41aAXeheICZoti3djsJB16dGJuE37icg",
+   "note": "eyJhbGciOiJFUzM4NCIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.pW7u2zXPObeoOxTLU65FpTfyuPdt_YfcLz4-yvN4nrKcG9Lt5GrTpuxzrdx6XYAYSdShU6uLTw6eq53v5L1PuA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -364,16 +365,16 @@
   {
    "name": "a header with a member more (kid)",
    "about": "The header has exactly two members",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0Iiwia2lkIjoiazEifQ.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.AVZLdleqETts2o1NVT7hEf7zuQ-S-GnfDoouIy_JMQ5jyHhNB1Im7653lrqEzkYPFuuCx9XPCEC6wt7PwQC_hQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0Iiwia2lkIjoiazEifQ.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.d4SbH4fCSKpGTlaCAk6ouKo_JNba5A3JEbpTfu85UtcN_2gefc_XZIMVNX_wIVOvo4G6615QP0bxtFy1JlaY2Q",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -385,16 +386,16 @@
   {
    "name": "a header with crit",
    "about": "The header has exactly two members: no extension",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0IiwiY3JpdCI6WyJ4Il0sIngiOnRydWV9.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.nqtRi0ESPEAPF7oL9Dho8hvlpMpEeGCSmRQ6ILZfq1VI6AlAFXDSS8AbHpXD-0ysUKzHDYkxPr-HHu8mUCs4tQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0IiwiY3JpdCI6WyJ4Il0sIngiOnRydWV9.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.IrmawoMEZ0s30lcOGwNj0Q9Xrh--Cc8HALL9ZJLUSp0SAvkyWtwIlJDz4yYwz4y9GE3Iww3acxuaWaY3qbhF0w",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -404,39 +405,18 @@
    }
   },
   {
-   "name": "no obt",
-   "about": "A cancel note has exactly obt, from, permit and iat (here: no obt)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6U09zeUxTa25USnZ1dTZjWjI4VXQ0WnRqRFdhaXdnRzFhSVkyUWlvd1YwYyIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.2pOTd8je2iytDEc12zjOs08v93A7RSooLyCrVsMaTrg-bHjkhGv29ANW5ndyZIgvg9H1L1g9DiaPosxFf11hCQ",
-   "options": {
-    "now": "2027-02-01T12:00:00.000Z",
-    "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
-     "publicKey": {
-      "kty": "EC",
-      "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
-     }
-    }
-   },
-   "expect": {
-    "ok": false,
-    "code": "bad_payload"
-   }
-  },
-  {
    "name": "no from",
-   "about": "A cancel note has exactly obt, from, permit and iat (here: no from)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.RA0MPcf9QoCrBtSmk-v0djdOBmThmSu4208SeSmkYnk-7L7bTRKAzPZlQewmrmssKdeXlgVx62aperwxd27u6Q",
+   "about": "A cancel note has exactly iat, and in obt exactly from and permit (here: no from)",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.RVW1l4deZqAkR1InX6M11sR-snOUyKPIBstZLiQdTU5ooxxtL7njn8Tz2R6nviksCMWKkDHG7Ul2Dn0w8N6mRw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -447,17 +427,17 @@
   },
   {
    "name": "no permit",
-   "about": "A cancel note has exactly obt, from, permit and iat (here: no permit)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwiaWF0IjoxODAxNDgzMTgwfQ.f6GTIpv2e2CsZrW1InwWd8CIcFY_iX4Ul0t4TC2B-BmBtvX-TTdrEgwKp7_FYzAb8jRg7ml1ekeFG7qaSIchUA",
+   "about": "A cancel note has exactly iat, and in obt exactly from and permit (here: no permit)",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayJ9fQ.auGl88na4ee8wZfWvpYMnQqm17uZZFtkW2HTubdK2h5qt3Af1Tqs4dJAd0TYFvJs3gEo5FeuejaLFNjZUOyVxg",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -468,17 +448,17 @@
   },
   {
    "name": "no iat",
-   "about": "A cancel note has exactly obt, from, permit and iat (here: no iat)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9.oZ64coqo04dKgNcyvNfE4iKp38cZ-RC7pqrb8Pt0uJQD5GtdCgcU-lmByXBpbRETTZivzfbEYp9Z9xHGGYn3yg",
+   "about": "A cancel note has exactly iat, and in obt exactly from and permit (here: no iat)",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOnsiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.uAvlRDstAiCn97GtGcVsk39ZehiXEx9ChFw1a3MomiW0NAX9VtvPc_gMhf-VjyAhRHSuWtv3o2F4cVjmGl2EZA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -489,17 +469,17 @@
   },
   {
    "name": "a member more: to",
-   "about": "A cancel note names no receiver: it has exactly four members",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MCwidG8iOiJvYnQta2V5OnNoYTI1NjpLYWg2V3o5SGd0Q2ZIMEpPWXpvRTJiek9LaHFmU2gyRU1LMUItN1ZwSWN3In0.ehPQ2-1HI0DKmzeK12OycU6kTBHPkn46stn2T8qT9QIPFpLNtY_F30LfBab51Gb0tE5OSZSHg5lYXLQIpVXArQ",
+   "about": "A cancel note names no receiver: its obt has exactly two members",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJ0byI6Im9idC1rZXk6c2hhMjU2OlFNWnlrcWpmLWkyUzBBTk9XNl9iZkdnZ0MyZlNab2hwZWFfcGstLVlJaGsifX0.XL1GsYcY2qae4I2Xq4zuhb8TfEkW2GrRfZJyECnB8KBpyYpVO4zUZhlx3CoXVigLFp7oid0RkPXHKg9d9xd7eA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -509,18 +489,39 @@
    }
   },
   {
-   "name": "a member more: exp",
-   "about": "A cancel is final: a note has no end",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MCwiZXhwIjoxODAxNDg2ODAwfQ.eXobll4TUJSRdIr0dwbvQ8MDXlZzcNKbMT5PxnzslZKMmKFXYogGmZp_LEdLjzUkfwDCpGtqWySHFlbHTAkwUA",
+   "name": "a member more: exp in obt",
+   "about": "A cancel is final: a note has no end. And a registered name never stands in obt",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJleHAiOjE4MDE0ODY4MDB9fQ.5-3cvXNitA3NTL0UUnkRlVfvZ57sP601dhXfZ6XTk4mmoR8K26hqJwnKqyLhXZhVuNexZyrYTAHaL0pwOOhidA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "a member more: exp at the top level",
+   "about": "A cancel is final: a note has no end. The top level of a cancel note holds iat and obt alone",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsImV4cCI6MTgwMTQ4NjgwMCwib2J0Ijp7ImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.dtUB6WjN0_9fgKo6joL6Ar5B5Neoc0H_LRNPE4xyjVSM0hzPVtCXgOARKlwYeIpoG6aEa9UbWwSDG8CsRqO6MQ",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -532,16 +533,16 @@
   {
    "name": "a member more: at",
    "about": "A note states no time of the cancel beside its own iat: the effect starts when the receiver takes it",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MCwiYXQiOjE4MDE0Nzk2MDB9.y2iFs5G-p_BWGf1waFdasp7iv282hLRON5r3G87zdM82HKY-I4MjanmwW0i4NVJiuRCQCvNiz318KfDdciztug",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJhdCI6MTgwMTQ3OTYwMH19.7_BG7CpW1Db6yqYDJ9cifHOJKLVIC1VmV_zWEMZ1NrZL9MO44Grwmiqa8zIeWNou2m67FdyhxSp5lATH7ISKSg",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -551,18 +552,18 @@
    }
   },
   {
-   "name": "obt is 0",
-   "about": "obt is 1: the note is of version 1",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjAsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.8NFDFYXOgfj_j0-lEgm9q9sBtajsCPX9510uo3Fsi7UguoZVaClO47PuGz_Sspm9YZvse-l55kqWHL3GpRr7Wg",
+   "name": "the form of before the rule: a version mark obt 1, and from and permit at the top level",
+   "about": "Every name of OBT's own is a member of obt, and obt is an object",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.1SK66qeFOJJ79ZoeIL5WN2bQRZsiouJfzgdCTfAPKKx5KuxtFw86GC-nNuPatmUHGWH1NPY7AClN9aAyRltOpQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -572,18 +573,18 @@
    }
   },
   {
-   "name": "obt is 2",
-   "about": "A reader of this version takes no note of a later one",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.RAvJmtpd0eMhT_UMuY0R3xtGCXpGhZIBEKK__CtLaVaz68R_ztOQnpQNge97ox_NH0nkUvMjB34_5CXi8Rm4dg",
+   "name": "from and permit at the top level, beside an obt object",
+   "about": "The top level of a cancel note holds iat and obt alone",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsIm9idCI6e319.6F9il-aDr3LT5QFzC467Opm8M4jeeQQqnEKA9T5VE6kCDs8oUEav3cssudXcDkn-twzRybrpbzbDr4ebROis7w",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -593,39 +594,211 @@
    }
   },
   {
-   "name": "obt is text",
-   "about": "obt is the number 1",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOiIxIiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwiaWF0IjoxODAxNDgzMTgwfQ.rC_XRMvcsBrxpfxtHtHFeORw8AbKZIN8uy3XtjPAX44yN_ikcHH9TwVHt-y7fLHyOjMrTaPzIwvd-k8PJVFPZg",
+   "name": "permit at the top level, from in obt",
+   "about": "The top level of a cancel note holds iat and obt alone",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJvYnQiOnsiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsifX0.XGhEWxMoM6WtfJzpOf5aelmuoKA_4vhFJ6aMuy-NxlkBm8O6wSNhetdqL123DjIOT6BjSbhRr4zQDe1_ly9uHw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": false,
     "code": "bad_payload"
+   }
+  },
+  {
+   "name": "iat inside obt",
+   "about": "A registered name stands at the top level, never in obt",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOnsiaWF0IjoxODAxNDgzMTgwLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.19AxYcPlLOrVRcQDLRviITTlX8J3uFUWYdsx4D9c0hi_ZsU9V5hM0GIS5AYaU9Ud91A4nMLQpk_UUvrfOGjk-Q",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "iat at the top level and inside obt",
+   "about": "A registered name stands at the top level, never in obt",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJpYXQiOjE4MDE0ODMxODAsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.GQQ6HHcYGCpZ_fzqWMx1wuxeAnXhNWs2IJuXMAWUIzSjgrA6IFqvZ70aIZqjWdb6mSxioHJXlvpcUZYujLu1CA",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "a version mark inside obt",
+   "about": "The typ names the note. obt has exactly from and permit",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJ2IjoxLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.Yw4TWMMiBCkJmptMIAd-GNvdDmFIzfIcu2cEIb8GXvjJ0h3KVmfOhuUc1lUrM158keERkAuS0i-IeGyS4QuwwQ",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "obt inside obt",
+   "about": "obt is never a member of itself",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.n9ewS1m-vYtzYlDyVTUNts_jDKpwMnOkmffku1bj2552fswnyjJRhiTsCsUymsjSbRRHoWtmp1Bn91LbZUQ4lg",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "no obt",
+   "about": "A cancel note has an object obt",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODB9.XwCccGyccnVUKcHV2GIRQH6Q2FJwVrh8qyiP1uIg4lFMA96PLD7fsFxk_PT1pjIAcORjNg1LfqLBr2sAMGAdGw",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "an obt that is a list",
+   "about": "obt is an object",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6WyJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJdfQ.pTqVQQB57FuB8bCPiW-XnmTpMbdut-QJEDPBYIYXogUKSyo1uBSzldcSgG-ZbdgkUW67xltm2jgMiK8SPMoCSw",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "an empty obt",
+   "about": "obt has exactly from and permit",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6e319.8nKXQkI8dLGpop_kqWM1NHXhlp6Cu6D83iN8Z6U4o00gZ5VJlMGqTmS3hV8UUfO7W-3JPPjM9JqdWA5OVXVqTg",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "the members of the note in the other order",
+   "about": "A reader reads members by their names: obt first, then iat",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOnsicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn0sImlhdCI6MTgwMTQ4MzE4MH0.GDifSFET3azwPi9dyk_l-fMHEK3kF6gW4hs7Gl4Yr8ID34dE-nS1n62VR2dARJXjh-N0G8yQwrpquyVA77UzcQ",
+   "options": {
+    "now": "2027-02-01T12:00:00.000Z",
+    "signer": {
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
+     }
+    }
+   },
+   "expect": {
+    "ok": true,
+    "code": "ok",
+    "digest": "sha256:hGwaifxDqpWEMpQTSyvlbxj52yHiIkE25Cy8Zn4kqig",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
+    "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
+    "iat": 1801483180
    }
   },
   {
    "name": "from is no key digest",
    "about": "from is the key digest of a Business Key (here: a tax id)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJQVDEyMzQ1Njc4MCIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.TqgqXlEpuT3yc-hur_jZ-aXP9VMGpfn9GmX-VierF7Scnq7ljD2mJvMOkW00YrLLA10wO96NmGlXteh8UJa6Ig",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoiUFQxMjM0NTY3ODAiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.1n9k8KomUz12x9MVAktNtXl9q1lTj99rjnmBxAmwuVvdAAJ1oAi8V-o4Y_RU9DJUuo43kje9qhiShcmFeeSh3g",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -637,16 +810,16 @@
   {
    "name": "permit is a step digest",
    "about": "permit is a permit digest: obt-permit:sha256: and 43 characters",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoic2hhMjU2OkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEiLCJpYXQiOjE4MDE0ODMxODB9.B7s9c2n-3xU5Z8Dc8N8ubCiptwAGJmR0kiPa0oi3nkkdDvqeHlVg9sigfdJumBL5PzIVKKCnKEKQQoYFaTUyYA",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6InNoYTI1NjpBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn19.eybahcX7auQ-3Ht9ibUMigq825yl6lJ-JU9FaIrO0tAiwwoyS6pTKdTJN8BkDf0G2OyJWoqQLjIZn40wp9SLSw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -658,16 +831,16 @@
   {
    "name": "permit is a list of two permits",
    "about": "One note cancels one permit",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0IjpbIm9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIl0sImlhdCI6MTgwMTQ4MzE4MH0.O5nr8cr1JAuVTXAVZtn6Se4nX2FcJwXHwxOkwaeJwI2_NjnDUtSNGR80w8z226Qj7OFxgnzVgTv8P082h7Rwxw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6WyJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJdfX0.QnMKTzm0Uv2ywyQUfHclPFWZwUy5KZGWBn1_CjLDwTpndxLkmrDd57GMGlSeTrskedYRYrqYB3W3lJY2tx6W4A",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -679,16 +852,16 @@
   {
    "name": "permit is a list of one permit",
    "about": "permit is a text, not a list that holds one",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0IjpbIm9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iXSwiaWF0IjoxODAxNDgzMTgwfQ.S415hWLb44Xh8pRK9KvfpKo4lZGCBwGHG4iGfU01yViBy9iAKtkbmUiWPOcHWJg3eH7KP-b1JQNsXuEo6FElVw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6WyJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIl19fQ.UQBqJjBwYj3-TSJ3fXH8_Orts8kbpS6AzYXcBIvNEdbiiJy9wJyYEpcZs7_CAKBDrX-98OOupjboyFvh4Kk20A",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -700,16 +873,16 @@
   {
    "name": "from is a list of one key digest",
    "about": "from is a text, not a list that holds one",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOlsib2J0LWtleTpzaGEyNTY6U09zeUxTa25USnZ1dTZjWjI4VXQ0WnRqRFdhaXdnRzFhSVkyUWlvd1YwYyJdLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwiaWF0IjoxODAxNDgzMTgwfQ.Pvktu1UkgFq-SplYKOOMg3nmtfRjd2yKijyF05w4zFvnYRmpd9RNrtc_ttuc_MPiXHwuL3w1VVOecHXHRP5tuw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjpbIm9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiXSwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.yG5W7dKjMDZvtXz2zPrq1iseIwh99f2kcCqapgsMBSPZgTYzSoLZuYsvuny5-HWZsqNNJZjyVhJJPpSCgytu4A",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -721,16 +894,16 @@
   {
    "name": "a permit digest with one character more",
    "about": "A permit digest has 43 characters after obt-permit:sha256:",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDb0EiLCJpYXQiOjE4MDE0ODMxODB9.8Uqv7PvZXLhYzv3tv1QqK4KhU9AN598vEaEgVKnMFvJwNRwYa-eZzyJh3pgnl64wLi7HNNa184D0LL55crAekw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q29BIn19.SDah9f6qJLiY3FOjkaFNsI1scVTmzd3Us2ABfy4vGDsrD7ilK6bXAkEApTy8356OT0xoqc1-C0VaXo5Ir74rRw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -742,16 +915,16 @@
   {
    "name": "a permit digest, a space and a second one",
    "about": "permit is one permit digest and nothing after it",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyBvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwiaWF0IjoxODAxNDgzMTgwfQ.bH_Wnn4crP0A4kK348OUngDTZY0M8NC0iVY6iTtCmCfYTO9nYZjFZkIfTA-NmRT0rdw3vXW-DiTHq2HFxf-uGw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28gb2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.kxLCVAHZPPjmxiuv2Ecc42sTKHGFRtOIOQeMOqaHp-LfiEo6uOK0jbBiVDn29CXEUhqlkH1n9URRLVKdAOOd6Q",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -763,16 +936,16 @@
   {
    "name": "a key digest with a character before it",
    "about": "from is a key digest and nothing before it",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJ4b2J0LWtleTpzaGEyNTY6U09zeUxTa25USnZ1dTZjWjI4VXQ0WnRqRFdhaXdnRzFhSVkyUWlvd1YwYyIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28iLCJpYXQiOjE4MDE0ODMxODB9.qKjecPRNcjZVD2pxP4OyjFt_lhBGDdNIJNJJRzxsx8jHuqvcxTIAQ3q3aYjp0L1prLxwj-y9XkjKoBHdM7_GOw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoieG9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.A9FuKdw9kATsKGNh5clOvXvcdrUP-ItHr022MHBEolAB1gBElPBCG-Ies90gV0NH7WeA0A2BJe8LSioDSwS2tg",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -784,16 +957,16 @@
   {
    "name": "a key digest with one character less",
    "about": "A key digest has 43 characters after obt-key:sha256:",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjAiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIiwiaWF0IjoxODAxNDgzMTgwfQ.oIXXrs3m1SWhGd7NpTJhw7oGw48Vmd-v1mieXjNgmZ93qAe-R-pNNANreEdGAte9C76yAMDJzcD0MDsx2XhC9Q",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.HEigLcJXIrhfYWR_N7NJMVzZmLCdN1LwslQoLNl6LQkf06bJfSVTJdB-eP0XwNYWBE4TdDLoW0qhftiXCd5_Sw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -805,16 +978,16 @@
   {
    "name": "iat with a fraction",
    "about": "iat is a whole number from 0 to 253402300799",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MC41fQ.4tMpvi9MRYxkH8TCX1gt3PBEUobzgQYsL16vK1-TKQ8T_XjVW6hL4DzbV-1FG-cNEfWIiLT6PwaFlzVjDNswAQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAuNSwib2J0Ijp7ImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.ZgJR4HetjVT_pDCt5sY_3JoWB21frmUXYP6tHr9yzmXx8zvKtBfiLEU3WUBHg9TtbuDxVCACSSU634aMqHPZcw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -826,16 +999,16 @@
   {
    "name": "iat before 1970",
    "about": "iat is a whole number from 0",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6LTF9.l4vLhV5PxcQUVrCZs9YWMrYWj7_R10D7jvql1jKAb-le-XEIOVcNQXW_gBp2kifjlks409kLJUdLqqzhsQDJDw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOi0xLCJvYnQiOnsiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.lLW_5A8EqV0ZGrtIKR-hkUZ42gNgcZZigjDfc6lPx0R3bmM3MC9xLMpnAJ549pNtcE3_6qVCEo88y3dTlHGjsQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -847,16 +1020,16 @@
   {
    "name": "iat in the year 10000",
    "about": "iat is at most 253402300799",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MjUzNDAyMzAwODAwfQ.WeL1W-He06coaSA3eyAfruSQ_wia_n7TD0SliF_Q62f2oELX0VBdooOxUuPOjgltE1qTVJ6Ytwv_lUMoUNJDJw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjI1MzQwMjMwMDgwMCwib2J0Ijp7ImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.-2p_cZR0QEnDzLmUPXUuvKTpgvbzyDDz7aD703xnWji3h5EJPRRl4IZLxM_rcGQoihG5gDyguxOt8fvvGEGa5w",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -868,16 +1041,16 @@
   {
    "name": "iat is text",
    "about": "iat is a number",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6IjE4MDE0ODMxODAifQ.SO1MG7y3iPLa6p4xaOMve3zGpCCx2pfk5wLArS0poqjFLT3nxthQB6ckpThmW-G1mYQWzDjOOPUeZgkJNSz4ig",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOiIxODAxNDgzMTgwIiwib2J0Ijp7ImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyJ9fQ.qPuVM1eqLYxxdNttZ9P5qGSXHujJOJCRdP8UkYb1jqFo1T7updDEkqYT3xJOHhdHGmK1QDYHViT5fuWwymttsA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -889,7 +1062,7 @@
   {
    "name": "the receiver holds no Business Key of that business",
    "about": "A receiver takes a note only from a business whose key it holds",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.JP4J5_wBlfBu1-yNMJFkPfovsn0KlU2HJyoSohaUO3I-xY5pA1gMQe7svI-YJSaFhjhZXCBZeZAeqrXAVaQhsw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.H42vAxfmd-DqSZN5rLEFaTO86kOoUl-cQdiJUaMN-tcVKD9BthCBRqv185OLKq7FsFg_EyDSHavlCju_ei2qQg",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": null
@@ -902,7 +1075,7 @@
   {
    "name": "the receiver holds a permit, not a Business Key",
    "about": "A permit is no signer of a cancel note: no agent cancels a permit",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.DADw4aTW67EZ20pwHE5Q72mJVP7ehkC0sVmqmL-BFW6tCoEfqzMriY2edXv1FEa1wBLVljn6Iz3atC7n6y606w",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.tz_3jgr8xMp2SJDl26cd_-n_-UjNsfieFZZOSGmJzVrLyX0E-GCyHZR8G16IQtizBoxAccK5y6DtHmUkq__ACA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
@@ -910,10 +1083,10 @@
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "jgaskoerA3rbCIIHfXQN2-FFmhzAgcAUqGvzgnXL2uE",
-      "y": "KGaq8xSshbHNKXdjwHqJJvF4--k1T8_2OHZS55P2qwI"
+      "x": "YpMj9tw7rkhFhhxBBahRkQDGvGP9MyE--ss0VK51xcw",
+      "y": "zBAqL0oNDa7lOxvd2GKDB-9oZn3Yo05lhRWLfIO-fNc"
      },
-     "subId": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "subId": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "acts": [
       "got",
       "order"
@@ -928,16 +1101,16 @@
   {
    "name": "the receiver holds the Business Key of another business",
    "about": "The key that the checker holds is not the one from names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.DeVb5zMqHhYYA7FaMH4VZBfUq1XcNedX9kIkAsJ5FFkWkXj8Sncp-UwC-RZ4VQYt7fuhmGxSAnze2zCncQlizw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.3m7UDi2D9aotqxD3NT7XGCIFxHCDal3Wx4LFFrtcsj7L1UEIepHPfYa7FCq347kM1pCor4dPLICjPQ9wz7cjIQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:Kah6Wz9HgtCfH0JOYzoE2bzOKhqfSh2EMK1B-7VpIcw",
+     "keyDigest": "obt-key:sha256:QMZykqjf-i2S0ANOW6_bfGggC2fSZohpea_pk--YIhk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "cbFYFxmcGDQxBaNCLv3Mm4N2WuxdKbUomV8_8m8ibqA",
-      "y": "4Y1ZUnorqBbmTOx46UyQt3hXSEm3umGCP3C0M0YWtPQ"
+      "x": "XHY1VSw5Ibxx7sVF-MSILIqjh43SpkoFa5XsBmsC8cM",
+      "y": "xW2GdkHQy3tEj9glnwW1ujZ1GQTJVs2GcCMkMzYmItc"
      }
     }
    },
@@ -949,16 +1122,16 @@
   {
    "name": "a note of another business that names this business in from",
    "about": "Signed with the other business's holder key: it does not verify with the key that from names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.e23Aqimc93P0waFHS_HlRVJclj1vmA2KcstCDWUuB04K6QZXnlyB0rNQ0XwNnlHCDTqScR4hCErvx1eiaT1JVQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.x_4ycNdG90kR3axuz-VJPQ8e5fX_cfSKmQ0PSLiiHLXfmJg0aN96Em8g-54CkCKZ7xkxStctj5M-zvZQSZvZEQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -970,16 +1143,16 @@
   {
    "name": "a note signed with the key of the business's own agent",
    "about": "A permit's key signs no cancel note, also not for its own permit",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.44eIQTQiB4WzegK8xcuxaFsknTmKEK4kZbk1IS25ujqZ9ET7m-d24iuPBtKA0yskzLFsw-nAhFtkholv1YAbMQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.xB6N7lpyHm5n4qwWWIzl8IbVPoRYSKOl91IAIGgalYolXhYAfVfJh_dHx8k_TrN3tuoVjRXa9RalqYopSVpCLA",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -991,16 +1164,16 @@
   {
    "name": "a note changed after it was signed: another permit",
    "about": "The signature is over the header and the payload",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQSIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2OkFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUEifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1012,16 +1185,16 @@
   {
    "name": "a signature of 63 bytes",
    "about": "An ES256 signature is 64 bytes",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8w",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8j",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1033,16 +1206,16 @@
   {
    "name": "a signature in DER form",
    "about": "The signature is r and s, 32 bytes each, not a DER sequence",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.MEYCIQCI0H7zpHLERzYCkZ1SHS3LzW_1DfV_N5UBbFYresORuQIhAMllleRxWiZbkC0GCG58EHt1goDQiRIvjMwjH84hBQ0g",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.MEUCIQDfvVIW7dzidU0_9UJ6VPUHXY6mTgT0YkvmhJz0Q0WUeQIgNFiDMIXCEihs8Xa1GbkC8HUB5uadeTF9YFDzzyjTzQQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1054,24 +1227,24 @@
   {
    "name": "a note for the key digest of another business, held with that business's key",
    "about": "from names the other business and its key signed: this is that business's note, and it is taken as such (a store counts it for that business only)",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpLYWg2V3o5SGd0Q2ZIMEpPWXpvRTJiek9LaHFmU2gyRU1LMUItN1ZwSWN3IiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.OBQDErIvVIioQ3wK1lVM7lbYJVcCEqZOdRQn8rRQgJS90z-p6nYtZPWnJf8H1IrajjblXHV359BgnlCESfPHOA",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6UU1aeWtxamYtaTJTMEFOT1c2X2JmR2dnQzJmU1pvaHBlYV9way0tWUloayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.WySLUjCx_FTmuWe0pIIQumISSm0aNvKLUSR2Stq5xTWaGH_rn4sI5dlZD69WC-Uf3MENgx_2RacnCHRm2vU2lQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:Kah6Wz9HgtCfH0JOYzoE2bzOKhqfSh2EMK1B-7VpIcw",
+     "keyDigest": "obt-key:sha256:QMZykqjf-i2S0ANOW6_bfGggC2fSZohpea_pk--YIhk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "cbFYFxmcGDQxBaNCLv3Mm4N2WuxdKbUomV8_8m8ibqA",
-      "y": "4Y1ZUnorqBbmTOx46UyQt3hXSEm3umGCP3C0M0YWtPQ"
+      "x": "XHY1VSw5Ibxx7sVF-MSILIqjh43SpkoFa5XsBmsC8cM",
+      "y": "xW2GdkHQy3tEj9glnwW1ujZ1GQTJVs2GcCMkMzYmItc"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:27XgjcXHgfLHN-X9-NdVuUI9H45H2YHEQ8zXgRXJi7Y",
-    "from": "obt-key:sha256:Kah6Wz9HgtCfH0JOYzoE2bzOKhqfSh2EMK1B-7VpIcw",
+    "digest": "sha256:7hekitxKbA4BDswSjx5vJ-CZNOhTRbsVNkjyDicbYS4",
+    "from": "obt-key:sha256:QMZykqjf-i2S0ANOW6_bfGggC2fSZohpea_pk--YIhk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 1801483180
    }
@@ -1079,16 +1252,16 @@
   {
    "name": "a note dated 301 seconds after the check",
    "about": "A note that is dated after the check is not taken yet",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzUwMX0.LJAj_xfsKuZ-i7_0Whq9ATNy6XjRK0PVlYqR2T65tfx3x_Y9QOcZ6RTGXOHUtNqMBg5E4nek3Q9g3eUBoaycMg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODM1MDEsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.v3nIAwgFiKiKn-YboAGcEKXOIPhko1H0xbTjBrkC3LObQhddeFuLNnaYTsptTt7MKTKhtf7xF1e3QNlMWGrt_g",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1100,16 +1273,16 @@
   {
    "name": "a note dated 301 seconds after the second of a check at half a second past",
    "about": "The time of the check is its whole second: the half second gives no room",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzUwMX0.ehfy67r0Aep39jHboIE_F4jNwpbRNYuOZ9FyLLp-IpFhuvXm1sdM-o3C4DnG1xwDl2CLJY1YucOPGgoIaMkhWg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODM1MDEsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.8eK3CEIE_thwjIgTufXv9Flc_kjA3nEGpmd2M6NFHSgvs9PaYlfyrjntKpDWBBzVYXa22QR5WnedodNO6tN-5w",
    "options": {
     "now": "2027-02-01T12:00:00.500Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1121,24 +1294,24 @@
   {
    "name": "a note whose iat is written -0",
    "about": "The first date: the answer names it 0",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6LTB9.Cs94cssPNoIVXPmqDOnSVSh5pOjUDOwIy3w6ALQS9yo4UHOUQI5g7oTLt7rw-FcbrVNF5LgNo34Tmvm7L8mUHQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOi0wLCJvYnQiOnsiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1Njp4dXhIRkgyNlNlTXY2QXVBS01SVGFvV05UUlViSzNBWWo3Ylo3Vy1WeUNvIn19.C_2p3oP0VuLKtJ4vIt4y61Y0AujBnMvGwzajaKPPrR46oSuY4uvWMa7eephAllDExamIIUWSIz74DMzswegDfQ",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "digest": "sha256:Ikbd7D0L1LLEPmT-2RrVUtz43oVtLHXYe4hgV-1wzo0",
-    "from": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+    "digest": "sha256:EZhepdg_ezSytdQ98tfQeK8SLxJmadZNR1zYjvv9Bdg",
+    "from": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
     "permit": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
     "iat": 0
    }
@@ -1146,16 +1319,16 @@
   {
    "name": "a note dated after the check, signed with another key",
    "about": "The key is read before the time",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzUwMX0.98OHdYNDRz7B0wgXzbbRSaBL7_kyEqSeCAUyrvdnagWfJhtgImKFzToN2lT0gJnRbHi8MpTFND4YiZ2UlPWAow",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODM1MDEsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.wA1CYV7AnpgNDEOa9R3W9l36Q-Y_57p6d9TLt06vX-KCXbgXCCKAotsma-IS-LaWk-F4uHtr0Iea9PY0omRcTw",
    "options": {
     "now": "2027-02-01T12:00:00.000Z",
     "signer": {
-     "keyDigest": "obt-key:sha256:SOsyLSknTJvuu6cZ28Ut4ZtjDWaiwgG1aIY2QiowV0c",
+     "keyDigest": "obt-key:sha256:RIy_TE2GB2_H_IyE7BUww9yb9Cl3COZVemZxsNy-oQk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "eLz9ivyCugG8vjFGN2aCdbwgomr2l-5NjQ_-9KTP39U",
-      "y": "-bQMOjIAOoQyjz5rDEXsW5NxGz_Z3XhLCgQj_ivTe00"
+      "x": "2hEVfk2LJwQXqVjPzrXZruxAY-1sl37uSNeD4eY5QgI",
+      "y": "rHvfWTh0xgOZdOcYBtr6Xu2pdp1Y8kPY4oUslK35SNY"
      }
     }
    },
@@ -1169,17 +1342,17 @@
  "got_vectors": [
   {
    "name": "the receiver's signed word for a cancel note",
-   "about": "Exactly note, at, from and to: from the receiver, to the business that signed the cancel note, signed with the receiver's holder key",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.hS3AnY6fLaqS1Zpzn6S2U70E46Te4bwGd4Au5IejxBEmtgnO08H4y5XXYERBO0rGUaUWvRJqhJdsv0qCBRTwnw",
+   "about": "In obt exactly note, at, from and to: from the receiver, to the business that signed the cancel note, signed with the receiver's holder key",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.ZAdk_vJfuuZQnNZPT-zy5llafBJZ8UMeaGWwUVCrazinqAnnrEfToHI83k1q0P1_pYLP-vzVw1M9SlJbOx4ARQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1188,7 +1361,7 @@
    "expect": {
     "ok": true,
     "code": "ok",
-    "note": "sha256:LGOiXcNKhms-5yQMLESOZv_MXBs2-NGUFRLF8qakC8I",
+    "note": "sha256:NGU7pm180_Q5cCJNgNZotoK9U3x0pBsLqLczoXvz06M",
     "at": 1801483202,
     "complete": true,
     "notChecked": []
@@ -1197,18 +1370,18 @@
   {
    "name": "signed with a permit of the receiver that holds the act got",
    "about": "As a got note for a step: a permit's key signs with the act got, and the note then names the permit",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpnZEdwWVlGQ2xzbnFSTnhRX3kxT3NyZkVlaUhOazlpUUVTMElQSXZWNWFFIn0.cCE0Vrg5t6RhG8cRMIdNQZTMO-QtNyIgWNl4m6CWbDFt0lK2HnqISbFN_MtB7HzVe4BZJOCFn4zqgBGIdeIrew",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6Z2RHcFlZRkNsc25xUk54UV95MU9zcmZFZWlITms5aVFFUzBJUEl2VjVhRSJ9fQ.QPLUo3ewIf_TvGZ6Vf6Qzn2Qv8_xNjcz7l6erO2qarFqx9qNDTDjTYgBXQaevpMCGYy_JXYvTiZPpy4yQheYxQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
      "permitDigest": "obt-permit:sha256:gdGpYYFClsnqRNxQ_y1OsrfEeiHNk9iQES0IPIvV5aE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "XfHUGCsUuFOqTwRWM5oa84qePVM8tHjZjkUB1N-MD1Q",
-      "y": "XbNIhW6UmIBfuWo7_-c7HRs776uyDVzumJGHrVdAi00"
+      "x": "r5COhAvzmsn7I9BceSKJf0tOVqFwn5RXlxkbwqE9oFQ",
+      "y": "6Kk_x7BAz8GXcYF2WHdQrxIeRU4CLpTP_-yYKEJuMTc"
      },
-     "subId": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "subId": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "acts": [
       "got"
      ]
@@ -1219,7 +1392,7 @@
    "expect": {
     "ok": true,
     "code": "ok",
-    "note": "sha256:LGOiXcNKhms-5yQMLESOZv_MXBs2-NGUFRLF8qakC8I",
+    "note": "sha256:NGU7pm180_Q5cCJNgNZotoK9U3x0pBsLqLczoXvz06M",
     "at": 1801483202,
     "complete": true,
     "notChecked": []
@@ -1228,23 +1401,23 @@
   {
    "name": "read by a third party",
    "about": "No call of its own: the time is not held to one, and the answer says so",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.63NiPJ-KGlFCcY4PZEIlJYQm3YgOTbCJk4EiSh7TvcU5W8p6RrbROPLO9wTiFwufWZMgRVmnkMIBdpG1weh_lw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.umhhUL2KCovso4Xn2HQ8uJ1AeHQ6XmT9T5tAesJ3MKE-esGkXqzBuOmy8XsUpnIV6O0q87tfsK7cbA4M1KPsoA",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     }
    },
    "expect": {
     "ok": true,
     "code": "ok",
-    "note": "sha256:LGOiXcNKhms-5yQMLESOZv_MXBs2-NGUFRLF8qakC8I",
+    "note": "sha256:NGU7pm180_Q5cCJNgNZotoK9U3x0pBsLqLczoXvz06M",
     "at": 1801483202,
     "complete": false,
     "notChecked": [
@@ -1255,16 +1428,16 @@
   {
    "name": "at 300 seconds before the business sent the note",
    "about": "The room for two clocks",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MjkwMCwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.bLzdO37AFsw0nGCpHHc_am_kZHmjoHggTiXvZr09rZSn3twil2t6j2dYf7mKKZZ3odzslMi_DKlvL0WeWaLayg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODI5MDAsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.RC_JnOnQ3DSzKzOFK6WbsgHkwrVxvZicU-gl8AGtmPdkiGHtSVl-G3qSD8GkqMnYxQtQ_ZcGoTz2JFjeRd2nFw",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1273,7 +1446,7 @@
    "expect": {
     "ok": true,
     "code": "ok",
-    "note": "sha256:LGOiXcNKhms-5yQMLESOZv_MXBs2-NGUFRLF8qakC8I",
+    "note": "sha256:NGU7pm180_Q5cCJNgNZotoK9U3x0pBsLqLczoXvz06M",
     "at": 1801482900,
     "complete": true,
     "notChecked": []
@@ -1282,16 +1455,16 @@
   {
    "name": "a got note with got and note",
    "about": "A got note has exactly one of the two",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJnb3QiOiJzaGEyNTY6TEdPaVhjTktobXMtNXlRTUxFU09adl9NWEJzMi1OR1VGUkxGOHFha0M4SSJ9.PMDg7eKRK5uHQ9V_VDOJMAgzj9y9AzfKttKOjbL3ZoqmxiQO48yUaBiarCenpCOg5JLENJg0ljnESbF2nSWGJQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwiZ290Ijoic2hhMjU2Ok5HVTdwbTE4MF9RNWNDSk5nTlpvdG9LOVUzeDBwQnNMcUxjem9YdnowNk0ifX0.4kojkaUX8HxeLf2SqC5CgwiBwdNmk-wSW0O6pOmcUypHTWR0fMA_HizzmplrOdxSEbYSZvIm4eoDCBrxUz6ftg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1305,16 +1478,16 @@
   {
    "name": "a got note for a step, given as the word for a cancel note",
    "about": "It has got, and no note",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJnb3QiOiJzaGEyNTY6TEdPaVhjTktobXMtNXlRTUxFU09adl9NWEJzMi1OR1VGUkxGOHFha0M4SSIsImF0IjoxODAxNDgzMjAyLCJmcm9tIjoib2J0LWtleTpzaGEyNTY6MnJ1S0N1T0RWWTE4TEF2UkR1NnlYWVhXRjJYRmdRRS1RTHpZNGVwV1JROCIsInRvIjoib2J0LWtleTpzaGEyNTY6U09zeUxTa25USnZ1dTZjWjI4VXQ0WnRqRFdhaXdnRzFhSVkyUWlvd1YwYyJ9.ICi5D6327X0RjV_R5UvUV8xqjvaUj5V9uMYEy-41tcXEch0qfPuOvOV0lkJMyUflw0JdG5StY8UYWEZhqReHJg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsiZ290Ijoic2hhMjU2Ok5HVTdwbTE4MF9RNWNDSk5nTlpvdG9LOVUzeDBwQnNMcUxjem9YdnowNk0iLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmUxTDViUDN0RkxwSHVHaTQ4WTdkeU1obWYzbXI3ME43MlJrZUk2NGNLUUUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsifX0.M1JLqtHB7P3olg59rpYD68OzClubOZkhzCZIr9uW08ogoFN2JsX-TB8tJrrGv2R4hy2MjLO6Dc6Yzpkg8xC6kg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1328,16 +1501,16 @@
   {
    "name": "note is the cancel note itself, not its name",
    "about": "note is a digest: sha256: and 43 characters",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoiZXlKaGJHY2lPaUpGVXpJMU5pSXNJblI1Y0NJNkltOWlkQzFqWVc1alpXd3JhbmQwSW4wLmV5SnZZblFpT2pFc0ltWnliMjBpT2lKdlluUXRhMlY1T25Ob1lUSTFOanBUVDNONVRGTnJibFJLZG5WMU5tTmFNamhWZERSYWRHcEVWMkZwZDJkSE1XRkpXVEpSYVc5M1ZqQmpJaXdpY0dWeWJXbDBJam9pYjJKMExYQmxjbTFwZERwemFHRXlOVFk2ZUhWNFNFWklNalpUWlUxMk5rRjFRVXROVWxSaGIxZE9WRkpWWWtzelFWbHFOMkphTjFjdFZubERieUlzSW1saGRDSTZNVGd3TVRRNE16RTRNSDAuMjhPOWpweG0zalhaYnBaLW5RMkhPM21na1RoUFFsaEd4NExsaUVGSENGeWI0cGdueS0wbVExQWpNYUJMdHdvUkc1YkxQenFZWHlvUEQtbTZ0WTh3elEiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.eS0DbOW8nvQ5o5AzgESijmHBv3xWRD6MANr_dq3MD8FrlXd5BPTUU7OT8hfRp9x7jDU1yJiSqyTr_ULf_7Qb9w",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6ImV5SmhiR2NpT2lKRlV6STFOaUlzSW5SNWNDSTZJbTlpZEMxallXNWpaV3dyYW5kMEluMC5leUpwWVhRaU9qRTRNREUwT0RNeE9EQXNJbTlpZENJNmV5Sm1jbTl0SWpvaWIySjBMV3RsZVRwemFHRXlOVFk2VWtsNVgxUkZNa2RDTWw5SVgwbDVSVGRDVlhkM09YbGlPVU5zTTBOUFdsWmxiVnA0YzA1NUxXOVJheUlzSW5CbGNtMXBkQ0k2SW05aWRDMXdaWEp0YVhRNmMyaGhNalUyT25oMWVFaEdTREkyVTJWTmRqWkJkVUZMVFZKVVlXOVhUbFJTVldKTE0wRlphamRpV2pkWExWWjVRMjhpZlgwLlV0WXNYcjZacEtqREVIYVZma1NCbFdpeUVVbDhaYmNEbW9LZTgxZ3k0dFBFNXFUVW95MnI4RlhLQkprUWhPbGFQMk1mMldGVU0yLVFrZzhtU1g4am1RIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.zyQqeluGvumEluoqUoWG4jek9ZzF1Rt7mHPr2qL3pzpWrivKXZePwZtCVjfKK2ZEshGRfB1njsh-dj15bGuhNg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1351,16 +1524,16 @@
   {
    "name": "at with a fraction",
    "about": "at is a whole number",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMi41LCJmcm9tIjoib2J0LWtleTpzaGEyNTY6MnJ1S0N1T0RWWTE4TEF2UkR1NnlYWVhXRjJYRmdRRS1RTHpZNGVwV1JROCIsInRvIjoib2J0LWtleTpzaGEyNTY6U09zeUxTa25USnZ1dTZjWjI4VXQ0WnRqRFdhaXdnRzFhSVkyUWlvd1YwYyJ9.k3ykbmsmK5FC2UTcKgFxaiFbsaxu0jn3989Ouw9uRYbxRQTVMhaYmDoArhq3xc7-s2R_unsY_ZLExo9S2HmRqA",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIuNSwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmUxTDViUDN0RkxwSHVHaTQ4WTdkeU1obWYzbXI3ME43MlJrZUk2NGNLUUUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsifX0.L_46PE-lgQLB8pJ13l76IOpBAYyR40WETidijkHcmvLQ3viF372JtmKKXWkL49BzajbHwJ5Q7npKAQ37aGs5PQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1374,16 +1547,16 @@
   {
    "name": "from is the business itself",
    "about": "The receiver and the business are two",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.5aBQ2YfA28ZnnpYHu4QGRvvzoAPa14V5HTfabzvks_TwPI_BSX2rLCoArV1Zq-l5jFSEswKcDclz4Td7w3KiOA",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.PCOUBAQ8DSKyH1tQYphmI4h8oIdkD8zqEPLnzNZqIZJgX-rAbEJmBbj2Snng5znS7fBuDEAbJlDPGG65mV0qZQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1397,16 +1570,16 @@
   {
    "name": "the typ of a cancel note",
    "about": "The header is exactly alg ES256 and typ obt-got+jwt",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.9bIzUTmZl1e304rYghMERPWYfY1uVjQ_ooX7S4yQVWw-nOBPeTyZNC_QICTXYxnS9_qquqz_kcXC50moVrGFgQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.BcBEEv2I4qSRtOkuajaMcvUyjDCu4u239QcVuHFQ-UZLIJN6pIYkIyx1WPWfnmchv1X3GXSkft8WK3uYeX7eKw",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1420,15 +1593,15 @@
   {
    "name": "the business holds no cancel note for it",
    "about": "The checker does not hold the cancel note that the note names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.AY8CR4RgP5KBmbRSLDTzlvVprHEYZlmiMw2SoWTgIJp_iMt0pY1-B1nRsPpOzlmRQwSD_TW2EciX6zZDHjcKqg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.6szgGk3iHD6jxRqnEizKnLaoZatwNG9Uytuhn_Xzi4ACrC-sschBNDFi87uK4DCcq0auWYlbsp9fLSKdO3en7w",
    "options": {
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1442,16 +1615,16 @@
   {
    "name": "what the business holds is no note",
    "about": "The cancel note that the checker holds cannot be read",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.LAqJC5pNWaVx1SvdmfuElnhKZPw2EC6V7_EW9UXS0bjGvlKksAF8s3mTBJYB3qXbZDKreQBl9nts0e6uw-AyXg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.8iJkQmFNDmY79mSn10xRcTCCOH4OigugNQOuSuSl3zWVSTlnBWyPT7gUBwG7_fjnC3_vyS0-IrhCPOuPCgxFAw",
    "options": {
     "cancel": "not a note",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1465,16 +1638,16 @@
   {
    "name": "the word for another cancel note",
    "about": "The note names the digest of another cancel note of the same business",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OjVtazlVemQ2aVFCeXllODBSaF9weVhYU1dJcHFCOFR3cnltM1BlUEhlejAiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.J0WRN8S12GiaetGmORGVCTBE1NIXcg8RJjRdlWMbhZ8mojTmi5K_Sj7dqytOadPZSlbFrKRtmztEyqF57LIF7A",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpKUGN3cnRxMTYxMi1fdE85SmNySUozTFB4QWN3Q25pVXY3Ni1QNTQtU3BrIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.0U8l6YOA7AnhcD2x9S2B7GXjPqJNw5vreZPl92AqboIf1hihn2XPig_01atgsfeeRcz_0i2duTva5c8TbYnuMA",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1488,16 +1661,16 @@
   {
    "name": "the business holds another cancel note than the one named",
    "about": "The same word, and the checker holds its other note",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.Slxm34eRkD96b1mnOdg8hOvidoF3G5Jqksa0QhAU8r8oWMWKIEJ9-xW8JsTlSOUSCn53b-ggMDgOqCJN7cW__Q",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.ek10JJ83duQLIjWTQnP0O56tZWf_szuvuwddJPz93laj5Njmw502lBRQCLWoVtJma2UgkvywSUnBt3TDNzgMFg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6cHlYcTVfWDkxdEpocEN3NS1HbUpDOV9rZC1JQmZzYzR3Z1lOOWc5cDNSTSIsImlhdCI6MTgwMTQ4MzE4MH0.vwsPnh9Oeimrw3O_NY_XOmWpPVXoc1tgWkEXMEWQKoMe3kaj8gB3YbwROaw57YBKzoHNgZlj7HSvSbfOpGIakQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2OnB5WHE1X1g5MXRKaHBDdzUtR21KQzlfa2QtSUJmc2M0d2dZTjlnOXAzUk0ifX0.w30Qa0U4bQP0ULiKYizjp_3va4aklgvuC5nXoj4O5JnZhl0N8JK9UD04Bf0aOZ6GwqMC6-C1Tp2pXnIagIkPlQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1511,16 +1684,16 @@
   {
    "name": "a word that is to another business",
    "about": "The note is to the business that signed the cancel note",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OkthaDZXejlIZ3RDZkgwSk9Zem9FMmJ6T0tocWZTaDJFTUsxQi03VnBJY3cifQ.YM5XE79em36DFqbv2ZJ2mFpSAruFLaGaOQ1-7XeTiLWYK-q8UBLvHevOwTD4Pxo8Kf_5QAcjTb4rpK0bPabVuQ",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpRTVp5a3FqZi1pMlMwQU5PVzZfYmZHZ2dDMmZTWm9ocGVhX3BrLS1ZSWhrIn19.hanynWE2r0TIL3xQmFTM3BlJhfaUhqk1Etn8nsJsFSXOngX46SyRaN3_1cJjIcyywwbjaRz2biv-fDiqyYSfbg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1534,9 +1707,9 @@
   {
    "name": "the business holds no key of the receiver",
    "about": "The checker holds no Business Key for the note",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.pQcxTcqb-Z8UOumObqX46kMp4T-LkhivBNJ18VdP7KZrT7AqAWY5lEadKc6decIV3nL4h05-54S9lV0VNn0rBg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.3Hd5ULmu1t7N3cWJqUv2DwsFTtPxxYztbDc-joU4u4MRo5Jgs0-ANXTbHvHNnTUIz6t4FTKfhSdSEvaw5gi1Pg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": null,
     "sent_at": 1801483200,
     "answered_at": 1801483205
@@ -1549,16 +1722,16 @@
   {
    "name": "the business holds the key of another receiver",
    "about": "The key that the checker holds is not the one from names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.DaJbEXEGA1GcNuG3MzQali6N_5oeVVYck8Wv3EE3eT0WEDk2hwlBzEm8_ZF6zgMBh5YtXobnffF2mmVk-HDd8Q",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.fqsp8oyIne4AjINBhJgJJPS1zDNHka1jAld0YnySiguW-O5MidOvLbsZ2ioN82PEzQO1nG0W5yByt3903_orLA",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:Kah6Wz9HgtCfH0JOYzoE2bzOKhqfSh2EMK1B-7VpIcw",
+     "keyDigest": "obt-key:sha256:QMZykqjf-i2S0ANOW6_bfGggC2fSZohpea_pk--YIhk",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "cbFYFxmcGDQxBaNCLv3Mm4N2WuxdKbUomV8_8m8ibqA",
-      "y": "4Y1ZUnorqBbmTOx46UyQt3hXSEm3umGCP3C0M0YWtPQ"
+      "x": "XHY1VSw5Ibxx7sVF-MSILIqjh43SpkoFa5XsBmsC8cM",
+      "y": "xW2GdkHQy3tEj9glnwW1ujZ1GQTJVs2GcCMkMzYmItc"
      }
     },
     "sent_at": 1801483200,
@@ -1572,16 +1745,16 @@
   {
    "name": "signed with another key than the receiver's",
    "about": "The signature does not verify with the receiver's holder key",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.iihhhYi2kCYW0Vh7xZ_YJwNwwF78jBfsbyhQ6MT9nEWsTo5nNjkmHbNj4yQeR2nZmaC8kBhSyE8sJQMYvBghCA",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.KnK8Hr3GF3kw7CrvfMo5J2EehZZo8AKgderEOTFs0ls_f_nI6otVGNbD1uzXmIZ8NnY0VMOHV7FmyvcKV0MYtw",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1595,16 +1768,16 @@
   {
    "name": "a word that names a permit, and the business holds a key",
    "about": "The checker holds no Agent Permit for the note",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpnZEdwWVlGQ2xzbnFSTnhRX3kxT3NyZkVlaUhOazlpUUVTMElQSXZWNWFFIn0.jVoSUfF-tUwMGWkhYl9w2p7YEiX51tawQ0GuQV02c1hu3z1wa9MpBuYDF2-UiG4bRmLkUmn9nyO9xs_1DoD0dw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6Z2RHcFlZRkNsc25xUk54UV95MU9zcmZFZWlITms5aVFFUzBJUEl2VjVhRSJ9fQ.hqpaeuBUmnBEaApXx5WOwjqM_v-koanyFk4hXCqlNO7cZpNxPtQNrP0gJG723QaeAK_lkYbdFok5i3ta57jzfg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1618,18 +1791,18 @@
   {
    "name": "a permit of the receiver that holds no act got",
    "about": "A permit signs the word with the act got, and with no other",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpnZEdwWVlGQ2xzbnFSTnhRX3kxT3NyZkVlaUhOazlpUUVTMElQSXZWNWFFIn0.M3I27rNfZzPiURVn5akZjUt5pTNf-wfMrFM-o-9wik4lEfHLfvnwG973N1JIYzVfjUCs_WWd3zb1rJQYRzvplg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6Z2RHcFlZRkNsc25xUk54UV95MU9zcmZFZWlITms5aVFFUzBJUEl2VjVhRSJ9fQ.blh4WWgeNuxIxEnJDhvmFSOcxm16WXA4-0QVuEraPAgLbedqkOp19Ev0IPhzI8aeTC8J_O19QTVk_igca3hSmQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
      "permitDigest": "obt-permit:sha256:gdGpYYFClsnqRNxQ_y1OsrfEeiHNk9iQES0IPIvV5aE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "XfHUGCsUuFOqTwRWM5oa84qePVM8tHjZjkUB1N-MD1Q",
-      "y": "XbNIhW6UmIBfuWo7_-c7HRs776uyDVzumJGHrVdAi00"
+      "x": "r5COhAvzmsn7I9BceSKJf0tOVqFwn5RXlxkbwqE9oFQ",
+      "y": "6Kk_x7BAz8GXcYF2WHdQrxIeRU4CLpTP_-yYKEJuMTc"
      },
-     "subId": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "subId": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "acts": [
       "order",
       "accept"
@@ -1646,18 +1819,18 @@
   {
    "name": "a permit of another business",
    "about": "The permit's sub_id is not from",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpnZEdwWVlGQ2xzbnFSTnhRX3kxT3NyZkVlaUhOazlpUUVTMElQSXZWNWFFIn0.h1nd4TbKtnqC3JBARBCdTYBrdo47JIpT0dqZTR_NPbYIsfqy4EBrYEouqzfQYFYOxryy-8YpnxAdxN_-y7rYjg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6Z2RHcFlZRkNsc25xUk54UV95MU9zcmZFZWlITms5aVFFUzBJUEl2VjVhRSJ9fQ._YaY_-yHT5edKgdji_DcWwonZL8vAwAk7MFxekwSwvrQXT9nrko7wAImCD-nD2tWjYqKxsv_V1Aogv8lJ1q9WQ",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
      "permitDigest": "obt-permit:sha256:gdGpYYFClsnqRNxQ_y1OsrfEeiHNk9iQES0IPIvV5aE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "XfHUGCsUuFOqTwRWM5oa84qePVM8tHjZjkUB1N-MD1Q",
-      "y": "XbNIhW6UmIBfuWo7_-c7HRs776uyDVzumJGHrVdAi00"
+      "x": "r5COhAvzmsn7I9BceSKJf0tOVqFwn5RXlxkbwqE9oFQ",
+      "y": "6Kk_x7BAz8GXcYF2WHdQrxIeRU4CLpTP_-yYKEJuMTc"
      },
-     "subId": "obt-key:sha256:Kah6Wz9HgtCfH0JOYzoE2bzOKhqfSh2EMK1B-7VpIcw",
+     "subId": "obt-key:sha256:QMZykqjf-i2S0ANOW6_bfGggC2fSZohpea_pk--YIhk",
      "acts": [
       "got"
      ]
@@ -1673,18 +1846,18 @@
   {
    "name": "another permit than the one named",
    "about": "The permit that the checker holds is not the one that the note names",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMiLCJwZXJtaXQiOiJvYnQtcGVybWl0OnNoYTI1NjpnZEdwWVlGQ2xzbnFSTnhRX3kxT3NyZkVlaUhOazlpUUVTMElQSXZWNWFFIn0.ejYUYQwDyZWjDxLqW4CfgChQwJS-7YkHtniLj9t-vuPVVfZ_rL97U8gl3QCvqNEG5ZM87OGQae30ORko2wJdCw",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6Z2RHcFlZRkNsc25xUk54UV95MU9zcmZFZWlITms5aVFFUzBJUEl2VjVhRSJ9fQ.Jt32NZVi9Vrd8NU6Z0PYxup1d9o99TjPOUqa8U9RJLZOqPjAFEKD7GLfRTeBy4ysMh50A59ERNNt9-cnSb_pVg",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
      "permitDigest": "obt-permit:sha256:xuxHFH26SeMv6AuAKMRTaoWNTRUbK3AYj7bZ7W-VyCo",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "XfHUGCsUuFOqTwRWM5oa84qePVM8tHjZjkUB1N-MD1Q",
-      "y": "XbNIhW6UmIBfuWo7_-c7HRs776uyDVzumJGHrVdAi00"
+      "x": "r5COhAvzmsn7I9BceSKJf0tOVqFwn5RXlxkbwqE9oFQ",
+      "y": "6Kk_x7BAz8GXcYF2WHdQrxIeRU4CLpTP_-yYKEJuMTc"
      },
-     "subId": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "subId": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "acts": [
       "got"
      ]
@@ -1698,18 +1871,64 @@
    }
   },
   {
-   "name": "at 301 seconds before the business sent the note",
-   "about": "The time of the word is not between the send and the answer",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4Mjg5OSwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.xBa1g2h7Z5UFZsK-z-gfF7RcCXzyVjHBVKHIAgtCNNp46toGidUICtLTaH86TzpThQ2-VM6xZtT5AI5hSHVErA",
+   "name": "the word in the form of before the rule: its members at the top level",
+   "about": "Every member of a got note is in obt",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2Ok5HVTdwbTE4MF9RNWNDSk5nTlpvdG9LOVUzeDBwQnNMcUxjem9YdnowNk0iLCJhdCI6MTgwMTQ4MzIwMiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OmUxTDViUDN0RkxwSHVHaTQ4WTdkeU1obWYzbXI3ME43MlJrZUk2NGNLUUUiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlJJeV9URTJHQjJfSF9JeUU3QlV3dzl5YjlDbDNDT1pWZW1aeHNOeS1vUWsifQ.bctqeslJCnepb0cP5MK6vdU2bodN4FRyzKvC5AbAFGgAl2aI8u5dmmdj2n2rq3Cq7b4hRzgnNCqa27yfuuJp4g",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
+     }
+    },
+    "sent_at": 1801483200,
+    "answered_at": 1801483205
+   },
+   "expect": {
+    "ok": false,
+    "code": "bad_payload"
+   }
+  },
+  {
+   "name": "the business holds a cancel note in the form of before the rule",
+   "about": "What the checker holds is no cancel note in its form: it cannot be read",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODMyMDIsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.R7rXDzGg9q9U0CTCXBy_niUQojoIprDpqLU0A7mjMzjBBJ3ihTQln10_xrLBpqtSJKe4SUC1Uv1qZ-WZHz155Q",
+   "options": {
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.QEsNKDr-IpzzvlFxXD3H-cWMsOYW_i6R5rH80mxDHOP9rII8KcHeJVDrzhCpWBiy85HVvxbMQH9ZSl4d-1AYQA",
+    "signer": {
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
+     }
+    },
+    "sent_at": 1801483200,
+    "answered_at": 1801483205
+   },
+   "expect": {
+    "ok": false,
+    "code": "cancel_missing"
+   }
+  },
+  {
+   "name": "at 301 seconds before the business sent the note",
+   "about": "The time of the word is not between the send and the answer",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODI4OTksImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.xupy-nTszMtpvUhcN7JXGjb0rfP3eweJBoDI-Ta5Ys9dDA50XTG71kwDyFWRNZ1q55w4rkiqihJKe8_7KTtlsw",
+   "options": {
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
+    "signer": {
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
+     "publicKey": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,
@@ -1723,16 +1942,16 @@
   {
    "name": "at 301 seconds after the answer",
    "about": "The time of the word is not between the send and the answer",
-   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJub3RlIjoic2hhMjU2OkxHT2lYY05LaG1zLTV5UU1MRVNPWnZfTVhCczItTkdVRlJMRjhxYWtDOEkiLCJhdCI6MTgwMTQ4MzUwNiwiZnJvbSI6Im9idC1rZXk6c2hhMjU2OjJydUtDdU9EVlkxOExBdlJEdTZ5WFlYV0YyWEZnUUUtUUx6WTRlcFdSUTgiLCJ0byI6Im9idC1rZXk6c2hhMjU2OlNPc3lMU2tuVEp2dXU2Y1oyOFV0NFp0akRXYWl3Z0cxYUlZMlFpb3dWMGMifQ.-TKDi5g7zlz9aIoRCNEfzSom5gcmUS14Ao5EDDGB9aQRTiWeXNfDKEoMHvKfsnQVvEeut8HmpBhRnhcOF-gDGg",
+   "note": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1nb3Qrand0In0.eyJvYnQiOnsibm90ZSI6InNoYTI1NjpOR1U3cG0xODBfUTVjQ0pOZ05ab3RvSzlVM3gwcEJzTHFMY3pvWHZ6MDZNIiwiYXQiOjE4MDE0ODM1MDYsImZyb20iOiJvYnQta2V5OnNoYTI1NjplMUw1YlAzdEZMcEh1R2k0OFk3ZHlNaG1mM21yNzBONzJSa2VJNjRjS1FFIiwidG8iOiJvYnQta2V5OnNoYTI1NjpSSXlfVEUyR0IyX0hfSXlFN0JVd3c5eWI5Q2wzQ09aVmVtWnhzTnktb1FrIn19.cAI0zVc5clIqhi0nHqbS0VaEsPjrPfhABpYB40qmp71mro2J0H_fvAOQA468HMepJAXlVdxhpGIZdmLCiXl2OA",
    "options": {
-    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJvYnQiOjEsImZyb20iOiJvYnQta2V5OnNoYTI1NjpTT3N5TFNrblRKdnV1NmNaMjhVdDRadGpEV2Fpd2dHMWFJWTJRaW93VjBjIiwicGVybWl0Ijoib2J0LXBlcm1pdDpzaGEyNTY6eHV4SEZIMjZTZU12NkF1QUtNUlRhb1dOVFJVYkszQVlqN2JaN1ctVnlDbyIsImlhdCI6MTgwMTQ4MzE4MH0.28O9jpxm3jXZbpZ-nQ2HO3mgkThPQlhGx4LliEFHCFyb4pgny-0mQ1AjMaBLtwoRG5bLPzqYXyoPD-m6tY8wzQ",
+    "cancel": "eyJhbGciOiJFUzI1NiIsInR5cCI6Im9idC1jYW5jZWwrand0In0.eyJpYXQiOjE4MDE0ODMxODAsIm9idCI6eyJmcm9tIjoib2J0LWtleTpzaGEyNTY6Ukl5X1RFMkdCMl9IX0l5RTdCVXd3OXliOUNsM0NPWlZlbVp4c055LW9RayIsInBlcm1pdCI6Im9idC1wZXJtaXQ6c2hhMjU2Onh1eEhGSDI2U2VNdjZBdUFLTVJUYW9XTlRSVWJLM0FZajdiWjdXLVZ5Q28ifX0.UtYsXr6ZpKjDEHaVfkSBlWiyEUl8ZbcDmoKe81gy4tPE5qTUoy2r8FXKBJkQhOlaP2Mf2WFUM2-Qkg8mSX8jmQ",
     "signer": {
-     "keyDigest": "obt-key:sha256:2ruKCuODVY18LAvRDu6yXYXWF2XFgQE-QLzY4epWRQ8",
+     "keyDigest": "obt-key:sha256:e1L5bP3tFLpHuGi48Y7dyMhmf3mr70N72RkeI64cKQE",
      "publicKey": {
       "kty": "EC",
       "crv": "P-256",
-      "x": "e-BMetO3jLAoJwmf0gJTAxdLjjLgEd8Ot1pjydwQ3-w",
-      "y": "eCJ_wd4SYYLzm6EkKP1-jfzUafq0W4uB_3J2EXZ1KN4"
+      "x": "PiUQxSUr1qWLsBop8DRlLOvt2pgQyzS709KeyTfw0cE",
+      "y": "QyueyeKukfKtAFWMNCPeO7g3wEUdYXjjQZvqpz_Dxpw"
      }
     },
     "sent_at": 1801483200,

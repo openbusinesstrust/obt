@@ -308,7 +308,7 @@ function presentBlock() {
     ['Made at', timeOf(kb.payload.iat)],
     ['Nonce', code(kb.payload.nonce)],
     ['Over the key as shown', code(short(`sha256:${kb.payload.sd_hash}`))],
-    ['Over this call', `${code(short(kb.payload.obt_call))}: the method, the address and the fields of clause 4.2`],
+    ['Over this call', `${code(short(kb.payload.obt.call))}: the method, the address and the fields of clause 4.2`],
   ];
   return {
     card: cardOf(rows),
@@ -401,12 +401,20 @@ const STEP_WORDS = {
   follows: (v, x) => `follows ${x.stepName(v)}`,
 };
 
+/** A step's members, as the text names them, from its payload as signed (Part 0 clause 9.1: `obt` and the top names). */
+const membersOf = (signed) => {
+  const { obt, ...top } = signed;
+  return { ...obt, ...top };
+};
+
 function stepWorld() {
   const ex = readJson(STEPS_FILE);
   const schema = readJson('signed-terms-v0/deal-step-v0.schema.json');
-  const unknown = Object.keys(schema.properties).filter((k) => !(k in STEP_WORDS));
+  const { obt, ...topProps } = schema.properties;
+  const props = { ...obt.properties, ...topProps };
+  const unknown = Object.keys(props).filter((k) => !(k in STEP_WORDS));
   if (unknown.length) throw new Error(`STEP_WORDS has no entry for: ${unknown.join(', ')}`);
-  const means = schema.properties.payment_methods.items.properties.means.enum;
+  const means = props.payment_methods.items.properties.means.enum;
   const offMeans = [...means.filter((m) => !(m in MEANS_WORDS)), ...Object.keys(MEANS_WORDS).filter((m) => !means.includes(m))];
   if (offMeans.length) throw new Error(`MEANS_WORDS and the step schema differ: ${offMeans.join(', ')}`);
   const names = new Map(ex.placeholders.map((p) => [p.value, p.name.split(':')[0]]));
@@ -418,17 +426,17 @@ function dealBlock(world, deal) {
   const steps = new Map(deal.steps.map((s) => [s.step_digest, s.name]));
   const rows = deal.steps.map((s) => {
     const x = {
-      payload: s.payload,
+      payload: membersOf(s.payload),
       stepName: (d) => (steps.has(d) ? steps.get(d) : `a step of another deal (${code(short(d))})`),
       documentName: (d) => (world.docs.has(d) ? world.docs.get(d) : code(short(d))),
       who: (k) => world.names.get(k) ?? code(short(k)),
     };
-    const said = Object.entries(s.payload).map(([k, v]) => {
+    const said = Object.entries(x.payload).map(([k, v]) => {
       const words = STEP_WORDS[k];
       if (words === undefined) throw new Error(`${deal.id} ${s.name}: member ${k} has no words`);
       return words === null ? null : words(v, x);
     }).filter((w) => w !== null);
-    return `| ${s.name} | ${cell(s.sent_by)} | ${code(s.payload.kind)} | ${cell(timeOf(s.payload.iat))} | ${cell(said.join('; '))} |`;
+    return `| ${s.name} | ${cell(s.sent_by)} | ${code(x.payload.kind)} | ${cell(timeOf(x.payload.iat))} | ${cell(said.join('; '))} |`;
   });
   return ['| Step | Sent by | Kind | Signed | What it says |', '| --- | --- | --- | --- | --- |', ...rows].join('\n');
 }
@@ -436,7 +444,7 @@ function dealBlock(world, deal) {
 function kindsBlock(world) {
   const out = [];
   for (const kind of KIND_ORDER) {
-    const hit = world.ex.deals.flatMap((d) => d.steps.map((s) => ({ d, s }))).find(({ s }) => s.payload.kind === kind);
+    const hit = world.ex.deals.flatMap((d) => d.steps.map((s) => ({ d, s }))).find(({ s }) => membersOf(s.payload).kind === kind);
     if (!hit) {
       out.push(`${code(kind)}: no deal of this annex has one yet.`);
       continue;

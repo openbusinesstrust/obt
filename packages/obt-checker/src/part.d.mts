@@ -1,5 +1,7 @@
 /** The check of the parts of a delivery: OBT Part 11 clause 8.8 and row 9-13 (a working minimum). See part.mjs. */
 export const PART_TYP: 'obt-part+jwt';
+/** The names of the top level of a part note (OBT Part 0, the naming rule): `exp`. Its other members are in `obt`. */
+export const PART_TOP: readonly ['exp'];
 export const PARTS_FILE_MEDIA_TYPE: 'application/obt-parts+json';
 /** Every code checkParts gives, with the number of the rule of row 9-13 it belongs to (null for `ok`). */
 export const PART_CODES: Readonly<Record<PartCode, number | null>>;

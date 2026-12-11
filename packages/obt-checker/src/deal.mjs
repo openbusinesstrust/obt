@@ -55,7 +55,7 @@
 //   summaryOf(state)                             the state without the steps' bytes
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
-import { ANSWERS, stepDigestOf, STEP_TYP_1, STEP_TYPS, isQuantity, quantityUnits, quantityText } from './step.mjs';
+import { ANSWERS, stepDigestOf, STEP_TYP_1, STEP_TYPS, isQuantity, quantityUnits, quantityText, stepMembersOf } from './step.mjs';
 import { isRefusalCode, refusalWordOf } from './refused.mjs';
 
 const PROPOSALS = ['quote', 'offer', 'order']; // clause 3.1
@@ -87,13 +87,10 @@ function versionOf(compact) {
 
 /** The payload of a compact step, or null. Its form was checked when the business got it or made it (9-02). */
 function payloadOf(compact) {
-  if (typeof compact !== 'string') return null;
-  const parts = compact.split('.');
-  if (parts.length !== 3) return null;
-  try {
-    const value = parseIJson(strictText.decode(b64urlToBytes(parts[1])));
-    return isObject(value) && typeof value.kind === 'string' && typeof value.from === 'string' ? value : null;
-  } catch { return null; }
+  if (typeof compact !== 'string' || compact.split('.').length !== 3) return null;
+  // The step's claims as one flat object (step.mjs: `iat` and `status` of the top level, and the members of `obt`).
+  const value = stepMembersOf(compact);
+  return value !== null && typeof value.kind === 'string' && typeof value.from === 'string' ? value : null;
 }
 
 /** An empty record of one deal. `own`: the key digests of the business's own Business Keys (9-05). */

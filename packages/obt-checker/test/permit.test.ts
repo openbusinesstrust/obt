@@ -70,7 +70,7 @@ describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of 
     if (v.expect.permit_digest !== undefined) expect(got.permitDigest).toBe(v.expect.permit_digest);
     expect(got.signer !== null).toBe(got.verdict === 'valid');
     // 🔴 The KB-JWT's claims come back exactly when the holder step ran and did not refuse it: a receiver reads its
-    // obt_call and nonce there (Part 4); the check reads neither.
+    // obt.call and nonce there (Part 4); the check reads neither.
     const holder = got.steps.find((s) => s.id === 'holder');
     const shown = holder !== undefined && holder.ok !== false && holder.code !== 'not_run';
     expect(got.kbClaims !== null && typeof got.kbClaims.sd_hash === 'string', v.about).toBe(shown);
@@ -124,13 +124,14 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
   const r1 = steps.vectors.find((v) => v.name === 'A.2 R1')!;
   const [h64, p64] = r1.step.split('.');
   const header = JSON.parse(Buffer.from(h64, 'base64url').toString('utf8')) as Record<string, unknown>;
-  const r1Payload = JSON.parse(Buffer.from(p64, 'base64url').toString('utf8')) as Record<string, unknown> & { iat: number; kind: string };
+  // The payload as signed (the naming rule, Part 0): `iat` at its top level, the step's own members in `obt`.
+  const r1Signed = JSON.parse(Buffer.from(p64, 'base64url').toString('utf8')) as { iat: number; obt: Record<string, unknown> & { kind: string } };
 
   it('a step the agent signed passes with the permit\'s signer; signed by another key, or outside the permit\'s acts, it fails', async () => {
     const business = await pair();
     const agent = await pair();
     const buyer = `obt-key:sha256:${b64u(await sha(`{"crv":"P-256","kty":"EC","x":"${business.jwk.x}","y":"${business.jwk.y}"}`))}`;
-    const iat = r1Payload.iat - 86400;
+    const iat = r1Signed.iat - 86400;
     const uri = 'https://business.example/obt/permits/1';
     const tax = part(['c2FsdHNhbHRzYWx0c2FsdA', 'tax_id', 'DE123456789']);
     const decoys = [webcrypto.getRandomValues(new Uint8Array(32)), webcrypto.getRandomValues(new Uint8Array(32))].map((d) => b64u(d));
@@ -152,11 +153,11 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
     }, business.k);
     const key = { verdict: 'valid', keyDigest: buyer, claims: { cnf: { jwk: business.jwk }, business: { country: 'DE', legal_form: 'company', tax_id: 'DE123456789' } } };
     const checked = await checkPermit(permit, {
-      key, now: new Date(r1.options.receivedAt * 1000), checkClaims: checkPermitClaims, typeMetadata, fetchStatusList: async () => list, act: r1Payload.kind,
+      key, now: new Date(r1.options.receivedAt * 1000), checkClaims: checkPermitClaims, typeMetadata, fetchStatusList: async () => list, act: r1Signed.obt.kind,
     });
     expect(checked.verdict, JSON.stringify(failedCodes(checked.steps))).toBe('valid');
 
-    const stepPayload = { ...r1Payload, from: buyer, permit: await permitDigestOf(permit) };
+    const stepPayload = { ...r1Signed, obt: { ...r1Signed.obt, from: buyer, permit: await permitDigestOf(permit) } };
     const inputs = { ...r1.options, terms: r1.options.terms_b64url === undefined ? undefined : bytes(r1.options.terms_b64url) };
     delete (inputs as { terms_b64url?: string }).terms_b64url;
     const step = await sign(header, stepPayload, agent.k);
@@ -187,7 +188,7 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
     };
     // A deal file is the record of a version 1 deal (Part 11 6.1-08): the same step, signed as a version 1 step.
     const step1 = await sign({ ...header, typ: STEP_TYP_1 }, stepPayload, agent.k);
-    const fileOf = (more: object) => ({ form: DEAL_FILE_FORM, own: [(stepPayload as { to?: unknown }).to as string], permits: [permit], entries: [{ step: step1, at: r1.options.receivedAt, ...more }] });
+    const fileOf = (more: object) => ({ form: DEAL_FILE_FORM, own: [(stepPayload.obt as Record<string, unknown>).to as string], permits: [permit], entries: [{ step: step1, at: r1.options.receivedAt, ...more }] });
     const withKept = await replayDeal(fileOf({ permitStatus: checked.statusListToken }) as never, reader as never);
     expect([withKept.problems.map((x) => `${x.code}: ${x.detail}`), withKept.entries.map((x) => x.code), fetched]).toEqual([[], ['ok'], []]);
     // The same file without the kept list: the list of today decides, and the step is refused.

@@ -59,6 +59,8 @@ export function standingFor(standing: readonly DoorStanding[], call: { url: stri
 /** The `from` and the `key` of a file in its form. NOT proven: the signature is not checked. */
 export function peekDoor(compact: unknown): { ok: true; code: 'ok'; from: string; key: string } | { ok: false; code: 'not_compact' | 'bad_base64url' | 'not_json' | 'bad_header' | 'bad_payload'; rule: string; detail: string };
 export const DOOR_TYP: 'obt-door+jwt';
+/** The names of the top level of a door file: `iat` and `exp`. Every other member is a member of `obt` (OBT Part 0, the naming rule). */
+export const DOOR_TOP: readonly ['iat', 'exp'];
 export const DOOR_PATH: '/.well-known/obt-door';
 export const DOOR_MAX_LIFE: 2592000;
 export const DOOR_MAX_CHARS: 65536;

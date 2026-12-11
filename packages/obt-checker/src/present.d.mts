@@ -104,9 +104,17 @@ export interface CheckCallOptions {
 
 export function callDigestOf(lines: readonly string[], subtle?: SubtleCrypto): Promise<string>;
 export function callBaseOf(call: Call, subtle?: SubtleCrypto): Promise<CallBase | CallRefusal>;
-/** The payload of the KB-JWT a caller signs (OBT-PRS-4.1-03). */
-export interface KbClaims { iat: number; aud: string; nonce: string; sd_hash: string; obt_call: string }
+/** The names of the top level of the KB-JWT of a call: with `obt`, all that it holds (OBT Part 0, the naming rule). */
+export const CALL_PROOF_TOP: readonly ['iat', 'aud', 'nonce', 'sd_hash'];
+/** The payload of the KB-JWT a caller signs (OBT-PRS-4.1-03): the call digest is `obt.call`, the one member of `obt`. */
+export interface KbClaims { iat: number; aud: string; nonce: string; sd_hash: string; obt: { call: string } }
 export function kbClaimsFor(call: Call, o: { aud: string; nonce: string; iat: number }, subtle?: SubtleCrypto): Promise<KbClaims>;
+/**
+ * The digest of the call that a KB-JWT's payload names, or null: `obt.call` of a payload that holds exactly `iat`, `aud`,
+ * `nonce`, `sd_hash` and `obt`, with `obt` exactly `call`. The ONE reader of a call proof (`checkCall` uses it): a
+ * receiver that holds a KB-JWT's claims (`kbClaims` of `checkPermit`) reads the call here, never `obt.call` by hand.
+ */
+export function callNamedBy(kbClaims: unknown): string | null;
 export function receiverIdProblem(binding: unknown, id: unknown): string | null;
 /** The pattern of a `deal`, as the step form has it (`random128`). */
 export const DEAL_PATTERN: string;

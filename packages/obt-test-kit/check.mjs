@@ -2,7 +2,8 @@
 // Checks the Business Key of a TEST world with the reference checker:   node packages/obt-test-kit/check.mjs <folder>
 // The holder shows the key with a fresh KB-JWT for this check's own audience and nonce, and the checker is given the
 // world's own options (its test authority as the one trust anchor). `--hide name,tax_id,vat_id`: members to keep back.
-// Then, for a world with a test shop: the shop's key, a test deal of three steps, and a cancel note for the test permit.
+// Then, for a world with a test shop: the shop's key, a test deal of three steps, a cancel note for the test permit,
+// and a test mandate export, read by the reference replay.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { loadWorld } from './src/index.mjs';
@@ -35,14 +36,25 @@ async function dealLines(world, { checkKey, checkKeyClaims }) {
   // From the time a receiver took the note, it refuses the permit, whatever status list it holds.
   const after = await checkPermit(world.permit, { ...world.permitOptions({ now }), key: business, checkClaims: checkPermitClaims, act: 'order', cancelledAt: () => t });
   const status = after.steps.find((s) => s.id === 'status');
+  // A test mandate export, read by the reference replay with the shop's key; and the same with the large accept not approved.
+  const [{ replayMandate }, mandateRules] = await Promise.all([checkerModule('mandate-replay'), checkerModule('mandate-rules')]);
+  const made = await world.mandateExport({ now });
+  const replay = await replayMandate(made.export, { rules: mandateRules, signerOf: made.signerOf });
+  const unapproved = await world.mandateExport({ now, unapproved: true });
+  const breach = await replayMandate(unapproved.export, { rules: mandateRules, signerOf: unapproved.signerOf });
+  const RESTS = { got_note: 'the shop\'s got note', refusal_note: 'the shop\'s refusal note', own_word: 'the business\'s own word' };
+  const replayed = replay.steps.map((s) => `${s.code} (${RESTS[s.rests.on]})`).join(', ');
   return {
     lines: [
       `the test shop's key: ${shop.verdict}`,
       `a test deal, each step as its receiver checks it: ${steps.map(([kind, r]) => `${kind} ${r.code}`).join(', ')}`,
       `the shop's got note for the accept: ${got.code}`,
       `a cancel note for the test permit: ${note.code}; the permit after a receiver took it: ${status?.code ?? 'not checked'}`,
+      `a test mandate export, replayed: ${replay.verdict}; its steps: ${replayed}`,
+      `the same export with the large accept not approved: ${breach.verdict}`,
     ],
-    ok: shop.verdict === 'valid' && steps.every(([, r]) => r.ok === true) && got.ok === true && note.ok === true && status?.code === 'permit_cancelled',
+    ok: shop.verdict === 'valid' && steps.every(([, r]) => r.ok === true) && got.ok === true && note.ok === true && status?.code === 'permit_cancelled'
+      && replay.verdict === 'ok' && replayed === 'ok (the shop\'s got note), ok (the shop\'s got note), approved (the business\'s own word)' && breach.verdict === 'breach',
   };
 }
 

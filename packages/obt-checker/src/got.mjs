@@ -2,8 +2,10 @@
 //
 // The got note: the receiver's signed word that it got one step, and when.
 //   header   {"alg":"ES256","typ":"obt-got+jwt"}
-//   payload  {"got":"sha256:<step digest>","at":<NumericDate>,"from":"<the step's to>","to":"<the step's from>"}
-//            and "permit" exactly when a permit's key signs it
+//   payload  {"obt":{"got":"sha256:<step digest>","at":<NumericDate>,"from":"<the step's to>","to":"<the step's from>"}}
+//            and "permit" in `obt` exactly when a permit's key signs it. Every member is OBT's own, so every member is
+//            in `obt` (Part 0, the naming rule; obtClaim.mjs): the top level holds `obt` alone. This file reads a
+//            note's members from ONE flat object (`payload` below is that object: `payload.from`, `payload.at`).
 // It states receipt only: not that the step passed, and not that its signer agrees.
 //
 // checkGot(note, options):
@@ -17,7 +19,8 @@
 // A refusal: { ok: false, code, rule, detail }. `rule` is the row of Part 11 clause 7.1 the code comes from (GOT_CODES).
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
-import { stepDigestOf, IAT_TOLERANCE } from './step.mjs';
+import { stepDigestOf, stepMembersOf, IAT_TOLERANCE } from './step.mjs';
+import { readClaims, readClaimsOfCompact } from './obtClaim.mjs';
 
 export const GOT_TYP = 'obt-got+jwt';
 /** The act of an Agent Permit that lets its key sign a got note: "when the business got a step". */
@@ -44,6 +47,13 @@ const PERMIT = /^obt-permit:sha256:[A-Za-z0-9_-]{43}$/u;
 /** What a got note is, for the one check of the two notes of clause 7 (checkNote). */
 const GOT_FORM = Object.freeze({ typ: GOT_TYP, member: 'got', more: [], codes: GOT_CODES });
 
+/**
+ * The claims of a note of clause 7 in its compact form (a got note, a refusal note, a payment note), for a reader that
+ * only looks at what a note names: ONE flat object of the members of its `obt`, or null when the text is no note with
+ * an `obt` object. It checks no form of a member and no signature.
+ */
+export const noteClaimsOf = (compact) => { const r = readClaimsOfCompact(compact, []); return r.ok ? r.claims : null; };
+
 /** A note in its compact form: its parts, read. For the notes of clause 7: checkNote (here), checkPayment (payment.mjs). */
 export function readNote(compact, fail) {
   if (typeof compact !== 'string') return fail('not_compact', 'a note is a text');
@@ -56,6 +66,18 @@ export function readNote(compact, fail) {
     if (!isObject(out[name])) return fail('not_json', `the ${name} is not a JSON object`);
   }
   return out;
+}
+/**
+ * The claims of a note that readNote read, AFTER its header was held to its typ: `r.payload` becomes the note's claims
+ * as ONE flat object (obtClaim.mjs). `top`: the standard names that the note may hold at its top level (none for a note
+ * of clause 7; `iat` for a cancel note). It gives null, or the refusal `bad_payload` for a payload that is not in the
+ * two levels of the naming rule.
+ */
+export function noteClaimsFault(r, top, fail) {
+  const claims = readClaims(r.payload, top);
+  if (!claims.ok) return fail('bad_payload', claims.detail);
+  r.payload = claims.claims;
+  return null;
 }
 
 async function verifies(subtle, jwk, r) {
@@ -91,9 +113,11 @@ const CANCEL_GOT_FORM = Object.freeze({
   about: async (p, digest, options, fail, subtle) => {
     const { cancel } = options;
     if (typeof cancel !== 'string') return fail('cancel_missing', 'the checker does not hold the cancel note that the note names');
-    let c;
-    try { c = parseIJson(strictText.decode(b64urlToBytes(cancel.split('.')[1]))); } catch { return fail('cancel_missing', 'what the checker holds as the cancel note is no compact note'); }
-    if (!isObject(c) || (await stepDigestOf(cancel, subtle)) !== digest) return fail('note_of_another', 'the note names another cancel note than the one the checker holds');
+    // The cancel note's own claims: `iat` at the top level, `from` and `permit` in `obt`.
+    const held = readClaimsOfCompact(cancel, ['iat']);
+    if (!held.ok) return fail('cancel_missing', 'what the checker holds as the cancel note is no compact note');
+    const c = held.claims;
+    if ((await stepDigestOf(cancel, subtle)) !== digest) return fail('note_of_another', 'the note names another cancel note than the one the checker holds');
     // The receiver's word goes to the business that signed the cancel note. (`from` is the receiver: the key check holds it.)
     if (p.to !== c.from) return fail('wrong_parties', 'the note is to the business that signed the cancel note');
     return null;
@@ -154,10 +178,12 @@ export function noteFormOf(note, form) {
   if (!r.ok) return r;
   const h = r.header;
   if (Object.keys(h).length !== 2 || h.alg !== 'ES256' || h.typ !== form.typ) return fail('bad_header', `the header is exactly alg ES256 and typ ${form.typ}`);
+  const levels = noteClaimsFault(r, [], fail);
+  if (levels !== null) return levels;
   const p = r.payload;
   const names = Object.keys(p).sort().join(',');
   const wanted = ['at', 'from', 'to', form.member, ...form.more];
-  if (names !== [...wanted].sort().join(',') && names !== [...wanted, 'permit'].sort().join(',')) return fail('bad_payload', `a note has exactly ${[form.member, ...form.more].join(', ')}, at, from, to, and permit when a permit's key signs it`);
+  if (names !== [...wanted].sort().join(',') && names !== [...wanted, 'permit'].sort().join(',')) return fail('bad_payload', `the \`obt\` of a note has exactly ${[form.member, ...form.more].join(', ')}, at, from, to, and permit when a permit's key signs it`);
   const digest = p[form.member];
   if (typeof digest !== 'string' || !DIGEST.test(digest) || !isDate(p.at) || typeof p.from !== 'string' || !KEY.test(p.from) || typeof p.to !== 'string' || !KEY.test(p.to) || p.from === p.to
     || (p.permit !== undefined && (typeof p.permit !== 'string' || !PERMIT.test(p.permit))) || !form.more.every((name) => typeof p[name] === 'string')) return fail('bad_payload', 'a member is not in its form');
@@ -186,10 +212,12 @@ export async function checkNote(note, options, form) {
     if (no !== null) return no;
   } else {
   if (typeof step !== 'string') return fail('step_missing', 'the checker does not hold the step the note names');
-  let s;
-  try { s = parseIJson(strictText.decode(b64urlToBytes(step.split('.')[1]))); } catch { return fail('step_missing', 'what the checker holds as the step is no compact step'); }
-  if (!isObject(s) || (await stepDigestOf(step, subtle)) !== digest) return fail('note_of_another', 'the note names another step than the one the checker holds');
-  if (p.from !== s.to || p.to !== s.from) return fail('wrong_parties', 'a note is from the business the step was sent to, to the business that signed the step');
+  // What the checker holds is a step in its two levels, or it holds no step (7-12): before its digest is read. The
+  // step's parties are members of its `obt` (step.mjs reads a step's claims as one flat object).
+  const held = stepMembersOf(step);
+  if (held === null) return fail('step_missing', 'what the checker holds as the step is no compact step in its two levels');
+  if ((await stepDigestOf(step, subtle)) !== digest) return fail('note_of_another', 'the note names another step than the one the checker holds');
+  if (p.from !== held.to || p.to !== held.from) return fail('wrong_parties', 'a note is from the business the step was sent to, to the business that signed the step');
   }
 
   // ---- the key that signed ----

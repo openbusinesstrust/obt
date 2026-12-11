@@ -21,6 +21,8 @@ const checkerDir = (() => {
 })();
 const { checkMandate, checkMandateStep, payCommitmentOf, signerOf } = await import(pathToFileURL(path.join(checkerDir, 'src/mandate.mjs')).href);
 const { checkMandateData } = await import(pathToFileURL(path.join(checkerDir, 'rules/mandate-rules.mjs')).href);
+const { readClaims } = await import(pathToFileURL(path.join(checkerDir, 'src/obtClaim.mjs')).href);
+const { STEP_TOP } = await import(pathToFileURL(path.join(checkerDir, 'src/step.mjs')).href);
 const flag = process.argv[2];
 const read = (p) => JSON.parse(fs.readFileSync(path.join(here, p), 'utf8'));
 const examples = read('../signed-terms-v0/examples.json');
@@ -38,10 +40,16 @@ const dealOf = (id) => {
   if (!deal) throw new Error(`no deal ${id}`);
   return deal;
 };
+/** A step's members as ONE flat object (what checkMandateStep takes), from its payload as signed (Part 0 clause 9.1). */
+const membersOf = (payload) => {
+  const read = readClaims(payload, STEP_TOP);
+  if (!read.ok) throw new Error(`an example step not in its two levels: ${read.detail}`);
+  return read.claims;
+};
 const stepOf = (id, name) => {
   const step = dealOf(id).steps.find((s) => s.name === name);
   if (!step) throw new Error(`no step ${id} ${name}`);
-  return step;
+  return { ...step, payload: membersOf(step.payload) };
 };
 const changed = (payload, change) => {
   const out = { ...payload };
@@ -63,7 +71,7 @@ function questionOf(c) {
   } else {
     step = stepOf(c.sign.deal, c.sign.step).payload;
     if (step.kind === 'accept') {
-      answered = changed(dealOf(c.sign.deal).steps.find((s) => s.step_digest === step.answers).payload, c.change);
+      answered = changed(membersOf(dealOf(c.sign.deal).steps.find((s) => s.step_digest === step.answers).payload), c.change);
     } else step = changed(step, c.change);
   }
   const time = c.at ?? c.sign.at ?? step.iat;

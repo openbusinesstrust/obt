@@ -1,5 +1,5 @@
 // Writes example.json (OBT Part 4, Annex A, informative): one call for each binding of Present (HTTP, MCP, A2A), with
-// its call base, its call digest `obt_call` and the payload of its KB-JWT, each computed by the rules of Part 4 clause 4
+// its call base, its call digest (`call_digest`, which the KB-JWT carries as `obt.call`, Part 0 clause 9.1) and the payload of its KB-JWT, each computed by the rules of Part 4 clause 4
 // from the call as written here. No key signs anything: the signature of each KB-JWT is a placeholder, and the Business
 // Key and the Agent Permit are placeholders whose digests are over the stated text.
 // Run: node make-example.mjs            (writes example.json)
@@ -49,7 +49,7 @@ const HEADER = { typ: 'kb+jwt', alg: 'ES256' };
 /** The KB-JWT of a call: on `permit` when there is one, on `key` otherwise (OBT-PRS-4.1-02). */
 function kbJwt(present, aud, n, lines) {
   const shown = present.permit ?? present.key;
-  const payload = { iat: IAT, aud, nonce: n, sd_hash: b64u(sha(utf8(shown))), obt_call: obtCall(lines) };
+  const payload = { iat: IAT, aud, nonce: n, sd_hash: b64u(sha(utf8(shown))), obt: { call: obtCall(lines) } };
   return { on: present.permit === undefined ? 'key' : 'permit', header: HEADER, payload,
     compact: `${b64u(utf8(JSON.stringify(HEADER)))}.${b64u(utf8(JSON.stringify(payload)))}.${SIG}` };
 }
@@ -75,7 +75,7 @@ const http = {
     content: httpBody,
   },
   call_base: httpLines,
-  obt_call: obtCall(httpLines),
+  call_digest: obtCall(httpLines),
   kb_jwt: httpKb,
 };
 
@@ -90,7 +90,7 @@ const mcp = {
   receiver_id: 'https://mcp.receiver.example/mcp',
   request: { jsonrpc: '2.0', id: 7, method: 'tools/call', params: mcpParams(withKb(mcpPresent, mcpKb)) },
   call_base: mcpLines,
-  obt_call: obtCall(mcpLines),
+  call_digest: obtCall(mcpLines),
   kb_jwt: mcpKb,
 };
 
@@ -108,7 +108,7 @@ const a2a = {
   receiver_id: 'https://agents.receiver.example/a2a/v1',
   request: { jsonrpc: '2.0', id: 1, method: 'SendMessage', params: a2aParams({ present: withKb(a2aPresent, a2aKb), steps: [STEP] }) },
   call_base: a2aLines,
-  obt_call: obtCall(a2aLines),
+  call_digest: obtCall(a2aLines),
   kb_jwt: a2aKb,
 };
 

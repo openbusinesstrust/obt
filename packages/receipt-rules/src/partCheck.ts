@@ -7,6 +7,7 @@
  */
 import { partNoteSchemaValidator } from './partNoteSchemaValidator.js';
 import { partsFileSchemaValidator } from './partsFileSchemaValidator.js';
+import { notAsSigned } from './members.js';
 
 export { partNoteSchemaValidator, partsFileSchemaValidator };
 
@@ -15,18 +16,26 @@ export interface PartCheckResult { ok: boolean; failures: string[] }
 /** A part note's payload once the schema passed. */
 interface PartNotePayload { from: string; to: string; exp: number; shown: string; for: string }
 
-/** Each rule a payload that passed the schema breaks, as "<requirement id>: <what>". */
+/**
+ * Each rule that a part note breaks, as "<requirement id>: <what>", read on its members as one flat object, once its
+ * payload as signed passed the schema. A payload as signed (with `obt`) is the caller's error: a TypeError.
+ */
 export function partNoteClaimProblems(p: PartNotePayload): string[] {
+  notAsSigned(p, 'partNoteClaimProblems: p');
   const out: string[] = [];
   if (p.to === p.from) out.push('9-13 rule 1: to is equal to from');
   return out;
 }
 
-/** OBT-TRM-9-13 rule 1, the payload: the schema of Annex E.1, then the half of rule 1 that a schema cannot state. */
+/**
+ * OBT-TRM-9-13 rule 1, the payload: the schema of Annex E.1 on the payload as signed (Part 0 clause 9.1: `exp` at the
+ * top, the other members in `obt`), then the half of rule 1 that a schema cannot state, on its members.
+ */
 export function checkPartNoteClaims(payload: unknown): PartCheckResult {
   const validate = partNoteSchemaValidator();
   if (!validate(payload)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
-  const failures = partNoteClaimProblems(payload as PartNotePayload);
+  const signed = payload as { exp: number; obt: Record<string, unknown> };
+  const failures = partNoteClaimProblems({ ...signed.obt, exp: signed.exp } as unknown as PartNotePayload);
   return { ok: failures.length === 0, failures };
 }
 

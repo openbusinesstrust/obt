@@ -47,8 +47,14 @@ function readerOf(v, file) {
   };
   return { options: { signerOf, ...checks, ...(v.reader ?? {}) }, asked };
 }
+/**
+ * The members of a document's payload, read by the runner's own hand: where the payload holds an object `obt` (the
+ * naming rule, Part 0: a step, a note), the names of its top level and the members of `obt` as one object; else the
+ * payload as it is.
+ */
+const flat = (p) => (p !== null && typeof p === 'object' && p.obt !== null && typeof p.obt === 'object' && !Array.isArray(p.obt) ? (({ obt, ...top }) => ({ ...top, ...obt }))(p) : p);
 const payloadOf = (compact) => {
-  try { return JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8')); } catch { return null; }
+  try { return flat(JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8'))); } catch { return null; }
 };
 const sorted = (o) => JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]]));
 

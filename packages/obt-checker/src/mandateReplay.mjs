@@ -69,9 +69,9 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkApproval } from './approval.mjs';
-import { checkGot, gotFormOf } from './got.mjs';
+import { checkGot, gotFormOf, noteClaimsOf } from './got.mjs';
 import { checkRefused, refusedFormOf, refusalWordOf } from './refused.mjs';
-import { stepDigestOf, STEP_TYPS, version1OnlyOf } from './step.mjs';
+import { stepDigestOf, STEP_TYPS, version1OnlyOf, stepClaimsOf } from './step.mjs';
 import { checkMandate, checkMandateStep, inWindowOf, isHalt, payCommitmentOf, signerOf as stepSignerOf } from './mandate.mjs';
 import { notesOf } from './deal.mjs';
 
@@ -113,9 +113,10 @@ async function restsOf({ steps, kept, totalsRead, notes, signerOf, subtle }) {
     // The same text again backs nothing more: it is read once.
     if (read.has(text)) { problems.push({ note: i, code: 'note_twice' }); continue; }
     read.add(text);
-    let named = null; let payload = null;
-    try { payload = json(b64urlToBytes(text.split('.')[1])); } catch { payload = null; }
-    if (isObject(payload)) named = typeof payload.got === 'string' ? ['got', payload.got] : typeof payload.refused === 'string' ? ['refused', payload.refused] : null;
+    // A note's own names are members of its `obt` (obtClaim.mjs): read as one flat object.
+    let named = null;
+    const payload = noteClaimsOf(text);
+    if (payload !== null) named = typeof payload.got === 'string' ? ['got', payload.got] : typeof payload.refused === 'string' ? ['refused', payload.refused] : null;
     if (named === null) { problems.push({ note: i, code: 'not_a_note' }); continue; }
     if (!byStep.has(named[1])) byStep.set(named[1], []);
     byStep.get(named[1]).push({ i, kind: named[0], text, payload });
@@ -281,10 +282,12 @@ export async function replayMandate(exported, options = {}) {
   // The kept steps, by step digest: each a step of Part 11 (its data rules, 9-02), else the export cannot be read.
   const kept = new Map();
   for (const k of exported.kept) {
-    let payload;
-    try { payload = json(b64urlToBytes(k.step.split('.')[1])); } catch { return refuse('bad_export', 'a kept step\'s payload is not I-JSON'); }
-    const claims = rules.checkStepClaims(payload);
+    let signed;
+    try { signed = json(b64urlToBytes(k.step.split('.')[1])); } catch { return refuse('bad_export', 'a kept step\'s payload is not I-JSON'); }
+    // The data rules on the payload as signed; `payload` is then the step's claims as one flat object (step.mjs).
+    const claims = stepClaimsOf(signed, rules.checkStepClaims);
     if (!claims.ok) return refuse('bad_export', `a kept step is not a step of Part 11: ${claims.failures[0]}`);
+    const payload = claims.claims;
     if (!isVersion1(k.step) && version1OnlyOf(payload) !== null) return refuse('bad_export', `a kept step is not a step of Part 11: ${version1OnlyOf(payload)}`);
     kept.set(await stepDigestOf(k.step, subtle), { compact: k.step, payload, at: k.at });
   }
@@ -294,10 +297,11 @@ export async function replayMandate(exported, options = {}) {
   // export a replay can read (below). A step is kept (it was sent or received) or not sent, never both.
   const notSent = new Map();
   for (const text of exported.not_sent ?? []) {
-    let payload;
-    try { payload = json(b64urlToBytes(text.split('.')[1])); } catch { return refuse('bad_export', 'a step that was not sent has a payload that is not I-JSON'); }
-    const claims = rules.checkStepClaims(payload);
+    let signed;
+    try { signed = json(b64urlToBytes(text.split('.')[1])); } catch { return refuse('bad_export', 'a step that was not sent has a payload that is not I-JSON'); }
+    const claims = stepClaimsOf(signed, rules.checkStepClaims);
     if (!claims.ok) return refuse('bad_export', `a step that was not sent is not a step of Part 11: ${claims.failures[0]}`);
+    const payload = claims.claims;
     if (!isVersion1(text) && version1OnlyOf(payload) !== null) return refuse('bad_export', `a step that was not sent is not a step of Part 11: ${version1OnlyOf(payload)}`);
     const digest = `sha256:${bytesToB64url(await sha256(subtle, enc.encode(text)))}`; // the step digest: over the signing input (Part 11 6.2-01)
     if (kept.has(digest)) return refuse('bad_export', 'the export keeps a step as sent or received and lists it as not sent');

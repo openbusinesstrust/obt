@@ -12,7 +12,7 @@ Plain ES modules, Node 20 or newer. After a clone, with no install:
 
 ```sh
 node packages/obt-test-kit/make.mjs ./my-test-world          # makes the world (the folder is not there yet, or is empty)
-node packages/obt-test-kit/check.mjs ./my-test-world         # the reference checker on its key: valid, every step ran; then a test deal and a cancel note
+node packages/obt-test-kit/check.mjs ./my-test-world         # the reference checker on its key: valid, every step ran; then a test deal, a cancel note and a test mandate export
 node packages/obt-test-kit/check.mjs ./my-test-world --hide name,vat_id   # the holder keeps two members back
 ```
 
@@ -33,7 +33,9 @@ node packages/obt-test-kit/check.mjs ./my-test-world --hide name,vat_id   # the 
 - The authority and the seal have `TEST` and `(not real)` in their names.
 - Every address is under the reserved name `.example` (`https://issuer.example`, `https://ca.example`). The one
   exception: the identifiers of the key's type and of its evidence types are the standard's own
-  (`https://openbusinesstrust.eu/...`), as in every Business Key.
+  (`https://openbusinesstrust.eu/...`), as in every Business Key. A test mandate (below) also names two identifiers
+  of other standards, as every mandate does: the ODRL context (`www.w3.org`) and the currency list of the EU
+  (`publications.europa.eu`). They are names. The kit fetches nothing from them.
 - Every number is a stand-in: the issuer is `VATPT-000000000`, the business `PT000000000`, the shop `PT000000001`.
 - The seal's certificate policy is in the example arc (`2.999.1`).
 - The certificates and the key live 30 days: a world ends by itself. Make a new one.
@@ -116,7 +118,10 @@ const toShop = await world.httpCall({ target: '/obt/door', audience, nonce, step
 const toBusiness = await world.shop.httpCall({ target: '/obt/door', audience, nonce, steps: [deal.quote.compact] });
 ```
 
-- `world.deal({ now, version, amount, currency, withAgent })`: each step is `{ compact, digest, payload }`. The request
+- `world.deal({ now, version, amount, currency, withAgent })`: each step is `{ compact, digest, payload, members }`.
+  `payload` is the payload as signed: `iat` at its top level and the step's own members in `obt` (OBT Part 0, the
+  naming rule). `members` is the same as one object (`members.kind`, `members.amount`), as a check reads it (and as
+  `checkMandateStep` and `matchInvoice` of the checker take a step: give them `members`, never `payload`). The request
   is signed two minutes before `now`, the quote one minute before `now`, the accept at `now`. The quote is open for
   7 days, and not past the end of the world: a step ends before its key. A deal is made in the life of the world:
   no step is dated before its start, and after its end `deal` says to make a new world. `version: 1` makes version 1
@@ -128,13 +133,22 @@ const toBusiness = await world.shop.httpCall({ target: '/obt/door', audience, no
   step is the agent's (`withPermit: true`).
 - A call carries the steps of the one that calls: `world.httpCall` is from the business (or its agent), and
   `world.shop.httpCall` is from the shop. The shop has no agent.
-- `world.signStep(payload, { by, version })`: a step of your own. `by` is `business` (default), `shop` or `agent`.
-  The kit signs what you give it and checks nothing: so you can also make a step that your receiver must refuse.
+- `world.signStep(members, { by, version, asGiven })`: a step of your own. Give its members as one object: the kit
+  puts `iat` (and `status`) at the top level and the others in `obt`. Any other registered JWT name (`exp`, `nbf`,
+  `iss`, ...) also goes to the top level, where the rule puts it: a step holds none of them, so a receiver refuses
+  that step. `by` is `business` (default), `shop` or `agent`. The kit checks no member: so you can also make a step
+  that your receiver must refuse. `asGiven: true` signs the object as it is, with nothing added (the agent's step
+  then names no permit unless you write it), for a step that is not in its two levels; its `members` is then only
+  a view of what was signed.
 - `world.gotNote(step, { by, at })` and `world.refusalNote(step, code, { by, at })`: the note of the step's receiver
   (Part 11 clauses 7.1 and 7.2). `code` is a code of the step check, or `not_taken`: a checker refuses a note with
   another one. The test agent's permit has no act `got`: a note by the agent is one that a checker refuses.
 - `world.shop.presentKey(...)`, `world.shop.statusList({ cancelled: true })`: the shop's key as its holder shows it,
   and a list on which it reads invalid. `world.checkOptions()` checks the shop's key too.
+
+In a note, every member is in the one claim `obt` (`{ "obt": { "got": ..., "at": ..., "from": ..., "to": ... } }`):
+a name of OBT's own never stands at the top level of a JWT (OBT Part 0, the naming rule). A step has `iat` at the top
+level and its own members in `obt`. A cancel note has `iat` at the top level and `from` and `permit` in `obt`.
 
 **A cancel note** (OBT Part 2 clause 9.1; version 1, draft) is the business's signed word that the test permit is
 cancelled. From the time a receiver took it, the receiver refuses the permit, whatever status list it holds.
@@ -154,6 +168,62 @@ const gotCancel = await world.gotNote(cancel);                // the got note of
 
 - `world.cancelNote({ now, by })`: `by` is `business` (default). With `agent` or `shop` the note is signed by a key
   that may not sign one: a checker refuses it.
+
+## A test mandate export
+
+A **mandate** says what a business's own software may sign alone, and what its owner must approve first (OBT Part 2
+clause 11). A **mandate export** is what the business gives to a party that it chose (its auditor, its insurer, a
+court), so that this party can run the check again: a **replay** (clause 11.3). `world.mandateExport()` gives you
+one, ready to read, to try a tool that reads exports.
+
+```js
+import fs from 'node:fs';
+import path from 'node:path';
+import { replayMandate } from '@openbusinesstrust/checker/mandate-replay';
+import * as rules from '@openbusinesstrust/checker/mandate-rules';
+
+const made = await world.mandateExport();   // { export, signerOf, shopSigner, mandate, approver, steps, texts, answers }
+const replay = await replayMandate(made.export, { rules, signerOf: made.signerOf });
+// replay.verdict is 'ok'. replay.steps: the request 'ok', the small accept 'ok', the large accept 'approved'.
+// Each step has `rests`: 'got_note' for the two steps of the first deal, 'own_word' for the large accept.
+// replay.firstApprovers[0] is made.approver.uid: the owner's key, which a reader holds against the person.
+
+// One file, for a tool of your own. In the world's folder git takes nothing, and the name says that it is a test.
+fs.writeFileSync(path.join(world.folder, 'TEST-mandate-export.json'), JSON.stringify(made.export, null, 1));
+
+const bad = await world.mandateExport({ unapproved: true });  // the same, and the owner did not approve the large accept
+// replayMandate(bad.export, ...) says 'breach'
+```
+
+What the export holds. Everything in it is made up. **An export has no member that says "test"**: its form is
+closed (OBT Part 2 Annex A.4). What marks it is the owner's address under `.example`, the test keys, and the name that
+you give its file. Keep it in the world's folder.
+
+| Part | |
+| --- | --- |
+| One mandate version | The test business's software signs a request, a decline and a confirm with no question. It signs an accept alone up to €500.00, within €1,000.00 in a calendar month. Any other accept in euros needs the owner's consent. Every other step: no (`TEST_MANDATE`) |
+| The test owner | A passkey that is made inside the call and thrown away. Its public key is in the mandate; its two approvals (of the mandate, and of the large accept) are in the export. No file holds its private key, so each export has an owner and a mandate of its own |
+| Two test deals with the test shop | A request, a quote of €120.00 and an accept (the check answers `yes`); then a quote of €900.00 and an accept. That one is over the limit for one accept, and with the first it takes the month over its total: the check answers `ask` and names both reasons (`because`: `month`, `price`), and the owner approves it |
+| The decision record | First the entry that puts the mandate in force. Then, for each step that the business signed: the check, the owner's approval when the check asked for it, the signature. A hash chain |
+| The other side's notes | The shop's got notes for the request and for the small accept. The large accept has none: a replay says that it rests on the business's own word |
+
+- The kit writes no check of its own. The answer of each check in the record is the answer of the reference
+  checker's fixed check (`checkMandateStep` of `@openbusinesstrust/checker/mandate`), as real software logs it.
+- `made.signerOf` is the reader's hook of the replay: what a reader holds of the shop after its own check of the
+  shop's Business Key. Without it the verdict and the codes are the same, and each note is named as not checked
+  (`no_signer`): the two steps then rest on the business's own word. A function is lost when you write a file:
+  `made.shopSigner` is the same key as data (`{ keyDigest, publicKey, nbf, exp }`), to keep beside the export.
+- A replay says whether each step fits the mandate. It does not check a step's signature, and it does not say who
+  holds the owner's passkey: a step is checked by `checkStep`, a key by `checkKey`.
+- `made.texts` holds the three terms documents as texts; `made.steps` the five steps, each `{ compact, digest, payload, members }`.
+- `world.mandateExport({ now })`: `now` is in the life of the world, as for a deal. The steps and the entries are
+  dated in the ten minutes before `now`: none after it, and none before the world's start. The call writes no file.
+- Change the export by hand to see other answers of the replay: change one character of a line of `record` other
+  than the last (`bad_record`; the last line is named by no later one, Part 2 OBT-PMT-11.3-05); take the first entry out of `approvals` (`version_not_approved`); take the large quote out of `kept`
+  (`not_checked` for the large accept).
+- What this export never holds: a refusal note, a step that was checked and not sent, an entry that is left out, a
+  second mandate version or a halt, a time stamp. For each of them, see the replay's own test data in the checker
+  (`fixtures/mandate-replay-vectors.json`).
 
 A world that an earlier kit made has no test shop: `world.shop` is null, its key and its agent work as before, and a
 function that needs the shop says so. Make a new world.

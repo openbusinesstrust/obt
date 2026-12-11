@@ -2,7 +2,9 @@
 //
 // The cancel note: a business's signed word that one of its Agent Permits is cancelled.
 //   header   {"alg":"ES256","typ":"obt-cancel+jwt"}
-//   payload  {"obt":1,"from":"<the business's key digest>","permit":"<the permit digest>","iat":<NumericDate>}
+//   payload  {"iat":<NumericDate>,"obt":{"from":"<the business's key digest>","permit":"<the permit digest>"}}
+//            `iat` is a registered name and stands at the top level; `from` and `permit` are OBT's own and are in
+//            `obt` (Part 0, the naming rule; obtClaim.mjs). The `typ` names the note: it has no other version mark.
 // It is signed with the holder key of the Business Key that `from` names, and with no other key: no permit's key
 // signs one, so no agent cancels another agent. It is final, as a cancel is (Part 2 OBT-PMT-9-01): no note takes it
 // back. It is not a step: it has no kind, starts no deal and answers no step.
@@ -20,7 +22,7 @@
 // The check reads no network.
 //
 // makeCancelStore(): what a receiver remembers of the notes it took. See there.
-import { readNote, GOT_TYP } from './got.mjs';
+import { readNote, noteClaimsFault, noteClaimsOf, GOT_TYP } from './got.mjs';
 import { stepDigestOf } from './step.mjs';
 import { STATUS_LIST_MAX_LIFE_S } from './index.mjs';
 
@@ -59,9 +61,12 @@ function formOf(note) {
   if (!r.ok) return r;
   const h = r.header;
   if (Object.keys(h).length !== 2 || h.alg !== 'ES256' || h.typ !== CANCEL_TYP) return fail('bad_header', `the header is exactly alg ES256 and typ ${CANCEL_TYP}`);
+  // The claims as one flat object: `iat` of the top level, `from` and `permit` of `obt`.
+  const levels = noteClaimsFault(r, ['iat'], fail);
+  if (levels !== null) return levels;
   const p = r.payload;
-  if (Object.keys(p).sort().join(',') !== 'from,iat,obt,permit') return fail('bad_payload', 'a cancel note has exactly obt, from, permit and iat');
-  if (p.obt !== 1 || typeof p.from !== 'string' || !KEY.test(p.from) || typeof p.permit !== 'string' || !PERMIT.test(p.permit) || !isDate(p.iat)) return fail('bad_payload', 'a member is not in its form');
+  if (Object.keys(p).sort().join(',') !== 'from,iat,permit') return fail('bad_payload', 'a cancel note has exactly `iat`, and in `obt` exactly from and permit');
+  if (typeof p.from !== 'string' || !KEY.test(p.from) || typeof p.permit !== 'string' || !PERMIT.test(p.permit) || !isDate(p.iat)) return fail('bad_payload', 'a member is not in its form');
   return r;
 }
 
@@ -242,8 +247,8 @@ export async function takeCancel(note, options = {}) {
   const got = await signGot({ ...want });
   // The receiver's own signer: what it gave is the note that was asked for, or the door gives nothing.
   const read = readNote(got, () => null);
-  const g = read === null ? null : read.payload;
-  if (read === null || read.header.typ !== GOT_TYP || g.note !== want.note || g.at !== want.at || g.from !== want.from || g.to !== want.to || Object.hasOwn(g, 'got')) {
+  const g = read === null ? null : noteClaimsOf(got);
+  if (read === null || g === null || read.header.typ !== GOT_TYP || g.note !== want.note || g.at !== want.at || g.from !== want.from || g.to !== want.to || Object.hasOwn(g, 'got')) {
     throw new TypeError('signGot did not give the got note that it was asked for (note, at, from, to)');
   }
   return { ok: true, code: 'ok', got, at: taken.at, again: taken.again, kept: taken.kept, from: checked.from, permit: checked.permit };

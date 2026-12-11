@@ -147,8 +147,8 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, keyDigestOf, keyCheckGaps } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
-import { checkStep, stepDigestOf, IAT_TOLERANCE } from './step.mjs';
-import { checkGot, checkCancelGot } from './got.mjs';
+import { checkStep, stepDigestOf, IAT_TOLERANCE, stepMembersOf } from './step.mjs';
+import { checkGot, checkCancelGot, noteClaimsOf } from './got.mjs';
 import { checkCancelNote, peekCancelNote } from './cancel.mjs';
 import { checkRefused } from './refused.mjs';
 import { newDeal, applyStep, notesOf, recordFor, recordForSent, summaryOf, LATE_CODES } from './deal.mjs';
@@ -163,15 +163,30 @@ export const REPLAY_PROBLEMS = Object.freeze(['bad_file', 'step_refused', 'step_
  */
 export const DEAL_FILE_LIMITS = Object.freeze({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64, cancels: 64 });
 
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isTime = (n) => Number.isSafeInteger(n) && n >= 0;
 const isFlag = (v) => v === undefined || typeof v === 'boolean';
 const isGroups = (v) => Array.isArray(v) && v.every((g) => Array.isArray(g) && g.every((d) => typeof d === 'string'));
 /** A Business Key or an Agent Permit as its holder keeps it (RFC 9901 clause 4): the signed JWT, its disclosures, and no KB-JWT after the last `~`. */
 const HELD = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+~(?:[A-Za-z0-9_-]+~)*$/u;
+/** The claims of a step of the file, as one flat object (step.mjs), or null. */
+/**
+ * The members of an entry's step, for the reader's own questions (who sent it? which kind? which permit?): one flat
+ * object. NO_MEMBERS for a text that is a compact form with a payload that is an I-JSON object outside the two levels
+ * of a step: the reader can ask it nothing, and the step's own check names it (9-02, `bad_payload`). null for a text
+ * that is no compact form with an object as its payload.
+ */
+const NO_MEMBERS = Object.freeze({});
+const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const payloadOf = (compact) => {
-  try { const p = parseIJson(strictText.decode(b64urlToBytes(compact.split('.')[1]))); return isObject(p) ? p : null; } catch { return null; }
+  const members = stepMembersOf(compact);
+  if (members !== null) return members;
+  if (typeof compact !== 'string') return null;
+  const part = compact.split('.')[1];
+  if (typeof part !== 'string' || !/^[A-Za-z0-9_-]+$/.test(part) || part.length % 4 === 1) return null;
+  let payload;
+  try { payload = parseIJson(strictText.decode(b64urlToBytes(part))); } catch { return null; }
+  return isObject(payload) ? NO_MEMBERS : null;
 };
 /** The key or the permit the reader holds had ended at `at`: a key is valid before its `exp`, a permit before its `admExp`. */
 const endedAt = (signer, at) => isObject(signer) && ((Number.isSafeInteger(signer.exp) && !(at < signer.exp)) || (Number.isSafeInteger(signer.admExp) && !(at < signer.admExp)));
@@ -322,7 +337,7 @@ export async function replayDeal(file, options = {}) {
     const problem = (code, detail) => problems.push({ entry: null, cancel: j, code, detail });
     const named = peekCancelNote(c.note);
     if (!named.ok) { problem('cancel_refused', `the cancel note: ${named.code} (${named.detail})`); continue; }
-    const w = payloadOf(c.got);
+    const w = noteClaimsOf(c.got);
     if (w === null || !isTime(w.at) || w.at > 253402300799) { problem('cancel_word_refused', 'the receiver\'s word is no got note with a time'); continue; }
     // The note, held to the holder key of its business, at the time the receiver took it (a note dated after that
     // time by more than 300 seconds is one that the receiver could not have taken).
@@ -367,7 +382,7 @@ export async function replayDeal(file, options = {}) {
       // ---- the other side's refusal note for the step (7.2), checked as 7-18 says for a third party ----
       if (e.refusedNote !== undefined) {
         // The form of the note first, as for a got note.
-        const n = payloadOf(e.refusedNote);
+        const n = noteClaimsOf(e.refusedNote);
         let noteSigner;
         let f = await checkRefused(e.refusedNote, { step: e.step, subtle });
         if (!f.ok && (f.code === 'no_key' || f.code === 'no_permit')) {
@@ -381,7 +396,7 @@ export async function replayDeal(file, options = {}) {
       }
       if (e.got !== undefined) {
         // The form of the note first: a text that is no got note of this step never makes the reader's checks run.
-        const n = payloadOf(e.got);
+        const n = noteClaimsOf(e.got);
         let noteSigner;
         // With `notedAt`, the file holds the two times that 7-12 holds the note's `at` between: the reader makes that row.
         const call = e.notedAt === undefined ? {} : { sentAt: e.at, answeredAt: e.notedAt };

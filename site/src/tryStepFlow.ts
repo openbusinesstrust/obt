@@ -9,6 +9,7 @@
  */
 import { checkKey, keyDigestOf } from '@openbusinesstrust/checker';
 import { checkStep, stepDigestOf, type StepCheckOptions, type StepCheckResult, type StepKeySigner } from '@openbusinesstrust/checker/step';
+import { claimsOf } from '@openbusinesstrust/checker/claim';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
@@ -72,8 +73,13 @@ const ES256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 const sha256 = async (b: Uint8Array): Promise<Uint8Array> => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
 const DAY = 86400;
 
-/** A step in its compact form: header exactly alg ES256 and typ obt-step+jwt (OBT-TRM-6.1-02). */
-async function signStep(payload: Record<string, unknown>, key: CryptoKey): Promise<string> {
+/**
+ * A step in its compact form: header exactly alg ES256 and typ obt-step+jwt (OBT-TRM-6.1-02). The step is written by its
+ * members; it is signed in its two levels (Part 0 clause 9.1: `iat` and `status` at the top, the others in `obt`).
+ */
+async function signStep(members: Record<string, unknown>, key: CryptoKey): Promise<string> {
+  const { iat, status, ...own } = members;
+  const payload = claimsOf({ iat, ...(status !== undefined ? { status } : {}) }, own);
   const input = `${textB64url(JSON.stringify({ alg: 'ES256', typ: 'obt-step+jwt' }))}.${textB64url(JSON.stringify(payload))}`;
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(input)));
   return `${input}.${toB64url(sig)}`;
@@ -88,7 +94,7 @@ const payloadOf = (compact: string): Record<string, unknown> => JSON.parse(new T
 export function changedPrice(compact: string): string {
   const [h, , s] = compact.split('.');
   const body = payloadOf(compact);
-  body.amount = CHANGED_AMOUNT;
+  (body.obt as Record<string, unknown>).amount = CHANGED_AMOUNT;
   return [h, textB64url(JSON.stringify(body)), s].join('.');
 }
 

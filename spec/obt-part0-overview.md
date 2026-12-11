@@ -243,6 +243,39 @@ means: a new version is a new name. A row marked "version 1 (draft)" is a draft 
 The test vector files name their own form (`obt-key-vectors/v0` and the like, Part 6); `statuslist+jwt` is the type of
 the IETF Token Status List, not OBT's own.
 
+### 9.1 The names in a JWT: one claim `obt`
+
+The IANA "JSON Web Token Claims" registry is one list of names for every protocol. So an OBT document that is a JWT
+keeps OBT's own names in one claim of its own, `obt`, and OBT needs one name in that registry. The rule holds for
+the Business Key, the Agent Permit and the Compliance Receipt (each an SD-JWT VC), a deal step, a part note, a got
+note, a refusal note, a payment note, a cancel note, a door file, and the key binding JWT of a call (Part 4). It
+changes no version number: the types and `vct` values of clause 9 stay as they are. Version 0 is a working draft
+(Part 9 OBT-GOV-7-04), and no document of these types is issued outside tests, so this change of form keeps the
+names; from a published version on, a change of form comes with a new version of the type (OBT-GOV-7-03). In this
+draft the rule holds for
+the deal step, the part note, the notes, the cancel note, the door file and the call proof; the Agent Permit, the
+Business Key and the Compliance Receipt follow it in the next draft.
+
+- The top level of such a document holds only: the registered claims that OBT uses with their registered meaning
+  (`iss`, `iat`, `nbf`, `exp`, `jti`, `aud`, `cnf`, `status`, `nonce`, `sd_hash`), the names of SD-JWT and SD-JWT VC
+  (`_sd`, `_sd_alg`, `vct`, `vct#integrity`), the claims of ETSI TS 119 472-1 [i.3] for an electronic attestation of
+  attributes that a credential of OBT uses (`iss_reg_id`, `adm_nbf`, `adm_exp`, `subAttrs`), and `obt`. Each
+  document's Part lists which of them it holds, and its top level holds exactly those and `obt`.
+- `obt` is an object that holds every name of OBT's own: exactly the members its Part lists, with that Part's own
+  rule for a member it does not know (as a door file's `takes`, Part 4 clause 5.4).
+- In a document that follows the rule, a member path in the Parts' text and in an ask (Part 4 clause 4.4) is a path
+  inside `obt`: a door file's `takes.needs` is `obt.takes.needs` in its schema. The schemas and the type metadata
+  carry the whole path.
+- `obt` is never selectively disclosable. A member inside it that a Part makes disclosable is so one level down: when
+  the Business Key follows the rule, `obt.business` holds the `_sd` digests of the business's members.
+- A reader refuses, with the code its document has for a payload not in its form: no `obt`, or an `obt` that is no
+  object; a name
+  at the top level that its document does not list and that is not `obt`; a name of the top level's list inside
+  `obt`; and an `obt` inside `obt`.
+- A document that is no JWT (a mandate version, an approval object, a decision record entry, a mandate export, a deal
+  file, a parts file) has no `obt` claim: its `type` makes its members OBT's own.
+- A digest of a document (a step digest, a key digest, a permit digest) is over its bytes as signed, in this form.
+
 ## Annex A (informative): one sale, end to end
 
 A Portuguese freelancer sells a €1,000.00 consulting service to a German company. The German company's purchasing
@@ -309,3 +342,4 @@ reads it.
 | v0 working draft | 8 December 2026 | Clause 9: one table of every name that carries a version, with its Part, its own version and the family version that holds it; the "Version 1 (draft)" rows are drafts inside v0. |
 | v0 working draft | 8 December 2026 | Clause 5.1: Part 5 is a working draft in v0, and the reference checker reads its list (it said "Later (v0.5)"). |
 | v0 working draft | 8 December 2026 | Clause 9: the table names `obt-cancel+jwt`, the cancel note of Part 2 clause 9.1 (version 1, draft). |
+| v0 working draft | 10 December 2026 | 9.1 (new): OBT's own names in a JWT go in one claim `obt`; the top level holds only the registered claims OBT uses with their registered meaning, the names of SD-JWT and SD-JWT VC, the claims of ETSI TS 119 472-1 a credential uses (`iss_reg_id`, `adm_nbf`, `adm_exp`, `subAttrs`), and `obt`. No version number changes: version 0 is a working draft and no document of these types is issued outside tests. In this draft it holds for the deal step, the part note, the notes, the cancel note, the door file and the call proof; the Agent Permit, the Business Key and the Compliance Receipt follow in the next draft. |

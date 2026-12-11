@@ -2,8 +2,11 @@
 //
 // The door file: a business's signed word on where it takes steps, and what it takes there.
 //   header   {"alg":"ES256","typ":"obt-door+jwt"}
-//   payload  {"from":"<key digest>","iat":<NumericDate>,"exp":<NumericDate>,"door":"<https URI>","key":"<https URI>",
-//             "takes":{"versions":[0,1],"kinds":[...],"bindings":[...]}}  and "standing":[{"uri","step","for":[...]}]
+//   payload  {"iat":<NumericDate>,"exp":<NumericDate>,"obt":{"from":"<key digest>","door":"<https URI>","key":"<https URI>",
+//             "takes":{"versions":[0,1],"kinds":[...],"bindings":[...]}}}  and in `obt` "standing":[{"uri","step","for":[...]}]
+// The naming rule (Part 0 clause 9.1): `iat` and `exp` stand at the top level, with their registered meaning; every
+// other member is OBT's own, a member of `obt`. Below, and in an answer, a member is named by its own name (`from`,
+// `takes`): the file's claims as ONE flat object.
 // `takes` may also hold "types" (the credential types the business takes), "needs", values of a later version in its
 // lists, and members of a later version: a reader ignores a value and a member that it does not know (5.4-04). A host with more than one Business Key serves the file of
 // each key at /.well-known/obt-door?from=<its key digest> (5.4-02).
@@ -46,8 +49,11 @@ import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
 import { IAT_TOLERANCE } from './step.mjs';
 import { needsRead } from './present.mjs';
+import { readClaims } from './obtClaim.mjs';
 
 export const DOOR_TYP = 'obt-door+jwt';
+/** The names of the top level of a door file (OBT Part 0, the naming rule): registered names, with their registered meaning. */
+export const DOOR_TOP = Object.freeze(['iat', 'exp']);
 /** Where a business serves its door file, on the host of its door. */
 export const DOOR_PATH = '/.well-known/obt-door';
 /** The longest life of a door file: `exp` is at most this many seconds after `iat` (30 days). */
@@ -180,6 +186,11 @@ function read(compact) {
   }
   const h = out.header;
   if (Object.keys(h).sort().join(',') !== 'alg,typ' || h.alg !== 'ES256' || h.typ !== DOOR_TYP) return fail('bad_header', `the header is exactly alg ES256 and typ ${DOOR_TYP}`);
+  // The two levels of the naming rule, after the header. From here on `payload` is the file's claims as ONE flat
+  // object: the form below, and every reader of a door file, names a member by its own name.
+  const levels = readClaims(out.payload, DOOR_TOP);
+  if (!levels.ok) return fail('bad_payload', levels.detail);
+  out.payload = levels.claims;
   const bad = payloadFault(out.payload);
   return bad ? fail('bad_payload', bad) : out;
 }

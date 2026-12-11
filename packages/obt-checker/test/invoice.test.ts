@@ -24,6 +24,14 @@ describe('🔴 DRAFT, the invoice of a deal: each vector gets its code', () => {
   it.each(file.vectors.map((v) => [v.name, v] as const))('%s', (_name, v) => {
     expect(runInvoiceVector(v, invoice)).toEqual([]);
   });
+  it('🔴 the agreed terms given as a payload as signed get no answer (a TypeError), never "ok" for an invoice that differs', () => {
+    const v = file.vectors.find((x) => x.expect.code === 'wrong_currency');
+    if (!v) throw new Error('the file has an invoice in another currency');
+    const o = v.options as unknown as InvoiceMatchOptions;
+    expect(invoice.matchInvoice(o).code).toBe('wrong_currency');
+    const { iat, ...own } = o.terms;
+    expect(() => invoice.matchInvoice({ ...o, terms: { iat, obt: own } })).toThrow(TypeError);
+  });
   it('🔴 a seller that renewed its key is the deal\'s seller only when the record names the two keys as one business (8.7-06)', () => {
     const named = (name: string) => { const v = file.vectors.find((x) => x.name === name); if (!v) throw new Error(`no vector "${name}"`); return v; };
     // A vector's options are a record of JSON: the cases below hold it as the function's options.

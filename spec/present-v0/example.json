@@ -40,7 +40,7 @@
       "fields": {
         "Content-Type": "application/json",
         "Content-Digest": "sha-256=:FIYxPj2JYDECe9rH7OTq1Y2OK5/HeN67DF2sLSz9yhk=:",
-        "OBT-Key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idF9jYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifQ.<the ES256 signature of the cnf key over the two parts before it>"
+        "OBT-Key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idCI6eyJjYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifX0.<the ES256 signature of the cnf key over the two parts before it>"
       },
       "content": "{\"seller\":{\"country\":\"PT\"},\"buyer\":{\"country\":\"DE\",\"is_business\":true,\"tax_id\":\"DE123456789\"},\"lines\":[{\"category\":\"consulting\",\"net\":\"1000.00\"}]}"
     },
@@ -54,7 +54,7 @@
       "",
       ""
     ],
-    "obt_call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w",
+    "call_digest": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w",
     "kb_jwt": {
       "on": "key",
       "header": {
@@ -66,9 +66,11 @@
         "aud": "https://api.receiver.example",
         "nonce": "9WFBdpevU80zR1CYdIE-Eg",
         "sd_hash": "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA",
-        "obt_call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w"
+        "obt": {
+          "call": "sha256:ZQ6ZG7aQ8zABlpEkcJX6GqLG5W1k8XxelVG6b6hoa0w"
+        }
       },
-      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idF9jYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifQ.<the ES256 signature of the cnf key over the two parts before it>"
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYXBpLnJlY2VpdmVyLmV4YW1wbGUiLCJub25jZSI6IjlXRkJkcGV2VTgwelIxQ1lkSUUtRWciLCJzZF9oYXNoIjoiUU16NFVoWk9RLXRWVTZQS085YkFKbzRKdkp6TW52X0hBT201QTZScHloQSIsIm9idCI6eyJjYWxsIjoic2hhMjU2OlpRNlpHN2FROHpBQmxwRWtjSlg2R3FMRzVXMWs4WHhlbFZHNmI2aG9hMHcifX0.<the ES256 signature of the cnf key over the two parts before it>"
     }
   },
   "mcp": {
@@ -97,7 +99,7 @@
         },
         "_meta": {
           "eu.openbusinesstrust/present": {
-            "key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnRfY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn0.<the ES256 signature of the cnf key over the two parts before it>"
+            "key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnQiOnsiY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn19.<the ES256 signature of the cnf key over the two parts before it>"
           }
         }
       }
@@ -109,7 +111,7 @@
       "{\"arguments\":{\"buyer\":{\"country\":\"DE\",\"is_business\":true,\"tax_id\":\"DE123456789\"},\"lines\":[{\"category\":\"consulting\",\"net\":\"1000.00\"}],\"seller\":{\"country\":\"PT\"}},\"name\":\"decide_vat\"}",
       ""
     ],
-    "obt_call": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU",
+    "call_digest": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU",
     "kb_jwt": {
       "on": "key",
       "header": {
@@ -121,9 +123,11 @@
         "aud": "https://mcp.receiver.example/mcp",
         "nonce": "iK59lvjOK1Rs0hK2017e-g",
         "sd_hash": "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA",
-        "obt_call": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU"
+        "obt": {
+          "call": "sha256:KEtKjp8Dc-r8qmhvU_dWAX8kvHduFt1FuUsMmVR7usU"
+        }
       },
-      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnRfY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn0.<the ES256 signature of the cnf key over the two parts before it>"
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vbWNwLnJlY2VpdmVyLmV4YW1wbGUvbWNwIiwibm9uY2UiOiJpSzU5bHZqT0sxUnMwaEsyMDE3ZS1nIiwic2RfaGFzaCI6IlFNejRVaFpPUS10VlU2UEtPOWJBSm80SnZKek1udl9IQU9tNUE2UnB5aEEiLCJvYnQiOnsiY2FsbCI6InNoYTI1NjpLRXRLanA4RGMtcjhxbWh2VV9kV0FYOGt2SGR1RnQxRnVVc01tVlI3dXNVIn19.<the ES256 signature of the cnf key over the two parts before it>"
     }
   },
   "a2a": {
@@ -149,7 +153,7 @@
             "https://openbusinesstrust.eu/a2a/present/v0": {
               "present": {
                 "key": "<the issuer-signed JWT of the Business Key>~<the disclosures it shows>~",
-                "permit": "<the JWT of the Agent Permit, signed with the holder key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnRfY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn0.<the ES256 signature of the cnf key over the two parts before it>"
+                "permit": "<the JWT of the Agent Permit, signed with the holder key>~<the disclosures it shows>~eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnQiOnsiY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn19.<the ES256 signature of the cnf key over the two parts before it>"
               },
               "steps": [
                 "<the request R1 of Part 11 Annex A.2, signed with the outside agent's permit, in its compact form>"
@@ -166,7 +170,7 @@
       "{\"message\":{\"extensions\":[\"https://openbusinesstrust.eu/a2a/present/v0\"],\"messageId\":\"msg-0001\",\"metadata\":{\"https://openbusinesstrust.eu/a2a/present/v0\":{\"steps\":[\"<the request R1 of Part 11 Annex A.2, signed with the outside agent's permit, in its compact form>\"]}},\"parts\":[{\"text\":\"Our request for a quote: the deal step attached.\"}],\"role\":\"ROLE_USER\"},\"tenant\":\"sales\"}",
       "QMz4UhZOQ-tVU6PKO9bAJo4JvJzMnv_HAOm5A6RpyhA"
     ],
-    "obt_call": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I",
+    "call_digest": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I",
     "kb_jwt": {
       "on": "permit",
       "header": {
@@ -178,9 +182,11 @@
         "aud": "https://agents.receiver.example/a2a/v1",
         "nonce": "-JelyRn3l4Jmu7E6NdjmNA",
         "sd_hash": "KsTUYURJtA_d2-0Cy9PxVHHu9b2CR4vsG8-hHX-p9MA",
-        "obt_call": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I"
+        "obt": {
+          "call": "sha256:RsevXQ0XrtsYxpgQ-nttIzBWHIA5PKUGG32wt_si37I"
+        }
       },
-      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnRfY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn0.<the ES256 signature of the cnf key over the two parts before it>"
+      "compact": "eyJ0eXAiOiJrYitqd3QiLCJhbGciOiJFUzI1NiJ9.eyJpYXQiOjE3OTk5MjA4MDAsImF1ZCI6Imh0dHBzOi8vYWdlbnRzLnJlY2VpdmVyLmV4YW1wbGUvYTJhL3YxIiwibm9uY2UiOiItSmVseVJuM2w0Sm11N0U2TmRqbU5BIiwic2RfaGFzaCI6IktzVFVZVVJKdEFfZDItMEN5OVB4VkhIdTliMkNSNHZzRzgtaEhYLXA5TUEiLCJvYnQiOnsiY2FsbCI6InNoYTI1NjpSc2V2WFEwWHJ0c1l4cGdRLW50dEl6QldISUE1UEtVR0czMnd0X3NpMzdJIn19.<the ES256 signature of the cnf key over the two parts before it>"
     }
   }
 }

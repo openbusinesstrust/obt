@@ -11,7 +11,7 @@ export interface InvoiceMatchOptions {
   sameBusiness?: string[][];
   /** The step digest of the step that made the agreement. */
   agreement: string;
-  /** The payload of the step with the agreed terms (OBT-TRM-8.3-02). */
+  /** The step with the agreed terms (OBT-TRM-8.3-02), by its members as ONE flat object (what `checkStep` answers in `payload`). The payload as signed is a TypeError. */
   terms: Record<string, unknown>;
   /**
    * What the caller read in BT-12 and BT-13 of the document (EN 16931): one text, or a list of the 1 to 2 texts. Leave it

@@ -85,6 +85,7 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkStepClaims } from '../rules/step-rules.mjs';
+import { readClaims, readClaimsOfCompact, notAsSigned } from './obtClaim.mjs';
 
 export const STEP_TYP = 'obt-step+jwt';
 /** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. A checker knows no other. */
@@ -181,7 +182,32 @@ const coded = (code, detail) => Object.assign(new Error(detail), { code });
  * step) is read only when it is well formed (9-02). The checker checked it when it got it (9-06); this holds the
  * check itself to members of the right form, so that a step nobody checked gives a code and never an error.
  */
-const formed = (payload) => checkStepClaims(payload).ok;
+/**
+ * The names of the top level of a step (OBT Part 0, the naming rule): `iat`, and `status` of a standing step, both with
+ * their registered meaning. Every other member of a step is OBT's own: a member of `obt`.
+ */
+export const STEP_TOP = Object.freeze(['iat', 'status']);
+/**
+ * A step's payload AS SIGNED, held to its data rules (9-02: the schema and clause 5, which hold the two levels of the
+ * naming rule too), and then read: { ok: true, claims } with the step's claims as ONE flat object (`iat`, `status`
+ * and the members of `obt`: the rest of this file, and every other reader of a step, reads a step's members from it
+ * by their own names), or { ok: false, failures }. `rules`: the data rules of a step (default: the step rules bundle;
+ * the mandate replay gives the ones of its own bundle). The ONE place that reads a step's payload.
+ */
+export function stepClaimsOf(signed, rules = checkStepClaims) {
+  // The rules first, on the payload as signed: only a payload that they take is read. A payload that they take is in
+  // the two levels, so the read holds; were the rules and STEP_TOP ever to differ, the step is refused, never read.
+  const data = rules(signed);
+  if (!data.ok) return { ok: false, failures: data.failures };
+  const levels = readClaims(signed, STEP_TOP);
+  return levels.ok ? { ok: true, claims: levels.claims } : { ok: false, failures: [levels.detail] };
+}
+/**
+ * The claims of a step in its compact form, for a reader that only looks at a step that it holds (which kind? from
+ * whom? of which deal?): one flat object, or null when the text is no compact form with a payload in the two levels.
+ * It checks no data rule and no signature: a step's check is checkStep.
+ */
+export const stepMembersOf = (compact) => { const r = readClaimsOfCompact(compact, STEP_TOP); return r.ok ? r.claims : null; };
 /**
  * DRAFT, version 1: what a step of version 0 may not carry, though the one schema of the two versions has it. A text
  * that says so, or null. A version 0 step is checked whole by the rules of version 0 (5.1-02), wherever it is read:
@@ -194,6 +220,7 @@ const formed = (payload) => checkStepClaims(payload).ok;
  */
 export function version1OnlyOf(payload) {
   if (payload === null || typeof payload !== 'object') return null;
+  notAsSigned(payload, 'payload'); // the step's members as one flat object: a payload as signed would read as a step with none of them
   const list = Array.isArray(payload.payment_methods) ? payload.payment_methods : [];
   if ([...list].some((e) => e !== null && typeof e === 'object' && (e.account_salt !== undefined || e.account_digest !== undefined))) return 'account_salt and account_digest are members of a version 1 step (8.3-10)';
   if (payload.document !== undefined) return 'document is a member of a version 1 deliver (5.4 C10)';
@@ -231,8 +258,9 @@ function readHeld(compact, version) {
   const step = readStep(compact);
   if (!headerOk(step.header)) throw coded('bad_header', 'its header is not exactly alg ES256 and the typ of a step (6.1-02)');
   if (versionOf(step.header) !== version) throw coded('bad_header', 'its typ is not the typ of the step under check (6.1-02, 6.1-08)');
-  if (!formed(step.payload) || (version < 1 && version1OnlyOf(step.payload) !== null)) throw coded('bad_payload', 'it is not well formed (9-02)');
-  return step.payload;
+  const read = stepClaimsOf(step.payload);
+  if (!read.ok || (version < 1 && version1OnlyOf(read.claims) !== null)) throw coded('bad_payload', 'it is not well formed (9-02)');
+  return read.claims;
 }
 
 /** The step digest (OBT-TRM-6.2-01): over the ASCII of the signing input, so it is one for either form of the signature. */
@@ -288,15 +316,17 @@ export async function checkStep(compact, options = {}) {
   // ---- 9-01: the compact form, I-JSON, the header ----
   let step;
   try { step = readStep(compact); } catch (e) { return fail(e.code, '9-01', e.message); }
-  const { header, payload: p } = step;
+  const { header, payload: signed } = step;
   if (!headerOk(header)) return fail('bad_header', '9-01', `the header is not exactly alg ES256 and typ ${STEP_TYP} or ${STEP_TYP_1} (6.1-02, 6.1-06)`);
   const version = versionOf(header);
   const v1 = version >= 1; // DRAFT: the rules of version 1 hold for a step whose `typ` names it, and for no other (6.1-06)
   const digest = await stepDigestOf(compact, subtle);
 
   // ---- 9-02: the schema and clause 5 ----
-  const claims = checkStepClaims(p);
+  // The data rules take the payload as signed. From here on `p` is the step's claims as one flat object.
+  const claims = stepClaimsOf(signed);
   if (!claims.ok) return fail('bad_payload', '9-02', claims.failures.join('; '));
+  const p = claims.claims;
   // DRAFT, version 1 (8.3-10): a `bank_transfer` entry names an account by its digest in a version 1 step only. A
   // version 0 step is checked whole by the rules of version 0, which have no such member (5.1-02).
   const notInVersion0 = v1 ? null : version1OnlyOf(p);

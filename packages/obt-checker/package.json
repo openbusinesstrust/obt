@@ -107,6 +107,10 @@
       "import": "./src/collect.mjs",
       "types": "./src/collect.d.mts"
     },
+    "./claim": {
+      "import": "./src/obtClaim.mjs",
+      "types": "./src/obtClaim.d.mts"
+    },
     "./mandate": {
       "import": "./src/mandate.mjs",
       "types": "./src/mandate.d.mts"

@@ -42,7 +42,21 @@ export const GOT_ACT: 'got';
 /** A note of clause 7 in its compact form, read: its parts, or the refusal that `fail` builds. Not for a caller. */
 export type NoteParts = { ok: true; signingInput: string; signature: Uint8Array; header: Record<string, unknown>; payload: Record<string, unknown> };
 export function readNote<R>(compact: unknown, fail: (code: string, detail: string) => R): NoteParts | R;
-/** A note that is in its form (Part 11 OBT-TRM-7-09): its parts, and the step digest that it names. */
+/**
+ * After a note's header was held to its `typ`: `r.payload` becomes the note's claims as ONE flat object (the naming
+ * rule, obtClaim.mjs: the standard names that `top` lists, and the members of `obt`). null, or the refusal
+ * `bad_payload` that `fail` builds for a payload that is not in the two levels. Not for a caller.
+ */
+export function noteClaimsFault<R>(r: NoteParts, top: readonly import('./obtClaim.mjs').TopName[], fail: (code: string, detail: string) => R): R | null;
+/**
+ * What a note of clause 7 names, for a reader that only looks: the members of its `obt` as one flat object, or null
+ * when the text is no note with an `obt` object. It checks no member's form and no signature.
+ */
+export function noteClaimsOf(compact: unknown): Record<string, unknown> | null;
+/**
+ * A note that is in its form (Part 11 OBT-TRM-7-09): its parts, and the step digest that it names. `payload` is the
+ * note's claims as one flat object: every member of a note is OBT's own, so in the note itself every member is in `obt`.
+ */
 export type NoteForm = NoteParts & { digest: string };
 /**
  * The FORM of a got note, and nothing more: its compact form, its header, its exact members and the form of each. It

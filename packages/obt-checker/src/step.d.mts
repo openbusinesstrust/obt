@@ -98,9 +98,26 @@ export const STEP_TYPS: Readonly<{ 'obt-step+jwt': 0; 'obt-step-1+jwt': 1 }>;
 /**
  * DRAFT, version 1 (OBT-TRM-8.3-10): what a version 0 step may not carry, though the one schema of the two versions
  * has it (an account digest in a `bank_transfer` entry): a text that says so, or null. A version 0 step is checked
- * whole by the rules of version 0 wherever it is read: under check, held, or kept in an export.
+ * whole by the rules of version 0 wherever it is read: under check, held, or kept in an export. `payload`: the step's
+ * members as ONE flat object (the payload as signed is a TypeError).
  */
 export function version1OnlyOf(payload: unknown): string | null;
+/**
+ * The names of the top level of a step (OBT Part 0, the naming rule): `iat`, and `status` of a standing step. Every
+ * other member of a step is OBT's own: a member of `obt`.
+ */
+export const STEP_TOP: readonly ['iat', 'status'];
+/**
+ * A step's payload AS SIGNED, held to its data rules (9-02, which hold the two levels of the naming rule too), and then
+ * read: its claims as ONE flat object (`iat`, `status` and the members of `obt`), or the failures. `rules`: the data
+ * rules of a step (default: the step rules bundle's). The one place that reads a step's payload.
+ */
+export function stepClaimsOf(signed: unknown, rules?: (payload: unknown) => { ok: boolean; failures: string[] }): { ok: true; claims: Record<string, unknown> } | { ok: false; failures: string[] };
+/**
+ * The claims of a step in its compact form, for a reader that only looks at a step that it holds: one flat object, or
+ * null when the text is no compact form with a payload in the two levels. It checks no data rule and no signature.
+ */
+export function stepMembersOf(compact: unknown): Record<string, unknown> | null;
 /** A quantity of six decimals (5.1-06) as a whole number of its millionths, and back. */
 export function isQuantity(value: unknown): value is string;
 export function quantityUnits(quantity: string): bigint;

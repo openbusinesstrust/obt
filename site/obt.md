@@ -55,7 +55,7 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 
 ## Try a part
 
-The page lets a visitor try five parts on purpose and run the real check on each, in the browser. Nothing is sent.
+The page lets a visitor try six parts on purpose and run the real check on each, in the browser. Nothing is sent.
 
 - **Business Key.** Pick the facts the example key shows (name, tax number, VAT number). The page shows the key with a
   proof it signs with the key's holder key, for this page and a nonce it makes for each check (Part 1 clause 8.1).
@@ -87,6 +87,15 @@ The page lets a visitor try five parts on purpose and run the real check on each
   it a day later, leave out the time stamp, or hold another invoice. The answer names each step with its code and its
   place in Part 3 clause 8.2. A hidden fact still passes: the holder chooses what to show, and each fact shown is still
   the one the issuer sealed.
+- **Audit.** A test business lets its software buy for it under a mandate (Part 2 clause 11): the software buys alone
+  up to €500.00, and up to €1,000.00 in a calendar month; above that the owner approves. The software bought twice from
+  a test shop: for €120.00, and for €900.00, which the owner approved. The business gives its auditor an export
+  (clause 11.3): the mandate, the approvals, the kept steps, the shop's notes and the decision record. The page runs
+  the real replay on it. The answer says for each step if the rules allowed it or the owner approved it, and if the
+  shop signed that it got it or only the business's own record says so. Then break it: take the owner's approval of
+  the large buy out, change one line of the record, take the owner's approval of the rules out, leave the shop's
+  quote out, give the auditor no key of the shop, or leave the shop's notes out. The export and its keys are test
+  data that the OBT test kit made; the page holds no private key of them.
 
 The example keys and their holder keys are made only for the page, under an example authority for keys that no issuer
 list names. The page holds their holder keys so it can sign; a real holder key stays with the business, or with

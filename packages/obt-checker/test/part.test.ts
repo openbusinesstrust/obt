@@ -32,7 +32,14 @@ interface Vector {
 }
 const file = JSON.parse(read('part-vectors.json')) as { codes: string[]; openings: { notes: Array<{ note: string; salt: string; step_digest: string; for: string }> }; vectors: Vector[] };
 const codesOf = (r: PartsResult) => r.parts.map((p) => p.code);
-const payloadOf = (compact: string) => JSON.parse(Buffer.from(compact.split('.')[1]!, 'base64url').toString('utf8')) as Record<string, unknown>;
+/**
+ * The claims of a step as checkStep answers them (`payload`: one flat object), read by this test's own hand from the
+ * two levels of the step as signed (the naming rule, Part 0): the names of its top level, and the members of `obt`.
+ */
+const payloadOf = (compact: string) => {
+  const { obt, ...top } = JSON.parse(Buffer.from(compact.split('.')[1]!, 'base64url').toString('utf8')) as { obt: Record<string, unknown> } & Record<string, unknown>;
+  return { ...top, ...obt } as Record<string, unknown>;
+};
 /** What checkStep answers for a deliver that passed. The vectors' deliver is not checked here (the file's `stand_ins`). */
 const passed = (compact: string): PassedDeliver => ({ ok: true, code: 'ok', payload: payloadOf(compact) });
 /**
@@ -395,7 +402,8 @@ describe('🔴 the seam checkKey -> checkParts, with real Business Keys', () => 
     const sign = async (input: string) => `${input}.${Buffer.from(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, test.privateKey, enc.encode(input))).toString('base64url')}`;
     const SELLER = await sha('obt-key:sha256:', 'a test seller');
     return async (key: string, moment: number) => {
-      const note = await sign(`${seg({ alg: 'ES256', typ: 'obt-part+jwt' })}.${seg({ from: await keyDigestOf(key), to: SELLER, exp: (Math.floor(moment / 86400) + 30) * 86400, shown: await shownDigestOf(key), for: await sha('sha256:', 'a salt.a step digest') })}`);
+      // In its two levels (Part 0 clause 9.1): `exp` at the top, the other members in `obt`.
+      const note = await sign(`${seg({ alg: 'ES256', typ: 'obt-part+jwt' })}.${seg({ exp: (Math.floor(moment / 86400) + 30) * 86400, obt: { from: await keyDigestOf(key), to: SELLER, shown: await shownDigestOf(key), for: await sha('sha256:', 'a salt.a step digest') } })}`);
       const deliver: PassedDeliver = { ok: true, code: 'ok', payload: { kind: 'deliver', from: SELLER, parts: [await partDigestOf(note)] } };
       return { deliver, partsFile: { parts: [{ note, key }] } };
     };

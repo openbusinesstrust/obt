@@ -31,7 +31,7 @@ const CURRENCIES = new Set((codeListsJson as Record<string, { currency: string[]
 /** The units of the EN 16931 unit list of the same edition, as Part 11 5.3-15 reads a step's `unit`. */
 const UNITS = new Set((unitsJson as Record<string, string[]>)[MANDATE_CODE_LIST_EDITION]);
 /** Part 11 5.2: the ten kinds of a step, in the order of its table. */
-export const STEP_KINDS: readonly string[] = (stepSchema as { properties: { kind: { enum: string[] } } }).properties.kind.enum;
+export const STEP_KINDS: readonly string[] = (stepSchema as { properties: { obt: { properties: { kind: { enum: string[] } } } } }).properties.obt.properties.kind.enum;
 /** Part 1 Annex A.1, as the deal step's schema lists them (Part 11 5.3-21). */
 const COUNTRIES = new Set((stepSchema as { $defs: { country: { enum: string[] } } }).$defs.country.enum);
 const CAIP19 = new RegExp((stepSchema as { $defs: { caip19: { pattern: string } } }).$defs.caip19.pattern, 'u');

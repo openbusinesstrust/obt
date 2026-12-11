@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { certificate, emptyCrl } from './der.mjs';
 import { callProofOf } from './checker.mjs';
+import { makeMandateExport } from './mandateExport.mjs';
 
 export const WORLD_FORMAT = 'obt-test-world/v0';
 /** How long a world lives: its certificates, its CRL and its key end then. */
@@ -51,7 +52,27 @@ export const WORLD_FILES = Object.freeze({
 /** The `typ` of a deal step of version 0 and of version 1 (Part 11 OBT-TRM-6.1-02, 6.1-06), and of the three notes. */
 const STEP_TYPS = Object.freeze(['obt-step+jwt', 'obt-step-1+jwt']);
 const GOT_TYP = 'obt-got+jwt'; const REFUSED_TYP = 'obt-refused+jwt'; const CANCEL_TYP = 'obt-cancel+jwt';
-const NO_SHOP = 'this world has no test shop: an earlier kit made it. Make a new world (make.mjs) for a test deal';
+/**
+ * The naming rule of OBT (Part 0): in a document that is a JWT, a name of OBT's own is a member of the one claim `obt`,
+ * and the top level holds registered names only. A deal step has `iat` (and a standing step `status`) at the top
+ * level and its other members in `obt`; a got note and a refusal note have every member in `obt`; a cancel note has
+ * `iat` at the top level and `from` and `permit` in `obt`.
+ */
+const OBT = 'obt';
+/**
+ * The names that stand at the top level of a JWT: the registered names that OBT uses (RFC 7519, RFC 7800, the Token
+ * Status List, SD-JWT) and SD-JWT VC's. A deal step holds two of them, `iat` and `status`. The kit checks no member, so
+ * it places each of them where the rule puts it: a step with another one (`exp`) is a step that a receiver refuses.
+ */
+const TOP_NAMES = Object.freeze(['iss', 'iat', 'nbf', 'exp', 'jti', 'aud', 'cnf', 'status', 'nonce', 'sd_hash', '_sd', '_sd_alg', 'vct', 'vct#integrity']);
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/**
+ * The members of a payload as one object: the names of its top level and the members of its `obt` (when it has one).
+ * For a payload in its two levels this is what a check reads. For any other payload (`asGiven`) it is only a view: a
+ * name that stands at both levels reads as the one in `obt`, and a check refuses such a payload.
+ */
+const membersOf = (payload) => (isObject(payload[OBT]) ? (({ [OBT]: own, ...top }) => ({ ...top, ...own }))(payload) : { ...payload });
+const NO_SHOP = 'this world has no test shop: an earlier kit made it. Make a new world (make.mjs)';
 const TYPE_METADATA = new Uint8Array(fs.readFileSync(fileURLToPath(new URL('./key-type-metadata.json', import.meta.url))));
 const PERMIT_TYPE_METADATA = new Uint8Array(fs.readFileSync(fileURLToPath(new URL('./permit-type-metadata.json', import.meta.url))));
 
@@ -227,10 +248,13 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
  *                                   httpCall({ ... }) }. Its key is under the same test issuer, so `checkOptions`
  *                                   checks it too. Its `httpCall` is a call FROM the shop (it has no agent: no
  *                                   `withPermit`). null in a world that an earlier kit made.
- *   signStep(payload, { by, version })
- *                                   a deal step (Part 11): { compact, digest, payload }. `by`: who signs: `business`
- *                                   (default), `shop`, or `agent` (the step then names the test permit). `version`:
- *                                   0 (default) or 1. The kit signs what it is given: it checks no payload.
+ *   signStep(members, { by, version, asGiven })
+ *                                   a deal step (Part 11): { compact, digest, payload, members }. `members`: the
+ *                                   step's members as ONE object; the kit puts them in their two levels (`iat` and
+ *                                   `status` at the top level, the others in `obt`). `payload`: the payload as
+ *                                   signed; `members`: the same as one object. `by`: who signs: `business` (default),
+ *                                   `shop`, or `agent` (the step then names the test permit). `version`: 0 (default)
+ *                                   or 1. The kit checks no member. `asGiven` true: the object is signed as it is.
  *   deal({ now, version, amount, currency, withAgent })
  *                                   one small deal with made-up terms: { deal, request, quote, accept, texts }. The
  *                                   business (or its agent) asks two minutes before `now`, the shop quotes one minute
@@ -243,6 +267,13 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
  *   refusalNote(step, code, { by, at })   its refusal note with that code (clause 7.2)
  *   cancelNote({ now, by })         the business's cancel note for the test permit (Part 2 clause 9.1; version 1,
  *                                   draft): { compact, digest }
+ *   mandateExport({ now, unapproved })
+ *                                   a TEST mandate export (Part 2 clause 11.3), for a developer of an audit tool:
+ *                                   { export, signerOf, shopSigner, mandate, approver, steps, texts, answers }. See
+ *                                   mandateExport.mjs. `export`: one object that the reference replay reads;
+ *                                   `signerOf`: the reader's hook for the shop's key (`shopSigner`: that key as
+ *                                   data). `unapproved` true: the large accept has no approval of the owner, and a
+ *                                   replay says `breach`. It writes no file.
  */
 export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = {}) {
   const read = (name) => fs.readFileSync(path.join(folder, name));
@@ -320,7 +351,10 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
   };
   /** The name of a step or a note: over its header and its payload as sent (Part 11 OBT-TRM-6.2-01). */
   const digestOf = async (compact) => `sha256:${b64u(await sha256(subtle, compact.slice(0, compact.lastIndexOf('.'))))}`;
-  /** A step or a note that a caller gives: its compact form, or what signStep or cancelNote answered. Its header and payload, read. */
+  /**
+   * A step or a note that a caller gives: its compact form, or what signStep or cancelNote answered. Its header and
+   * payload, read. `members`: its members as one object (so `members.from` is who it is from, by its own word).
+   */
   const given = (step) => {
     const compact = typeof step === 'string' ? step : step !== null && typeof step === 'object' ? step.compact : undefined;
     try {
@@ -328,30 +362,42 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
       if (parts.length !== 3) throw new Error('parts');
       const [header, payload] = [0, 1].map((i) => JSON.parse(Buffer.from(parts[i], 'base64url').toString('utf8')));
       if (header === null || typeof header !== 'object' || payload === null || typeof payload !== 'object') throw new Error('objects');
-      return { compact, header, payload };
+      return { compact, header, payload, members: membersOf(payload) };
     } catch { throw new TypeError('a step or a note is given in its compact form, or as what signStep or cancelNote answered'); }
   };
-  const signStep = async (payload, { by = 'business', version = 0 } = {}) => {
-    if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) throw new TypeError('signStep signs the payload of a step: an object');
+  const signStep = async (members, { by = 'business', version = 0, asGiven = false } = {}) => {
+    if (!isObject(members)) throw new TypeError('signStep signs the members of a step: an object');
     if (version !== 0 && version !== 1) throw new TypeError('version is 0 or 1');
+    if (typeof asGiven !== 'boolean') throw new TypeError('asGiven is true or false');
     const signer = signerOf(by);
-    // A step that a permit's key signs names that permit (Part 11 OBT-TRM-9-04): the kit adds the test permit for the agent.
-    const body = signer.permit !== undefined && payload.permit === undefined ? { ...payload, permit: signer.permit } : payload;
+    let body;
+    if (asGiven) body = members; // the payload as the caller wrote it, for a step that is not in its two levels
+    else {
+      if (Object.hasOwn(members, OBT)) throw new TypeError('signStep takes the members of a step as one object, and puts them in their two levels: give no `obt` (or asGiven: true, to sign a payload as it is)');
+      // A step that a permit's key signs names that permit (Part 11 OBT-TRM-9-04): the kit adds the test permit for the agent.
+      const all = signer.permit !== undefined && members.permit === undefined ? { ...members, permit: signer.permit } : members;
+      // The two levels: each registered name at the top level, every other member in `obt`. Built from entries, so a
+      // member with any name (`__proto__` too) is a member, and sets nothing.
+      const entries = Object.entries(all);
+      body = { ...Object.fromEntries(entries.filter(([name]) => TOP_NAMES.includes(name))), [OBT]: Object.fromEntries(entries.filter(([name]) => !TOP_NAMES.includes(name))) };
+    }
     const compact = await signJws({ alg: 'ES256', typ: STEP_TYPS[version] }, body, signer.key, subtle);
-    // The payload as signed: read back from the step, so it is no object of the caller's.
-    return { compact, digest: await digestOf(compact), payload: JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8')) };
+    // The payload as signed, read back from the step (so it is no object of the caller's), and its members as one object.
+    const payload = JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8'));
+    return { compact, digest: await digestOf(compact), payload, members: membersOf(payload) };
   };
   /** A got note or a refusal note of `by` for a step: `member` is `got` or `refused`. For a cancel note, the got note names it in `note`. */
   const noteOf = async (typ, member, step, more, { by, at = new Date() } = {}) => {
-    const { compact, header, payload } = given(step);
+    const { compact, header, members: named } = given(step);
     const forCancel = header.typ === CANCEL_TYP;
     if (forCancel && member !== 'got') throw new TypeError('a cancel note gets a got note, and no refusal note');
     // The note is from the one that the step was sent to. A cancel note names no receiver: the shop, unless `by` says another.
-    const who = by ?? (forCancel ? 'shop' : shop !== null && payload.to === shop.keyDigest ? 'shop' : payload.to === business.keyDigest ? 'business' : null);
+    const who = by ?? (forCancel ? 'shop' : shop !== null && named.to === shop.keyDigest ? 'shop' : named.to === business.keyDigest ? 'business' : null);
     if (who === null) throw new TypeError('the step is to a business that is not of this world: name who signs the note with `by`');
     const signer = signerOf(who);
-    const body = { [forCancel ? 'note' : member]: await digestOf(compact), ...more, at: secondsOf(at, 'at'), from: signer.digest, to: payload.from, ...(signer.permit === undefined ? {} : { permit: signer.permit }) };
-    return signJws({ alg: 'ES256', typ }, body, signer.key, subtle);
+    const own = { [forCancel ? 'note' : member]: await digestOf(compact), ...more, at: secondsOf(at, 'at'), from: signer.digest, to: named.from, ...(signer.permit === undefined ? {} : { permit: signer.permit }) };
+    // Every member of the note is OBT's own: it is in `obt`.
+    return signJws({ alg: 'ES256', typ }, { [OBT]: own }, signer.key, subtle);
   };
   /** A call over HTTP that presents (Part 4), from one of the two businesses. `agent`: its test agent ({ permit, key }), or null. */
   const httpCallOf = (holder, ownKey, agent) => async ({ method = 'POST', target, audience, nonce, content, contentType = 'application/json', hide = [], withPermit = false, steps, now = new Date() } = {}) => {
@@ -395,8 +441,21 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
       if (typeof code !== 'string' || code === '') throw new TypeError('refusalNote needs the code that the step was refused for');
       return noteOf(REFUSED_TYP, 'refused', step, { code }, o);
     },
+    async mandateExport(options = {}) {
+      if (options === null || typeof options !== 'object') throw new TypeError('mandateExport takes its options as an object: { now, unapproved }');
+      const { now = new Date(), unapproved = false } = options;
+      if (shop === null) throw new RangeError(NO_SHOP);
+      if (typeof unapproved !== 'boolean') throw new TypeError('unapproved is true or false');
+      const t = secondsOf(now);
+      // As a deal: in the life of the world.
+      if (t < madeAt) throw new RangeError(`this world starts on ${String(about.made).slice(0, 10)}: \`now\` is before it`);
+      if (t >= endsAt) throw new RangeError(`this world ended on ${String(about.ends).slice(0, 10)}: make a new one`);
+      return makeMandateExport({ keyDigest: business.keyDigest, shop: { keyDigest: shop.keyDigest, holderJwk: shop.holderJwk }, madeAt, endsAt, signStep, gotNote: (step, o) => noteOf(GOT_TYP, 'got', step, {}, o) },
+        { t, unapproved, random: (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)), subtle });
+    },
     async cancelNote({ now = new Date(), by = 'business' } = {}) {
-      const compact = await signJws({ alg: 'ES256', typ: CANCEL_TYP }, { obt: 1, from: business.keyDigest, permit: permitDigest, iat: secondsOf(now) }, signerOf(by).key, subtle);
+      // `iat` is a registered name: the top level. `from` and `permit` are OBT's own: in `obt`. The `typ` names the note.
+      const compact = await signJws({ alg: 'ES256', typ: CANCEL_TYP }, { iat: secondsOf(now), [OBT]: { from: business.keyDigest, permit: permitDigest } }, signerOf(by).key, subtle);
       return { compact, digest: await digestOf(compact) };
     },
     permitStatusList,

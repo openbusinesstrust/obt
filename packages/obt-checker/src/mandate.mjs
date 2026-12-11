@@ -11,10 +11,12 @@
 //
 // checkMandateStep(mandate, question) answers { answer, because, consent? } (11.2-21 to 11.2-26). `mandate` is one
 // that checkMandate passed. `question`:
-//   step      the payload of the step the software would sign (Part 11 clause 5)
+//   step      the step that the software would sign (Part 11 clause 5), by its members as ONE flat object (`kind`,
+//             `from`, `iat`, ...: what checkStep answers in `payload`, and stepMembersOf of ./step gives). The
+//             payload AS SIGNED (`iat` and `obt`) is a TypeError: its members are in `obt`
 //   signer    'own' (the holder key signs) or the permit digest whose key signs (11.2-17). It is the signer that the
 //             step itself names (signerOf): a question with another one is a TypeError, never another signer's rules
-//   answered  the payload of the step an `accept` answers (its terms, Part 11 OBT-TRM-8.3-02); absent otherwise
+//   answered  the step that an `accept` answers (its terms, Part 11 OBT-TRM-8.3-02), by its members as `step`; absent otherwise
 //   time      the logged time of the check, a NumericDate (11-15): `obt:checkTime`, and the windows of the totals
 //   quotes    the quotes the `quotes` fact lists: [{ from, keyCheck: 'pass' | 'fail', until? }] (11.3-03). `until` is
 //             the quote's own end, as its step states it; left out when the step states none
@@ -35,6 +37,7 @@
 // action (11.2-16); it reads no text of a terms document, of a message or of a name (11-11): no input carries one.
 import { parseIJson } from './iJson.mjs';
 import { bytesToB64url } from './index.mjs';
+import { notAsSigned } from './obtClaim.mjs';
 
 export const MANDATE_PROFILE = 'https://openbusinesstrust.eu/ns/mandate/v0';
 export const MANDATE_OWN = `${MANDATE_PROFILE}/terms#own`;
@@ -161,6 +164,7 @@ function payAmountOf(step, answered) {
  * `accept` it signs of a `quote` (a buyer's steps). `amount` is null when the check cannot derive it.
  */
 export function payCommitmentOf(step, answered) {
+  notAsSigned(step, 'step'); notAsSigned(answered, 'answered');
   const pays = step.kind === 'offer' || step.kind === 'order' || (step.kind === 'accept' && answered?.kind === 'quote');
   if (!pays) return { pays: false };
   const money = payAmountOf(step, answered);
@@ -332,6 +336,7 @@ const ruleHolds = (rule, q, inProhibition) => (rule.constraint ?? []).every((c) 
 
 /** Who signs a step: the permit digest that its payload names (`permit`), or 'own' when it names none (11.2-17). */
 export const signerOf = (step) => {
+  notAsSigned(step, 'step');
   if (step.permit === undefined) return 'own';
   // A `permit` that is present and is no permit digest (null, 'own', a list) names no signer: it never reads as the holder key.
   if (typeof step.permit !== 'string' || !/^obt-permit:sha256:/.test(step.permit)) throw new TypeError('a step\'s permit is a permit digest, or it is left out');
@@ -342,6 +347,8 @@ export const signerOf = (step) => {
 export function checkMandateStep(mandate, question) {
   if (question === null || typeof question !== 'object' || question.step === null || typeof question.step !== 'object') throw new TypeError('a question has a step');
   if (!Number.isSafeInteger(question.time)) throw new TypeError('a question has the logged time of the check (question.time)');
+  // A step is asked by its members as one flat object: a payload as signed would read as a step of no kind.
+  notAsSigned(question.step, 'question.step'); notAsSigned(question.answered, 'question.answered');
   // The question, with the one value that needs the mandate too (whose key is the business's own).
   const q = { ...question, [QUOTES_HELD]: quotesHeldOf(question, mandate.assigner) };
   if (typeof q.signer !== 'string' || (q.signer !== 'own' && !/^obt-permit:sha256:/.test(q.signer))) throw new TypeError("question.signer is 'own' or a permit digest");

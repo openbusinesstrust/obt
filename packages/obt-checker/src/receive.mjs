@@ -20,8 +20,8 @@
 //                signer    the key or the permit that signed the step, as checkStep takes it, when it is not the
 //                          call's own (another Business Key of the same business, another permit)
 //                answered, record, terms   as checkStep takes them
-//              It is asked only for a step that is in its form (Part 11 9-01, 9-02): `payload` is the step's payload,
-//              in its form, and NOT yet held to its signature. It is asked for each such step in the order of the
+//              It is asked only for a step that is in its form (Part 11 9-01, 9-02): `payload` is the step's members
+//              as ONE flat object, in their form, and NOT yet held to its signature. It is asked for each such step in the order of the
 //              call, AFTER the steps before it were taken: a second step may rest on the first.
 //   signGot    async ({ got, at, from, to }) => the got note (obt-got+jwt, compact) with exactly those values, signed
 //              by this receiver's holder key, or by a permit that holds the act `got` (then with `permit`)
@@ -76,8 +76,8 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, nowOf } from './index.mjs';
 import { checkCall, CALL_CODES, PRESENT_META, needsFault, NEEDS_FIELD, NEEDS_META } from './present.mjs';
-import { checkStep, againOrFinal, stepDigestOf, STEP_TYPS } from './step.mjs';
-import { checkGot, GOT_CODES } from './got.mjs';
+import { checkStep, againOrFinal, stepDigestOf, STEP_TYPS, stepMembersOf } from './step.mjs';
+import { checkGot, GOT_CODES , noteClaimsOf } from './got.mjs';
 import { NOT_TAKEN, checkRefused, isRefusalCode, refusalWordOf } from './refused.mjs';
 import { DOOR_KINDS, DOOR_VERSIONS } from './door.mjs';
 
@@ -92,7 +92,6 @@ export const WORD_META = 'eu.openbusinesstrust/word';
 export const A2A_ERROR_TYPE = 'type.googleapis.com/google.rpc.ErrorInfo';
 export const A2A_ERROR_DOMAIN = 'openbusinesstrust.eu';
 
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const NONCE = /^[A-Za-z0-9_-]{22,}$/u;
@@ -105,11 +104,12 @@ const isTakes = (t) => t !== null && typeof t === 'object' && !Array.isArray(t)
   && Array.isArray(t.versions) && t.versions.length > 0 && [...t.versions].every((v, i) => DOOR_VERSIONS.includes(v) && t.versions.indexOf(v) === i)
   && Array.isArray(t.kinds) && t.kinds.length > 0 && [...t.kinds].every((k, i) => DOOR_KINDS.includes(k) && t.kinds.indexOf(k) === i);
 
+/**
+ * The members of a step in its compact form, as one flat object (step.mjs: `stepMembersOf`), or null when the text is
+ * no compact form whose payload is in the two levels of a step. It only looks: no rule and no signature is read.
+ */
 export function payloadOf(compact) {
-  try {
-    const value = parseIJson(strictText.decode(b64urlToBytes(compact.split('.')[1])));
-    return isObject(value) ? value : null;
-  } catch { return null; }
+  return stepMembersOf(compact);
 }
 
 /** The two key digests are Business Keys of one business: the same key, or one group of the receiver's record (Part 11 8.7-06). */
@@ -129,7 +129,7 @@ export async function holdNote(note, step, at, subtle) {
   // checkGot with no signer reads the form of the note, the step and the parties, then stops at the key it was not given.
   const read = await checkGot(note, { step, subtle });
   if (read.code !== 'no_key' && read.code !== 'no_permit') throw new TypeError(`the receiver gave no got note for this step (${read.code})`);
-  if (at !== null && payloadOf(note).at !== at) throw new TypeError('signGot gave a got note with another time than the call\'s');
+  if (at !== null && noteClaimsOf(note).at !== at) throw new TypeError('signGot gave a got note with another time than the call\'s');
 }
 
 /**
@@ -140,7 +140,7 @@ async function holdRefusal(note, step, code, at, subtle) {
   // checkRefused with no signer reads the form of the note, its code, the step and the parties, then stops at the key.
   const read = await checkRefused(note, { step, subtle });
   if (read.code !== 'no_key' && read.code !== 'no_permit') throw new TypeError(`the receiver gave no refusal note for this step (${read.code})`);
-  const said = payloadOf(note);
+  const said = noteClaimsOf(note);
   // `at` null: the note that the receiver's record holds, of an earlier call. Its code is the note's own.
   if (at !== null && (said.at !== at || said.code !== code)) throw new TypeError('signRefused gave a refusal note with another time than the call\'s, or with another code');
   return said.code;
@@ -198,7 +198,7 @@ export async function requestNotesOf(call, subtle = globalThis.crypto.subtle) {
 export async function readNotes(notes, { caller, keySigner, permitSigner, gaveOf, takeNote, subtle = globalThis.crypto.subtle }) {
   const noted = []; const gotProblems = [];
   for (const note of notes) {
-    const p = payloadOf(note);
+    const p = noteClaimsOf(note); // in its form: requestNotesOf held it
     const refuse = (code) => { if (!gotProblems.some((x) => x.step === p.got && x.code === code)) gotProblems.push({ step: p.got, code }); };
     const info = await gaveOf({ got: p.got, from: p.from });
     if (info === undefined || info === null) { refuse('step_missing'); continue; }

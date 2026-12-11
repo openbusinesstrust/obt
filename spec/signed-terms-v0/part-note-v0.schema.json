@@ -2,27 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbusinesstrust.eu/spec/signed-terms-v0/part-note-v0.schema.json",
   "title": "OBT part note v0: the payload of a part note",
-  "description": "Normative (OBT Part 11, Annex E.1; a working minimum, clause 8.8.2). Validates the payload of a part note: the JSON object of the JWS payload (RFC 7515), after base64url decoding (8.8-05). A checker also holds 8.8-05's header and 9-13's rules, which a schema cannot state.",
+  "description": "Normative (OBT Part 11, Annex E.1; a working minimum, clause 8.8.2). Validates the payload of a part note as signed: the JSON object of the JWS payload (RFC 7515), after base64url decoding (8.8-05), in two levels (Part 0 clause 9.1): `exp` at the top, and `from`, `to`, `shown` and `for` inside one object `obt`. A checker also holds 8.8-05's header and 9-13's rules, which a schema cannot state.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "from",
-    "to",
     "exp",
-    "shown",
-    "for"
+    "obt"
   ],
   "properties": {
-    "from": {
-      "description": "The key digest of the subcontractor's Business Key.",
-      "type": "string",
-      "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
-    },
-    "to": {
-      "description": "The key digest of the seller's Business Key; not equal to from (a checker holds that).",
-      "type": "string",
-      "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
-    },
     "exp": {
       "description": "A NumericDate at the start of a UTC day: the note has ended from 00:00 UTC of that day.",
       "type": "integer",
@@ -30,15 +17,37 @@
       "maximum": 253402214400,
       "multipleOf": 86400
     },
-    "shown": {
-      "description": "sha256: and the SHA-256 of one presentation of the subcontractor's Business Key, with no key binding.",
-      "type": "string",
-      "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
-    },
-    "for": {
-      "description": "sha256: and the SHA-256 of a salt, a full stop and the step digest of the subcontractor's deliver to the seller.",
-      "type": "string",
-      "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+    "obt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "shown",
+        "for"
+      ],
+      "properties": {
+        "from": {
+          "description": "The key digest of the subcontractor's Business Key.",
+          "type": "string",
+          "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "to": {
+          "description": "The key digest of the seller's Business Key; not equal to from (a checker holds that).",
+          "type": "string",
+          "pattern": "^obt-key:sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "shown": {
+          "description": "sha256: and the SHA-256 of one presentation of the subcontractor's Business Key, with no key binding.",
+          "type": "string",
+          "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "for": {
+          "description": "sha256: and the SHA-256 of a salt, a full stop and the step digest of the subcontractor's deliver to the seller.",
+          "type": "string",
+          "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        }
+      }
     }
   }
 }

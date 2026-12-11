@@ -4,7 +4,9 @@
 // deal. `sent`, by the side that sent the money, or `taken`, by the side that took it. It states; it proves no
 // payment (7-23). It is not a step: it opens and closes no step, and makes and ends no agreement (7-21).
 //   header   {"alg":"ES256","typ":"obt-payment+jwt"}
-//   payload  exactly the members of the table of 7.3:
+//   payload  {"obt":{...}}: `obt` holds exactly the members of the table of 7.3 (every member is OBT's own: Part 0,
+//            the naming rule; obtClaim.mjs). This file reads them from one flat object, and `payload` of a result
+//            is that object:
 //     said        `sent` or `taken`
 //     back        `true` (the money went from the seller to the buyer: a refund), or absent
 //     agreement   the step digest of the step that made the agreement that the money is for
@@ -37,7 +39,7 @@
 // The answer: { ok: true, code: 'ok', payload, complete, notChecked } or { ok: false, code, rule, detail }.
 // It reads no rail, and it holds no amount to the agreed terms (7-23).
 import { stepFormHolds, accountOnChainOf } from '../rules/step-rules.mjs';
-import { readNote, signerFails, GOT_ACT } from './got.mjs';
+import { readNote, noteClaimsFault, signerFails, GOT_ACT } from './got.mjs';
 
 export const PAYMENT_TYP = 'obt-payment+jwt';
 /**
@@ -113,6 +115,8 @@ export async function checkPayment(note, options = {}) {
   if (!r.ok) return r;
   const h = r.header;
   if (Object.keys(h).length !== 2 || h.alg !== 'ES256' || h.typ !== PAYMENT_TYP) return fail('bad_header', `the header is exactly alg ES256 and typ ${PAYMENT_TYP}`);
+  const levels = noteClaimsFault(r, [], fail);
+  if (levels !== null) return levels;
   const p = r.payload;
   const fault = formFault(p);
   if (fault !== null) return fail('bad_payload', fault);

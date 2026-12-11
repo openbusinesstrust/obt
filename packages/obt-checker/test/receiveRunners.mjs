@@ -14,7 +14,13 @@ const show = (v) => { const t = textOf(v) ?? String(v); return t.length > 160 ? 
 const DETAIL = /^[\x20-\x7E]{1,200}$/u;
 /** The step digest, by the runner's own arithmetic (Part 11 6.2-01): the SHA-256 of the text before the last dot. */
 const digestOf = (compact) => `sha256:${createHash('sha256').update(compact.slice(0, compact.lastIndexOf('.')), 'ascii').digest('base64url')}`;
-const payloadOf = (compact) => JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8'));
+/**
+ * The members of a document's payload, read by the runner's own hand: where the payload holds an object `obt` (the
+ * naming rule, Part 0: a step, a note), the names of its top level and the members of `obt` as one object; else the
+ * payload as it is.
+ */
+const flat = (p) => (p !== null && typeof p === 'object' && p.obt !== null && typeof p.obt === 'object' && !Array.isArray(p.obt) ? (({ obt, ...top }) => ({ ...top, ...obt }))(p) : p);
+const payloadOf = (compact) => flat(JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8')));
 
 /**
  * The receiver of one vector: the options of receiveCall, and what the kernel asked of them.

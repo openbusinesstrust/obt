@@ -13,6 +13,11 @@ export const TEST_PERMIT_STATUS_URI: string;
 export const TEST_PERMIT_STATUS_IDX: number;
 /** What the agent of a world may do. */
 export const TEST_PERMIT_ACTS: readonly string[];
+/** The made-up rules of the test mandate: what the software signs alone, the monthly total, and the prices of the two test deals. */
+export const TEST_MANDATE: Readonly<{ currency: string; alone: string; month: string; small: string; large: string }>;
+/** Where the test owner's passkey is registered: under the reserved name `.example`. */
+export const TEST_OWNER_ORIGIN: string;
+export const TEST_OWNER_RP_ID: string;
 /** The made-up business of a world. */
 export const TEST_BUSINESS: Readonly<{ country: string; legal_form: string; name: string; tax_id: string; vat_id: string }>;
 /** The second made-up business of a world: the test shop, the other side of a test deal. */
@@ -25,8 +30,35 @@ export const WORLD_FILES: Readonly<Record<'world' | 'authority' | 'seal' | 'crl'
 export type HideableMember = 'name' | 'tax_id' | 'vat_id';
 /** Who signs a step or a note of a world: the business's holder key, the test shop's holder key, or the test agent's key (with the test permit). */
 export type TestSigner = 'business' | 'shop' | 'agent';
-/** A deal step that the kit signed: its compact form, its name (Part 11 OBT-TRM-6.2-01), and the payload as signed (read back from the step). */
-export interface TestStep { compact: string; digest: string; payload: Record<string, unknown> }
+/**
+ * A deal step that the kit signed: its compact form, its name (Part 11 OBT-TRM-6.2-01), the payload as signed (read
+ * back from the step: `iat` and `status` at its top level, the step's own members in `obt`), and `members`: the same
+ * as ONE object, as a check reads them (`members.kind`, `members.from`, `members.iat`). For a step made with `asGiven`
+ * that is not in its two levels, `members` is only a view of what was signed: a check refuses that step.
+ */
+export interface TestStep { compact: string; digest: string; payload: Record<string, unknown>; members: Record<string, unknown> }
+/** A TEST mandate export of a world, and what a reader needs beside it. */
+export interface TestMandateExport {
+  /** The export: one object in the form of Part 2 Annex A.4, which the reference replay reads. Write it as JSON for a tool of your own. */
+  export: { type: 'obt-mandate-export-1'; mandates: string[]; approvals: Array<Record<string, string>>; kept: Array<{ step: string; at: number }>; notes: string[]; record: string[]; timestamps: never[] };
+  /**
+   * The reader's hook of the replay (`signerOf`): what a reader holds of the test shop after its own check of the
+   * shop's Business Key, for a note that the shop's holder key signed. `at` given: only for a time in the life of that
+   * key. undefined: no key for this signer, or for this time.
+   */
+  signerOf(payload: Record<string, unknown>, at?: number): { keyDigest: string; publicKey: { kty: string; crv: string; x: string; y: string }; exp: number } | undefined;
+  /** The same key as data, to keep beside an export that is written to a file: its name, its public key, and the two ends of its life (seconds). */
+  shopSigner: { keyDigest: string; publicKey: { kty: string; crv: string; x: string; y: string }; nbf: number; exp: number };
+  /** The mandate version: its digest and its name. */
+  mandate: { digest: string; uid: string };
+  /** The test owner: the approver that the mandate names. Its private key is thrown away: no file holds it. */
+  approver: { uid: string; publicKey: { kty: string; crv: string; x: string; y: string }; origin: string; rpId: string };
+  steps: { request: TestStep; quote: TestStep; accept: TestStep; largeQuote: TestStep; largeAccept: TestStep };
+  /** The three made-up terms documents, as texts (a step check takes their bytes). */
+  texts: { request: string; quote: string; largeQuote: string };
+  /** What the reference checker's fixed check answered for each step that the business signed. */
+  answers: { request: 'yes' | 'ask'; accept: 'yes' | 'ask'; largeAccept: 'yes' | 'ask' };
+}
 /** The test shop of a world: a second made-up business under the same test issuer. */
 export interface TestShop {
   /** Its Business Key as issued: with every disclosure, and no KB-JWT. `checkOptions` of the world checks it too. */
@@ -53,8 +85,13 @@ export interface TestWorld {
   statusList(o?: { now?: Date; cancelled?: boolean; shopCancelled?: boolean }): Promise<string>;
   /** The test shop. null in a world that an earlier kit made: a function that needs the shop then says so (RangeError). */
   shop: TestShop | null;
-  /** A deal step (Part 11). `by`: who signs (default the business); the agent's step names the test permit. `version`: 0 (default) or 1. The kit checks no payload. */
-  signStep(payload: Record<string, unknown>, o?: { by?: TestSigner; version?: 0 | 1 }): Promise<TestStep>;
+  /**
+   * A deal step (Part 11). `members`: the step's members as one object; the kit puts them in their two levels (each
+   * registered JWT name at the top level, every other member in `obt`). `by`: who signs (default the business); the
+   * agent's step names the test permit. `version`: 0 (default) or 1. The kit checks no member. `asGiven` true: the
+   * object is signed as it is, with nothing added (no permit for the agent), for a step that is not in its two levels.
+   */
+  signStep(members: Record<string, unknown>, o?: { by?: TestSigner; version?: 0 | 1; asGiven?: boolean }): Promise<TestStep>;
   /**
    * One small deal with made-up terms: the business (or its agent) asks two minutes before `now`, the shop quotes one
    * minute before `now` (open for 7 days, and not past the end of the world), the business accepts at `now`.
@@ -69,6 +106,15 @@ export interface TestWorld {
   refusalNote(step: string | { compact: string }, code: string, o?: { by?: TestSigner; at?: Date }): Promise<string>;
   /** The business's cancel note for the test permit (Part 2 clause 9.1; version 1, draft), and its name. */
   cancelNote(o?: { now?: Date; by?: TestSigner }): Promise<{ compact: string; digest: string }>;
+  /**
+   * A TEST mandate export (Part 2 clause 11.3), for a developer of an audit tool: one mandate version of the test
+   * business, approved by a test owner's passkey that lives for this call only; two test deals with the test shop (a
+   * small accept that the check answers `yes`, a large one that it answers `ask` and that the owner approves); the
+   * decision record; the kept steps; and the shop's got notes for the steps of the first deal. The answer of each check
+   * in the record is the reference checker's own. `now` is in the life of the world; nothing is dated after it.
+   * `unapproved` true: the large accept has no approval, and a replay says `breach`. It writes no file.
+   */
+  mandateExport(o?: { now?: Date; unapproved?: boolean }): Promise<TestMandateExport>;
   /** The key as its holder shows it, with a fresh KB-JWT. `hide`: the members to keep back. */
   presentKey(o: { audience: string; nonce: string; hide?: HideableMember[]; now?: Date }): Promise<string>;
   /** The name of the key (Part 1 OBT-KEY-6.4-01). */

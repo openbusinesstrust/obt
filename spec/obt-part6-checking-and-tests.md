@@ -532,7 +532,7 @@ real keys is in `test/present.test.ts`, with the key fixtures and the real key c
   call's digest; and rows of the receiver's id, of a deal's id, of what
   a caller signs (`kb_claims`) and of a nonce store. Two real calls beside them: `call-real-key.json` (the example
   Business Key with its KB-JWT over the call base) and `call-real-permit.json` (an agent's call: the key with no
-  KB-JWT, a permit its holder key signed, and the agent's KB-JWT with `obt_call`), each `ok` through the whole check
+  KB-JWT, a permit its holder key signed, and the agent's KB-JWT with `obt.call`), each `ok` through the whole check
   of the key, the permit and the call.
 - `receive-vectors.json`: calls that carry deal steps, each with the receiver's own parts (its record of each step,
   the got notes it gives, its nonces, in some its ask) and the result: the got notes, the problems, a refused call,
@@ -634,7 +634,7 @@ rules, no type metadata), whose status list was not read (`not_run`, `unreachabl
 not 0, is `do_not_rely`. The anchor is read before the signature: a permit on a key whose check is not complete reads
 `key_not_complete` even when its signature is also wrong, so a checker makes its key check whole first. Any other refusal is `not_valid` (a permit an issuer issued reads `unknown_issuer`, as above), a status list that does not verify or is not well formed
 (`bad_status_list`) among them. The answer also gives the KB-JWT's claims, when the holder step ran and did not refuse
-it: a receiver reads `obt_call` and its nonce there (Part 4); the check reads neither.
+it: a receiver reads the call's digest there with the reference code's one reader, `callNamedBy`, which holds the KB-JWT to Part 4 4.1-03 (by hand, a KB-JWT with more in `obt` would read as a call's), and its nonce (Part 4); the check reads neither.
 
 Four rules of the permit check no vector can tell apart: the two keys compared as bytes (each coordinate has one
 spelling, so equal bytes are equal texts); a KB-JWT of another algorithm (the Business Key vectors show it, through the
@@ -682,14 +682,14 @@ One permit vector, as a person reads it and as software reads it:
     "now": "2027-02-01T12:00:00.000Z",
     "key": {
       "verdict": "valid",
-      "keyDigest": "obt-key:sha256:bDhFDfoJhj6SLFHVew86VaHLDJph80BLwGaZb2jgj2E",
+      "keyDigest": "obt-key:sha256:aIjjm8rW6wtE1NaITCQ_KwHj1W3mk1XYNpQxwQxak6s",
       "claims": {
         "cnf": {
           "jwk": {
             "kty": "EC",
             "crv": "P-256",
-            "x": "VtxCgL0oQr2lFPIyanJ94Xzwexk-DEZUaXPnF6Q-MgM",
-            "y": "9NA2LwBP8Tz9gxBajjQhnhZkasrw2ha-QTKt21Arocw"
+            "x": "FvK1Z_U1PaKxwlBroUlhXUcj2UeSn9Bm7fJlv81tqdg",
+            "y": "8m8rhpAe-2BolEjWW9SXxsCdQiV3EuG6QZ8Rea4gz1Y"
           }
         },
         "business": {
@@ -711,7 +711,7 @@ One permit vector, as a person reads it and as software reads it:
     "verdict": "valid",
     "codes": {},
     "complete": true,
-    "permit_digest": "obt-permit:sha256:0bdtZUvMUykbgLpbhyq9Tp7FXm8Wvg7HgypDckVpyoU"
+    "permit_digest": "obt-permit:sha256:vC2M4Kz6S5iDgMJCHXs1DzpfduxyoEFCholOdEM7w1s"
   }
 }
 ```
@@ -799,15 +799,19 @@ vectors, which an independent writer made from this text alone.
 A developer who builds a checker, a receiver or an agent needs a Business Key whose holder key it holds. The test kit
 [i.5] makes one on the developer's own machine: a test authority, a test issuer's seal under it, a Business Key of a
 made-up business with its holder key, a test agent with an Agent Permit the business signed, a second made-up business
-(a shop) with its own Business Key and holder key, and the status lists, with the options a checker needs to trust
-them. It signs the steps of a small deal between the two (a request, a quote and an accept), each side's got note or
-refusal note, and a cancel note of the permit (Part 2 9.1, version 1, draft), so a receiver or an agent can be tried
-on a whole flow. Its private keys are written to the world's own folder and go
-nowhere else; the folder tells git to take none of it. The kit is no issuer: its authority is on no issuer list, so
-no checker trusts its keys unless it is given those options. Every name says TEST or "(not real)", every address is
-under the reserved name `.example` (except the standard's own identifiers of the key's type and its evidence types),
-and every number is a stand-in. It is no second reference issuer: the reference checker's verdict on what it makes
-is its only proof.
+(a shop) with its own Business Key and holder key, and the status lists, with the options a checker needs to trust them.
+It signs the steps of a small deal between the two (a request, a quote and an accept), each side's got note or refusal
+note, and a cancel note of the permit (Part 2 9.1, version 1, draft), so a receiver or an agent can be tried on a whole
+flow. It also makes a test mandate export (Part 2 Annex A.4): one mandate version of the test business, a test owner's
+passkey made for the call and thrown away, two test deals with the shop, and the shop's got notes. The reference replay
+reads it as `ok`, and the same export with one approval left out as `breach`. Each answer in it is the reference
+checker's own: the kit writes no check of its own. An export holds no member that says it is a test, since its form is
+closed: its owner's address under `.example` and its test keys mark it. A world's private keys are written to the
+world's own folder and go nowhere else; the folder tells git to take none of it. The kit is no issuer: its authority is
+on no issuer list, so no checker trusts its keys unless it is given those options. Every name says TEST or "(not real)",
+every address is under the reserved name `.example` (except the standard's own identifiers of the key's type and its
+evidence types), and every number is a stand-in. It is no second reference issuer: the reference checker's verdict on
+what it makes is its only proof.
 
 ## 7 The VAT conformance packs and the issuer test
 
@@ -1011,3 +1015,5 @@ browser sends the receipt and the document nowhere.
 | v0 working draft | 8 December 2026 | 6.9: a permit's `status` step also has `list_not_yet` (a list dated after the checker's clock, Part 2 9-03) and `permit_cancelled` (a cancel note, Part 2 9.1, version 1 draft). |
 | v0 working draft | 9 December 2026 | 6.11 (new, informative): a test world - the test kit [i.5] makes, on a developer's own machine, a Business Key whose holder key the developer holds and a test agent with an Agent Permit; its private keys stay in the world's own folder; it is no issuer and no second reference issuer, and no checker trusts it without the options it writes; it also holds a second made-up business (a shop), and signs a small deal, notes and a cancel note between them. |
 | v0 working draft | 9 December 2026 | 6.10-02: a replay checker of version 1 also gives what each step rests on, the counts of each total and the notes that back no step (Part 2 11.3-11, version 1, draft); the vectors of the notes. |
+| v0 working draft | 10 December 2026 | 6.11: the test kit also makes a test mandate export that the reference replay reads as `ok`, and one with an approval left out that it reads as `breach`; what marks a test export. |
+| v0 working draft | 11 December 2026 | the call proof's digest is `obt.call` (Part 4 4.1-03); a receiver reads it with `callNamedBy`. |

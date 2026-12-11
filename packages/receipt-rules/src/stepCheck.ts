@@ -12,6 +12,7 @@ import codeListsJson from './data/en16931-code-lists.json' with { type: 'json' }
 import unitsJson from './data/en16931-units.json' with { type: 'json' };
 import stepSchema from './data/deal-step-v0.schema.json' with { type: 'json' };
 import { stepSchemaValidator } from './stepSchemaValidator.js';
+import { notAsSigned, ownMembersOf } from './members.js';
 
 export { stepSchemaValidator };
 
@@ -60,8 +61,13 @@ export function accountOnChainOf(asset: string, account: string): boolean {
   return account.split(':').slice(0, 2).join(':') === asset.split('/')[0];
 }
 
-/** Each rule a payload that passed the schema breaks, as "<requirement id>: <what>". */
+/**
+ * Each rule that a step breaks, as "<requirement id>: <what>", read on the step's members as one flat object
+ * (stepMembersOf), once its payload as signed passed the schema. A payload as signed (with `obt`) is the caller's
+ * error: a TypeError, never an answer of no problems.
+ */
 export function stepClaimProblems(p: StepPayload): string[] {
+  notAsSigned(p, 'stepClaimProblems: p');
   const out: string[] = [];
   for (const m of DATES) if (m in p && !Number.isSafeInteger(p[m])) out.push(`5.1-04: ${m} is not a whole number a 64-bit integer holds`);
   if (Array.isArray(p.payment_methods)) {
@@ -166,10 +172,23 @@ export function stepFormHolds(form: StepForm, value: unknown): boolean {
   return STEP_FORMS[form]!(value);
 }
 
-/** OBT-TRM-9-02: the schema of Annex E.1, then the rules of clause 5, 11-01, 12-10 and 12-11 (one statement) a schema cannot state. */
+/**
+ * A step's payload as signed, in its two levels (Part 0 clause 9.1: `iat` and `status` at the top, every other member in
+ * `obt`), read as one flat object of its members, as the text names them. Only for a payload that passed the schema; a payload
+ * with no object `obt` (an old flat form) is the caller's error.
+ */
+export function stepMembersOf(signed: { iat: number; status?: unknown; obt: Record<string, unknown> }): StepPayload {
+  const own = ownMembersOf(signed, 'stepMembersOf: signed');
+  return { ...own, iat: signed.iat, ...(signed.status !== undefined ? { status: signed.status } : {}) } as unknown as StepPayload;
+}
+
+/**
+ * OBT-TRM-9-02: the schema of Annex E.1 on the payload as signed (both levels), then the rules of clause 5, 11-01,
+ * 12-10 and 12-11 (one statement) a schema cannot state, on its members.
+ */
 export function checkStepClaims(payload: unknown): StepCheckResult {
   const validate = stepSchemaValidator();
   if (!validate(payload)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
-  const failures = stepClaimProblems(payload as StepPayload);
+  const failures = stepClaimProblems(stepMembersOf(payload as { iat: number; status?: unknown; obt: Record<string, unknown> }));
   return { ok: failures.length === 0, failures };
 }

@@ -1,10 +1,12 @@
 // DRAFT for a next version of the reference checker (OBT Part 4, Present). Not landed. 7 December 2026.
 //
 // One compact proof inside one machine call: the KB-JWT of the caller's Business Key, or of its Agent Permit, with the
-// claim `obt_call`, the digest of the call. This file holds what Part 4 asks of both sides:
+// digest of the call in `obt.call` (the naming rule, Part 0 clause 9.1: the KB-JWT of a call holds exactly `iat`, `aud`,
+// `nonce`, `sd_hash` and `obt`, and `obt` holds exactly `call`). This file holds what Part 4 asks of both sides:
 //   callBaseOf(call)             the call base of a call (4.2-02 to 4.2-05), its lines, and what the call carries
-//   callDigestOf(lines)          `obt_call` (4.2-01)
+//   callDigestOf(lines)          the call digest, the value of `obt.call` (4.2-01)
 //   kbClaimsFor(call, o)         the payload of the KB-JWT a CALLER signs (4.1-03): it holds no key and signs nothing
+//   callNamedBy(kbClaims)        the digest of the call that a KB-JWT's payload names, or null: the ONE reader of a call proof
 //   checkCall(call, options)     the RECEIVER's check, rows (1) to (4) of 6-01, with the code of 6-02
 //   receiverIdProblem(b, id)     what is wrong with the written form of a receiver id (4.1-04), or null
 //
@@ -66,6 +68,7 @@
 import { duplicateMemberName } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url, decodeJws, holderBindingOf, keyCheckGaps, keyDigestOf, nowOf } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
+import { claimsOf, readClaims } from './obtClaim.mjs';
 
 /** The key of Present in an MCP request's `_meta` (5.2-01). */
 export const PRESENT_META = 'eu.openbusinesstrust/present';
@@ -370,7 +373,7 @@ async function readCall(call, subtle) {
   return { ...r, k, p, lines: [...r.head, last] };
 }
 
-/** `obt_call` (4.2-01): `sha256:` and the base64url of the SHA-256 of the lines, each ended by one LF. */
+/** The call digest (4.2-01), the value of `obt.call`: `sha256:` and the base64url of the SHA-256 of the lines, each ended by one LF. */
 export async function callDigestOf(lines, subtle = globalThis.crypto.subtle) {
   if (!Array.isArray(lines) || !lines.every((l) => typeof l === 'string' && !/[\r\n]/u.test(l))) throw new TypeError('lines is the list of the lines of a call base; a line holds no line feed');
   return `sha256:${bytesToB64url(await sha256(subtle, enc.encode(lines.map((l) => `${l}\n`).join(''))))}`;
@@ -387,8 +390,27 @@ export async function callBaseOf(call, subtle = globalThis.crypto.subtle) {
   return { ok: true, lines: r.lines, obtCall: await callDigestOf(r.lines, subtle), key: r.key, permit: r.permit ?? null, steps: r.steps, deal: r.deal, parts: r.parts };
 }
 
+/** The names of the top level of the KB-JWT of a call (RFC 9901 clause 4.3, each required): with `obt`, all that it holds. */
+export const CALL_PROOF_TOP = Object.freeze(['iat', 'aud', 'nonce', 'sd_hash']);
+
 /**
- * The payload of the KB-JWT a caller signs for a call (4.1-03): `iat`, `aud`, `nonce`, `sd_hash`, `obt_call`. The call
+ * The digest of the call that a call proof names, or null. `kbClaims`: the payload of a KB-JWT as signed. It names a
+ * call when it holds exactly `iat`, `aud`, `nonce`, `sd_hash` and `obt`, and `obt` holds exactly `call`, a text (Part 0
+ * clause 9.1). The ONE reader of a call proof: checkCall holds a call to it (row (4)), and a receiver that holds a
+ * KB-JWT's claims from a check of its own (`kbClaims` of checkPermit) reads the call HERE, never `obt.call` by hand: by
+ * hand, a proof with more in `obt`, or with a name more at its top level, would read as a call's. It checks no
+ * signature and no time: those are the key check's and the permit check's.
+ */
+export function callNamedBy(kbClaims) {
+  const proof = readClaims(kbClaims, CALL_PROOF_TOP);
+  // Exactly: every one of the four claims of RFC 9901 is there too (readClaims allows them; it does not ask for them).
+  if (!proof.ok || !CALL_PROOF_TOP.every((name) => Object.hasOwn(kbClaims, name))) return null;
+  return Object.keys(proof.own).join(',') === 'call' && typeof proof.own.call === 'string' ? proof.own.call : null;
+}
+
+/**
+ * The payload of the KB-JWT a caller signs for a call (4.1-03): `iat`, `aud`, `nonce`, `sd_hash`, and `obt` with `call`,
+ * the digest of the call (the one name of OBT's own, so a member of `obt`: Part 0 clause 9.1). The call
  * carries its credentials with NO KB-JWT yet. The caller signs the payload with the `cnf` key of the permit when the
  * call has one, of the Business Key otherwise (header: typ kb+jwt, alg ES256), and puts the KB-JWT after that credential.
  */
@@ -400,7 +422,7 @@ export async function kbClaimsFor(call, { aud, nonce, iat } = {}, subtle = globa
   if (!r.ok) throw new TypeError(`the call is not ready to sign: ${r.detail}`);
   if (r.k.kb !== '' || (r.p !== null && r.p.kb !== '')) throw new TypeError('the call already carries a KB-JWT');
   const shown = r.p === null ? r.k.shown : r.p.shown;
-  return { iat, aud, nonce, sd_hash: bytesToB64url(await sha256(subtle, enc.encode(shown))), obt_call: await callDigestOf(r.lines, subtle) };
+  return claimsOf({ iat, aud, nonce, sd_hash: bytesToB64url(await sha256(subtle, enc.encode(shown))) }, { call: await callDigestOf(r.lines, subtle) });
 }
 
 // ---- the receiver id (4.1-04) ----
@@ -527,8 +549,13 @@ export async function checkCall(call, options = {}) {
   }
 
   // ---- (4) the call digest ----
+  // The proof names the call in `obt.call`. A proof in any other form does not name this call: no `obt`, an `obt`
+  // that is no object or holds more than `call`, a name at the top level that a call's KB-JWT does not hold (the
+  // `obt_call` of before the naming rule too), a registered name in `obt`.
   const obtCall = await callDigestOf(r.lines, subtle);
-  if (kb.obt_call !== obtCall) return fail('call_changed', 'the KB-JWT\'s `obt_call` is not the digest of the call as it came (4.2)');
+  if (callNamedBy(kb) !== obtCall) {
+    return fail('call_changed', 'the KB-JWT does not name the call as it came: it holds exactly iat, aud, nonce, sd_hash and obt, and `obt.call` is the digest of the call (4.2)');
+  }
 
   return { ok: true, code: 'ok', binding: call.binding, keyDigest, permitDigest, signedWith: holder.noun, obtCall, nonce: kb.nonce, iat: kb.iat, steps: [...r.steps], deal: r.deal, parts: r.parts };
 }

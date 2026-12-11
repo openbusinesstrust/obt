@@ -51,8 +51,9 @@ export interface PermitCheckResult {
   statusListTtl: number | null;
   /** The status list token whose answer the status step read, as it came; else null. A receiver keeps it with a step (8.4-01). */
   statusListToken: string | null;
-  /** The KB-JWT's claims when the holder step ran and did not refuse it, else null. A receiver reads `obt_call` and the
-   * nonce there (Part 4); this check reads neither. */
+  /** The KB-JWT's payload AS SIGNED when the holder step ran and did not refuse it, else null. A receiver reads the nonce
+   * there, and the call that it names with `callNamedBy` of `./present` (Part 4), never `obt.call` by hand; this check
+   * reads neither. */
   kbClaims: Record<string, unknown> | null;
   /** When valid: the input `signer` of checkStep for a step the permit's agent signed. */
   signer: StepPermitSigner | null;

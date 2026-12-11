@@ -250,7 +250,7 @@ receipt. Clause 12 has the rules.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-5.1-01 | The payload of a step shall be a JSON object [1] that validates against the schema of Annex E.1. It shall be I-JSON (RFC 7493 clause 2.3): a member name appears once in its object, at any depth. It is UTF-8 with no byte order mark (as Part 3 OBT-RCP-5.1-09). [SEC] |
+| OBT-TRM-5.1-01 | The payload of a step shall be a JSON object [1] that validates against the schema of Annex E.1. It holds `iat` and, for a `standing` step, `status` at its top level, and every other member of this clause in one object `obt` (Part 0 clause 9.1); the tables of this clause name a step's members as the text reads them, inside `obt` but for those two. It shall be I-JSON (RFC 7493 clause 2.3): a member name appears once in its object, at any depth. It is UTF-8 with no byte order mark (as Part 3 OBT-RCP-5.1-09). [SEC] |
 | OBT-TRM-5.1-02 | A checker shall refuse a step with a member the present document does not define, a member in another form than its own, or a member its kind does not take (5.4). A new member comes with a new version (Part 0 principle C2). [SEC] |
 | OBT-TRM-5.1-03 | Each member has one form (clause 5.3): one spelling for one value. A JSON number is written as an integer, with no fraction part, no exponent and no `-0`; version 0's reference checker does not read the spelling of a number, so two spellings of one value give two step digests. A member whose value is a word takes it from the closed lists of Annex E.2. A rule reads a member only in its form (as Part 1 OBT-KEY-5.1-05). |
 | OBT-TRM-5.1-04 | `until`, `iat`, `sealed_until`, `deliver_by`, `period_start` and `period_end` shall be NumericDates (RFC 7519): JSON integers, the seconds since 1970-01-01T00:00:00Z, from 0 to 253402300799 (before the year 10000, as Part 1 OBT-KEY-5.1-04). A checker shall hold them in 64-bit integers. |
@@ -492,10 +492,10 @@ outlives the call.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-7-09 | Version 1 (draft): A got note is the signed word of a business that it took one step, and when: the step passed its check (clause 9). It does not state that the business agrees. A got note is a JWS in compact form, as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-got+jwt`, in either order, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-got+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. It may note a step of any version. |
+| OBT-TRM-7-09 | Version 1 (draft): A got note is the signed word of a business that it took one step, and when: the step passed its check (clause 9). It does not state that the business agrees. A got note is a JWS in compact form, as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-got+jwt`, in either order, and its payload is I-JSON with exactly one member, `obt` (Part 0 clause 9.1), an object with exactly the members of the table below. Served by itself, its media type is `application/obt-got+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. It may note a step of any version. |
 | OBT-TRM-7-10 | Version 1 (draft): A got note shall be signed with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `got` (Part 2 clause 5.5). A note signed with a permit's key carries `permit`; a note signed with the holder key carries none. No other act lets a permit's key sign a got note. |
 | OBT-TRM-7-11 | Version 1 (draft): A receiver that serves a door file (Part 4 clause 5.4) shall give a got note for each step it took, and for no other. The receive time of a step is the time of the call in which the receiver took it. A step that the receiver refused is not taken: it gets no got note, and no row reads its time as a receive time. The receiver still keeps it with the time it arrived (7-04). A step that came late is refused, and its code says so (8.2-02). The note's `at` is that receive time, as the receiver's record holds it (7-04). The receiver gives the note in its answer to the call that carried the step (Part 4 OBT-PRS-6-05), and the same note when the same step comes again (Part 4 OBT-PRS-6-07); a business that collected the step at the other side's door gives the note in its next call there (Part 4 OBT-PRS-5.1-09). A standing step gets no note: it is published, never sent. |
-| OBT-TRM-7-12 | Version 1 (draft): The business that sent the step checks a got note for it, in this order: the note's form (7-09); that it holds the step that `got` names, by its step digest (6.2-01); that `from` is the step's `to`, and `to` the step's `from`; the key that signed the note, as 9-03 and 9-04 say for a step, with the Business Key or the Agent Permit it holds and checked for the time `at`, and the act `got` for a permit (7-10); and that `at` is not before the time it sent the step, and not after the time it got the answer that carried the note, by more than 300 seconds (for a step that the other side collected at its door, Part 4 OBT-PRS-5.1-09 holds `at`). It names the first that fails with a code of the table below. A third party, which holds neither time, does not make the last check, and its result names it (`at`). A sender that gets no got note for its step holds, at the end of its own call, no signed word that the receiver took it, and does not rely on that. |
+| OBT-TRM-7-12 | Version 1 (draft): The business that sent the step checks a got note for it, in this order: the note's form (7-09); that it holds the step that `got` names, by its step digest (6.2-01), in the step's two levels (Part 0 clause 9.1; a held step in another form is no step, `step_missing`); that `from` is the step's `to`, and `to` the step's `from`; the key that signed the note, as 9-03 and 9-04 say for a step, with the Business Key or the Agent Permit it holds and checked for the time `at`, and the act `got` for a permit (7-10); and that `at` is not before the time it sent the step, and not after the time it got the answer that carried the note, by more than 300 seconds (for a step that the other side collected at its door, Part 4 OBT-PRS-5.1-09 holds `at`). It names the first that fails with a code of the table below. A third party, which holds neither time, does not make the last check, and its result names it (`at`). A sender that gets no got note for its step holds, at the end of its own call, no signed word that the receiver took it, and does not rely on that. |
 | OBT-TRM-7-13 | Version 1 (draft): In a version 1 deal, a business reads when the other side got a step it sent from the other side's got note for that step: where 8.2-03, 8.3-04, 8.7-03, 10-05, 11-03 and 11-04 read the time the other side got a step, they read the `at` of its note. A step that the other side refused as late has no receive time and no got note: its arrival time (7-04) closes what an arrival closes (8.2-02), and its sender holds no note for it and learns that it came late from the late code of the refusal (Part 4 OBT-PRS-6-06). There, a third party reads a receive time from a got note; any other receive time is the word of one business (Annex J says whose). The other side got a noted step no later than the answer that carried the note: where a row reads when the other side got a step (8.2-02, 8.2-03, 8.3-04, 8.3-05 and the rows above), it reads the earlier of the note's `at` and the time the sender got that answer, by its own record (`notedAt`, Annex J). So a note cannot date a step after the answer that carried it: a later step or a `decline` of the note's signer that the sender got after that answer never closes, for the noted step, the proposal it answers, and the note's signer cannot make its own step late by its `at`. [SEC] The time stamp of 7-07 may be taken over the SHA-256 of the ASCII of the note's compact form. |
 | OBT-TRM-7-14 | Version 1 (draft): Each side shall keep the got notes it gave and got, with the steps they note, as 7-04 says for a step. |
 | OBT-TRM-7-15 | Version 1 (draft): A receive time (7-11) is a NumericDate: the time at which the receiver got the call, in whole seconds, rounded down. For a step it collects (Part 4 OBT-PRS-5.1-08), the receive time is the time at which the collector got the answer that carried it. |
@@ -529,7 +529,7 @@ for a third party).
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-7-16 | Version 1 (draft): A refusal note is the signed word of a business that it refused one step, with the code it refused it for, and when the step arrived. A receiver that serves a door file (Part 4 clause 5.4) shall give one in its answer for each step in its form (9-01, 9-02) that it refuses in a call of the step's signer and whose `to` is a key of the receiver, beside the code (Part 4 OBT-PRS-6-06); a note is from the key that the step names in `to`. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-refused+jwt`, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-refused+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step, and it does not end the deal: a `decline` does (8.3-05). |
+| OBT-TRM-7-16 | Version 1 (draft): A refusal note is the signed word of a business that it refused one step, with the code it refused it for, and when the step arrived. A receiver that serves a door file (Part 4 clause 5.4) shall give one in its answer for each step in its form (9-01, 9-02) that it refuses in a call of the step's signer and whose `to` is a key of the receiver, beside the code (Part 4 OBT-PRS-6-06); a note is from the key that the step names in `to`. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-refused+jwt`, and its payload is I-JSON with exactly one member, `obt` (Part 0 clause 9.1), an object with exactly the members of the table below. Served by itself, its media type is `application/obt-refused+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step, and it does not end the deal: a `decline` does (8.3-05). |
 | OBT-TRM-7-17 | Version 1 (draft): A refusal note is signed as a got note is (7-10): with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `got` (Part 2 clause 5.5); a note signed with a permit's key carries `permit`. |
 | OBT-TRM-7-18 | Version 1 (draft): The business that sent the step checks a refusal note as 7-12 says for a got note, with `refused` in the place of `got`, and checks that `code` is a code of the table of clause 9 (9-12) or `not_taken` (Part 4 OBT-PRS-6-09). |
 | OBT-TRM-7-19 | Version 1 (draft): Of a got note and a refusal note of one step by the same receiver, the one its sender got first decides, by the sender's record (`notedAt`, `refusalNotedAt`, Annex J; with one time for both, the refusal note). A step whose `final` refusal note (9-12) its sender got first did not reach the receiver as a step it took: it made no agreement (8.3-01), makes none later, and is no proposal for that receiver (8.3-01 (b)); a got note of it that came later does not count. A got note got first is not undone by a later refusal note: the step was taken. A refusal note with a final code that is not a late code says nothing of when the step arrived: where a row reads when the other side got that step, the record holds no time for it, since no one but the receiver can check that code. A step refused with a code whose word is `again` may pass when it comes again (Part 4 OBT-PRS-6-07): a got note of it counts when its sender got it after the refusal note. So a receiver that refused an `accept` as late cannot later hold it as made in time, and one that took it cannot later refuse it. [SEC] |
@@ -563,7 +563,7 @@ not that the step's signer signed it: a step refused with `not_taken` or `bad_si
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-7-21 | Version 1 (draft): A payment note is the signed word of one side of a deal on money of the deal: `sent`, by the side that sent the money, or `taken`, by the side that took it. The buyer's money for the deal and the seller's money back (`back`, a refund) both have one. It is the remittance advice and the receipt of payment that businesses already give each other, in a signed form. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-payment+jwt`, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-payment+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it opens and closes no step, and makes and ends no agreement. |
+| OBT-TRM-7-21 | Version 1 (draft): A payment note is the signed word of one side of a deal on money of the deal: `sent`, by the side that sent the money, or `taken`, by the side that took it. The buyer's money for the deal and the seller's money back (`back`, a refund) both have one. It is the remittance advice and the receipt of payment that businesses already give each other, in a signed form. It is a JWS in compact form, as a got note is (7-09): its header has exactly `alg` `ES256` and `typ` `obt-payment+jwt`, and its payload is I-JSON with exactly one member, `obt` (Part 0 clause 9.1), an object with exactly the members of the table below. Served by itself, its media type is `application/obt-payment+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it opens and closes no step, and makes and ends no agreement. |
 | OBT-TRM-7-22 | Version 1 (draft): A payment note is signed with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `pay` for a `sent` note and `got` for a `taken` note (Part 2 clause 5.5); a note signed with a permit's key carries `permit`. So an agent that may only say it got a step cannot say that its business sent money. |
 | OBT-TRM-7-23 | Version 1 (draft): A payment note states; it proves no payment. A checker checks its form (7-21), its signer (7-22), that its signer is the side that `said` names (`sent` by the buyer and `taken` by the seller; the other way with `back`), else `wrong_side`, and that `agreement` names an agreement that its record holds between the two sides, another key of the same business counting as that business (8.7-06), else `no_agreement`. It reads no rail, and holds no amount and no time to anything. Two notes of the two sides with the same `rail_ref` show that both said the same. |
 | OBT-TRM-7-24 | Version 1 (draft): A side gives its payment note to the other side only, and keeps the notes it gave and got, as 7-04 says for a step. No row asks a side to give one. **[open]** How a binding of Part 4 carries a payment note, and a payment note in a deal file (Annex J). |
@@ -653,14 +653,15 @@ accounts first: agreed terms with no `token` entry are `no_token_entry`, and ter
 key signed are `pay_to_not_by_holder`, whether the agreement is made or not; then an agreement that is not made is
 `no_agreement`.
 
-Version 1 (draft): `matchInvoice` takes whether the caller read the invoice from the document whose binding passed
-(`not_bound` when not), and whether the buyer's record holds an earlier transfer to the account for that seller. An
-invoice that passes names what a person approves first (8.3-07): `made_by` when the receipt names it, `new_account`
+Version 1 (draft): `matchInvoice` takes the agreed step's terms by their members, as the text names them (Part 0 clause
+9.1: terms that hold `obt` are the caller's error), whether the caller read the invoice from the document whose binding
+passed (`not_bound` when not), and whether the buyer's record holds an earlier transfer to the account for that seller.
+An invoice that passes names what a person approves first (8.3-07): `made_by` when the receipt names it, `new_account`
 for a first transfer; none when `bankPayTo` passed for that account. `bankPayTo` takes the record of the deal and the
 account the buyer's software read. It holds the accounts first, as `tokenPayTo` does: agreed terms with no
 `bank_transfer` entry that carries an account digest are `no_account_entry`; entries no step of the holder key carries
-are `account_not_by_holder`; an account whose digest is none of them is `account_differs`; then an agreement that is
-not made is `no_agreement`.
+are `account_not_by_holder`; an account whose digest is none of them is `account_differs`; then an agreement that is not
+made is `no_agreement`.
 
 NOTE 4 (version 1, draft): Where the payer's payment service provider verifies the payee (Regulation (EU) No 260/2012
 Art. 5c(1) [i.10]), it compares the payee's name, or another identifier such as a tax number, an EUID or an LEI, with
@@ -738,7 +739,7 @@ of a step.
 
 | Id | Requirement |
 | --- | --- |
-| OBT-TRM-8.8-05 | A part note is a JWS in compact form (RFC 7515), as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-part+jwt`, in either order, and its payload is I-JSON with exactly the members of the table below. Served by itself, its media type is `application/obt-part+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. |
+| OBT-TRM-8.8-05 | A part note is a JWS in compact form (RFC 7515), as a step is (6.1-01): its header is a JSON object with exactly two members, `alg` `ES256` and `typ` `obt-part+jwt`, in either order, and its payload is I-JSON with exactly two members, `exp` and `obt` (Part 0 clause 9.1): `obt` holds exactly the other members of the table below. Served by itself, its media type is `application/obt-part+jwt` (**[open]**: its registration, as 6.1-05 says for a step's). It is not a step: it has no `kind`, starts no deal, answers no step, proposes nothing and has no field form. |
 | OBT-TRM-8.8-06 | A part note shall be signed with the holder key of the Business Key that its `from` names, and with no other key: to let a third business see who it is, is the business's own act. So a part note carries no permit, an outside agent cannot give one, and its check fetches nothing at an address the subcontractor chose. [SEC] |
 | OBT-TRM-8.8-07 | The subcontractor's software shall sign a part note only after a person approved it (Part 2 clause 11), and only when `to` is a key digest of a Business Key of the buyer of the `deliver` that `for` is made over: so a business above the seller cannot get a note that names it in the seller's place. It chooses `exp` not after the `exp` of its own Business Key, and never at a fixed span after the signing, which would tell the day of signing: the end of a month, or the last day of its key, tells nothing of that day. It should choose the nearest such day that covers its work: until `exp`, the seller can name the note in any of its deliveries (8.8-10). A signed note cannot be taken back: it has no status, and `exp` is its bound. A new note has a new part digest, so it helps only before the seller signs its `deliver` (8.7-01). It draws the salt of `for` and gives it to the seller with the note. A subcontractor whose deal with the seller has no deal steps has no `deliver` for `for`, and gives no note in version 0. |
 | OBT-TRM-8.8-08 | The seller shall give its buyer, with a `deliver` that carries `parts`, one parts file: I-JSON with exactly the member `parts`, a list of 1 to 32 entries, each with exactly `note` (a part note in its compact form) and `key` (the presentation of the subcontractor's Business Key whose digest is the note's `shown`). A note finds its entry of `parts` by its part digest; a note that no entry names is not read. A parts file that does not validate (Annex E.1), or that holds one part digest twice, is not read. It travels in the call that carries the `deliver`, never among its steps, and a call carries at most one `deliver` with `parts` (Part 4 OBT-PRS-5.1-05, 5.2-04, 5.3-05; over HTTP the parts file is the request's content, so that `deliver` travels in a request of its own); beside a file, as a sidecar (6.5, Annex B), it is `<file>.obt-parts.json` next to the step's `<file>.obt.jws`; carried as a JSON value in an MCP or A2A call, it is I-JSON as the whole request is (Part 4 OBT-PRS-6-01); its media type is `application/obt-parts+json` (**[open]**: its registration). A part that fails, or a note that arrives after its `exp`, is never mended: the `deliver` holds its `parts` for good. |
@@ -776,7 +777,7 @@ clause 8.2. The parts of a `deliver` (9.1) have codes of their own and never cha
 | Id | Requirement |
 | --- | --- |
 | OBT-TRM-9-01 | Parse the compact form (6.1-01). The header and the payload are I-JSON (5.1-01), and the header is as 6.1-02 says. Version 1 (draft): A header with the `typ` `obt-step-1+jwt` is the header of a version 1 step (6.1-06), and the rest of the check is the check of version 1 (6.1-07). A header with any other `typ` than the two is refused here (`bad_header`), and no member of the step is read. |
-| OBT-TRM-9-02 | The payload validates against Annex E.1, and meets the rules of clause 5 (5.1, 5.2, 5.4, 5.5) that the step shows alone (those that need the step it answers are 9-06's), 11-01, and the rules of 12-10 and 12-11 that a statement shows alone (a period that is not empty, an `amount` that is `quantity` times `unit_price`, a `total` not below `amount`, a `period_end` not after its `iat`). It reads `parts` for its form only (8.8-04). |
+| OBT-TRM-9-02 | The payload validates against Annex E.1 in its two levels (Part 0 clause 9.1: a step in another form is not in its form), and its members meet the rules of clause 5 (5.1, 5.2, 5.4, 5.5) that the step shows alone (those that need the step it answers are 9-06's), 11-01, and the rules of 12-10 and 12-11 that a statement shows alone (a period that is not empty, an `amount` that is `quantity` times `unit_price`, a `total` not below `amount`, a `period_end` not after its `iat`). It reads `parts` for its form only (8.8-04). |
 | OBT-TRM-9-03 | With no `permit`: the checker holds the Business Key whose key digest is `from`; that key was valid when the step was received, by a check that made every step of Part 1 clause 8.2 but the key binding. Beside a deal step a KB-JWT the key carries is read for its form only, and OBT-KEY-8-04 is not applied to it: the step is signed with the key's own holder key, which already binds it (Part 6 OBT-CHK-5.3-02). A checker that holds no such key refuses the step (`no_key`); the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after that key's `exp` (7-08); a checker that does not hold that `exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it. |
 | OBT-TRM-9-04 | With a `permit`: the checker holds the permit whose permit digest is `permit`; it was valid when the step was received (Part 2 OBT-PMT-8.4-01), by a check that made every step of Part 2 clause 8.3 but the key binding (OBT-PMT-8.3-06), since the step is signed with the permit's own `cnf` key, and the act (OBT-PMT-8.3-04), which this row reads. A checker that holds no such permit refuses the step (`no_permit`); its `sub_id` is `from`; its `acts` hold the step's kind; the signature verifies with its `cnf` key; the step's `until`, when it has one, is not after its `adm_exp`; a checker that does not hold that `adm_exp` has not checked the step. A later checker that cannot repeat the status check for that time relies on the receiver's record of it: the permit's status list token that the receiver read and kept with the step (Part 2 OBT-PMT-8.4-01). |
 | OBT-TRM-9-05 | A receiver checks that `to` is the key digest of a Business Key of its own business. A standing step has no `to`. |
@@ -1025,7 +1026,7 @@ and `amount` `49.00`: that is the agreement, with no second step. The invoice na
 
 | Step | Sent by | Kind | Signed | What it says |
 | --- | --- | --- | --- | --- |
-| S1 | seller | `standing` | 2 January 2027, 09:00 UTC | terms: A.1 standard terms, version 2027-01; a clean text; published at https://shop.seller.example/terms/standard-2027-01.txt; "Standard terms of sale"; version 2027-01; a status entry; €49.00 a unit; paid at once; by card or bank transfer; law `PT`; not negotiable; open until 31 December 2027, 23:59:59 UTC |
+| S1 | seller | `standing` | 2 January 2027, 09:00 UTC | terms: A.1 standard terms, version 2027-01; a clean text; published at https://shop.seller.example/terms/standard-2027-01.txt; "Standard terms of sale"; version 2027-01; €49.00 a unit; paid at once; by card or bank transfer; law `PT`; not negotiable; open until 31 December 2027, 23:59:59 UTC; a status entry |
 | O1 | buyer | `order` | 15 February 2027, 10:00 UTC | answers S1; terms: A.1 standard terms, version 2027-01; a clean text; €49.00 a unit; 1 unit; amount €49.00; paid at once; by card or bank transfer; law `PT`; open until 15 February 2027, 11:00 UTC |
 
 <!-- end example deal A.1 -->
@@ -1181,38 +1182,40 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "standing",
-  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "terms": {
-    "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
-    "media_type": "text/plain"
-  },
-  "terms_form": "obt-text-1",
-  "terms_uri": "https://shop.seller.example/terms/standard-2027-01.txt",
-  "terms_name": "Standard terms of sale",
-  "terms_version": "2027-01",
+  "iat": 1798880400,
   "status": {
     "status_list": {
       "idx": 7,
       "uri": "https://shop.seller.example/obt/status/standing/1"
     }
   },
-  "unit_price": "49.000000",
-  "unit": "C62",
-  "currency": "EUR",
-  "payment_days": 0,
-  "payment_methods": [
-    {
-      "means": "card"
+  "obt": {
+    "kind": "standing",
+    "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "terms": {
+      "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+      "media_type": "text/plain"
     },
-    {
-      "means": "bank_transfer"
-    }
-  ],
-  "governing_law": "PT",
-  "negotiable": false,
-  "until": 1830297599,
-  "iat": 1798880400
+    "terms_form": "obt-text-1",
+    "terms_uri": "https://shop.seller.example/terms/standard-2027-01.txt",
+    "terms_name": "Standard terms of sale",
+    "terms_version": "2027-01",
+    "unit_price": "49.000000",
+    "unit": "C62",
+    "currency": "EUR",
+    "payment_days": 0,
+    "payment_methods": [
+      {
+        "means": "card"
+      },
+      {
+        "means": "bank_transfer"
+      }
+    ],
+    "governing_law": "PT",
+    "negotiable": false,
+    "until": 1830297599
+  }
 }
 ```
 
@@ -1220,17 +1223,19 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "request",
-  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
-  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
-  "terms": {
-    "digest": "sha256:1bjWKjQnX7HyTIulKyPP_gWqU6Lzd6Gp1qe260f-upA",
-    "media_type": "text/plain"
-  },
-  "terms_form": "obt-text-1",
-  "iat": 1801468800
+  "iat": 1801468800,
+  "obt": {
+    "kind": "request",
+    "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+    "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+    "terms": {
+      "digest": "sha256:1bjWKjQnX7HyTIulKyPP_gWqU6Lzd6Gp1qe260f-upA",
+      "media_type": "text/plain"
+    },
+    "terms_form": "obt-text-1"
+  }
 }
 ```
 
@@ -1238,27 +1243,29 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "quote",
-  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
-  "answers": "sha256:blvAZVvwmmwBkKtRgWV6WykUpxl7pbopfnF3qCOYBfw",
-  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "terms": {
-    "digest": "sha256:eoa17lT03SI23pUUXWTOpBXqVxRyyp9EWhzG0Am-OU8",
-    "media_type": "text/plain"
-  },
-  "terms_form": "obt-text-1",
-  "amount": "1200.00",
-  "currency": "EUR",
-  "payment_days": 14,
-  "payment_methods": [
-    {
-      "means": "bank_transfer"
-    }
-  ],
-  "governing_law": "PT",
-  "until": 1802077200,
-  "iat": 1801472400
+  "iat": 1801472400,
+  "obt": {
+    "kind": "quote",
+    "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+    "answers": "sha256:9TdEgC4dDINuSxXu3SHrjzu8N3XZNJFOwxnCbcQa_mA",
+    "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "terms": {
+      "digest": "sha256:eoa17lT03SI23pUUXWTOpBXqVxRyyp9EWhzG0Am-OU8",
+      "media_type": "text/plain"
+    },
+    "terms_form": "obt-text-1",
+    "amount": "1200.00",
+    "currency": "EUR",
+    "payment_days": 14,
+    "payment_methods": [
+      {
+        "means": "bank_transfer"
+      }
+    ],
+    "governing_law": "PT",
+    "until": 1802077200
+  }
 }
 ```
 
@@ -1266,28 +1273,30 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "offer",
-  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
-  "answers": "sha256:wJquD2ZQczEoc8y27p6otpKoJeua-z8Fh6z2aUZByQs",
-  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
-  "terms": {
-    "digest": "sha256:LW5xN8zuQsGSDlWL5HSE0kAcAY5OkUOPZVPyd_c3Wbs",
-    "media_type": "text/plain"
-  },
-  "terms_form": "obt-text-1",
-  "amount": "900.00",
-  "currency": "EUR",
-  "payment_days": 60,
-  "payment_methods": [
-    {
-      "means": "bank_transfer"
-    }
-  ],
-  "governing_law": "PT",
-  "until": 1802167200,
-  "iat": 1801562400
+  "iat": 1801562400,
+  "obt": {
+    "kind": "offer",
+    "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+    "answers": "sha256:gL-4B1PgYkdp-MXB5nedXZ54OFlW5qiYYYjmQWOBnHo",
+    "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
+    "terms": {
+      "digest": "sha256:LW5xN8zuQsGSDlWL5HSE0kAcAY5OkUOPZVPyd_c3Wbs",
+      "media_type": "text/plain"
+    },
+    "terms_form": "obt-text-1",
+    "amount": "900.00",
+    "currency": "EUR",
+    "payment_days": 60,
+    "payment_methods": [
+      {
+        "means": "bank_transfer"
+      }
+    ],
+    "governing_law": "PT",
+    "until": 1802167200
+  }
 }
 ```
 
@@ -1295,33 +1304,35 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "order",
-  "deal": "yRegml4fSSecozgav7qcHA",
-  "answers": "sha256:RlHZWEXlxtIoqpTNagMtshtG6Epfd__v-zLhza7bOTY",
-  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "terms": {
-    "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
-    "media_type": "text/plain"
-  },
-  "terms_form": "obt-text-1",
-  "unit_price": "49.000000",
-  "unit": "C62",
-  "currency": "EUR",
-  "quantity": "1.000000",
-  "amount": "49.00",
-  "payment_days": 0,
-  "payment_methods": [
-    {
-      "means": "card"
+  "iat": 1802685600,
+  "obt": {
+    "kind": "order",
+    "deal": "yRegml4fSSecozgav7qcHA",
+    "answers": "sha256:69yu6TlGWvi9NHV0m0mOgJApiCct306QLl4v7KLpzHA",
+    "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "terms": {
+      "digest": "sha256:YW0My46C7soqZfdKP0-T-1KRh8KusVLteRta40C2Quk",
+      "media_type": "text/plain"
     },
-    {
-      "means": "bank_transfer"
-    }
-  ],
-  "governing_law": "PT",
-  "until": 1802689200,
-  "iat": 1802685600
+    "terms_form": "obt-text-1",
+    "unit_price": "49.000000",
+    "unit": "C62",
+    "currency": "EUR",
+    "quantity": "1.000000",
+    "amount": "49.00",
+    "payment_days": 0,
+    "payment_methods": [
+      {
+        "means": "card"
+      },
+      {
+        "means": "bank_transfer"
+      }
+    ],
+    "governing_law": "PT",
+    "until": 1802689200
+  }
 }
 ```
 
@@ -1329,13 +1340,15 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "accept",
-  "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
-  "answers": "sha256:LfrxC1kAeIPtAnwcwMkt7yghqg42EQtw-cPRchcUHQg",
-  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0",
-  "iat": 1801742400
+  "iat": 1801742400,
+  "obt": {
+    "kind": "accept",
+    "deal": "1exzJSwdyGM8Ti8dRuaTZQ",
+    "answers": "sha256:AIow-IkjQ4NfGiYj2PeNgQU1yuhYfxPv4oGwkYY4Qes",
+    "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "permit": "obt-permit:sha256:Q79YmNmuTpwjdDCOcBftLBj7fziy8IzVNd6NXc1YC_0"
+  }
 }
 ```
 
@@ -1344,13 +1357,15 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "sealed",
-  "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
-  "answers": "sha256:uUMGbMymG7ZH5CD8szVBjwU_pcNq28bMGz-ed7apuj4",
-  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "seal": "sha256:oZEbSAVbYGbor5zIKNGXV3PJcUku4ncV9vYOwJgAu0o",
-  "iat": 1806746405
+  "iat": 1806746405,
+  "obt": {
+    "kind": "sealed",
+    "deal": "YwcxkFe88-Xb1Aw6f3X8lw",
+    "answers": "sha256:Gm09FKqwGuMjk8TB0kNsFPBn0UVCXozSDQT4OIbFdGo",
+    "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "seal": "sha256:70tAPbEcZzqT4eE-4HbCPTWASQwHFyOp4RMhO3BnfFo"
+  }
 }
 ```
 
@@ -1358,12 +1373,14 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "deliver",
-  "deal": "hw9dS3brH2X5mnMcIwukpw",
-  "answers": "sha256:DNGcju0X0-_UBnAUFoBHs4FFr-Oiw0YZj6szSv2tpNA",
-  "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "iat": 1808931600
+  "iat": 1808931600,
+  "obt": {
+    "kind": "deliver",
+    "deal": "hw9dS3brH2X5mnMcIwukpw",
+    "answers": "sha256:x6aLg-JKJljn4Tsaj3sTtoud544BLxVKFSURO6Vxa_Q",
+    "from": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
+    "to": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE"
+  }
 }
 ```
 
@@ -1371,12 +1388,14 @@ JSON. Its signing input, its step digest and its field form are in `signed-terms
 
 ```json fold
 {
-  "kind": "confirm",
-  "deal": "hw9dS3brH2X5mnMcIwukpw",
-  "answers": "sha256:ykTJE8UbvFT7sNr0zz1c-Pwi-Y7ZkVQLXUN596JPoq8",
-  "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
-  "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
-  "iat": 1808992800
+  "iat": 1808992800,
+  "obt": {
+    "kind": "confirm",
+    "deal": "hw9dS3brH2X5mnMcIwukpw",
+    "answers": "sha256:aPTnXnoZ6imU-acdyjxKGZ_KD53EL-iMEZODXucgvYA",
+    "from": "obt-key:sha256:9mXTtpAUWg6O9-ZH8i6v3K4SHlcG2fZUo7OsG6qwiLE",
+    "to": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg"
+  }
 }
 ```
 
@@ -1508,8 +1527,9 @@ range (`at_most`, `at_least`), membership of a set (`one_of`, `none_of`) and equ
 
 ### E.1 Schema
 
-`signed-terms-v0/deal-step-v0.schema.json` (JSON Schema 2020-12) validates the payload of a step: the members, their
-forms, which kind takes which member, and the conditions between members that a schema can state. Its patterns are read
+`signed-terms-v0/deal-step-v0.schema.json` (JSON Schema 2020-12) validates the payload of a step as signed, in its two
+levels (Part 0 clause 9.1): the members, their forms, which kind takes which member, and the conditions between members
+that a schema can state. Its patterns are read
 as 5.1-10 says. The rules a schema cannot state are a checker's own: 5.1-01 (I-JSON), 5.1-04 (64-bit integers),
 5.1-07 (the order of `payment_methods`, and of `parts` with 5.3-35), 5.1-09, 5.2-02, 5.2-03, 5.3-05 (`to` differs from `from`), 5.3-09 (2048
 bytes), 5.3-10 (Normalization Form C, 31 bytes), 5.5-04, 5.5-05, 5.5-07, 5.3-13 and 5.3-15 (a `currency` and a `unit` on their EN 16931 lists, E.2), 5.3-20 (`pay_to` on the chain of its `asset`), 5.3-31 (the order of `settles`), 5.5-08, the rules of 12-10 and 12-11 that a statement shows alone (9-02), C4 for an `order` (its form depends on the step it answers), C7 and C8 (they read the round and the answered step), and clauses 6 to 12 and Annex C. The example
@@ -1835,3 +1855,5 @@ force makes the order no agreement (`standing_not_in_force`, a `step_refused`).
 | v1 working draft | 8 December 2026 | 10-02: a list of standing steps should live at most 10 minutes with a `ttl` of at most 60 seconds; a `ttl` above its life is refused. 10-06: the buyer's software relies on a kept list for at most `ttl` seconds, never at or after its `exp`. |
 | v1 working draft | 8 December 2026 | 7-25 (new, version 1 draft, in clause 7.1): a got note may name a cancel note (`note` in place of `got`), the business's proof that the receiver knew of the cancel from the time it first took it. |
 | v1 working draft | 8 December 2026 | Annex J (version 1, draft): a deal file may hold `cancels` (at most 64: the cancel note, the receiver's got note, the business's call times); new problems `cancel_refused`, `cancel_word_refused` and `after_cancel_note` (a step its receiver got after its word for a cancel of that permit is not of the record; the same second stands). |
+| v1 working draft | 10 December 2026 | 7-09, 7-16 and 7-21: a got note, a refusal note and a payment note hold their members in one claim `obt` (Part 0 clause 9.1); a note's payload has exactly that member. |
+| v1 working draft | 10 December 2026 | 5.1-01, 9-02, 8.8-05, Annex E.1: a deal step holds `iat` and, for a standing step, `status` at its top level and every other member in one claim `obt`; a part note holds `exp` and `obt` (Part 0 clause 9.1); the schemas validate the payload as signed, in both levels; 7-12: a held step in another form is `step_missing`. The examples of Annex A show the two levels. |

@@ -15,6 +15,7 @@ import { KEY_BREAKS, KEY_FACTS, renderKeyTry, tryKey, tryKeyDataOf, type KeyBrea
 import { PERMIT_ACTS, PERMIT_BREAKS, renderPermitTry, tryPermit, tryPermitDataOf, type PermitBreak, type TryPermitData, type TryPermitRaw } from './tryPermitFlow.js';
 import { STEP_BREAKS, renderStepTry, tryDeal, type StepBreak } from './tryStepFlow.js';
 import { PART_BREAKS, renderPartsTry, tryParts, type PartBreak } from './tryPartsFlow.js';
+import { AUDIT_BREAKS, renderAuditTry, tryAudit, type AuditBreak, type TryAuditData } from './tryAuditFlow.js';
 
 interface RawData {
   issuers: { name: string; der: string; ids: string[]; policies: Record<string, string[]> }[];
@@ -29,15 +30,17 @@ interface RawData {
   tryKey: TryKeyRaw;
   /** "Try a part", the Agent Permit tab (tryPermitFlow.ts): the permit type's metadata; its business is the key tab's. */
   tryPermit: TryPermitRaw;
+  /** "Try a part", the audit tab (tryAuditFlow.ts): two mandate exports of a test business, made by the OBT test kit. */
+  tryAudit: TryAuditData;
 }
 
 const DOCUMENT_MAX = 50 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
-/** The page's data (#obt-data), read once: the checker's, and the Business Key and Agent Permit tabs'. */
-function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined; tryPermitRaw: TryPermitRaw | undefined } {
+/** The page's data (#obt-data), read once: the checker's, and the Business Key, Agent Permit and audit tabs'. */
+function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined; tryPermitRaw: TryPermitRaw | undefined; tryAuditRaw: TryAuditData | undefined } {
   const raw = JSON.parse(document.getElementById('obt-data')?.textContent ?? '{}') as RawData;
-  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey, tryPermitRaw: raw.tryPermit };
+  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey, tryPermitRaw: raw.tryPermit, tryAuditRaw: raw.tryAudit };
 }
 
 function siteDataOf(raw: RawData): SiteData {
@@ -121,13 +124,14 @@ function pickedOf<T extends string>(box: HTMLElement, name: string, allowed: rea
 
 /**
  * "Try a part": a tab for each part (tryKeyFlow.ts, the Business Key; tryPermitFlow.ts, the Agent Permit; tryStepFlow.ts,
- * the deal steps; tryPartsFlow.ts, the parts of a delivery; tryFlow.ts, the receipt). Each change in a tab
+ * the deal steps; tryPartsFlow.ts, the parts of a delivery; tryFlow.ts, the receipt; tryAuditFlow.ts, the replay of a
+ * mandate export). Each change in a tab
  * runs the real check on its example, offline. The first check of the open tab runs when the section comes into view,
  * so a visitor who never scrolls there makes none; another tab runs its first check when it is opened. A browser with
  * no IntersectionObserver checks at the first pick only. The tabs follow the ARIA tabs pattern: the arrow keys, Home
  * and End move between them.
  */
-function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPermitData | null, lang: SiteLang, timeZone: string): void {
+function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPermitData | null, auditData: TryAuditData | null, lang: SiteLang, timeZone: string): void {
   const section = document.getElementById('try');
   const said = document.getElementById('try-said');
   const receiptBox = document.getElementById('try-breaks');
@@ -140,7 +144,9 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
   const stepOut = document.getElementById('try-step-result');
   const partsPanel = document.getElementById('try-parts');
   const partsOut = document.getElementById('try-parts-result');
-  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut || !permitPanel || !permitOut || !stepPanel || !stepOut || !partsPanel || !partsOut) return;
+  const auditPanel = document.getElementById('try-audit');
+  const auditOut = document.getElementById('try-audit-result');
+  if (!section || !said || !receiptBox || !receiptOut || !keyPanel || !keyOut || !permitPanel || !permitOut || !stepPanel || !stepOut || !partsPanel || !partsOut || !auditPanel || !auditOut) return;
   const receiptPanel = document.getElementById('try-receipt');
   const isOpen = (panel: HTMLElement | null) => (): boolean => panel !== null && !panel.hidden;
   const runs: Record<string, () => Promise<void>> = {
@@ -175,6 +181,11 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
       const second = partsPanel.querySelector<HTMLInputElement>('input[name="try-parts-second"]')?.checked === true;
       return tryParts(kind, second, keyData).then((o) => renderPartsTry(o, lang));
     }),
+    'try-audit': tryRunner(auditOut, said, lang, isOpen(auditPanel), () => {
+      const kind = pickedOf<AuditBreak>(auditPanel, 'try-audit', AUDIT_BREAKS);
+      if (!kind || !auditData) return null;
+      return tryAudit(kind, auditData).then((o) => renderAuditTry(o, lang));
+    }),
   };
   const ran = new Set<string>();
   const run = (panel: string): void => { ran.add(panel); void runs[panel]?.(); };
@@ -183,6 +194,7 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
   permitPanel.addEventListener('change', () => run('try-permit'));
   stepPanel.addEventListener('change', () => run('try-step'));
   partsPanel.addEventListener('change', () => run('try-parts'));
+  auditPanel.addEventListener('change', () => run('try-audit'));
 
   let seen = false;
   const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
@@ -236,7 +248,7 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
 }
 
 function start(): void {
-  const { data, tryKeyRaw, tryPermitRaw } = pageData();
+  const { data, tryKeyRaw, tryPermitRaw, tryAuditRaw } = pageData();
   const lang: SiteLang = data.lang ?? 'en';
   // The drawing of one sale (saleFlow.ts) is its own part of the page: a fault there never stops the checker.
   try { startSaleFlow(saleWordsOf(lang)); } catch (err) { console.error(err); }
@@ -252,7 +264,7 @@ function start(): void {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   // "Try a part" is its own part of the page: a fault there never stops the checker.
   try {
-    startTry(data, tryKeyRaw ? tryKeyDataOf(tryKeyRaw) : null, tryPermitRaw ? tryPermitDataOf(tryPermitRaw) : null, lang, timeZone);
+    startTry(data, tryKeyRaw ? tryKeyDataOf(tryKeyRaw) : null, tryPermitRaw ? tryPermitDataOf(tryPermitRaw) : null, tryAuditRaw ?? null, lang, timeZone);
   } catch (err) { console.error(err); }
 
   const stampChip = document.getElementById('stamp-chip') as HTMLElement;

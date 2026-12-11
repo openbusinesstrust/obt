@@ -63,7 +63,7 @@ export interface ReceiveOptions extends CheckCallOptions {
   /** A new nonce of this receiver (4.3-01). */
   giveNonce: () => string | Promise<string>;
   /**
-   * What the receiver's door file names in `takes` (Part 4 OBT-PRS-5.4-04): the versions (0, 1) and the kinds of step
+   * What the receiver's door file names in `takes` (a member of the file's `obt`; `takes` of `checkDoor`'s answer) (Part 4 OBT-PRS-5.4-04): the versions (0, 1) and the kinds of step
    * that it takes, one or more of each. With it, every step in its form whose version or kind is not named is refused
    * with `not_taken` (final) and checked no further (OBT-PRS-6-09): after the caller is held to the step's business
    * (6-01 (5)) and after a step that the receiver holds already (6-07). A standing step keeps the answer of 6-04.
@@ -105,7 +105,10 @@ export function receiveCall(call: Call, options: ReceiveOptions): Promise<Receiv
 
 export const FORM_ROWS: readonly string[];
 export const REQUEST_MAX_NOTES: 8;
-/** The payload of a compact form, or null when it is no I-JSON object. No signature is read. */
+/**
+ * The members of a step in its compact form, as ONE flat object (`stepMembersOf` of `./step`), or null when the text is
+ * no compact form whose payload is in the two levels of a step. No rule and no signature is read.
+ */
 export function payloadOf(compact: string): { [name: string]: unknown } | null;
 /** The two key digests are Business Keys of one business: the same key, or one group of the record (Part 11 8.7-06). */
 export function oneBusiness(record: { sameBusiness?: string[][] } | undefined | null, a: unknown, b: unknown): boolean;

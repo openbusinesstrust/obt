@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import * as stepModule from '../src/step.mjs';
-import { checkStep, cleanText, stepDigestOf, STEP_CODES, STEP_TYPS } from '../src/step.mjs';
+import { checkStep, cleanText, stepClaimsOf, stepDigestOf, stepMembersOf, version1OnlyOf, STEP_CODES, STEP_TOP, STEP_TYPS } from '../src/step.mjs';
 import { runAgainCheck } from './dealRunners.mjs';
 import type { StepCheckOptions } from '../src/step.mjs';
 
@@ -98,6 +98,63 @@ describe('🔴 OBT-TRM-9-12: each step vector gets its code and its row', () => 
   });
   it('🔴 DRAFT, Part 4 6-06: seven codes are refusals that are not final; the vectors show that their bytes pass with more knowledge or a later clock, and that no other code\'s do, but for an opening before the close', () => {
     expect(runAgainCheck(file.vectors, stepModule)).toEqual([]);
+  });
+});
+
+describe('🔴 the one reader of a step\'s payload (OBT Part 0, the naming rule)', () => {
+  const b64 = (o: unknown): string => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const H = b64({ alg: 'ES256', typ: 'obt-step+jwt' });
+
+  it('the data rules get the payload as signed, and a payload that they take is read as one flat object', () => {
+    expect([...STEP_TOP]).toEqual(['iat', 'status']);
+    const signed = { iat: 1, status: { a: 1 }, obt: { kind: 'quote', from: 'x' } };
+    const seen: unknown[] = [];
+    const read = stepClaimsOf(signed, (p) => { seen.push(p); return { ok: true, failures: [] }; });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toBe(signed);
+    expect(read).toEqual({ ok: true, claims: { iat: 1, status: { a: 1 }, kind: 'quote', from: 'x' } });
+    // What the rules refuse is not read: their words come back as they are.
+    expect(stepClaimsOf(signed, () => ({ ok: false, failures: ['OBT-TRM-5.3-01: x'] }))).toEqual({ ok: false, failures: ['OBT-TRM-5.3-01: x'] });
+  });
+
+  it('rules that take anything still give no step outside the two levels: the checker reads none', () => {
+    const lax = (): { ok: boolean; failures: string[] } => ({ ok: true, failures: [] });
+    const outside = [
+      { iat: 1, kind: 'quote' }, { iat: 1, exp: 2, obt: { kind: 'quote' } }, { iat: 1, obt: { kind: 'quote', iat: 2 } },
+      { iat: 1, obt: { kind: 'quote', obt: {} } }, { iat: 1, obt: [] }, { iat: 1, obt: null }, null, 'x', [],
+    ];
+    for (const bad of outside) {
+      const r = stepClaimsOf(bad, lax);
+      expect(r.ok, JSON.stringify(bad)).toBe(false);
+      expect(!r.ok && r.failures.length, JSON.stringify(bad)).toBe(1);
+    }
+  });
+
+  it('the rules of the step bundle are the default: a step of Annex A passes them as signed, and its flat form does not', () => {
+    // The first vector: the standing step of deal A.1, which passes. Its payload as signed, from its second part.
+    const first = file.vectors[0];
+    expect(first.expect.code).toBe('ok');
+    const signed = JSON.parse(Buffer.from(String(first.step).split('.')[1], 'base64url').toString('utf8')) as Record<string, unknown>;
+    expect(Object.keys(signed).sort()).toEqual(['iat', 'obt', 'status']);
+    const read = stepClaimsOf(signed);
+    expect(read.ok).toBe(true);
+    const flat = read.ok ? read.claims : {};
+    expect(flat).toEqual({ ...(signed.obt as object), iat: signed.iat, ...(signed.status === undefined ? {} : { status: signed.status }) });
+    expect(stepClaimsOf(flat).ok).toBe(false);
+  });
+
+  it('🔴 version1OnlyOf reads the flat members: the payload as signed gets no answer (a TypeError), never "nothing of version 1"', () => {
+    const members = { iat: 1, kind: 'quote', document: 'sha256:x' };
+    expect(typeof version1OnlyOf(members)).toBe('string');
+    expect(() => version1OnlyOf({ iat: 1, obt: { kind: 'quote', document: 'sha256:x' } })).toThrow(TypeError);
+    expect(version1OnlyOf({ iat: 1, kind: 'quote' })).toBeNull();
+  });
+
+  it('stepMembersOf only looks: the flat members of a step that a reader holds, with no rule and no signature; else null', () => {
+    expect(stepMembersOf(`${H}.${b64({ iat: 1, obt: { kind: 'no kind of the list' } })}.AAAA`)).toEqual({ iat: 1, kind: 'no kind of the list' });
+    for (const bad of [`${H}.${b64({ iat: 1, kind: 'quote' })}.AAAA`, `${H}.${b64({ iat: 1, nbf: 1, obt: {} })}.AAAA`, `${H}.${b64([])}.AAAA`, `${H}.e30=.AAAA`, H, '', 7, null, undefined]) {
+      expect(stepMembersOf(bad), String(bad)).toBeNull();
+    }
   });
 });
 

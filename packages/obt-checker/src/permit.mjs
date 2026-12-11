@@ -9,8 +9,9 @@
 //             'valid' needs the claims step, the type step and the status step: a check with no claims rules, no type
 //             metadata or no status read is 'do_not_rely'. The act step and the holder step may be 'not_run' (beside a
 //             deal step, whose own check reads the acts and the key): `complete` says whether every step ran.
-//   kbClaims  the claims of the KB-JWT, when the holder step did not refuse it: a receiver reads `obt_call` and the
-//             nonce there (Part 4). This check reads neither `obt_call` nor whether the nonce was used before.
+//   kbClaims  the payload of the KB-JWT AS SIGNED, when the holder step did not refuse it: a receiver reads the nonce
+//             there, and the call that it names with callNamedBy of ./present (Part 4), never `obt.call` by hand. This
+//             check reads neither the call (`obt`) nor whether the nonce was used before.
 //   steps     one { id, ok, code, detail } for each step that ran, in the order of PERMIT_STEP_IDS; ok null = not run
 //   signer    when valid: { permitDigest, publicKey, subId, acts, admExp }, the input `signer` of checkStep
 //   statusListExp, statusListTtl   the `exp` and the `ttl` of that list: a receiver that keeps the list relies on it

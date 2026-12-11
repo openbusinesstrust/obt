@@ -72,7 +72,11 @@ export function packageSourceEntries(packageDir: string, expectedName: string): 
     if (typeof entry === 'string') continue;
     const built = /^\.\/dist\/(.+)\.js$/.exec(entry.import);
     const source = /^\.\/src\/.+\.m?[jt]s$/.test(entry.import);
-    if (!built && !source) continue;
+    // A bundle the package ships as a file of its own (the checker's rules/*.mjs, made by receipt-rules' build/bundle.ts):
+    // the file of this tree. Without it, a work tree that links its node_modules to another tree's would read that
+    // tree's bundle, and a test would check an old copy of the rules.
+    const shipped = /^\.\/rules\/.+\.mjs$/.test(entry.import);
+    if (!built && !source && !shipped) continue;
     const file = built ? path.join(packageDir, 'src', `${built[1]}.ts`) : path.join(packageDir, entry.import);
     if (!fs.existsSync(file)) throw new Error(`${name} exports ${subpath}, and ${file} is not there`);
     entries[subpath === '.' ? name : `${name}${subpath.slice(1)}`] = file;

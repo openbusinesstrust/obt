@@ -12,6 +12,7 @@
  */
 import { checkKey, keyDigestOf, type KeyCheckResult } from '@openbusinesstrust/checker';
 import { checkParts, forDigestOf, partDigestOf, shownDigestOf, type PartResult, type PartsResult } from '@openbusinesstrust/checker/part';
+import { claimsOf } from '@openbusinesstrust/checker/claim';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
@@ -47,6 +48,12 @@ export function noteExpOf(moment: number, kind: PartBreak): number {
   if (kind === 'expired') return Math.floor(moment / DAY) * DAY;
   const d = new Date(moment * 1000);
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000;
+}
+
+/** A part note's payload as signed, in its two levels (Part 0 clause 9.1: `exp` at the top, the others in `obt`). */
+function partNoteAsSigned(members: Record<string, unknown>): Record<string, unknown> {
+  const { exp, ...own } = members;
+  return claimsOf({ exp }, own);
 }
 
 /** A part note in its compact form: header exactly alg ES256 and typ obt-part+jwt (OBT-TRM-8.8-05). */
@@ -130,9 +137,10 @@ export async function tryParts(kind: PartBreak, second: boolean, keyData: TryKey
       for: await forDigestOf(salt, `sha256:${toB64url(random(32))}`),
     };
     const signer = await crypto.subtle.importKey('jwk', change.signWith ?? issued.holderKey, ES256, false, ['sign']);
-    const note = await signNote(payload, signer);
+    const signed = partNoteAsSigned(payload);
+    const note = await signNote(signed, signer);
     const key = change.entryShows ? shownKey(issued.key, change.entryShows) : shown;
-    return { note, key, digest: await partDigestOf(note), payload, name: shownValueOf(key, 'name'), salt };
+    return { note, key, digest: await partDigestOf(note), payload: signed, name: shownValueOf(key, 'name'), salt };
   };
 
   const firstOf = (): Promise<PartMade> => {

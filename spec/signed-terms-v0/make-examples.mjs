@@ -2,7 +2,8 @@
 // A.6 more time, A.8 the parts of a delivery), as real step payloads. Every digest is computed here from stated bytes, so anyone can compute it again:
 //   - a step digest: SHA-256 over the ASCII of the JWS signing input, BASE64URL(header) "." BASE64URL(payload), where
 //     the header is HEADER below and the payload is the step's JSON written with no white space, members in the order
-//     of this file, UTF-8 (clause 6.2);
+//     of this file, UTF-8 (clause 6.2), in its two levels (Part 0 clause 9.1: `iat` and `status` at the top, then `obt`
+//     with every other member, in the order of this file);
 //   - a terms digest: SHA-256 over the UTF-8 bytes of the document's text, or, for a document that stands for a PDF
 //     file, over the ASCII bytes of the sentence that stands for it (clause 6.3);
 //   - a key digest, the permit digest, a deal identifier and a salt: over the ASCII bytes of a stated sentence
@@ -37,6 +38,18 @@ const sha = (bytes) => createHash('sha256').update(bytes).digest();
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
 const t = (iso) => Date.parse(iso) / 1000;
 const ascii = (s) => Buffer.from(s, 'ascii');
+
+// Part 0 clause 9.1: a JWT holds the registered claims it lists at its top level and every member of OBT's own in one
+// object `obt`. The steps and part notes below are written by their members (as the text names them); asSigned gives
+// the payload as signed: the listed top names first, in that order, then `obt` with the rest, in the order written.
+const asSigned = (members, top) => {
+  const signed = {}; const own = {};
+  for (const k of top) if (k in members) signed[k] = members[k];
+  for (const [k, v] of Object.entries(members)) if (!top.includes(k)) own[k] = v;
+  return { ...signed, obt: own };
+};
+const stepAsSigned = (members) => asSigned(members, ['iat', 'status']);
+const partAsSigned = (members) => asSigned(members, ['exp']);
 
 const HEADER = { alg: 'ES256', typ: 'obt-step+jwt' };
 const HEADER_B64 = b64u(Buffer.from(JSON.stringify(HEADER), 'utf8'));
@@ -153,7 +166,7 @@ const PART_HEADER = { alg: 'ES256', typ: 'obt-part+jwt' };
 const PART_HEADER_B64 = b64u(Buffer.from(JSON.stringify(PART_HEADER), 'utf8'));
 const partNotes = [0, 1].map((i) => {
   const payload = { from: SUB[i], to: SELLER, exp: t('2027-09-01T00:00:00Z'), shown: SHOWN[i], for: FOR[i] };
-  const signing_input = PART_HEADER_B64 + '.' + b64u(Buffer.from(JSON.stringify(payload), 'utf8'));
+  const signing_input = PART_HEADER_B64 + '.' + b64u(Buffer.from(JSON.stringify(partAsSigned(payload)), 'utf8'));
   return { name: `P${i + 1}`, signed_by: `subcontractor ${i + 1}`, payload, signing_input,
     part_digest: 'obt-part:sha256:' + b64u(sha(ascii(signing_input))) };
 });
@@ -315,7 +328,7 @@ const deals = [
 
 // ---- digests, in order: a step's answers and seal are filled from the steps they name ----
 function signingInput(payload) {
-  return HEADER_B64 + '.' + b64u(Buffer.from(JSON.stringify(payload), 'utf8'));
+  return HEADER_B64 + '.' + b64u(Buffer.from(JSON.stringify(stepAsSigned(payload)), 'utf8'));
 }
 function stepDigest(payload) { return 'sha256:' + b64u(sha(ascii(signingInput(payload)))); }
 
@@ -367,7 +380,7 @@ for (const d of deals) {
   for (const s of d.steps) {
     const where = `${d.id} ${s.name}`;
     const p = s.payload;
-    if (!validate(p)) fail(where, 'schema: ' + JSON.stringify(validate.errors));
+    if (!validate(stepAsSigned(p))) fail(where, 'schema: ' + JSON.stringify(validate.errors));
     if (p.from !== role[s.sent_by]) fail(where, 'from is not its sender');
     if (SELLER_KINDS.includes(p.kind) && s.sent_by !== 'seller') fail(where, 'a seller kind from the buyer');
     if (BUYER_KINDS.includes(p.kind) && s.sent_by !== 'buyer') fail(where, 'a buyer kind from the seller');
@@ -483,7 +496,7 @@ const out = {
   description: 'OBT Part 11 v0, Annex A (informative): the deals of Annex A as step payloads, with four more (A.5 a sealed round, A.6 more time, A.7 a session paid over a payment channel, A.8 a delivery that names the part notes of two subcontractors). Made by make-examples.mjs, which checks each payload against deal-step-v0.schema.json. All names, keys and documents are examples, not real. No step is signed here: a step digest needs only the signing input.',
   header: HEADER,
   how_digests_are_made: {
-    step_digest: 'sha256: and the base64url of SHA-256 over the ASCII of signing_input; signing_input is BASE64URL(the header above, written as JSON with no white space) "." BASE64URL(the payload written as JSON with no white space, members in the order shown, UTF-8). The signature is not in it (clause 6.2).',
+    step_digest: 'sha256: and the base64url of SHA-256 over the ASCII of signing_input; signing_input is BASE64URL(the header above, written as JSON with no white space) "." BASE64URL(the payload written as JSON with no white space, members in the order shown, UTF-8, in its two levels: iat and status at the top, every other member in obt, Part 0 clause 9.1). The signature is not in it (clause 6.2).',
     terms_digest: 'sha256: and the base64url of SHA-256 over the bytes of the document as stored: the UTF-8 bytes of text, or, for a document that stands for a PDF file, the ASCII bytes of the sentence in computed_over (clause 6.3).',
     placeholders: 'A key digest, the permit digest, a deal identifier and a salt are computed over the ASCII bytes of a stated sentence, as each placeholder says. In real use a key digest is Part 1 OBT-KEY-6.4-01, a permit digest is Part 2 OBT-PMT-6.4-01, and a deal identifier and a salt are 128 random bits.',
     field_form: 'Annex D (informative): 81 elements in the fixed order, each written as a decimal string; the last one is the presence mask.',
@@ -495,12 +508,12 @@ const out = {
       ...(s.published ? { received_at: null, note: 'published at the seller\'s own address; read by the buyer before it orders' } : { received_at: s.received_at }),
       ...(s.made_before ? { note: `made and signed before ${s.made_before}, sent after the close: it opens ${s.made_before}` } : {}),
       ...(s.extends ? { note: `more time: the members of ${s.extends} but answers, until and iat` } : {}),
-      payload: s.payload, signing_input: s.signing_input, step_digest: s.step_digest, field_form: fieldForm(s.payload) })),
+      payload: stepAsSigned(s.payload), signing_input: s.signing_input, step_digest: s.step_digest, field_form: fieldForm(s.payload) })),
     agreement: { step: d.agreement, digest: byName(d, d.agreement).step_digest,
       note: 'the digest an invoice of the deal names (clause 8.6)' },
     ...(d.part_notes ? { part_notes: { header: PART_HEADER,
       how: 'part_digest: obt-part:sha256: and the base64url of SHA-256 over the ASCII of signing_input (8.8-03); no signature is shown: no key signs anything here',
-      notes: d.part_notes } } : {}) })),
+      notes: d.part_notes.map((n) => ({ ...n, payload: partAsSigned(n.payload) })) } } : {}) })),
 };
 // Each field form on one line, so the file stays readable.
 const forms = [];
@@ -536,7 +549,7 @@ const partNoteValid = new Ajv2020({ allErrors: true, strict: false, unicodeRegEx
   .compile(JSON.parse(readFileSync(join(here, 'part-note-v0.schema.json'), 'utf8')));
 for (const d of deals.filter((x) => x.part_notes)) {
   for (const n of d.part_notes) {
-    if (!partNoteValid(n.payload)) fail(`${d.id} ${n.name}`, 'part note schema: ' + JSON.stringify(partNoteValid.errors));
+    if (!partNoteValid(partAsSigned(n.payload))) fail(`${d.id} ${n.name}`, 'part note schema: ' + JSON.stringify(partNoteValid.errors));
     if (n.payload.to !== SELLER || n.payload.from === n.payload.to) fail(`${d.id} ${n.name}`, 'a part note names the seller as to, and another key as from');
   }
   const withParts = d.steps.filter((x) => x.payload.parts);

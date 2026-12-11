@@ -14,7 +14,13 @@ const show = (v) => { const t = textOf(v) ?? String(v); return t.length > 160 ? 
 const DETAIL = /^[\x20-\x7E]{1,200}$/u;
 /** The step digest, by the runner's own arithmetic (Part 11 6.2-01): the SHA-256 of the text before the last dot. */
 const digestOf = (compact) => `sha256:${createHash('sha256').update(compact.slice(0, compact.lastIndexOf('.')), 'ascii').digest('base64url')}`;
-const payloadOf = (compact) => JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8'));
+/**
+ * The members of a document's payload, read by the runner's own hand: where the payload holds an object `obt` (the
+ * naming rule, Part 0: a step, a note), the names of its top level and the members of `obt` as one object; else the
+ * payload as it is.
+ */
+const flat = (p) => (p !== null && typeof p === 'object' && p.obt !== null && typeof p.obt === 'object' && !Array.isArray(p.obt) ? (({ obt, ...top }) => ({ ...top, ...obt }))(p) : p);
+const payloadOf = (compact) => flat(JSON.parse(Buffer.from(compact.split('.')[1], 'base64url').toString('utf8')));
 /** The permit digest, by the runner's own arithmetic (Part 2 6.4-01): the SHA-256 of the signed JWT's header and payload. */
 const permitNameOf = (shown) => `obt-permit:sha256:${createHash('sha256').update(shown.split('~')[0].split('.').slice(0, 2).join('.'), 'ascii').digest('base64url')}`;
 const keysOf = (o) => Object.keys(o).sort();
@@ -61,7 +67,7 @@ function doorOf(v, change = {}) {
     takeNote: async (t) => {
       asked.events.push(`takeNote:${t.got}`);
       if (!same(keysOf(t), ['at', 'from', 'got', 'note'])) { asked.faults.push(`takeNote got the members ${keysOf(t).join(', ')}`); return; }
-      const p = payloadOf(t.note);
+      const p = payloadOf(t.note); // a got note's members, read from its `obt`
       if (p.got !== t.got || p.at !== t.at || p.from !== t.from) asked.faults.push('takeNote got another digest, time or business than the note\'s own');
       asked.notesTaken.push(t);
     },
