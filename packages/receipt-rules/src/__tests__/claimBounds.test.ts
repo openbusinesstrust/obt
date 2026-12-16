@@ -5,7 +5,7 @@
  * before the schema runs, with the bound's words alone. This file holds three things:
  *   1. Each bound at its edge, and each check that bounds its claims.
  *   2. No value ends the receipt check or the key check with an error ("Never throws").
- *   3. The worst receipts inside the bounds are answered in well under a second.
+ *   3. The worst receipts inside the bounds are answered in under three seconds, on a slow machine too.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -157,7 +157,7 @@ describe('OBT-CHK-5.2-04: the bounds of what a check reads of the claims', () =>
     }
   });
 
-  it('the worst receipts inside the bounds are answered in well under a second', () => {
+  it('the worst receipts inside the bounds are answered in under three seconds', () => {
     const decision = (): Decision => structuredClone(RECEIPT.obt.decisions[0]);
     const worst: Array<[string, () => Receipt]> = [
       ['as many decisions as one list holds, none an object of a decision', () => { const c = receipt(); c.obt.decisions = fill(MAX_LIST_ENTRIES, () => ({})); return c; }],
@@ -179,7 +179,10 @@ describe('OBT-CHK-5.2-04: the bounds of what a check reads of the claims', () =>
       const run = fastestOf3(() => checkReceiptClaims(claims));
       expect(run.value.ok, name).toBe(false);
       expect(run.value.failures[0], name).toMatch(/^schema: /);
-      expect(run.ms, name).toBeLessThan(1_000);
+      // The slowest, 40 lists of 1,024 different objects (the schema compares each pair of a list), took 0.44 s on the
+      // editors' machine and 1.02 s on GitHub's runner (16 December 2026), where a limit of one second failed. A check
+      // that grew faster than these bounds allow would take far longer than three seconds.
+      expect(run.ms, name).toBeLessThan(3_000);
     }
   }, 120_000);
 });
