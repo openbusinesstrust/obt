@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 5 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // May the buyer's software send a bank transfer of a deal to the payee account of this invoice (OBT-TRM-8.3-07)?
 // Version 0 asks one thing: the software checked the invoice's receipt (Part 3 clause 8.2). A receipt shows that the
@@ -39,8 +39,8 @@
 // digest read in BT-12 or BT-13 is in it: an invoice that names a step its receipt leaves out is `names_differ`.
 // One agreement it names is this deal's (a summary invoice names several). `deal_steps` is read only when it is a
 // list of texts: the receipt's own rules hold its form, and the caller checked the receipt.
-export const INVOICE_CODES = ['ok', 'no_receipt', 'not_bound', 'no_key', 'key_of_another', 'nothing_to_pay', 'names_no_agreement', 'names_differ', 'names_another',
-  'seller_id_hidden', 'key_id_hidden', 'invoice_not_of_seller', 'invoice_not_to_buyer', 'wrong_currency'];
+export const INVOICE_CODES = Object.freeze(['ok', 'no_receipt', 'not_bound', 'no_key', 'key_of_another', 'nothing_to_pay', 'names_no_agreement', 'names_differ', 'names_another',
+  'seller_id_hidden', 'key_id_hidden', 'invoice_not_of_seller', 'invoice_not_to_buyer', 'wrong_currency']);
 
 import { notAsSigned } from './obtClaim.mjs';
 
@@ -60,6 +60,8 @@ export function matchInvoice(options = {}) {
   if (typeof agreement !== 'string' || !DIGEST.test(agreement)) throw new TypeError('agreement is the step digest of the step that made the agreement');
   if (!isObject(terms)) throw new TypeError('terms is the step with the agreed terms, by its members as one flat object');
   notAsSigned(terms, 'terms');
+  // The claims of a checked receipt and of a checked key: the flat objects that their checks answer.
+  notAsSigned(receipt, 'receipt'); notAsSigned(key, 'key'); notAsSigned(buyerKey, 'buyerKey');
   // Each list is read by index ([...x]): `every` alone passes over a hole.
   const read = named === undefined ? [] : typeof named === 'string' ? [named] : named;
   if (!Array.isArray(read) || (Array.isArray(named) && (named.length < 1 || named.length > 2)) || ![...read].every((x) => typeof x === 'string')) {

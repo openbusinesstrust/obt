@@ -129,7 +129,7 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
     short: [
       'The other parts name no country. Where a rule needs one country\'s value, such as its document kinds or its exemption codes, it reads it from that country\'s annex.',
       'Each annex fills the same slots, in words and in one machine-readable file that one schema checks.',
-      'Portugal has its annex today. Spain and France come next.',
+      'Portugal and Spain have their annexes today. France comes next.',
     ],
     proves: 'Which national value a rule reads, and where',
     flow: {
@@ -141,6 +141,12 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
   'part-7-pt': {
     short: [
       'Portugal\'s values for the slots of Part 7: its document kinds, its exemption codes and their table, its regions, its withholding, and the sources of a Business Key\'s facts.',
+      'Its machine-readable twin is the file a checker reads.',
+    ],
+  },
+  'part-7-es': {
+    short: [
+      'Spain\'s values for the slots of Part 7: its invoice types, the AEAT\'s exemption codes and their EU categories, its acts and the form of an article, its withholding, and the sources of a Business Key\'s facts.',
       'Its machine-readable twin is the file a checker reads.',
     ],
   },
@@ -210,6 +216,11 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
   'glossary': {
     short: [
       'Every term the parts define, in one place, with the part that defines it. Where a part defines a term, that part\'s text governs.',
+    ],
+  },
+  'open-points': {
+    short: [
+      'Every point that the text marks as open, by its kind, and the rules of version 1 that are a draft. The page is made from the parts.',
     ],
   },
   'rulebook-receipt': {

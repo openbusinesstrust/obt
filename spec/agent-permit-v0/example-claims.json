@@ -1,7 +1,7 @@
 {
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/permit/v0",
-  "vct#integrity": "sha256-I3y/YGm4WozMCpmU2Ncn0lBlz42RoCbYgJ+hedInZrw=",
+  "vct#integrity": "sha256-iIHkVBOqmi3S6IpjI4zF96JA+s03+1MEGCUH3wsVBHs=",
   "iat": 1799577000,
   "nbf": 1799577000,
   "exp": 1807315200,
@@ -21,11 +21,6 @@
       "uri": "https://openbusinesstrust.eu/status/issuer-example/permits/1"
     }
   },
-  "rev_id": "8261807092322174268",
-  "agent": {
-    "app": "app_3k9q",
-    "client_id": "cl_7Hn2Qw9xZ4"
-  },
   "subAttrs": [
     {
       "sub_id": "obt-key:sha256:fBifI3FBUW5-f5Gh9-LL3OirYMmC8kVLGfSOVyh0Xqg",
@@ -36,21 +31,28 @@
       }
     }
   ],
-  "acts": [
-    "quote",
-    "order",
-    "accept",
-    "issue_invoice",
-    "send_invoice"
-  ],
-  "ts12": {
-    "start_date": "2027-01-10",
-    "end_date": "2027-03-31",
-    "reference_number": "obt-p-7Q4K2M",
-    "purpose": "Quote, invoice and buy for the business"
-  },
-  "approval": {
-    "how": "issuer_connected_apps",
-    "time": "2027-01-10T10:30:00Z"
+  "obt": {
+    "rev_id": "8261807092322174268",
+    "agent": {
+      "app": "app_3k9q",
+      "client_id": "cl_7Hn2Qw9xZ4"
+    },
+    "acts": [
+      "quote",
+      "order",
+      "accept",
+      "issue_invoice",
+      "send_invoice"
+    ],
+    "ts12": {
+      "start_date": "2027-01-10",
+      "end_date": "2027-03-31",
+      "reference_number": "obt-p-7Q4K2M",
+      "purpose": "Quote, invoice and buy for the business"
+    },
+    "approval": {
+      "how": "issuer_connected_apps",
+      "time": "2027-01-10T10:30:00Z"
+    }
   }
 }

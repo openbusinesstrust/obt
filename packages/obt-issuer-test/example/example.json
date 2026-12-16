@@ -10,8 +10,8 @@
  "run_2": "2027-01-14T12:30:00.000Z",
  "report_time": "2027-01-14T12:31:00.000Z",
  "named": [
-  "eu-goods-to-a-business",
-  "pt-prepayment"
+  "pt-standard-azores",
+  "pt-intermediate-meal"
  ],
  "other_issuer": "VATPT-000000009",
  "status_list": "https://issuer.example/obt/status/receipts-1",

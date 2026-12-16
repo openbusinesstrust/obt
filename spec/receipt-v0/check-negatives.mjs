@@ -8,16 +8,22 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { clone, clean, cases, good } from './cases.mjs';
+import { clone, clean, cases, good, asSigned, cloneSigned, levelCases } from './cases.mjs';
 import { loadReceiptCheck } from './load-receipt-check.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const checkReceiptClaims = await loadReceiptCheck();
 const expected = JSON.parse(readFileSync(join(here, 'cases-expected.json'), 'utf8')).first_failure;
+// A case mutates the members; the check reads the claims as signed, in two levels (Part 0 clause 9.1).
 const run = (mutate) => {
   const c = clone();
   mutate(c);
-  return checkReceiptClaims(clean(c));
+  return checkReceiptClaims(asSigned(clean(c)));
+};
+const runLevel = (mutate) => {
+  const c = cloneSigned();
+  mutate(c);
+  return checkReceiptClaims(c);
 };
 const firstWhy = (r) => (r.failures[0] ?? '').slice(0, 108);
 
@@ -38,14 +44,19 @@ for (const [name, mutate] of cases) {
     console.log(`          REASON CHANGED: cases-expected.json says ${expected[name] === undefined ? 'nothing (add the case)' : expected[name]}`);
   }
 }
-for (const name of Object.keys(expected)) if (!cases.some(([n]) => n === name)) { bad++; console.log(`cases-expected.json names "${name}", which is no case`); }
+for (const [name, mutate] of levelCases) {
+  const r = runLevel(mutate);
+  if (r.ok || r.failures[0] !== expected[name]) bad++;
+  console.log(`${!r.ok ? 'refused ' : 'ACCEPTED'}  ${name}${!r.ok ? `\n          because ${firstWhy(r)}` : ''}`);
+}
+for (const name of Object.keys(expected)) if (!cases.some(([n]) => n === name) && !levelCases.some(([n]) => n === name)) { bad++; console.log(`cases-expected.json names "${name}", which is no case`); }
 // The command line: exit 0 on the example, exit 1 on the first broken copy.
 const dir = mkdtempSync(join(tmpdir(), 'obt-rcp-'));
 const cli = (mutate) => {
   const c = clone();
   mutate(c);
   const f = join(dir, 'c.json');
-  writeFileSync(f, JSON.stringify(clean(c)));
+  writeFileSync(f, JSON.stringify(asSigned(clean(c))));
   return spawnSync(process.execPath, [join(here, 'check.mjs'), f], { encoding: 'utf8' }).status;
 };
 if (cli(() => {}) !== 0) { console.log('check.mjs does not pass the example'); bad++; }

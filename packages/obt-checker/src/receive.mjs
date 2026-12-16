@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 4, clause 6). Not landed. 7 December 2026.
+// EXPERIMENTAL (OBT Part 4, clause 6): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The receiver's whole word on ONE call, in one order: the presentation (rows (1) to (4) of 6-01, present.mjs), then
 // each deal step the call carries (row (5): Part 11 clause 9, step.mjs), then the answer for the binding.
@@ -78,6 +78,7 @@ import { b64urlToBytes, nowOf } from './index.mjs';
 import { checkCall, CALL_CODES, PRESENT_META, needsFault, NEEDS_FIELD, NEEDS_META } from './present.mjs';
 import { checkStep, againOrFinal, stepDigestOf, STEP_TYPS, stepMembersOf } from './step.mjs';
 import { checkGot, GOT_CODES , noteClaimsOf } from './got.mjs';
+import { subtleOf } from './webCrypto.mjs';
 import { NOT_TAKEN, checkRefused, isRefusalCode, refusalWordOf } from './refused.mjs';
 import { DOOR_KINDS, DOOR_VERSIONS } from './door.mjs';
 
@@ -96,7 +97,7 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const NONCE = /^[A-Za-z0-9_-]{22,}$/u;
 /** The rows of Part 11 that hold the form of a step. A step that fails one is read no further: not its `from` either. */
-export const FORM_ROWS = ['OBT-TRM-9-01', 'OBT-TRM-9-02'];
+export const FORM_ROWS = Object.freeze(['OBT-TRM-9-01', 'OBT-TRM-9-02']);
 /** The version of a step that is in its form (9-01): the one its header's `typ` names (Part 11 6.1-06). */
 const versionOf = (step) => STEP_TYPS[parseIJson(new TextDecoder().decode(b64urlToBytes(step.split('.')[0]))).typ];
 /** `takes` of a door file, as far as a receiver reads it for a step: the versions and the kinds, one or more of each, each once. */
@@ -162,7 +163,7 @@ const NOTE_FORM_ROW = GOT_CODES.not_compact;
  * no step and no key is read here. A note that is twice in the field is read once. Neither field is a line of the
  * call base: a got note has its own signature, and a step problem only informs.
  */
-export async function requestNotesOf(call, subtle = globalThis.crypto.subtle) {
+export async function requestNotesOf(call, subtle = subtleOf()) {
   if (!isObject(call) || call.binding !== 'http' || !Array.isArray(call.fields)) throw new TypeError('requestNotesOf reads the fields of an HTTP call');
   const bad = (detail) => ({ ok: false, detail });
   const values = new Map(NOTE_FIELDS.map((n) => [n, []]));
@@ -195,7 +196,7 @@ export async function requestNotesOf(call, subtle = globalThis.crypto.subtle) {
  * step (`at_outside_call`: a door may give a step twice, when a note was lost). A note that passes goes to
  * `takeNote`, once for a step. A note that fails never fails the call: { noted, gotProblems }.
  */
-export async function readNotes(notes, { caller, keySigner, permitSigner, gaveOf, takeNote, subtle = globalThis.crypto.subtle }) {
+export async function readNotes(notes, { caller, keySigner, permitSigner, gaveOf, takeNote, subtle = subtleOf() }) {
   const noted = []; const gotProblems = [];
   for (const note of notes) {
     const p = noteClaimsOf(note); // in its form: requestNotesOf held it
@@ -229,7 +230,7 @@ export function signersOfCall(answer, seen) {
 
 export async function receiveCall(call, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { own, recordOf, signGot, take, giveNonce, checkKey, checkPermit, gaveOf, takeNote, takes, signRefused, subtle = globalThis.crypto.subtle } = options;
+  const { own, recordOf, signGot, take, giveNonce, checkKey, checkPermit, gaveOf, takeNote, takes, signRefused, subtle = subtleOf() } = options;
   if (signRefused !== undefined && typeof signRefused !== 'function') throw new TypeError('signRefused is a function, or left out');
   /** A receiver that signs refusal notes names them in every result: `refused`, the notes in the order of the call. */
   const refusedOf = (notes) => (signRefused === undefined ? {} : { refused: notes });

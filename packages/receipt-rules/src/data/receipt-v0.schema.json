@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openbusinesstrust.eu/schema/receipt/v0.json",
   "title": "OBT Compliance Receipt v0: the claims after disclosure processing",
-  "description": "Normative (OBT Part 3, Annex A.1). Validates the claims a checker holds after it has verified the issuer-signed JWT and replaced each disclosed digest by its member (RFC 9901 clause 7.1). A member the holder did not disclose is absent. Cross-member rules (the sum rule, line coverage, iat = nbf, the exp rule) are in clause 5 and are not expressible here.",
+  "description": "Normative (OBT Part 3, Annex A.1). Validates the claims a checker holds after it has verified the issuer-signed JWT and replaced each disclosed digest by its member (RFC 9901 clause 7.1). The claims are in two levels (Part 0 clause 9.1): at the top `iss`, `iss_reg_id` (ETSI TS 119 472-1), `vct`, `vct#integrity`, `jti`, `iat`, `nbf`, `exp` and `status`; in one object `obt`, OBT's own members `replaces`, `rev_id`, `document`, `seller`, `buyer`, `made_by`, `decisions`, `withholding`, `checks`, `report`, `assurance` and `code_lists`, and a country's own block (a member of two small letters, Part 7). A member path in the text is a path inside `obt`. A member the holder did not disclose is absent. Cross-member rules (the sum rule, line coverage, iat = nbf, the exp rule) are in clause 5 and are not expressible here.",
   "type": "object",
   "required": [
     "vct",
@@ -12,23 +12,12 @@
     "nbf",
     "exp",
     "status",
-    "rev_id",
-    "document",
-    "seller",
-    "buyer",
-    "decisions",
-    "assurance",
-    "code_lists"
+    "obt"
   ],
   "additionalProperties": false,
-  "patternProperties": {
-    "^[a-z]{2}$": {
-      "$ref": "#/$defs/countryBlock"
-    }
-  },
   "properties": {
     "iss": {
-      "$ref": "#/$defs/httpsUrl"
+      "$ref": "#/$defs/origin"
     },
     "iss_reg_id": {
       "$ref": "#/$defs/issuerId"
@@ -40,9 +29,6 @@
       "$ref": "#/$defs/sri"
     },
     "jti": {
-      "$ref": "#/$defs/randomId"
-    },
-    "replaces": {
       "$ref": "#/$defs/randomId"
     },
     "iat": {
@@ -79,543 +65,595 @@
         }
       }
     },
-    "rev_id": {
-      "type": "string",
-      "pattern": "^[1-9][0-9]{0,19}$"
-    },
-    "document": {
+    "obt": {
       "type": "object",
-      "required": [
-        "type",
-        "number",
-        "issue_date",
-        "currency",
-        "net",
-        "vat",
-        "gross",
-        "source",
-        "address",
-        "line_count"
-      ],
       "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z]{2}$": {
+          "$ref": "#/$defs/countryBlock"
+        }
+      },
+      "required": [
+        "rev_id",
+        "document",
+        "seller",
+        "buyer",
+        "decisions",
+        "assurance",
+        "code_lists"
+      ],
       "properties": {
-        "type": {
-          "enum": [
-            "380",
-            "381",
-            "383",
-            "386"
-          ]
+        "replaces": {
+          "$ref": "#/$defs/randomId"
         },
-        "number": {
-          "$ref": "#/$defs/documentNumber"
+        "rev_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$"
         },
-        "issue_date": {
-          "$ref": "#/$defs/date"
-        },
-        "supply_date": {
-          "$ref": "#/$defs/date"
-        },
-        "supply_period": {
+        "document": {
           "type": "object",
           "required": [
-            "start",
-            "end"
+            "type",
+            "number",
+            "issue_date",
+            "currency",
+            "net",
+            "vat",
+            "gross",
+            "source",
+            "address",
+            "line_count"
           ],
           "additionalProperties": false,
           "properties": {
-            "start": {
+            "type": {
+              "enum": [
+                "380",
+                "381",
+                "383",
+                "386"
+              ]
+            },
+            "number": {
+              "$ref": "#/$defs/documentNumber"
+            },
+            "issue_date": {
               "$ref": "#/$defs/date"
             },
-            "end": {
+            "supply_date": {
               "$ref": "#/$defs/date"
+            },
+            "supply_period": {
+              "type": "object",
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "start": {
+                  "$ref": "#/$defs/date"
+                },
+                "end": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            },
+            "currency": {
+              "$ref": "#/$defs/currency"
+            },
+            "net": {
+              "$ref": "#/$defs/money"
+            },
+            "vat": {
+              "$ref": "#/$defs/money"
+            },
+            "gross": {
+              "$ref": "#/$defs/money"
+            },
+            "vat_national": {
+              "type": "object",
+              "required": [
+                "currency",
+                "amount",
+                "fx_rate",
+                "fx_rate_date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "currency": {
+                  "$ref": "#/$defs/currency"
+                },
+                "amount": {
+                  "$ref": "#/$defs/money"
+                },
+                "fx_rate": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,9})\\.[0-9]{1,10}$"
+                },
+                "fx_rate_date": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            },
+            "file_sha256": {
+              "$ref": "#/$defs/hex256"
+            },
+            "gobl": {
+              "type": "object",
+              "required": [
+                "uuid",
+                "dig"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "uuid": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "dig": {
+                  "type": "object",
+                  "required": [
+                    "alg",
+                    "val"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "alg": {
+                      "const": "sha256"
+                    },
+                    "val": {
+                      "$ref": "#/$defs/hex256"
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "const": "issued_by_issuer"
+            },
+            "address": {
+              "$ref": "#/$defs/httpsUrl"
+            },
+            "preceding": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "required": [
+                  "number",
+                  "issue_date"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "number": {
+                    "$ref": "#/$defs/documentNumber"
+                  },
+                  "issue_date": {
+                    "$ref": "#/$defs/date"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/httpsUrl"
+                  }
+                }
+              }
+            },
+            "deal_steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+              }
+            },
+            "line_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "deliver_to_country": {
+              "$ref": "#/$defs/country"
+            },
+            "einvoices": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": [
+                  "sha256",
+                  "syntax",
+                  "specification"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "sha256": {
+                    "$ref": "#/$defs/hex256"
+                  },
+                  "syntax": {
+                    "enum": [
+                      "ubl-2.1",
+                      "cii-d16b"
+                    ]
+                  },
+                  "specification": {
+                    "$ref": "#/$defs/einvoiceContext"
+                  },
+                  "process": {
+                    "$ref": "#/$defs/einvoiceContext"
+                  }
+                }
+              }
+            },
+            "chargeable_date": {
+              "$ref": "#/$defs/date"
+            },
+            "cash_accounting": {
+              "const": true
+            },
+            "simplified": {
+              "const": true
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "supply_date"
+              ],
+              "not": {
+                "required": [
+                  "supply_period"
+                ]
+              }
+            },
+            {
+              "required": [
+                "supply_period"
+              ],
+              "not": {
+                "required": [
+                  "supply_date"
+                ]
+              }
+            }
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "file_sha256"
+              ]
+            },
+            {
+              "required": [
+                "gobl"
+              ]
+            },
+            {
+              "required": [
+                "einvoices"
+              ]
+            }
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "381",
+                      "383"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "preceding"
+                ]
+              }
+            }
+          ]
+        },
+        "seller": {
+          "type": "object",
+          "required": [
+            "country",
+            "vat_id_on_document"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "$ref": "#/$defs/country"
+            },
+            "tax_id": {
+              "$ref": "#/$defs/taxId"
+            },
+            "vat_id_on_document": {
+              "type": "boolean"
             }
           }
         },
-        "currency": {
-          "$ref": "#/$defs/currency"
-        },
-        "net": {
-          "$ref": "#/$defs/money"
-        },
-        "vat": {
-          "$ref": "#/$defs/money"
-        },
-        "gross": {
-          "$ref": "#/$defs/money"
-        },
-        "vat_national": {
+        "buyer": {
           "type": "object",
           "required": [
-            "currency",
-            "amount",
-            "fx_rate",
-            "fx_rate_date"
+            "country",
+            "is_business",
+            "vat_id_on_document"
           ],
           "additionalProperties": false,
           "properties": {
-            "currency": {
-              "$ref": "#/$defs/currency"
+            "country": {
+              "$ref": "#/$defs/country"
+            },
+            "establishment_country": {
+              "$ref": "#/$defs/country"
+            },
+            "is_business": {
+              "type": "boolean"
+            },
+            "business_proof": {
+              "enum": [
+                "vies_confirmed",
+                "vies_number_valid",
+                "other_proof",
+                "non_eu_tax_certificate",
+                "non_eu_tax_number",
+                "customer_word"
+              ]
+            },
+            "tax_id": {
+              "$ref": "#/$defs/taxId"
+            },
+            "vat_id_on_document": {
+              "type": "boolean"
+            }
+          },
+          "if": {
+            "properties": {
+              "is_business": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "business_proof"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "business_proof"
+              ]
+            }
+          }
+        },
+        "made_by": {
+          "type": "object",
+          "required": [
+            "kind",
+            "app",
+            "may_issue"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "connected_app"
+            },
+            "app": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{3,64}$"
+            },
+            "may_issue": {
+              "const": true
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "contains": {
+            "required": [
+              "lines"
+            ]
+          }
+        },
+        "withholding": {
+          "type": "object",
+          "required": [
+            "applies",
+            "known_at"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(?!by$)[a-z]{2}$": {
+              "$ref": "#/$defs/countryBlock"
+            }
+          },
+          "properties": {
+            "applies": {
+              "type": "boolean"
+            },
+            "known_at": {
+              "const": "issue"
+            },
+            "rate": {
+              "$ref": "#/$defs/rate"
+            },
+            "base": {
+              "$ref": "#/$defs/money"
             },
             "amount": {
               "$ref": "#/$defs/money"
             },
-            "fx_rate": {
-              "type": "string",
-              "pattern": "^(0|[1-9][0-9]{0,9})\\.[0-9]{1,10}$"
-            },
-            "fx_rate_date": {
-              "$ref": "#/$defs/date"
+            "by": {
+              "const": "customer"
             }
-          }
-        },
-        "file_sha256": {
-          "$ref": "#/$defs/hex256"
-        },
-        "gobl": {
-          "type": "object",
-          "required": [
-            "uuid",
-            "dig"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "uuid": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
-            },
-            "dig": {
-              "type": "object",
-              "required": [
-                "alg",
-                "val"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "alg": {
-                  "const": "sha256"
-                },
-                "val": {
-                  "$ref": "#/$defs/hex256"
+          },
+          "if": {
+            "properties": {
+              "applies": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rate",
+              "base",
+              "amount",
+              "by"
+            ]
+          },
+          "else": {
+            "allOf": [
+              {
+                "not": {
+                  "required": [
+                    "rate"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "amount"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "base"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "by"
+                  ]
                 }
               }
-            }
+            ]
           }
         },
-        "source": {
-          "const": "issued_by_issuer"
-        },
-        "address": {
-          "$ref": "#/$defs/httpsUrl"
-        },
-        "preceding": {
+        "checks": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 32,
+          "maxItems": 16,
           "items": {
-            "type": "object",
-            "required": [
-              "number",
-              "issue_date"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "number": {
-                "$ref": "#/$defs/documentNumber"
-              },
-              "issue_date": {
-                "$ref": "#/$defs/date"
-              },
-              "address": {
-                "$ref": "#/$defs/httpsUrl"
-              }
-            }
+            "$ref": "#/$defs/check"
           }
         },
-        "deal_steps": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 32,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
-          }
-        },
-        "line_count": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000000
-        },
-        "deliver_to_country": {
-          "$ref": "#/$defs/country"
-        },
-        "einvoices": {
+        "report": {
           "type": "array",
           "minItems": 1,
           "maxItems": 4,
           "items": {
             "type": "object",
             "required": [
-              "sha256",
-              "syntax",
-              "specification"
+              "to",
+              "regime",
+              "by",
+              "result",
+              "time"
             ],
             "additionalProperties": false,
             "properties": {
-              "sha256": {
-                "$ref": "#/$defs/hex256"
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}-[A-Z]{2,8}$"
               },
-              "syntax": {
-                "enum": [
-                  "ubl-2.1",
-                  "cii-d16b"
-                ]
+              "regime": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}-[A-Z0-9]{2,12}$"
               },
-              "specification": {
-                "$ref": "#/$defs/einvoiceContext"
+              "by": {
+                "const": "issuer"
               },
-              "process": {
-                "$ref": "#/$defs/einvoiceContext"
+              "result": {
+                "const": "accepted"
+              },
+              "time": {
+                "$ref": "#/$defs/utcTime"
               }
             }
           }
         },
-        "chargeable_date": {
-          "$ref": "#/$defs/date"
+        "assurance": {
+          "type": "object",
+          "required": [
+            "treatment",
+            "terms",
+            "terms#integrity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "treatment": {
+              "enum": [
+                "correct",
+                "provisional"
+              ]
+            },
+            "terms": {
+              "$ref": "#/$defs/httpsUrl"
+            },
+            "terms#integrity": {
+              "$ref": "#/$defs/sri"
+            }
+          }
         },
-        "cash_accounting": {
-          "const": true
-        },
-        "simplified": {
-          "const": true
+        "code_lists": {
+          "type": "object",
+          "required": [
+            "en16931"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "en16931": {
+              "type": "string",
+              "pattern": "^v[0-9]{1,3}[a-z]?$"
+            }
+          }
         }
       },
-      "oneOf": [
-        {
-          "required": [
-            "supply_date"
-          ],
-          "not": {
-            "required": [
-              "supply_period"
-            ]
-          }
-        },
-        {
-          "required": [
-            "supply_period"
-          ],
-          "not": {
-            "required": [
-              "supply_date"
-            ]
-          }
-        }
-      ],
-      "anyOf": [
-        {
-          "required": [
-            "file_sha256"
-          ]
-        },
-        {
-          "required": [
-            "gobl"
-          ]
-        },
-        {
-          "required": [
-            "einvoices"
-          ]
-        }
-      ],
       "allOf": [
         {
           "if": {
             "properties": {
-              "type": {
-                "enum": [
-                  "381",
-                  "383"
+              "buyer": {
+                "properties": {
+                  "business_proof": {
+                    "const": "customer_word"
+                  }
+                },
+                "required": [
+                  "business_proof"
                 ]
               }
             }
           },
           "then": {
-            "required": [
-              "preceding"
-            ]
+            "properties": {
+              "assurance": {
+                "properties": {
+                  "treatment": {
+                    "const": "provisional"
+                  }
+                }
+              }
+            }
           }
         }
       ]
-    },
-    "seller": {
-      "type": "object",
-      "required": [
-        "country",
-        "vat_id_on_document"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "country": {
-          "$ref": "#/$defs/country"
-        },
-        "tax_id": {
-          "$ref": "#/$defs/taxId"
-        },
-        "vat_id_on_document": {
-          "type": "boolean"
-        }
-      }
-    },
-    "buyer": {
-      "type": "object",
-      "required": [
-        "country",
-        "is_business",
-        "vat_id_on_document"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "country": {
-          "$ref": "#/$defs/country"
-        },
-        "establishment_country": {
-          "$ref": "#/$defs/country"
-        },
-        "is_business": {
-          "type": "boolean"
-        },
-        "business_proof": {
-          "enum": [
-            "vies_confirmed",
-            "vies_number_valid",
-            "other_proof",
-            "non_eu_tax_certificate",
-            "non_eu_tax_number",
-            "customer_word"
-          ]
-        },
-        "tax_id": {
-          "$ref": "#/$defs/taxId"
-        },
-        "vat_id_on_document": {
-          "type": "boolean"
-        }
-      },
-      "if": {
-        "properties": {
-          "is_business": {
-            "const": true
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "business_proof"
-        ]
-      },
-      "else": {
-        "not": {
-          "required": [
-            "business_proof"
-          ]
-        }
-      }
-    },
-    "made_by": {
-      "type": "object",
-      "required": [
-        "kind",
-        "app",
-        "may_issue"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "const": "connected_app"
-        },
-        "app": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{3,64}$"
-        },
-        "may_issue": {
-          "const": true
-        }
-      }
-    },
-    "decisions": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 256,
-      "items": {
-        "$ref": "#/$defs/decision"
-      },
-      "contains": {
-        "required": [
-          "lines"
-        ]
-      }
-    },
-    "withholding": {
-      "type": "object",
-      "required": [
-        "applies",
-        "known_at"
-      ],
-      "additionalProperties": false,
-      "patternProperties": {
-        "^(?!by$)[a-z]{2}$": {
-          "$ref": "#/$defs/countryBlock"
-        }
-      },
-      "properties": {
-        "applies": {
-          "type": "boolean"
-        },
-        "known_at": {
-          "const": "issue"
-        },
-        "rate": {
-          "$ref": "#/$defs/rate"
-        },
-        "base": {
-          "$ref": "#/$defs/money"
-        },
-        "amount": {
-          "$ref": "#/$defs/money"
-        },
-        "by": {
-          "const": "customer"
-        }
-      },
-      "if": {
-        "properties": {
-          "applies": {
-            "const": true
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "rate",
-          "base",
-          "amount",
-          "by"
-        ]
-      },
-      "else": {
-        "allOf": [
-          {
-            "not": {
-              "required": [
-                "rate"
-              ]
-            }
-          },
-          {
-            "not": {
-              "required": [
-                "amount"
-              ]
-            }
-          },
-          {
-            "not": {
-              "required": [
-                "base"
-              ]
-            }
-          },
-          {
-            "not": {
-              "required": [
-                "by"
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "checks": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 16,
-      "items": {
-        "$ref": "#/$defs/check"
-      }
-    },
-    "report": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 4,
-      "items": {
-        "type": "object",
-        "required": [
-          "to",
-          "regime",
-          "by",
-          "result",
-          "time"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "to": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}-[A-Z]{2,8}$"
-          },
-          "regime": {
-            "type": "string",
-            "pattern": "^[A-Z]{2}-[A-Z0-9]{2,12}$"
-          },
-          "by": {
-            "const": "issuer"
-          },
-          "result": {
-            "const": "accepted"
-          },
-          "time": {
-            "$ref": "#/$defs/utcTime"
-          }
-        }
-      }
-    },
-    "assurance": {
-      "type": "object",
-      "required": [
-        "treatment",
-        "terms",
-        "terms#integrity"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "treatment": {
-          "enum": [
-            "correct",
-            "provisional"
-          ]
-        },
-        "terms": {
-          "$ref": "#/$defs/httpsUrl"
-        },
-        "terms#integrity": {
-          "$ref": "#/$defs/sri"
-        }
-      }
-    },
-    "code_lists": {
-      "type": "object",
-      "required": [
-        "en16931"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "en16931": {
-          "type": "string",
-          "pattern": "^v[0-9]{1,3}[a-z]?$"
-        }
-      }
     }
   },
   "$defs": {
@@ -623,6 +661,11 @@
       "type": "string",
       "maxLength": 256,
       "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%!$&'()*+,;=:@-]*)*$"
+    },
+    "origin": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$"
     },
     "sri": {
       "type": "string",
@@ -635,7 +678,7 @@
     "numericDate": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 9007199254740991
+      "maximum": 253402300799
     },
     "index": {
       "type": "integer",
@@ -1762,34 +1805,5 @@
       "maxLength": 200,
       "pattern": "^[^\\u0000-\\u0020\\u007F](?:[^\\u0000-\\u001F\\u007F]*[^\\u0000-\\u0020\\u007F])?$"
     }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "buyer": {
-            "properties": {
-              "business_proof": {
-                "const": "customer_word"
-              }
-            },
-            "required": [
-              "business_proof"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "assurance": {
-            "properties": {
-              "treatment": {
-                "const": "provisional"
-              }
-            }
-          }
-        }
-      }
-    }
-  ]
+  }
 }

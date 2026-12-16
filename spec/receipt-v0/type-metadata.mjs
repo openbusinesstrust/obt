@@ -17,7 +17,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaBytes = readFileSync(join(here, 'receipt-v0.schema.json'));
 const schema = JSON.parse(schemaBytes.toString('utf8'));
-const annexes = { pt: JSON.parse(readFileSync(join(here, 'pt-annex-v0.json'), 'utf8')) };
+const annexes = {
+  pt: JSON.parse(readFileSync(join(here, 'pt-annex-v0.json'), 'utf8')),
+  es: JSON.parse(readFileSync(join(here, 'es-annex-v0.json'), 'utf8')),
+};
 
 export const VCT = 'https://openbusinesstrust.eu/vct/receipt/v0';
 export const SCHEMA_URL = 'https://openbusinesstrust.eu/vct/receipt/v0.schema.json';
@@ -28,6 +31,7 @@ const SD = new Map([['seller.tax_id', 'always'], ['buyer.tax_id', 'always'], ['c
 
 // Labels where the member name alone does not read as words.
 const LABELS = {
+  obt: 'OBT claims',
   iss: 'Issuer', iss_reg_id: 'Issuer registration number', vct: 'Receipt type', 'vct#integrity': 'Receipt type integrity',
   jti: 'Receipt id', replaces: 'Receipt it replaces', iat: 'Issued at', nbf: 'Valid from', exp: 'Can be checked until',
   status: 'Status', status_list: 'Status list', idx: 'Index', uri: 'Address', rev_id: 'Cancel id',
@@ -46,6 +50,7 @@ const LABELS = {
   en16931: 'EN 16931 code lists', pt: 'Portugal block (OBT Part 7-PT)', saft_exemption_code: 'AT exemption code',
   atcud: 'ATCUD', hash_chars: 'Signature characters', certified_program: 'Certified program number', kind: 'Document kind',
   basis: 'Withholding basis', waiver: 'Withholding waiver', mention: 'Mention on the document',
+  es: 'Spain block (OBT Part 7-ES)', aeat_code: 'AEAT code', rectification: 'Rectification kind',
 };
 const labelOf = (name) => LABELS[name] ?? (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, ' ');
 // A member whose name means something else where it sits: its label by its path, so a wallet never shows a word of
@@ -65,8 +70,10 @@ const resolve = (node) => {
 };
 
 const claims = [];
+// A member's path inside `obt` (Part 0 clause 9.1): the text and the lists above name OBT's own members by it.
+const inner = (key) => (key.startsWith('obt.') ? key.slice('obt.'.length) : key);
 function add(path, name, mandatory) {
-  const key = path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]');
+  const key = inner(path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]'));
   const sd = SD.get(key) ?? 'never';
   claims.push({ path, display: [{ locale: 'en', label: PATH_LABELS[key] ?? labelOf(name) }], ...(mandatory ? { mandatory: true } : {}), sd });
 }
@@ -96,7 +103,8 @@ function descend(child, p, mandatory) {
 walk(schema, [], true);
 // The country blocks (clause 5.10): where the schema allows one, each annex's members, never disclosable.
 for (const [cc, annex] of Object.entries(annexes)) {
-  const where = [[[], annex.block_members.top], [['decisions', null], annex.block_members.decision], [['withholding'], annex.block_members.withholding]];
+  // Each block is a member of OBT's own: the receipt's block in `obt`, the others in its decisions and withholding.
+  const where = [[['obt'], annex.block_members.top], [['obt', 'decisions', null], annex.block_members.decision], [['obt', 'withholding'], annex.block_members.withholding]];
   for (const [base, members] of where) {
     add([...base, cc], cc, false);
     for (const m of members) add([...base, cc, m], m, false);
@@ -105,10 +113,10 @@ for (const [cc, annex] of Object.entries(annexes)) {
 
 const S = {
   members: 'The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).',
-  promise: 'assurance.treatment "correct": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. "provisional": at least one decision rests on a rate or a rule the issuer\'s engine marks as provisional, and the issuer states the decision and its basis only. With conditions: right if the condition is met. When the buyer\'s business status rests on the customer\'s word only, the treatment is "provisional". The issuer\'s terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.',
+  promise: 'assurance.treatment "correct": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. A fact whose source is "seller_stated" or "buyer_stated" is that party\'s word, which the issuer did not check: a decision that rests on one is right for that word. "provisional": at least one decision rests on a rate or a rule that the issuer\'s engine marks as provisional, or on a fact or a rate that the engine presumed (a fact that is "assumed" or a rate that is "assumed_default" in decisions[].basis), or the buyer\'s business status rests on the customer\'s word only. The issuer then states the decision and its basis only. A presumption of the law itself is "evidenced", not "assumed": it does not make the treatment provisional. With conditions: right if the condition is met. The issuer\'s terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.',
   limits: 'A receipt does not bind a tax authority. A place of supply that rests on a presumption stays open to the authority\'s rebuttal (Regulation (EU) No 282/2011, Arts. 24d(2) and 45a(2)). A mention in a country block is a copy for comparison, not the mention the law requires: the document carries that. Booking from a receipt is not deducting: a deduction needs the invoice (Directive 2006/112/EC, Art. 178(a)). A receipt states no names, addresses or line descriptions, no payment, delivery or sale of the invoice, and no score or rating of any party. It is not an identification of the seller for anti-money-laundering purposes.',
   legal_document: 'The invoice stays the legal document. A receipt is not an invoice and does not amend one (Directive 2006/112/EC, Arts. 203 and 219). It is never issued, sent or used as an invoice, as a document that amends one, or as the "bill or receipt" of Regulation (EU) No 282/2011, Art. 9a(1)(b).',
-  after_exp: 'After exp the receipt cannot be checked: a checker refuses it.',
+  after_exp: 'After exp the receipt cannot be checked: a checker refuses it, and the invoice alone counts.',
   unknown_status: 'A status value a checker does not know means: do not rely on the receipt.',
   status_values: {
     0: 'valid: not cancelled, not withdrawn, not replaced, not corrected, as far as the issuer knows. The issuer stands behind its statement, which does not bind a tax authority. If the seller left the issuer, as of that day.',
@@ -122,6 +130,7 @@ const S = {
   seller_leaves: 'When the seller leaves the issuer, the status of its receipts no longer changes: their status meaning freezes at that day.',
   second_issuer: 'Two issuers may make a receipt for the same document. Both stand, each for its own statement.',
   keys: 'A checker finds the issuer\'s key only in the x5c header of the receipt, and accepts a chain only to a certification authority the OBT issuer list names for receipts. OBT does not use /.well-known/jwt-vc-issuer for receipts.',
+  expired_seal: 'A checker validates the chain of the seal certificate at the time of the receipt\'s time stamp. A generic checker that validates the chain at the current time refuses a receipt once its seal certificate has expired.',
 };
 
 export const typeMetadata = {
@@ -139,7 +148,7 @@ export const typeMetadata = {
   obt_statements: S,
 };
 
-const unused = Object.keys(PATH_LABELS).filter((k) => !claims.some((c) => c.path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]') === k));
+const unused = Object.keys(PATH_LABELS).filter((k) => !claims.some((c) => inner(c.path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]')) === k));
 if (unused.length) throw new Error(`PATH_LABELS names no member of the schema: ${unused.join(', ')}`);
 
 export const fileText = `${JSON.stringify(typeMetadata, null, 2)}\n`;

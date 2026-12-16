@@ -1,0 +1,99 @@
+name: publish
+
+# Publishes the three packages of one version to npm: the reference checker, the data of the specification, the test
+# kit. It runs when a version tag is pushed (v0.1.0; no other form of tag starts it).
+#
+# WHO MAY PUBLISH is set in the settings of the repository, not in this file. GitHub runs the workflow file of the
+# tag's own commit, so a person who can push a tag can push a changed copy of this file with it. These settings stop
+# that person:
+#   1. a tag ruleset: only the owner creates, moves or deletes a tag `v*`;
+#   2. the environment `npm`: a required reviewer (the owner) approves each run, and only tags `v*` may use it;
+#   3. the token, while there is one, is the secret NPM_TOKEN of that environment and not of the repository: no other
+#      workflow and no other job reads it.
+#
+# What this file checks stops a mistake:
+#   - the whole test workflow passes on the tag's commit, before the publish job starts;
+#   - the tag's commit is the commit that is checked out, and it is on the main branch;
+#   - the tag is the version of the three packages, and each folder holds the package that its step names.
+#
+# The first version of a new package is published with a token: npm sets a trusted publisher only on a package that
+# exists. After the first version: set this workflow, with the environment `npm`, as the trusted publisher of each of
+# the three packages on npmjs.com, and delete the secret and the token. npm asks for the trusted publisher first, so a
+# run with no secret needs no token.
+#
+# A run can be made again: a package whose version is on npm from this commit is left as it is. A version that is on
+# npm from another commit stops the run (publish-one.mjs).
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+# One publish run at a time: a second tag waits for the first run to end, never runs beside it.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag's commit is checked out, and it is on the main branch
+        run: |
+          commit="$(git rev-parse HEAD)"
+          if [ "$(git rev-parse "$GITHUB_SHA^{commit}")" != "$commit" ]; then echo "the commit that is checked out ($commit) is not the tag's commit"; exit 1; fi
+          # The branch is read by its full name: a tag with the name of the branch does not stand in for it.
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then echo "the tag's commit $commit is not on the main branch"; exit 1; fi
+          echo "COMMIT=$commit" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: The npm of this workflow (trusted publishing needs 11.5.1 or later)
+        run: npm install -g npm@11.11.0
+      - name: The tag is the version of the three packages
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for folder in obt-checker obt-spec-data obt-test-kit; do
+            have="$(node -p "require('./packages/$folder/package.json').version")"
+            if [ "$have" != "$version" ]; then echo "packages/$folder is version $have; the tag is $version"; exit 1; fi
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      # The one install of this job is npm itself. No step installs a dependency of a package: what is published is
+      # the files of the commit, and the data that packages/obt-spec-data builds from them (with no install).
+      - name: Publish the checker
+        working-directory: packages/obt-checker
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/checker
+      - name: Publish the data of the specification
+        working-directory: packages/obt-spec-data
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # The build runs here by name: the data is in the folder whatever npm's settings say of a package's scripts.
+          node build.mjs
+          node ../../.github/publish-one.mjs @openbusinesstrust/spec-data
+      - name: Publish the test kit, with that version of the checker
+        working-directory: packages/obt-test-kit
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # In the repository the kit uses the checker of the tree (a folder). The package on npm names the version.
+          npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION"
+          node ../../.github/publish-one.mjs @openbusinesstrust/test-kit

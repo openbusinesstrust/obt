@@ -14,7 +14,9 @@
  *         State's act: the act key its country annex gives for the entry's act code is the reference's act key.
  *   7-04  THE SAME PLACE. The path, written in the form Part 3 sets for an EU article (`54(1)`, `59c(1)(b)`,
  *         `Annex III(10)`) or the country annex sets for a national one (Portugal: `18.º n.º 1 c)`,
- *         `Lista I verba 2.27`), is the entry's `article`, to the character.
+ *         `Lista I verba 2.27`), is the entry's `article`, to the character. Where an annex's form prints one level
+ *         in more than one way, the annex reads `article` into its path instead, and that path is the reference's
+ *         (Spain: `91.Uno.2` and `20.Uno.13.º` both end in a `pnt`, so a path has no one written form).
  *   7-05  The reference carries `!a-contrario` exactly when the entry's `reading` is `a_contrario`.
  *   7-06  Where the entry gives `consolidation`: it is the CELEX number of the reference's key and edition.
  *
@@ -28,6 +30,7 @@
  */
 import { celexOf, eliOf } from '@lexpin-standard/lexpin/eu-official-ids';
 import { legalRefWork, parseLegalRef, type LegalRefSegment } from '@lexpin-standard/lexpin';
+import { say } from './shownValue.js';
 
 /** A `law` entry of the receipt, as far as this check reads it. */
 export interface LawEntryWithRef {
@@ -37,13 +40,28 @@ export interface LawEntryWithRef {
   consolidation?: string;
 }
 
-/** What a country annex gives this check (OBT Part 7 for Portugal: `lawEntryRefPt.ts`). */
-export interface NationalLawRefForm {
-  /** The act key of each national act code (LexPin, LEXPIN-5-05): `PT-CIVA` is `pt:civa`. */
-  actKeys: Readonly<Record<string, string>>;
-  /** A place of the act in the written form the annex sets for `article`. Null when the path has no such form. */
-  articleOfPath(actCode: string, path: readonly LegalRefSegment[]): string | null;
-}
+/**
+ * What a country annex gives this check (OBT Part 7; Portugal: `lawEntryRefPt.ts`, Spain: `lawEntryRefEs.ts`): the act
+ * key of each national act code (LexPin, LEXPIN-5-05: `PT-CIVA` is `pt:civa`), and one of two ways to hold a place to
+ * the entry's `article` (OBT-REF-7-04).
+ */
+export type NationalLawRefForm =
+  | {
+      actKeys: Readonly<Record<string, string>>;
+      /** A place of the act in the written form the annex sets for `article`. Null when the path has no such form. */
+      articleOfPath(actCode: string, path: readonly LegalRefSegment[]): string | null;
+    }
+  | {
+      actKeys: Readonly<Record<string, string>>;
+      /**
+       * For a form that prints one level in more than one way: the place an `article` of the act names, read from it.
+       * Null when the article names no place a reference can name.
+       */
+      pathOfArticle(actCode: string, article: string): readonly LegalRefSegment[] | null;
+    };
+
+const pathText = (path: readonly LegalRefSegment[]): string =>
+  path.map((s) => `${s.kind}_${s.label}${s.to !== undefined ? `..${s.to}` : ''}`).join('/');
 
 const EU_ARTICLE = /^[1-9][0-9]*[a-z]*$/;
 const NUMBER = /^[1-9][0-9]*$/;
@@ -63,7 +81,7 @@ export function euArticleOfPath(path: readonly LegalRefSegment[]): string | null
   if (first.kind === 'anx') {
     const [point, ...more] = rest;
     if (!ROMAN.test(first.label) || point?.kind !== 'pnt' || more.length > 0) return null;
-    return `Annex ${first.label.toUpperCase()}(${point.label})`;
+    return say`Annex ${first.label.toUpperCase()}(${point.label})`;
   }
   if (first.kind !== 'art' || !EU_ARTICLE.test(first.label)) return null;
   const section = rest[0]?.kind === 'par' ? rest.shift() : undefined;
@@ -71,7 +89,7 @@ export function euArticleOfPath(path: readonly LegalRefSegment[]): string | null
   if (rest.length > 0) return null;
   if (section !== undefined && !NUMBER.test(section.label)) return null;
   if (point !== undefined && !LETTERS.test(point.label)) return null;
-  return `${first.label}${section !== undefined ? `(${section.label})` : ''}${point !== undefined ? `(${point.label})` : ''}`;
+  return say`${first.label}${section !== undefined ? `(${section.label})` : ''}${point !== undefined ? `(${point.label})` : ''}`;
 }
 
 export function lawEntryRefProblem(entry: LawEntryWithRef, ref: string, national: NationalLawRefForm): string | null {
@@ -80,35 +98,42 @@ export function lawEntryRefProblem(entry: LawEntryWithRef, ref: string, national
   // LexPin 0.2.0 refuses a reference with no edition when it parses it (`edition_needed`); 0.1.0, the public tag the
   // public OBT tree installs, lets one through. Both checks stay, with the same words, until that tag moves (the
   // error is read as a string: 0.1.0's list of errors has no `edition_needed`).
-  if (!parsed.ok && String(parsed.error) === 'edition_needed') return `the reference "${ref}" names no edition`;
-  if (!parsed.ok) return `the reference "${ref}" does not parse (${parsed.error} at "${parsed.at}")`;
-  if (!parsed.ref.edition) return `the reference "${ref}" names no edition`;
+  if (!parsed.ok && String(parsed.error) === 'edition_needed') return say`the reference "${ref}" names no edition`;
+  if (!parsed.ok) return say`the reference "${ref}" does not parse (${parsed.error} at "${parsed.at}")`;
+  if (!parsed.ref.edition) return say`the reference "${ref}" names no edition`;
   const work = legalRefWork(parsed.ref);
 
   // 7-03, then the written form of 7-04
   let article: string | null;
   if (parsed.ref.jur === 'eu') {
     const eli = eliOf(work);
-    if (eli === null) return `the reference "${ref}" is no Directive, Regulation or Decision of the EU: its key gives no ELI`;
-    if (entry.act !== eli) return `the reference "${ref}" is the act ${eli}, and the entry's act is ${entry.act}`;
+    if (eli === null) return say`the reference "${ref}" is no Directive, Regulation or Decision of the EU: its key gives no ELI`;
+    if (entry.act !== eli) return say`the reference "${ref}" is the act ${eli}, and the entry's act is ${entry.act}`;
     article = euArticleOfPath(parsed.ref.path);
   } else {
     const key = Object.prototype.hasOwnProperty.call(national.actKeys, entry.act) ? national.actKeys[entry.act] : undefined;
-    if (key === undefined) return `the reference "${ref}" is a national act (${work}), and the entry's act ${entry.act} is no act code of the country annex`;
-    if (key !== work) return `the reference "${ref}" is the act ${work}, and the entry's act ${entry.act} is ${key}`;
-    article = national.articleOfPath(entry.act, parsed.ref.path);
+    if (key === undefined) return say`the reference "${ref}" is a national act (${work}), and the entry's act ${entry.act} is no act code of the country annex`;
+    if (key !== work) return say`the reference "${ref}" is the act ${work}, and the entry's act ${entry.act} is ${key}`;
+    if ('pathOfArticle' in national) {
+      const place = national.pathOfArticle(entry.act, entry.article);
+      if (place === null) return say`the entry's article "${entry.article}" names no place that a reference can name`;
+      if (pathText(place) !== pathText(parsed.ref.path)) return say`the reference "${ref}" names ${pathText(parsed.ref.path)}, and the entry's article "${entry.article}" is ${pathText(place)}`;
+      article = entry.article;
+    } else {
+      article = national.articleOfPath(entry.act, parsed.ref.path);
+    }
   }
-  if (article === null) return `the reference "${ref}" names a place the entry's article form cannot write`;
-  if (article !== entry.article) return `the reference "${ref}" is "${article}", and the entry's article is "${entry.article}"`;
+  if (article === null) return say`the reference "${ref}" names a place the entry's article form cannot write`;
+  if (article !== entry.article) return say`the reference "${ref}" is "${article}", and the entry's article is "${entry.article}"`;
 
   // 7-05
   const reading = parsed.ref.reading === 'a-contrario' ? 'a_contrario' : undefined;
-  if (reading !== entry.reading) return `the reference "${ref}" has the reading ${reading ?? 'none'}, and the entry's is ${entry.reading ?? 'none'}`;
+  if (reading !== entry.reading) return say`the reference "${ref}" has the reading ${reading ?? 'none'}, and the entry's is ${entry.reading ?? 'none'}`;
 
   // 7-06
   if (entry.consolidation !== undefined) {
     const celex = celexOf(work, parsed.ref.edition);
-    if (celex !== entry.consolidation) return `the reference "${ref}" is the consolidation ${celex ?? 'of no CELEX number'}, and the entry's is ${entry.consolidation}`;
+    if (celex !== entry.consolidation) return say`the reference "${ref}" is the consolidation ${celex ?? 'of no CELEX number'}, and the entry's is ${entry.consolidation}`;
   }
   return null;
 }

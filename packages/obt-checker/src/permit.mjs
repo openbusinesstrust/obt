@@ -34,7 +34,10 @@
 // options:
 //   key                   the result of checkKey for the Business Key that travels beside the permit (8.1)
 //   now                   a Date: the time of the check; for a deal step, the time the step was received (8.4-01)
-//   checkClaims           the permit's data rules: (claims, { signer }) => { failures } (Annex A.1 and clause 5)
+//   checkClaims           the permit's data rules: (claims, { signer }) => { ok, failures } (Annex A.1 and clause 5).
+//                         They get the claims AS SIGNED, the one disclosure in its place: the names of the top level,
+//                         and the permit's own members in `obt` (5.1-04). An answer that is not in that form, or that
+//                         says `ok` false, is a refusal (`bad_claims`)
 //   typeMetadata          the bytes of the permit's type metadata file (6.3)
 //   fetchStatusList       uri => Promise<string>: the permit's status list token (9-03)
 //   statusListToken       a KEPT token (8.4-01): the status list token that the receiver of a deal step read in its
@@ -48,12 +51,22 @@
 //                         give to compare, is refused (beside a deal step it may carry none)
 //   subtle                a SubtleCrypto (default: globalThis.crypto.subtle)
 import { parseIJson } from './iJson.mjs';
-import { asSent, b64urlToBytes, bytesToB64url, decodeJws, headerProblemOf, holderBindingOf, inflate, keyCheckGaps, nowOf, STATUS_LIST_MAX_AHEAD_S, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
+import { ruledClaims, notAsSigned } from './obtClaim.mjs';
+import { asSent, b64urlToBytes, bytesToB64url, CLAIMS_MAX_DEPTH, decodeJws, headerProblemOf, holderBindingOf, inflate, keyCheckGaps, messageOf, nowOf, shownValue, STATUS_LIST_MAX_AHEAD_S, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
-export const PERMIT_STEP_IDS = ['parse', 'header', 'anchor', 'signature', 'disclosures', 'claims', 'business', 'type', 'time', 'status', 'act', 'holder'];
+/**
+ * The names that may stand at the top level of a permit as it is signed (OBT Part 0 clause 9.1): the registered names
+ * and SD-JWT VC's, `_sd_alg`, and the claims of an attestation that OBT uses (obtClaim.mjs: EAA_NAMES). Every other
+ * member is OBT's own, a member of `obt`: `rev_id`, `agent`, `acts`, `ts12`, `approval`. The list ALLOWS a name; the
+ * claim rules say which ones a permit must hold, and which a permit of a business may not (`iss`, `iss_reg_id`). The
+ * disclosures step reads `_sd_alg` and takes it out, with the one `_sd` of `subAttrs[0].attrs`: the claims hold neither.
+ */
+export const PERMIT_TOP = Object.freeze(['iss', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', '_sd_alg', 'iss_reg_id', 'adm_nbf', 'adm_exp', 'subAttrs']);
+export const PERMIT_STEP_IDS = Object.freeze(['parse', 'header', 'anchor', 'signature', 'disclosures', 'claims', 'business', 'type', 'time', 'status', 'act', 'holder']);
 export { STATUS_LIST_MAX_LIFE_S };
 /** Every code a step can give when it does not pass, by step. The vectors hold at least one permit for each. */
-export const PERMIT_CODES = {
+export const PERMIT_CODES = Object.freeze(Object.fromEntries(Object.entries({
   parse: ['malformed'],
   header: ['bad_header', 'unknown_issuer'],
   anchor: ['no_key', 'wrong_key', 'key_not_valid', 'key_not_complete'],
@@ -66,7 +79,7 @@ export const PERMIT_CODES = {
   status: ['no_status', 'permit_cancelled', 'bad_status_list', 'status_invalid', 'list_expired', 'list_not_yet', 'cancelled_after', 'unreachable', 'not_run'],
   act: ['act_not_permitted', 'not_run'],
   holder: ['bad_key_binding', 'no_key_binding', 'not_compared', 'not_run'],
-};
+}).map(([k, v]) => [k, Object.freeze(v)])));
 
 const enc = new TextEncoder();
 const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -101,10 +114,11 @@ async function verifies(subtle, jwk, jws) {
  * OBT-PMT-6.4-01: a permit's name, the same for every presentation: `obt-permit:sha256:` and the SHA-256 of its signed
  * JWT's signing input (its header and payload, before the second "."). Not of the signature (it has two valid forms).
  */
-export async function permitDigestOf(compact, subtle = globalThis.crypto.subtle) {
+export async function permitDigestOf(compact, subtle = subtleOf()) {
   // The text as sent (Part 3 OBT-RCP-8.3-02): nothing is trimmed, so a text with white space before it has another
   // name than the permit. The check of the permit itself refuses such a text.
-  const signingInput = String(compact).split('~')[0].split('.').slice(0, 2).join('.');
+  if (typeof compact !== 'string') throw new TypeError('a permit is a text: its digest is of the text that was sent');
+  const signingInput = compact.split('~')[0].split('.').slice(0, 2).join('.');
   return `obt-permit:sha256:${bytesToB64url(await sha256(subtle, enc.encode(signingInput)))}`;
 }
 
@@ -113,16 +127,19 @@ export async function permitDigestOf(compact, subtle = globalThis.crypto.subtle)
  * `_sd` of `subAttrs[0].attrs` holds exactly 3 digests (the tax id and two decoys); no digest sits anywhere else.
  */
 async function permitClaimsOf(subtle, payload, disclosures) {
-  if (payload._sd_alg !== undefined && payload._sd_alg !== 'sha-256') return bad(`_sd_alg ${payload._sd_alg} is not sha-256`);
+  if (payload._sd_alg !== undefined && payload._sd_alg !== 'sha-256') return bad(`_sd_alg ${shownValue(payload._sd_alg)} is not sha-256`);
   // Each place where a digest sits: an `_sd` member, or an array element `{"...": digest}`. A place is the object
   // itself, not its path as a text: a member's name may spell a path. The walk keeps its own list of what is left to
-  // read, so a payload nested as deep as its text is long does not end it.
+  // read, so a payload nested as deep as its text is long does not end it. The claims nest CLAIMS_MAX_DEPTH objects
+  // and lists deep at most, as a key's and a receipt's: a deeper permit is refused here, on every machine.
+  const tooDeep = bad(`the claims nest deeper than ${CLAIMS_MAX_DEPTH} objects and lists`);
   const places = [];
-  const todo = [{ node: payload, up: null, name: '' }];
+  const todo = [{ node: payload, up: null, name: '', depth: 1 }];
   while (todo.length) {
     const at = todo.pop();
-    if (Array.isArray(at.node)) at.node.forEach((v, i) => todo.push({ node: v, up: at, name: `[${i}]` }));
-    else if (isObject(at.node)) for (const [k, v] of Object.entries(at.node)) { if (k === '_sd' || k === '...') places.push(at); else todo.push({ node: v, up: at, name: `.${k}` }); }
+    if (at.depth > CLAIMS_MAX_DEPTH && (Array.isArray(at.node) || isObject(at.node))) return tooDeep;
+    if (Array.isArray(at.node)) at.node.forEach((v, i) => todo.push({ node: v, up: at, name: `[${i}]`, depth: at.depth + 1 }));
+    else if (isObject(at.node)) for (const [k, v] of Object.entries(at.node)) { if (k === '_sd' || k === '...') places.push(at); else todo.push({ node: v, up: at, name: `.${k}`, depth: at.depth + 1 }); }
   }
   // For the detail only. A name that is no plain word is shown as ["name"], so that the text names one place.
   const shown = (name) => (name === '' || name.startsWith('[') || /^\.[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `[${JSON.stringify(name.slice(1))}]`);
@@ -144,6 +161,14 @@ async function permitClaimsOf(subtle, payload, disclosures) {
     try { parts = parseIJson(strictText.decode(b64urlToBytes(d))); } catch (e) { return bad(`a disclosure is not readable: ${e.message}`); }
     if (!Array.isArray(parts) || parts.length !== 3 || typeof parts[0] !== 'string' || parts[1] !== 'tax_id') return bad('a disclosure is not [salt, "tax_id", value] (OBT-PMT-6.2-01)');
     if (!sd.includes(bytesToB64url(await sha256(subtle, enc.encode(d))))) return bad('a disclosure is not referenced by the permit');
+    // The disclosed value counts from its place: `attrs` is the fourth level (the payload, `subAttrs`, its entry, `attrs`).
+    const inside = [{ node: parts[2], depth: 5 }];
+    while (inside.length) {
+      const at = inside.pop();
+      if (!Array.isArray(at.node) && !isObject(at.node)) continue;
+      if (at.depth > CLAIMS_MAX_DEPTH) return tooDeep;
+      for (const v of Array.isArray(at.node) ? at.node : Object.values(at.node)) inside.push({ node: v, depth: at.depth + 1 });
+    }
     claims.subAttrs[0].attrs.tax_id = parts[2];
   }
   return { ok: true, claims };
@@ -198,8 +223,10 @@ export async function readHolderStatusList(subtle, token, { uri, idx, holderJwk,
   let raw;
   try { raw = await inflate(b64urlToBytes(list.lst)); } catch (e) { return bad(`the status list cannot be read: ${e.message}`); }
   // An entry of `bits` bits, the lowest bits of a byte first (Token Status List; as the list of a receipt, index.mjs).
+  // The index is a whole number before it is read as one (`idx * bits` turns an object into a number: it may throw).
+  if (!Number.isInteger(idx) || idx < 0) return bad(`${words.entry} is outside the list`);
   const bit = idx * bits;
-  if (!Number.isInteger(idx) || idx < 0 || bit + bits > raw.length * 8) return bad(`${words.entry} is outside the list`);
+  if (bit + bits > raw.length * 8) return bad(`${words.entry} is outside the list`);
   return { ok: true, value: (raw[bit >> 3] >> (bit & 7)) & ((1 << bits) - 1), iat: p.iat, exp: p.exp, ttl: p.ttl };
 }
 
@@ -220,7 +247,7 @@ async function readHolderStatus(subtle, token, uri, idx, holderJwk, now, current
 }
 
 export async function checkPermit(compact, options = {}) {
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const now = nowOf(options);
   // The checker's own clock (version 1, draft). `now` is the time that the check is ABOUT: for a step of last month it
   // is not the time of the clock. Left out, the clock is `now`: the check is of a call or a step as it arrives.
@@ -277,6 +304,9 @@ export async function checkPermit(compact, options = {}) {
   const key = options.key;
   const named = Array.isArray(jws.payload.subAttrs) && isObject(jws.payload.subAttrs[0]) ? jws.payload.subAttrs[0].sub_id : undefined;
   if (!isObject(key) || !isObject(key.claims)) return refuse('anchor', 'no_key', 'the checker holds no checked Business Key for this permit', 'do_not_rely');
+  // The key's claims are the flat object that the key check answers. Given a key's payload as signed, step 5 would
+  // find no `business` to compare, and pass (a TypeError: the caller gave another thing than a check's answer).
+  notAsSigned(key.claims, 'key.claims');
   if (typeof named !== 'string' || key.keyDigest !== named) return refuse('anchor', 'wrong_key', 'the Business Key the checker holds is not the one sub_id names', 'do_not_rely');
   if (key.verdict !== 'valid') return refuse('anchor', 'key_not_valid', `the Business Key is not valid (${key.verdict}): the permit fails when its key fails (OBT-PMT-10-02)`, 'do_not_rely');
   const holderJwk = isObject(key.claims.cnf) ? key.claims.cnf.jwk : null;
@@ -300,17 +330,21 @@ export async function checkPermit(compact, options = {}) {
   // 5. The disclosures (6.2-01, 6.2-02).
   const disclosed = await permitClaimsOf(subtle, jws.payload, disclosures);
   if (!disclosed.ok) return refuse('disclosures', 'bad_disclosure', disclosed.detail);
-  claims = disclosed.claims;
+  // The claims AS SIGNED, the disclosure in its place: in the two levels of the naming rule.
+  const signed = disclosed.claims;
   step('disclosures', true, 'ok', disclosures.length ? 'the tax id is shown and matches its digest' : 'the tax id is hidden');
 
-  // 6. The claims against Annex A.1 and clause 5.
-  let ruled = null;
-  let failures = [];
-  if (options.checkClaims) {
-    try { ({ failures } = options.checkClaims(claims, { signer: 'business' })); } catch (e) { failures = [`the claims cannot be checked: ${e.message}`]; }
-    ruled = true;
-  }
-  if (failures.length) return refuse('claims', 'bad_claims', failures.slice(0, 5).join('; '));
+  // 6. The claims against Annex A.1 and clause 5. The rules take the claims AS SIGNED, in their two levels (5.1-04). A
+  // permit that the rules take is in its two levels; the checker holds the two levels itself too, with rules and with
+  // none: it never reads a permit outside them.
+  // The rules' answer is held to its form ({ ok, failures }): an answer in another form, or `ok` false with no failure
+  // named, is a refusal, never a pass. `claims`, for the answer and for every step below: the claims as ONE flat object,
+  // read AFTER the rules ran and from the object that the rules took; null for a permit outside its two levels. One
+  // function does this for a key, a receipt and a permit (`ruledClaims`).
+  const ruling = ruledClaims(signed, PERMIT_TOP, options.checkClaims, { signer: 'business' });
+  const ruled = ruling.ruled ? true : null;
+  claims = ruling.claims;
+  if (ruling.failures.length) return refuse('claims', 'bad_claims', ruling.failures.slice(0, 5).join('; '));
   // What the next steps read, whatever rules were given.
   const readable = isObject(claims.cnf) && isP256Jwk(claims.cnf.jwk) && Array.isArray(claims.acts) && isObject(claims.subAttrs[0].attrs)
     && ['nbf', 'exp', 'adm_nbf', 'adm_exp'].every((m) => isDate(claims[m]));
@@ -375,7 +409,7 @@ export async function checkPermit(compact, options = {}) {
     let token = null;
     let why = 'the status list fetcher gave no token';
     if (kept !== undefined) token = kept;
-    else { try { token = await options.fetchStatusList(ref.uri); } catch (e) { why = `the status list could not be fetched: ${e.message}`; } }
+    else { try { const fetchList = options.fetchStatusList; token = await fetchList(ref.uri); } catch (e) { why = `the status list could not be fetched: ${messageOf(e)}`; } }
     let read = null;
     if (typeof token === 'string') {
       // As the receipt check: a list whose read ends in an error (a date no calendar holds) is a list that cannot be read.

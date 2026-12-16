@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPack, loadPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
+import { loadPack, loadPacks, loadPublishedPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
 
 /**
  * The one folder of this file's tests in the temp folder of the machine: each test makes its folders in it, and it is
@@ -347,8 +347,8 @@ const oracleOf = (list) => {
 };
 const oracle = oracleOf(packs);
 
-test('the four packs load, are well formed, and each case cites its law', () => {
-  assert.deepEqual(packs.map((p) => p.pack), ['eu-commission', 'eu-core', 'honesty', 'pt']);
+test('the five packs load, are well formed, and each case cites its law', () => {
+  assert.deepEqual(packs.map((p) => p.pack), ['es', 'eu-commission', 'eu-core', 'honesty', 'pt']);
   for (const p of packs) {
     assert.deepEqual(validatePack(p), []);
     assert.match(p.sha256, /^[0-9a-f]{64}$/);
@@ -393,6 +393,24 @@ test('the fact words acquisitions taxed, a location presumption, a free supply f
   refused((f) => { f.buyer.location_presumption = { article: 'art_24a', country: 'ES', how: 'sim' }; }, /location_presumption is/);
   refused((f) => { f.supply.free_of_charge = true; }, /free_of_charge is for_business/);
   refused((f) => { f.supply.occasional_transaction = false; }, /occasional_transaction is true or absent/);
+});
+
+test('loadPublishedPacks: the live packs and each earlier published version, read whole, each once', () => {
+  const all = loadPublishedPacks();
+  const published = publishedPacks();
+  assert.deepEqual(all.map((p) => `${p.pack}@${p.version}`).sort(), [...published.keys()].sort());
+  for (const p of all) assert.equal(p.sha256, published.get(`${p.pack}@${p.version}`).sha256);
+});
+
+test('the fact word legal_form: one of the three legal forms, never another word', () => {
+  const p = structuredClone(packs[0]);
+  for (const form of ['natural_person', 'legal_person', 'public_body']) {
+    const q = structuredClone(p); q.cases[0].facts.buyer.legal_form = form; assert.deepEqual(validatePack(q), []);
+  }
+  for (const word of ['company', 'NATURAL_PERSON', true, '']) {
+    const q = structuredClone(p); q.cases[0].facts.buyer.legal_form = word;
+    assert.match(validatePack(q).join(' '), /legal_form is natural_person, legal_person or public_body/);
+  }
 });
 
 test('who transports the goods: supplier or customer (the point of Art. 146(1) for an export)', () => {
@@ -586,7 +604,7 @@ test('the oracle passes every case; the report names the engine, each pack and i
   assert.equal(r.totals.passed, r.totals.cases);
   assert.deepEqual(r.engine, ENGINE);
   assert.equal(r.run_at, '2026-12-01T00:00:00.000Z');
-  assert.equal(r.packs.length, 4);
+  assert.equal(r.packs.length, 5);
 });
 
 test('a wrong rate, a missing article, a guess where facts are missing: each is its own diff', () => {
@@ -745,7 +763,7 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
   const { privateJwk, publicJwk } = await newReportKey();
   const sha = sha256;
   const at = () => new Date(RAN);
-  // A real run of the four packs: every case of the level's packs passes; the cases of `pt`, which the level does not
+  // A real run of the five packs: every case of the level's packs passes; the cases of `pt`, which the level does not
   // need, get an empty decision and fail.
   const ptKeys = new Set(packs.find((p) => p.pack === 'pt').cases.map((c) => factsKey(c.facts, c.date)));
   const report = await runConformance((facts, date) => (ptKeys.has(factsKey(facts, date)) ? { engine: ENGINE, outcome: 'decided', decision: {} } : oracle(facts, date)), { now: at });
@@ -867,6 +885,6 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
 
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['eu-commission@2026.3 158', 'eu-core@2026.3 45', 'honesty@2026.3 11', 'pt@2026.3 33']);
-  assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 247);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['es@2026.4 25', 'eu-commission@2026.4 160', 'eu-core@2026.4 45', 'honesty@2026.3 11', 'pt@2026.4 33']);
+  assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 274);
 });

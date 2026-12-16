@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPacks } from '@openbusinesstrust/vat-conformance';
+import { loadPublishedPacks, publishedPacks } from '@openbusinesstrust/vat-conformance';
 import { readEinvoice, parseXml, decodeXml } from '@openbusinesstrust/checker/xml';
 import * as api from '../src/index.mjs';
 
@@ -20,7 +20,9 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const byId = (id) => set.items.find((i) => i.id === id);
 const receipts = set.items.filter((i) => i.expects === 'receipt');
 const refused = set.items.filter((i) => i.expects === 'no_receipt');
-const PACKS = new Map(loadPacks().map((p) => [p.pack, p]));
+/** The version of each pack that the set was made from: live, or an earlier published one (a set names its packs). */
+const PUBLISHED_PACKS = loadPublishedPacks();
+const PACKS = new Map(set.packs.map((p) => [p.pack, PUBLISHED_PACKS.find((x) => x.pack === p.pack && x.version === p.version)]));
 const caseOf = (c) => PACKS.get(c.pack).cases.find((x) => x.id === c.id);
 /** The case of a sale: the one of its one decision, or the one of a sale that gets no receipt. */
 const saleCase = (item) => (item.expects === 'receipt' ? item.decisions[0] : item);
@@ -130,7 +132,9 @@ test('what the set reaches, and what it says that it leaves out', () => {
 
 test('each sale has the facts and the expected decision of its case of the VAT packs, of the day of the sale; the set invents no law value', () => {
   assert.deepEqual(set.packs.map((p) => p.pack), ['pt', 'eu-core']);
+  const published = publishedPacks();
   for (const p of set.packs) {
+    assert.equal(published.get(`${p.pack}@${p.version}`)?.sha256, p.sha256, `${p.pack}@${p.version} is a published version`);
     const pack = PACKS.get(p.pack);
     assert.deepEqual(p, { pack: pack.pack, version: pack.version, sha256: pack.sha256, law_read_on: pack.law_read_on });
   }
@@ -839,7 +843,7 @@ test('loadTestSet holds the packs that the set names, and each sale, to the VAT 
   const zeros = '0'.repeat(64);
   assert.equal(refusal(changed((s) => { s.packs[0].sha256 = zeros; })), `the set names the pack pt ${pt.version} (SHA-256 ${zeros}); the VAT packs in hand have ${pt.version} (SHA-256 ${pt.sha256})`);
   assert.equal(refusal(changed((s) => { s.packs[0].version = '2026.2'; for (const i of s.items) if (saleCase(i).case.pack === 'pt') saleCase(i).case.version = '2026.2'; })),
-    `the set names the pack pt 2026.2 (SHA-256 ${pt.sha256}); the VAT packs in hand have ${pt.version} (SHA-256 ${pt.sha256})`);
+    `the set names the pack pt 2026.2 (SHA-256 ${pt.sha256}); the VAT packs in hand have 2026.2 (SHA-256 ${PUBLISHED_PACKS.find((p) => p.pack === 'pt' && p.version === '2026.2').sha256})`);
   assert.equal(refusal(TEST_SET_FILE, { packs: [PACKS.get('pt')] }), `the set names the pack eu-core ${PACKS.get('eu-core').version} (SHA-256 ${PACKS.get('eu-core').sha256}); the VAT packs in hand have no such pack`);
   assert.equal(refusal(TEST_SET_FILE, { packs: [] }), `the set names the pack pt ${pt.version} (SHA-256 ${pt.sha256}); the VAT packs in hand have no such pack`);
   // The name of a pack is held to the letter.

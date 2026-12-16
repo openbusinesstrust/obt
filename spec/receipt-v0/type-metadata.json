@@ -75,18 +75,6 @@
     },
     {
       "path": [
-        "replaces"
-      ],
-      "display": [
-        {
-          "locale": "en",
-          "label": "Receipt it replaces"
-        }
-      ],
-      "sd": "never"
-    },
-    {
-      "path": [
         "iat"
       ],
       "display": [
@@ -183,6 +171,33 @@
     },
     {
       "path": [
+        "obt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "OBT claims"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "replaces"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Receipt it replaces"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "rev_id"
       ],
       "display": [
@@ -196,6 +211,7 @@
     },
     {
       "path": [
+        "obt",
         "document"
       ],
       "display": [
@@ -209,6 +225,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "type"
       ],
@@ -223,6 +240,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "number"
       ],
@@ -237,6 +255,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "issue_date"
       ],
@@ -251,6 +270,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "supply_date"
       ],
@@ -264,6 +284,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "supply_period"
       ],
@@ -277,6 +298,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "supply_period",
         "start"
@@ -291,6 +313,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "supply_period",
         "end"
@@ -305,6 +328,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "currency"
       ],
@@ -319,6 +343,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "net"
       ],
@@ -333,6 +358,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat"
       ],
@@ -347,6 +373,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gross"
       ],
@@ -361,6 +388,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat_national"
       ],
@@ -374,6 +402,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat_national",
         "currency"
@@ -388,6 +417,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat_national",
         "amount"
@@ -402,6 +432,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat_national",
         "fx_rate"
@@ -416,6 +447,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "vat_national",
         "fx_rate_date"
@@ -430,6 +462,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "file_sha256"
       ],
@@ -443,6 +476,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gobl"
       ],
@@ -456,6 +490,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gobl",
         "uuid"
@@ -470,6 +505,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gobl",
         "dig"
@@ -484,6 +520,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gobl",
         "dig",
@@ -499,6 +536,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "gobl",
         "dig",
@@ -514,6 +552,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "source"
       ],
@@ -528,6 +567,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "address"
       ],
@@ -542,6 +582,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "preceding"
       ],
@@ -555,6 +596,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "preceding",
         null,
@@ -570,6 +612,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "preceding",
         null,
@@ -585,6 +628,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "preceding",
         null,
@@ -600,6 +644,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "deal_steps"
       ],
@@ -613,6 +658,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "line_count"
       ],
@@ -627,6 +673,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "deliver_to_country"
       ],
@@ -640,6 +687,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "einvoices"
       ],
@@ -653,6 +701,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "einvoices",
         null,
@@ -668,6 +717,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "einvoices",
         null,
@@ -683,6 +733,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "einvoices",
         null,
@@ -698,6 +749,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "einvoices",
         null,
@@ -713,6 +765,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "chargeable_date"
       ],
@@ -726,6 +779,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "cash_accounting"
       ],
@@ -739,6 +793,7 @@
     },
     {
       "path": [
+        "obt",
         "document",
         "simplified"
       ],
@@ -752,6 +807,7 @@
     },
     {
       "path": [
+        "obt",
         "seller"
       ],
       "display": [
@@ -765,6 +821,7 @@
     },
     {
       "path": [
+        "obt",
         "seller",
         "country"
       ],
@@ -779,6 +836,7 @@
     },
     {
       "path": [
+        "obt",
         "seller",
         "tax_id"
       ],
@@ -792,6 +850,7 @@
     },
     {
       "path": [
+        "obt",
         "seller",
         "vat_id_on_document"
       ],
@@ -806,6 +865,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer"
       ],
       "display": [
@@ -819,6 +879,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "country"
       ],
@@ -833,6 +894,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "establishment_country"
       ],
@@ -846,6 +908,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "is_business"
       ],
@@ -860,6 +923,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "business_proof"
       ],
@@ -873,6 +937,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "tax_id"
       ],
@@ -886,6 +951,7 @@
     },
     {
       "path": [
+        "obt",
         "buyer",
         "vat_id_on_document"
       ],
@@ -900,6 +966,7 @@
     },
     {
       "path": [
+        "obt",
         "made_by"
       ],
       "display": [
@@ -912,6 +979,7 @@
     },
     {
       "path": [
+        "obt",
         "made_by",
         "kind"
       ],
@@ -925,6 +993,7 @@
     },
     {
       "path": [
+        "obt",
         "made_by",
         "app"
       ],
@@ -938,6 +1007,7 @@
     },
     {
       "path": [
+        "obt",
         "made_by",
         "may_issue"
       ],
@@ -951,6 +1021,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions"
       ],
       "display": [
@@ -964,6 +1035,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "lines"
@@ -978,6 +1050,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "charge"
@@ -992,6 +1065,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "allowance"
@@ -1006,6 +1080,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "net"
@@ -1021,6 +1096,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply"
@@ -1036,6 +1112,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1052,6 +1129,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1067,6 +1145,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1083,6 +1162,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1098,6 +1178,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1113,6 +1194,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1129,6 +1211,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1145,6 +1228,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "place_of_supply",
@@ -1161,6 +1245,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "scheme"
@@ -1175,6 +1260,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "treatment"
@@ -1190,6 +1276,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "liability"
@@ -1205,6 +1292,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "liability",
@@ -1221,6 +1309,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "liability",
@@ -1236,6 +1325,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "conditions"
@@ -1250,6 +1340,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "rate"
@@ -1264,6 +1355,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "vat_category"
@@ -1279,6 +1371,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "vatex"
@@ -1293,6 +1386,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law"
@@ -1308,6 +1402,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law",
@@ -1325,6 +1420,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law",
@@ -1342,6 +1438,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law",
@@ -1358,6 +1455,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law",
@@ -1374,6 +1472,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "law",
@@ -1390,6 +1489,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "basis"
@@ -1405,6 +1505,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "basis",
@@ -1420,6 +1521,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "basis",
@@ -1436,6 +1538,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "basis",
@@ -1453,6 +1556,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "basis",
@@ -1470,6 +1574,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine"
@@ -1485,6 +1590,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine",
@@ -1501,6 +1607,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine",
@@ -1517,6 +1624,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine",
@@ -1533,6 +1641,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine",
@@ -1549,6 +1658,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "engine",
@@ -1565,6 +1675,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "vat"
@@ -1580,6 +1691,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding"
       ],
       "display": [
@@ -1592,6 +1704,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "applies"
       ],
@@ -1605,6 +1718,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "known_at"
       ],
@@ -1618,6 +1732,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "rate"
       ],
@@ -1631,6 +1746,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "base"
       ],
@@ -1644,6 +1760,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "amount"
       ],
@@ -1657,6 +1774,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "by"
       ],
@@ -1670,6 +1788,7 @@
     },
     {
       "path": [
+        "obt",
         "checks"
       ],
       "display": [
@@ -1682,6 +1801,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "what"
@@ -1696,6 +1816,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "source"
@@ -1710,6 +1831,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "result"
@@ -1724,6 +1846,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "time"
@@ -1738,6 +1861,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "by"
@@ -1752,6 +1876,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "proof_digest"
@@ -1766,6 +1891,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "provenance"
@@ -1780,6 +1906,7 @@
     },
     {
       "path": [
+        "obt",
         "checks",
         null,
         "reference"
@@ -1794,6 +1921,7 @@
     },
     {
       "path": [
+        "obt",
         "report"
       ],
       "display": [
@@ -1806,6 +1934,7 @@
     },
     {
       "path": [
+        "obt",
         "report",
         null,
         "to"
@@ -1820,6 +1949,7 @@
     },
     {
       "path": [
+        "obt",
         "report",
         null,
         "regime"
@@ -1834,6 +1964,7 @@
     },
     {
       "path": [
+        "obt",
         "report",
         null,
         "by"
@@ -1848,6 +1979,7 @@
     },
     {
       "path": [
+        "obt",
         "report",
         null,
         "result"
@@ -1862,6 +1994,7 @@
     },
     {
       "path": [
+        "obt",
         "report",
         null,
         "time"
@@ -1876,6 +2009,7 @@
     },
     {
       "path": [
+        "obt",
         "assurance"
       ],
       "display": [
@@ -1889,6 +2023,7 @@
     },
     {
       "path": [
+        "obt",
         "assurance",
         "treatment"
       ],
@@ -1903,6 +2038,7 @@
     },
     {
       "path": [
+        "obt",
         "assurance",
         "terms"
       ],
@@ -1917,6 +2053,7 @@
     },
     {
       "path": [
+        "obt",
         "assurance",
         "terms#integrity"
       ],
@@ -1931,6 +2068,7 @@
     },
     {
       "path": [
+        "obt",
         "code_lists"
       ],
       "display": [
@@ -1944,6 +2082,7 @@
     },
     {
       "path": [
+        "obt",
         "code_lists",
         "en16931"
       ],
@@ -1958,6 +2097,7 @@
     },
     {
       "path": [
+        "obt",
         "pt"
       ],
       "display": [
@@ -1970,6 +2110,7 @@
     },
     {
       "path": [
+        "obt",
         "pt",
         "kind"
       ],
@@ -1983,6 +2124,7 @@
     },
     {
       "path": [
+        "obt",
         "pt",
         "atcud"
       ],
@@ -1996,6 +2138,7 @@
     },
     {
       "path": [
+        "obt",
         "pt",
         "hash_chars"
       ],
@@ -2009,6 +2152,7 @@
     },
     {
       "path": [
+        "obt",
         "pt",
         "certified_program"
       ],
@@ -2022,6 +2166,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "pt"
@@ -2036,6 +2181,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "pt",
@@ -2051,6 +2197,7 @@
     },
     {
       "path": [
+        "obt",
         "decisions",
         null,
         "pt",
@@ -2066,6 +2213,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "pt"
       ],
@@ -2079,6 +2227,7 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "pt",
         "basis"
@@ -2093,8 +2242,141 @@
     },
     {
       "path": [
+        "obt",
         "withholding",
         "pt",
+        "waiver"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding waiver"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "es"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Spain block (OBT Part 7-ES)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "es",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "es",
+        "rectification"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Rectification kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "es"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Spain block (OBT Part 7-ES)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "es",
+        "aeat_code"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "AEAT code"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "es",
+        "mention"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Mention on the document"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "es"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Spain block (OBT Part 7-ES)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "es",
+        "basis"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Withholding basis"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "es",
         "waiver"
       ],
       "display": [
@@ -2107,13 +2389,13 @@
     }
   ],
   "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0.schema.json",
-  "obt_schema#integrity": "sha256-2d+kM6sYAVYLjbQD+9ftx2Hnca5skjzubJCATo+7xlU=",
+  "obt_schema#integrity": "sha256-RqDjpma4HxrLCae2RCKsb7BRGi+JGN83MCcEeNOX3Zs=",
   "obt_statements": {
     "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",
-    "promise": "assurance.treatment \"correct\": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. \"provisional\": at least one decision rests on a rate or a rule the issuer's engine marks as provisional, and the issuer states the decision and its basis only. With conditions: right if the condition is met. When the buyer's business status rests on the customer's word only, the treatment is \"provisional\". The issuer's terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.",
+    "promise": "assurance.treatment \"correct\": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. A fact whose source is \"seller_stated\" or \"buyer_stated\" is that party's word, which the issuer did not check: a decision that rests on one is right for that word. \"provisional\": at least one decision rests on a rate or a rule that the issuer's engine marks as provisional, or on a fact or a rate that the engine presumed (a fact that is \"assumed\" or a rate that is \"assumed_default\" in decisions[].basis), or the buyer's business status rests on the customer's word only. The issuer then states the decision and its basis only. A presumption of the law itself is \"evidenced\", not \"assumed\": it does not make the treatment provisional. With conditions: right if the condition is met. The issuer's terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.",
     "limits": "A receipt does not bind a tax authority. A place of supply that rests on a presumption stays open to the authority's rebuttal (Regulation (EU) No 282/2011, Arts. 24d(2) and 45a(2)). A mention in a country block is a copy for comparison, not the mention the law requires: the document carries that. Booking from a receipt is not deducting: a deduction needs the invoice (Directive 2006/112/EC, Art. 178(a)). A receipt states no names, addresses or line descriptions, no payment, delivery or sale of the invoice, and no score or rating of any party. It is not an identification of the seller for anti-money-laundering purposes.",
     "legal_document": "The invoice stays the legal document. A receipt is not an invoice and does not amend one (Directive 2006/112/EC, Arts. 203 and 219). It is never issued, sent or used as an invoice, as a document that amends one, or as the \"bill or receipt\" of Regulation (EU) No 282/2011, Art. 9a(1)(b).",
-    "after_exp": "After exp the receipt cannot be checked: a checker refuses it.",
+    "after_exp": "After exp the receipt cannot be checked: a checker refuses it, and the invoice alone counts.",
     "unknown_status": "A status value a checker does not know means: do not rely on the receipt.",
     "status_values": {
       "0": "valid: not cancelled, not withdrawn, not replaced, not corrected, as far as the issuer knows. The issuer stands behind its statement, which does not bind a tax authority. If the seller left the issuer, as of that day.",
@@ -2126,6 +2408,7 @@
     "end_of_life": "If the issuer stops, the OBT standby key, authorised in advance by the issuer, signs fresh copies of the issuer's status lists with their last values. After the last list, a checker treats a receipt as \"valid as of the last list\" and says so. A checker that does not accept the standby key cannot read the status, and does not rely on the receipt.",
     "seller_leaves": "When the seller leaves the issuer, the status of its receipts no longer changes: their status meaning freezes at that day.",
     "second_issuer": "Two issuers may make a receipt for the same document. Both stand, each for its own statement.",
-    "keys": "A checker finds the issuer's key only in the x5c header of the receipt, and accepts a chain only to a certification authority the OBT issuer list names for receipts. OBT does not use /.well-known/jwt-vc-issuer for receipts."
+    "keys": "A checker finds the issuer's key only in the x5c header of the receipt, and accepts a chain only to a certification authority the OBT issuer list names for receipts. OBT does not use /.well-known/jwt-vc-issuer for receipts.",
+    "expired_seal": "A checker validates the chain of the seal certificate at the time of the receipt's time stamp. A generic checker that validates the chain at the current time refuses a receipt once its seal certificate has expired."
   }
 }

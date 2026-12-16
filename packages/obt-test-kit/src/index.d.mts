@@ -87,7 +87,8 @@ export interface TestWorld {
   shop: TestShop | null;
   /**
    * A deal step (Part 11). `members`: the step's members as one object; the kit puts them in their two levels (each
-   * registered JWT name at the top level, every other member in `obt`). `by`: who signs (default the business); the
+   * name of the checker's two lists (a registered JWT name, or a claim of an attestation) at the top level, every other
+   * member in `obt`). `by`: who signs (default the business); the
    * agent's step names the test permit. `version`: 0 (default) or 1. The kit checks no member. `asGiven` true: the
    * object is signed as it is, with nothing added (no permit for the agent), for a step that is not in its two levels.
    */
@@ -142,7 +143,11 @@ export interface TestWorld {
   httpCall(o: { method?: string; target: string; audience: string; nonce: string; content?: Uint8Array; contentType?: string; hide?: HideableMember[]; withPermit?: boolean; steps?: string[]; now?: Date }):
     Promise<{ binding: 'http'; method: string; target: string; fields: Array<[string, string]>; content?: Uint8Array }>;
 }
-/** Makes a test world in `folder` (not there yet, or empty). It writes a `.gitignore` that holds `*` first. */
-export function makeWorld(folder: string, options?: { now?: Date; random?: (n: number) => Uint8Array; subtle?: SubtleCrypto }): Promise<TestWorld>;
+/**
+ * Makes a test world in `folder` (not there yet, or empty). It writes a `.gitignore` that holds `*` first. `random`
+ * gives the salts, the serial numbers, the rev_ids and the ids; the key pairs and the signatures come from WebCrypto,
+ * so the same `random` never makes the same world twice (keep the folder, and loadWorld it).
+ */
+export function makeWorld(folder: string, options?: { now?: Date; random?: (n: number) => Uint8Array; subtle?: import('node:crypto').webcrypto.SubtleCrypto }): Promise<TestWorld>;
 /** Reads a world from its folder. */
-export function loadWorld(folder: string, options?: { subtle?: SubtleCrypto }): Promise<TestWorld>;
+export function loadWorld(folder: string, options?: { subtle?: import('node:crypto').webcrypto.SubtleCrypto }): Promise<TestWorld>;

@@ -1,3 +1,4 @@
+import type { SubtleCrypto, JsonWebKey } from './webCrypto.mjs';
 /** The check of an approval record (OBT Part 2 clause 12, OBT-PMT-12-07). See approval.mjs. */
 
 export const APPROVAL_TYPE: 'obt-approval-1';

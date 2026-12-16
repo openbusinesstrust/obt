@@ -1,3 +1,4 @@
+import type { SubtleCrypto, JsonWebKey } from './webCrypto.mjs';
 /** The check of a deal step (OBT Part 11 clause 9). See step.mjs for each input. */
 /** A Business Key: its key digest, its `cnf` key as a JWK, its `exp` (needed always: OBT-TRM-7-08). */
 export interface StepKeySigner { keyDigest: string; publicKey: JsonWebKey; exp: number }
@@ -123,7 +124,7 @@ export function isQuantity(value: unknown): value is string;
 export function quantityUnits(quantity: string): bigint;
 export function quantityText(units: bigint): string;
 /** Every code checkStep gives, with the row of clause 9 it belongs to (Part 11 9-12). */
-export const STEP_CODES: Record<StepCode, string | null>;
+export const STEP_CODES: Readonly<Record<StepCode, string | null>>;
 /** DRAFT (Part 11 9-12, Part 4 6-06): the refusals that are not final: the same bytes may pass when the receiver is given them again. */
 export const STEP_AGAIN: readonly ['no_key', 'no_permit', 'answered_missing', 'no_record', 'period_not_ended', 'iat_in_future', 'opened_early'];
 /** `again` or `final` for the code of a refusal. `ok`, or a text that is no code, is a TypeError. */
@@ -131,7 +132,7 @@ export function againOrFinal(code: Exclude<StepCode, 'ok'>): 'again' | 'final';
 /** DRAFT, version 1: the difference between two clocks that every check takes, in seconds. Fixed: no option sets it. */
 export const IAT_TOLERANCE: 300;
 /** Which kinds a kind may answer (OBT-TRM-5.2-02). */
-export const ANSWERS: Record<string, string[]>;
+export const ANSWERS: Readonly<Record<string, readonly string[]>>;
 export function checkStep(compact: unknown, options: StepCheckOptions): Promise<StepCheckResult>;
 /** The step digest (OBT-TRM-6.2-01). */
 export function stepDigestOf(compact: string, subtle?: SubtleCrypto): Promise<string>;

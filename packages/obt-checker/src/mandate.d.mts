@@ -1,3 +1,4 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
 /** OBT Part 2 clause 11.2: the form of a mandate version and the fixed check. */
 export const MANDATE_PROFILE: 'https://openbusinesstrust.eu/ns/mandate/v0';
 export const MANDATE_OWN: string;

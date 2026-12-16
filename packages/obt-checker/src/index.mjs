@@ -5,24 +5,41 @@
 // (8-04): nothing in it is run, and the words a page shows are built here, never taken from the receipt.
 //
 // checkReceipt(compact, options) -> { verdict, complete, issuer, claims, status, steps }
-//   verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' (a status other than valid; or a certificate of the seal's
-//            chain on a revocation list with no trusted time stamp from before the revocation) | 'not_valid'
+//   verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' (a status other than valid; a certificate of the seal's
+//            chain on a revocation list with no trusted time stamp from before the revocation; or a step other than
+//            the time stamp and the binding that did not run: no claim rules, no type metadata, no status read, a
+//            revocation not checked, Part 6 OBT-CHK-5.1-04) | 'not_valid'
 //   complete: true only when all eleven steps ran; false when one could not run (no time stamp given, or one from an
-//             authority not on the trusted list; no status list reached; no rules, type metadata or document given).
+//             authority not on the trusted list; no document given; or a step that makes the verdict 'do_not_rely').
 //             The page says which.
 //   timeStamp: { at, tsa } when a time stamp from a trusted authority holds: the chain was checked at `at` (OBT-RCP-10-04).
 //   steps: [{ id, ok: true | false | null, code, detail }] in Part 3's order; null = not run.
 
-import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue } from './x509.mjs';
+import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue, anchorsRead, base64Bytes } from './x509.mjs';
+// For a caller's start-up: its lists of certificates read strictly (a TypeError names the entry that is no certificate).
+export { anchorsOf } from './x509.mjs';
 import { readTimeStamp } from './timestamp.mjs';
-import { readEinvoice } from './xmlCanonical.mjs';
+import { readEinvoice, fileBytesOf } from './xmlCanonical.mjs';
 import { parseIJson } from './iJson.mjs';
+import { ruledClaims } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 
-export const STATUS_WORDS = { 0: 'valid', 1: 'invalid', 2: 'suspended', 3: 'withdrawn', 12: 'replaced', 13: 'corrected' };
+export const STATUS_WORDS = Object.freeze({ 0: 'valid', 1: 'invalid', 2: 'suspended', 3: 'withdrawn', 12: 'replaced', 13: 'corrected' });
 
 /** The steps in Part 3 clause 8.2's order (the claims step is step 5's second half). */
-export const STEP_IDS = ['parse', 'header', 'signature', 'timestamp', 'revocation', 'disclosures', 'claims', 'type', 'time', 'status', 'binding'];
+export const STEP_IDS = Object.freeze(['parse', 'header', 'signature', 'timestamp', 'revocation', 'disclosures', 'claims', 'type', 'time', 'status', 'binding']);
+/**
+ * Part 6 OBT-CHK-5.1-04: the only steps of a receipt's check that may be not run in a `valid` answer. No time stamp in
+ * hand yet (the chain is checked at the time of the check), and no document in hand. Every other step not run (no
+ * claim rules, no type metadata, no status read, a revocation not checked) makes the verdict `do_not_rely`, as an
+ * Agent Permit's (Part 2 OBT-PMT-8.3-02).
+ */
+const RECEIPT_MAY_NOT_RUN = Object.freeze(['timestamp', 'binding']);
+/** The same for a Business Key: only its holder step (Part 6 OBT-CHK-5.3-02 says when that leaves a check complete). */
+const KEY_MAY_NOT_RUN = Object.freeze(['holder']);
+/** A step of `steps` that did not run and that a `valid` answer may not leave out (OBT-CHK-5.1-04). */
+const unreadStepOf = (steps, mayNotRun) => steps.find((s) => s.ok === null && !mayNotRun.includes(s.id));
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -35,7 +52,6 @@ export function b64urlToBytes(s) {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
-const b64ToBytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 export function bytesToB64url(bytes) {
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
@@ -50,12 +66,47 @@ async function sha256(subtle, bytes) {
 }
 
 /**
+ * A value of a document as words in a detail, never a throw: a text as it is; a number, true, false or null as JSON
+ * writes it; a list or an object by its kind only. Turning an object into a text calls its own members (`{"toString": 0}`
+ * throws), and its words would depend on the program.
+ */
+export function shownValue(v) {
+  if (typeof v === 'string') return v;
+  if (v === null || v === undefined || typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+  if (typeof v !== 'object') return `a ${typeof v}`;
+  // Array.isArray throws for a proxy that was revoked: that is an object too.
+  try { return Array.isArray(v) ? 'a list' : 'an object'; } catch { return 'an object'; }
+}
+/** A member of a document as words, where the document may lack it: `none` for a member that is not there. */
+const saidOf = (v) => (v === undefined || v === null ? 'none' : shownValue(v));
+
+/** The words of an error that a caller's own function threw (a fetcher), never a throw of its own. */
+export function messageOf(e) {
+  // `message` is read once: a value that gives a text first and another thing next shows one face only. A member that
+  // throws when it is read is no message.
+  try {
+    const message = e !== null && typeof e === 'object' ? e.message : undefined;
+    return typeof message === 'string' ? message : NO_MESSAGE;
+  } catch { return NO_MESSAGE; }
+}
+const NO_MESSAGE = 'it failed with no error message';
+/** The words for a file in hand that is no bytes: a caller's fault, said at the top of a check and by bindingOf. */
+const NO_DOCUMENT = 'the file in hand (a check\'s option document) is bytes (a Uint8Array)';
+/**
+ * A caller's function (a fetcher), called as a function: not as a member of the options. So the function does not
+ * get the check's own copy of the options as its `this`.
+ */
+const plainCall = (f, ...args) => f(...args);
+
+/**
  * Part 3 OBT-RCP-8.3-02 and 9.3-01: a text is read as sent, and a fetched list as served. Nothing is trimmed: a text
  * with white space before or after it, a line end too, is refused, so no two checkers read one text in two ways and
  * a digest of the text as sent names what was checked. Shared with permit.mjs.
  */
 export function asSent(text) {
-  const s = String(text);
+  // A text only: turning another value into a text calls its own members (`{"toString": 0}` throws).
+  if (typeof text !== 'string') throw new RangeError('not a text: a document is read as the text that was sent');
+  const s = text;
   if (s !== s.trim()) throw new RangeError('white space before or after the text: it is read as sent, and nothing is trimmed (OBT-RCP-8.3-02)');
   return s;
 }
@@ -93,11 +144,15 @@ const REASON_KEY_COMPROMISE = 1;
 const REASON_CA_COMPROMISE = 2;
 const REASON_HOLD = 6;
 const REASON_REMOVE_FROM_CRL = 8;
-/** At most this many CRLs given by the holder are read for one check: a longer list is not walked. */
+/** At most this many CRLs given by the holder are read for one check, one that cannot be read too: a longer list is not walked. */
 const MAX_CRLS = 8;
-/** At most this many CRLs fetched from the certificates' own distribution points (two per certificate, kept apart from
- * the given ones, so given CRLs can never crowd out the authority's own). */
-const MAX_FETCHED_CRLS = 8;
+/**
+ * At most this many CRLs fetched from the certificates' own distribution points: two for each certificate of the
+ * longest chain that is read (MAX_CHAIN), so the lists of every certificate of a chain are read. With fewer, the last
+ * certificates of a long chain are not checked. They are kept apart from the given ones, so given CRLs can never
+ * crowd out the authority's own.
+ */
+const MAX_FETCHED_CRLS = 2 * MAX_CHAIN;
 
 /**
  * OBT-RCP-10-07, OBT-KEY-8-01: whether each certificate below the trust anchor was revoked by `at` (the time-stamp time,
@@ -129,16 +184,24 @@ const MAX_FETCHED_CRLS = 8;
  * way (10-07: "a checker that cannot fetch makes no check at the current time"), and with none no stamp could be
  * relied on off line.
  */
-async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl, seen = null) {
+async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl, seen = null, parsed = new Map()) {
   const crls = [];
   let fetched = 0;
   let givenRead = 0;
   const read = (bytes, source) => {
     if (source === 'given' ? givenRead >= MAX_CRLS : fetched >= MAX_FETCHED_CRLS) return;
-    try {
-      crls.push({ crl: parseCrl(bytes), fetched: source === 'fetched' });
-      if (source === 'given') givenRead += 1; else fetched += 1;
-    } catch { /* not a CRL: unused */ }
+    // A list that the holder gives counts against its limit whether it can be read or not: a longer list is not
+    // walked. A fetched one counts when it is a list: its addresses are the certificates' own, two for each.
+    if (source === 'given') givenRead += 1;
+    // `parsed` is the check's own note of the lists that it read (crlFetchOnce): each is parsed once in a check.
+    let crl = parsed.get(bytes);
+    if (crl === undefined) {
+      try { crl = parseCrl(bytes); } catch { crl = null; /* not a CRL: unused */ }
+      parsed.set(bytes, crl);
+    }
+    if (crl === null) return;
+    if (source === 'fetched') fetched += 1;
+    crls.push({ crl, fetched: source === 'fetched' });
   };
   for (const b of given ?? []) read(b, 'given');
   // A CRL with an issuing distribution point counts only for the certificates of its scope (RFC 5280 6.3.3 b): its
@@ -268,13 +331,13 @@ const STAMP_KEPT_REASONS = new Set([0, 3, 4, 5]);
  * A revocation wins over "not checked". A trusted list that names the unit's own certificate, and not the one that
  * issued it, has nothing below it: the list itself vouches for the unit.
  */
-async function stampRevocationOf(subtle, certificates, genTime, now, given, fetchCrl) {
+async function stampRevocationOf(subtle, certificates, genTime, now, given, fetchCrl, parsed) {
   let certs;
   try { certs = certificates.map((der) => parseCertificate(der)); } catch { return { code: 'stamp_not_checked', detail: 'a certificate of the time stamp\'s chain could not be read' }; }
   const below = certs.slice(0, -1);
   if (below.length === 0) return null;
   const seen = [];
-  await revocationOf(subtle, below, below.map((c, k) => certs[k + 1]), now, now, given, fetchCrl, seen);
+  await revocationOf(subtle, below, below.map((c, k) => certs[k + 1]), now, now, given, fetchCrl, seen, parsed);
   for (const { name, entries } of seen) {
     for (const { entry, crl } of entries) {
       const time = entry.invalidSince && entry.invalidSince < entry.revokedAt ? entry.invalidSince : entry.revokedAt;
@@ -297,28 +360,34 @@ async function stampRevocationOf(subtle, certificates, genTime, now, given, fetc
  */
 export async function checkSignerNow(x5c, options = {}) {
   options = crlFetchOnce(options);
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const now = nowOf(options);
   if (!Array.isArray(x5c) || x5c.length === 0 || !x5c.every((c) => typeof c === 'string')) return { ok: false, code: 'bad_chain', detail: 'no x5c' };
-  const a = await anchoredChainOf(subtle, x5c, options.trustAnchors ?? [], options.trustAnchorIssuers, options.trustAnchorPolicies, now);
+  const a = await anchoredChainOf(subtle, x5c, anchorsRead(options.trustAnchors, 'trustAnchors'), options.trustAnchorIssuers, options.trustAnchorPolicies, now);
   if (!a.ok) return { ok: false, code: 'bad_chain', detail: a.detail };
   if (!a.chain.anchored) return { ok: false, code: 'not_listed', detail: a.chain.detail };
   const issuers = a.chain.certs.map((c, k) => a.chain.certs[k + 1] ?? a.chain.anchor);
-  const rev = await revocationOf(subtle, a.chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl);
+  const rev = await revocationOf(subtle, a.chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl, null, options[PARSED]);
   if (rev.ok === false) return { ok: false, code: 'revoked', detail: rev.detail };
   if (rev.ok !== true) return { ok: false, code: 'not_checked', detail: rev.detail };
   return { ok: true, detail: `${a.chain.detail}; ${rev.detail}` };
 }
 
+/** The key of a check's own note of the revocation lists that it read. No caller holds it: an option of that name is never read. */
+const PARSED = Symbol('the revocation lists that this check read');
 /** One fetch per CRL address in one check: the credential's chain and its status list's chain often share one. */
 function crlFetchOnce(options) {
-  if (typeof options.fetchCrl !== 'function') return options;
+  // The check's own note of the revocation lists that it read: each list is parsed once in a check (revocationOf).
+  // It lives as long as the check: a caller may give other bytes in the same object to its next check.
+  const crlsParsed = new Map();
+  const given = options.fetchCrl;
+  if (typeof given !== 'function') return { ...options, [PARSED]: crlsParsed };
   const seen = new Map();
   const fetchCrl = (uri) => {
-    if (!seen.has(uri)) seen.set(uri, Promise.resolve().then(() => options.fetchCrl(uri)));
+    if (!seen.has(uri)) seen.set(uri, Promise.resolve().then(() => given(uri)));
     return seen.get(uri);
   };
-  return { ...options, fetchCrl };
+  return { ...options, fetchCrl, [PARSED]: crlsParsed };
 }
 
 /**
@@ -334,7 +403,11 @@ function crlFetchOnce(options) {
 async function checkChain(subtle, x5c, anchors, at, admits = () => false) {
   const fail = (leaf, detail) => ({ ok: false, anchored: false, anchorIndex: -1, leaf, detail });
   if (x5c.length > MAX_CHAIN) return fail(null, `x5c holds ${x5c.length} certificates (at most ${MAX_CHAIN})`);
-  const certs = x5c.map((c) => parseCertificate(b64ToBytes(c)));
+  if (!x5c.every((c) => typeof c === 'string')) return fail(null, 'an entry of x5c is not a text (base64 DER)');
+  // RFC 7515 4.1.6: each entry is the base64 of a DER certificate, in its one text (no white space, its padding).
+  const ders = x5c.map(base64Bytes);
+  if (ders.some((d) => d === null)) return fail(null, 'an entry of x5c is not the base64 of DER (the standard alphabet, its padding, no white space)');
+  const certs = ders.map((d) => parseCertificate(d));
   const leaf = certs[0];
   if (leaf.isCa) return fail(leaf, 'the signing certificate is a CA certificate');
   if (leaf.keyUsage !== null && !leaf.keyUsage.has(0) && !leaf.keyUsage.has(1)) return fail(leaf, 'the signing certificate may not sign (key usage)');
@@ -356,9 +429,15 @@ async function checkChain(subtle, x5c, anchors, at, admits = () => false) {
   const last = certs[certs.length - 1];
   const below = certs.length - 1; // intermediates under the anchor
   let pinnedOut = false;
+  // `anchors` is the caller's list as anchorsRead gave it, read once at the top of the check: an entry that could not
+  // be read is null in its place, and is skipped. It is no fault of the chain that is checked.
   for (let a = 0; a < anchors.length; a += 1) {
-    const anchor = parseCertificate(anchors[a]);
+    const anchor = anchors[a];
+    if (anchor === null) continue;
     if (!sameBytes(last.issuerRaw, anchor.subjectRaw) || !maySignCertificates(anchor)) continue;
+    // An anchor with a critical extension that this checker does not apply is no anchor here, as in the time stamp's
+    // chain and on the issuer list (RFC 5280 4.2: a certificate with an unknown critical extension is refused).
+    if (anchor.unknownCritical.length) continue;
     if (anchor.pathLen !== null && below > anchor.pathLen) continue;
     if (at < anchor.notBefore || at > anchor.notAfter) continue;
     if (await issuedBy(last, anchor, subtle)) {
@@ -382,9 +461,104 @@ async function checkChain(subtle, x5c, anchors, at, admits = () => false) {
  * kind)` hears every `_sd` array (`'object'`) and every array element digest (`'array'`), disclosed or not. A key checks
  * both against the paths it may hide (OBT-KEY-6.2-01).
  */
+/**
+ * The names that may stand at the top level of a Business Key and of a Compliance Receipt as they are signed (OBT
+ * Part 0 clause 9.1): the registered names and SD-JWT VC's, `_sd_alg`, and the claim of an attestation that they use
+ * (`iss_reg_id`). Every other member is OBT's own, a member of `obt`: a key's `rev_id`, `business`, `facts`, `checked`;
+ * a receipt's `replaces`, `rev_id`, `document`, `seller`, `buyer`, `made_by`, `decisions`, `withholding`, `checks`,
+ * `report`, `assurance`, `code_lists` and the block of a country annex (`pt`). A list ALLOWS a name; the claim rules
+ * say which ones a document must hold, and which members `obt` holds.
+ */
+export const KEY_TOP = Object.freeze(['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', '_sd_alg']);
+export const RECEIPT_TOP = Object.freeze(['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'jti', 'iat', 'nbf', 'exp', 'status', '_sd_alg']);
+
+/** A place of the claims as signed, in words: a member of `obt` by its path inside `obt`, as OBT's text names it. */
+function placeWordsOf(path) {
+  if (path.length === 0) return 'the top level';
+  if (path[0] !== 'obt') return `\`${path.join('.')}\`, outside \`obt\``;
+  if (path.length === 1) return '`obt` itself';
+  // A member of `obt` that is named `obt` too is shown whole: `obt.seller` alone would read as the right place.
+  return `\`${(path[1] === 'obt' ? path : path.slice(1)).join('.')}\``;
+}
+
+/** The day of a time in seconds, in words. A number that no calendar holds gives words too, never a throw. */
+function dayWordsOf(seconds) {
+  const at = new Date(seconds * 1000);
+  return Number.isNaN(at.getTime()) ? 'a time that no calendar holds' : at.toISOString().slice(0, 10);
+}
+
+/**
+ * Part 3 OBT-RCP-6.3-01 on a receipt as signed: "`seller.tax_id` and `buyer.tax_id` shall always be selectively
+ * disclosable. `checks[].provenance` shall be when clause 5.7-09 says so. No other member shall be." So a digest sits
+ * only in `obt.seller`, in `obt.buyer` and in an entry of `obt.checks`, and a disclosure places only `tax_id` in a
+ * party and `provenance` in a check. The claim rules run after the disclosures are placed and cannot see this.
+ * Without it, one sealed receipt could hold two disclosures of an amount, and show one amount to one checker and
+ * another amount to the next. And a party's `tax_id` is never in the payload in clear ("shall always be"), as for a
+ * key's hidden members. Whether a check's `provenance` must be hidden is 5.7-09's, which a checker cannot read from
+ * the receipt. null when it holds.
+ */
+function receiptDisclosureProblemOf(payload, placed, sdPlaces) {
+  const hides = (path) => {
+    if (path[0] !== 'obt') return null;
+    if (path.length === 2 && (path[1] === 'seller' || path[1] === 'buyer')) return 'tax_id';
+    if (path.length === 3 && path[1] === 'checks' && Number.isInteger(path[2])) return 'provenance';
+    return null;
+  };
+  for (const { path, kind } of sdPlaces) {
+    if (kind !== 'object' || hides(path) === null) {
+      return `a selectively disclosable ${kind === 'array' ? 'array element' : 'member'} at ${placeWordsOf(path)}, where a receipt has none (OBT-RCP-6.3-01)`;
+    }
+  }
+  for (const { path, name } of placed) {
+    if (name === null || hides(path) !== name) return `a disclosure of ${placeWordsOf([...path, name ?? '[]'])}, which a receipt never hides (OBT-RCP-6.3-01)`;
+  }
+  const own = isObject(payload) && isObject(payload.obt) ? payload.obt : {};
+  for (const party of ['seller', 'buyer']) {
+    if (isObject(own[party]) && Object.hasOwn(own[party], 'tax_id')) return `${party}.tax_id is in the payload in clear (OBT-RCP-6.3-01)`;
+  }
+  return null;
+}
+
+/**
+ * How deep the claims of a key, a receipt or a permit may nest, each disclosure in its place: objects and lists, one
+ * inside the other (the payload itself is 1). A document of OBT nests under ten deep. A deeper one is refused
+ * (`bad_disclosure`), on every machine at the same depth (Part 0 clause 9.1). The body of a GOBL document has the same
+ * limit (Part 3 clause 8.2 step 9).
+ */
+export const CLAIMS_MAX_DEPTH = 64;
+
+/**
+ * How many digests the signed payload itself holds: the entries of each `_sd` list and each `{"...": digest}` element
+ * of a list, to the depth the claims may nest. Disclosures are not signed, so anyone can add some to a real receipt or
+ * key. Neither nests one disclosure inside another (Part 1 OBT-KEY-6.2-02, Part 3 OBT-RCP-6.3-01), so each disclosure
+ * a payload uses has its digest here: a count above it is refused before any is hashed or read.
+ */
+function payloadDigestCount(payload) {
+  let count = 0;
+  const open = [[payload, 1]];
+  while (open.length) {
+    const [node, depth] = open.pop();
+    if (depth > CLAIMS_MAX_DEPTH) continue; // the walk in discloseClaims refuses it, in its own words
+    if (Array.isArray(node)) {
+      for (const el of node) {
+        if (isObject(el) && Object.keys(el).length === 1 && Object.hasOwn(el, '...')) count += 1;
+        else if (el !== null && typeof el === 'object') open.push([el, depth + 1]);
+      }
+    } else if (node !== null && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        if (k === '_sd' && Array.isArray(v)) count += v.length;
+        else if (v !== null && typeof v === 'object') open.push([v, depth + 1]);
+      }
+    }
+  }
+  return count;
+}
+
 async function discloseClaims(subtle, payload, disclosures, hooks = {}) {
   const { onPlaced = null, onSd = null, noun = 'receipt' } = hooks;
-  if (payload._sd_alg !== undefined && payload._sd_alg !== 'sha-256') throw new RangeError(`_sd_alg ${payload._sd_alg} is not sha-256`);
+  if (payload._sd_alg !== undefined && payload._sd_alg !== 'sha-256') throw new RangeError(`_sd_alg ${shownValue(payload._sd_alg)} is not sha-256`);
+  const digests = payloadDigestCount(payload);
+  if (disclosures.length > digests) throw new RangeError(`${disclosures.length} disclosures for ${digests} digests in the signed ${noun}: a disclosure is not referenced`);
   const byDigest = new Map();
   for (const d of disclosures) {
     const digest = bytesToB64url(await sha256(subtle, enc.encode(d)));
@@ -401,45 +575,68 @@ async function discloseClaims(subtle, payload, disclosures, hooks = {}) {
     seen.add(digest);
   };
   const put = (o, k, v) => Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
-  const walk = (node, path) => {
-    if (Array.isArray(node)) {
-      const out = [];
-      for (const item of node) {
+  // The walk is a loop with its own list of what is open, not a function that calls itself: how deep a payload may
+  // nest is this checker's own limit (CLAIMS_MAX_DEPTH), the same on every machine, never the size of the stack of
+  // the program that called it. The order is that of the text: the members of an object, then its `_sd` digests.
+  const walk = (root) => {
+    let result;
+    const open = [];
+    const enter = (node, path, deliver) => {
+      if (!Array.isArray(node) && !isObject(node)) { deliver(node); return; }
+      if (open.length >= CLAIMS_MAX_DEPTH) throw new RangeError(`the claims nest deeper than ${CLAIMS_MAX_DEPTH} objects and lists`);
+      if (Array.isArray(node)) { open.push({ list: true, node, path, out: [], i: 0, deliver }); return; }
+      if (path.length > 0 && Object.hasOwn(node, '_sd_alg')) throw new RangeError('_sd_alg is not at the top of the payload');
+      open.push({ list: false, node, path, out: {}, members: Object.entries(node).filter(([k]) => k !== '_sd' && k !== '_sd_alg'), i: 0, sd: null, j: 0, deliver });
+    };
+    enter(root, [], (value) => { result = value; });
+    while (open.length > 0) {
+      const at = open[open.length - 1];
+      if (at.list) {
+        if (at.i === at.node.length) { open.pop(); at.deliver(at.out); continue; }
+        const item = at.node[at.i];
+        at.i += 1;
         if (isObject(item) && Object.keys(item).length === 1 && Object.hasOwn(item, '...')) {
           once(item['...']);
-          onSd?.(path, 'array');
+          onSd?.(at.path, 'array');
           const parts = byDigest.get(item['...']);
           if (!parts) continue; // a decoy, or an element the holder kept hidden
           if (parts.length !== 2 || used.has(item['...'])) throw new RangeError('an array disclosure is malformed or used twice');
           used.add(item['...']);
-          onPlaced?.(path, null);
-          out.push(walk(parts[1], [...path, out.length]));
-        } else out.push(walk(item, [...path, out.length]));
+          onPlaced?.(at.path, null);
+          enter(parts[1], [...at.path, at.out.length], (value) => at.out.push(value));
+        } else enter(item, [...at.path, at.out.length], (value) => at.out.push(value));
+        continue;
       }
-      return out;
-    }
-    if (!isObject(node)) return node;
-    if (path.length > 0 && Object.hasOwn(node, '_sd_alg')) throw new RangeError('_sd_alg is not at the top of the payload');
-    const out = {};
-    for (const [k, v] of Object.entries(node)) if (k !== '_sd' && k !== '_sd_alg') put(out, k, walk(v, [...path, k]));
-    if (Object.hasOwn(node, '_sd')) {
-      if (!Array.isArray(node._sd)) throw new RangeError('_sd is not an array');
-      onSd?.(path, 'object');
-      for (const digest of node._sd) {
-        once(digest);
-        const parts = byDigest.get(digest);
-        if (!parts) continue; // a decoy, or a member the holder kept hidden
-        if (parts.length !== 3 || used.has(digest)) throw new RangeError('an object disclosure is malformed or used twice');
-        const [, name, value] = parts;
-        if (name === '_sd' || name === '...' || Object.prototype.hasOwnProperty.call(out, name)) throw new RangeError(`the disclosed member "${name}" is not allowed or already present`);
-        used.add(digest);
-        onPlaced?.(path, name);
-        put(out, name, walk(value, [...path, name]));
+      if (at.i < at.members.length) {
+        const [k, v] = at.members[at.i];
+        at.i += 1;
+        enter(v, [...at.path, k], (value) => put(at.out, k, value));
+        continue;
       }
+      if (at.sd === null) {
+        if (!Object.hasOwn(at.node, '_sd')) { open.pop(); at.deliver(at.out); continue; }
+        if (!Array.isArray(at.node._sd)) throw new RangeError('_sd is not an array');
+        onSd?.(at.path, 'object');
+        at.sd = at.node._sd;
+      }
+      if (at.j === at.sd.length) { open.pop(); at.deliver(at.out); continue; }
+      const digest = at.sd[at.j];
+      at.j += 1;
+      once(digest);
+      const parts = byDigest.get(digest);
+      if (!parts) continue; // a decoy, or a member the holder kept hidden
+      // The name of a member is a text (RFC 9901: [salt, name, value]). A name that is a list would be read as its
+      // text, so `["tax_id"]` would stand as `tax_id`, and `["_sd"]` would pass the refusal of `_sd` below.
+      if (parts.length !== 3 || typeof parts[1] !== 'string' || used.has(digest)) throw new RangeError('an object disclosure is malformed or used twice');
+      const [, name, value] = parts;
+      if (name === '_sd' || name === '...' || Object.prototype.hasOwnProperty.call(at.out, name)) throw new RangeError(`the disclosed member "${name}" is not allowed or already present`);
+      used.add(digest);
+      onPlaced?.(at.path, name);
+      enter(value, [...at.path, name], (value2) => put(at.out, name, value2));
     }
-    return out;
+    return result;
   };
-  const claims = walk(payload, []);
+  const claims = walk(payload);
   if (used.size !== byDigest.size) throw new RangeError(`a disclosure is not referenced by the ${noun}`);
   return claims;
 }
@@ -470,13 +667,15 @@ export async function inflate(bytes) {
  * the key (a renewed seal): the list's certificate names the same organizationIdentifier, and, when it binds origins
  * (subjectAltName URIs), the credential's own `iss` among them; one that binds none rests on the identifier (10-03 is a
  * "should"). The same key alone is never enough: a stolen key certified under another listed identity would otherwise
- * vouch for the victim's receipts. An unknown issuer has no identity to compare: the same key. The OBT standby key
- * (9.6) is not accepted yet: a list it signs fails closed, which 9.6-03 allows. Answers null, or why not.
+ * vouch for the victim's receipts. Every anchored seal names an identifier (`admits`, 10-06), and an unknown issuer's
+ * list is never fetched, so the same-key answer at the end is reached by no check today: it stays as the narrower answer
+ * for a chain with no identity to compare. The OBT standby key (9.6) is not accepted yet: a list it signs fails closed,
+ * which 9.6-03 allows. Answers null, or why not.
  */
 function otherIssuerOf(listChain, receiptChain, iss, noun) {
   const a = listChain.leaf;
   const b = receiptChain.leaf;
-  // A seal that names no identifier (an anchor given with no pins, 10-06): no identity to compare, so the same key.
+  // With no identity to compare (no check reaches this today, see above), the same key.
   if (receiptChain.anchored && nameValue(b.subject, 'organizationIdentifier') !== null) {
     const id = nameValue(a.subject, 'organizationIdentifier');
     if (id === null || id !== nameValue(b.subject, 'organizationIdentifier')) {
@@ -491,10 +690,9 @@ function otherIssuerOf(listChain, receiptChain, iss, noun) {
 }
 
 /**
- * Part 3 OBT-RCP-9.3-02: a status list token's `exp` at most this many seconds after its `iat`. The permit's reader
- * (permit.mjs) refuses a longer list; this reader does not yet, nor a list with no `ttl` (9.3-01), nor one whose `exp`
- * is not after its `iat`: a test of each needs a list the example seal signs, and the example fixtures are made with
- * that seal by the first issuer's software. Part 6 clause 6.2 names these rules as not applied.
+ * Part 3 OBT-RCP-9.3-02: a status list token's `exp` at most this many seconds after its `iat`. Every reader of a status
+ * list refuses a longer list, as it refuses a list with no `ttl` (9.3-01) and one whose `exp` is not after its `iat`
+ * (Part 6 clause 6.2).
  */
 export const STATUS_LIST_MAX_LIFE_S = 7200;
 /** A receipt's or a key's status list is not read when its `iat` is more than this after the check: the room for two clocks. */
@@ -596,7 +794,7 @@ async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now, b
   let signerUnchecked = !chain.anchored;
   if (chain.anchored) {
     const issuers = chain.certs.map((c, k) => chain.certs[k + 1] ?? chain.anchor);
-    const rev = await revocationOf(subtle, chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl);
+    const rev = await revocationOf(subtle, chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl, null, options[PARSED]);
     if (rev.ok === false) return { ok: true, signerRevoked: true, detail: `the status list's seal: ${rev.detail}; its answer is not used` };
     signerUnchecked = rev.ok !== true;
   }
@@ -612,9 +810,15 @@ async function readStatus(subtle, token, uri, idx, receiptChain, anchors, now, b
 
 /** GOBL's short rule for a body's digest (Part 3 clause 8.2 step 9 [i.3]): JSON with sorted keys, no spaces, UTF-8. */
 export function goblShortCanonical(v) {
-  if (Array.isArray(v)) return `[${v.map(goblShortCanonical).join(',')}]`;
-  if (isObject(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${goblShortCanonical(v[k])}`).join(',')}}`;
-  return JSON.stringify(v);
+  // A body nests CLAIMS_MAX_DEPTH objects and lists deep at most: a deeper one is a RangeError here, at the same
+  // depth on every machine, never when the stack of the program that called it is full.
+  const text = (value, depth) => {
+    if (!Array.isArray(value) && !isObject(value)) return JSON.stringify(value);
+    if (depth > CLAIMS_MAX_DEPTH) throw new RangeError(`the body nests deeper than ${CLAIMS_MAX_DEPTH} objects and lists`);
+    if (Array.isArray(value)) return `[${value.map((item) => text(item, depth + 1)).join(',')}]`;
+    return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${text(value[k], depth + 1)}`).join(',')}}`;
+  };
+  return text(v, 1);
 }
 
 /**
@@ -625,7 +829,10 @@ export function goblShortCanonical(v) {
  * right only for a body without null, unknown members, fractional numbers or control characters, so a body it does not
  * confirm is "not confirmed" (null), never a pass and never a failure; a header that names another document is a failure.
  */
-export async function bindingOf(document, bytes, subtle = globalThis.crypto.subtle) {
+export async function bindingOf(document, given, subtle = subtleOf()) {
+  // The file in hand is the caller's own: what is no bytes is its fault, as every option that is not in its form.
+  const bytes = fileBytesOf(given);
+  if (bytes === null) throw new TypeError(NO_DOCUMENT);
   const d = isObject(document) ? document : {};
   const fileHex = hex(await sha256(subtle, bytes));
   if (d.file_sha256 === fileHex) return { ok: true, code: 'ok', detail: 'the file in hand is the document the receipt names (file_sha256)' };
@@ -636,9 +843,9 @@ export async function bindingOf(document, bytes, subtle = globalThis.crypto.subt
       const entry = d.einvoices.find((x) => isObject(x) && x.sha256 === canonicalHex);
       if (!entry) return { ok: false, code: 'other_document', detail: 'this receipt is for another e-invoice' };
       const wrong = [];
-      if (entry.syntax !== e.syntax) wrong.push(`it is ${e.syntax}, the receipt says ${entry.syntax}`);
-      if (entry.specification !== e.specification) wrong.push(`its BT-24 is ${e.specification ?? 'absent'}, the receipt says ${entry.specification}`);
-      if ((entry.process ?? null) !== e.process) wrong.push(`its BT-23 is ${e.process ?? 'absent'}, the receipt says ${entry.process ?? 'none'}`);
+      if (entry.syntax !== e.syntax) wrong.push(`it is ${e.syntax}, the receipt says ${saidOf(entry.syntax)}`);
+      if (entry.specification !== e.specification) wrong.push(`its BT-24 is ${e.specification ?? 'absent'}, the receipt says ${saidOf(entry.specification)}`);
+      if ((entry.process ?? null) !== e.process) wrong.push(`its BT-23 is ${e.process ?? 'absent'}, the receipt says ${saidOf(entry.process)}`);
       if (wrong.length) return { ok: false, code: 'einvoice_mismatch', detail: wrong.join('; ') };
       return { ok: true, code: 'ok', detail: `the e-invoice in hand is one the receipt names (einvoices, ${e.syntax})` };
     }
@@ -647,8 +854,19 @@ export async function bindingOf(document, bytes, subtle = globalThis.crypto.subt
     }
   }
   let env = null;
+  // The envelope is read as I-JSON (RFC 7493), as every JSON text of OBT is: UTF-8 only, no byte order mark, no member
+  // name twice. A file that is not I-JSON has no one body, so no one digest: a reader that keeps the first of two
+  // `payable` members sees another amount than one that keeps the last. When such a file names this receipt, the
+  // binding is not confirmed (clause 8.2 step 9), never that it holds.
+  let notIJson = false;
   if (isObject(d.gobl)) {
-    try { env = JSON.parse(dec.decode(bytes)); } catch { env = null; }
+    try { env = parseIJson(joseText.decode(bytes)); } catch {
+      env = null;
+      try { const loose = JSON.parse(dec.decode(bytes)); notIJson = isObject(loose) && isObject(loose.head) && loose.head.uuid === d.gobl.uuid; } catch { notIJson = false; }
+    }
+  }
+  if (notIJson) {
+    return { ok: null, code: 'gobl_unconfirmed', detail: 'the envelope names this receipt, but it is not I-JSON (a member name twice, bytes that are not UTF-8, or a byte order mark): it has no one body to confirm' };
   }
   if (!isObject(env) || !isObject(env.head) || !isObject(env.doc)) {
     return { ok: false, code: 'other_document', detail: 'this receipt is for another document' };
@@ -661,7 +879,10 @@ export async function bindingOf(document, bytes, subtle = globalThis.crypto.subt
   if (head.uuid !== g.uuid || !isObject(head.dig) || !isObject(g.dig) || head.dig.alg !== g.dig.alg || head.dig.val !== g.dig.val) {
     return { ok: false, code: 'other_document', detail: 'this receipt is for another GOBL document (uuid, dig)' };
   }
-  if (head.dig.alg !== 'sha256' || hex(await sha256(subtle, enc.encode(goblShortCanonical(env.doc)))) !== head.dig.val) {
+  // A body that nests deeper than this checker reads is not confirmed here: an answer, never a throw.
+  let body = null;
+  try { body = goblShortCanonical(env.doc); } catch { body = null; }
+  if (body === null || head.dig.alg !== 'sha256' || hex(await sha256(subtle, enc.encode(body))) !== head.dig.val) {
     return { ok: null, code: 'gobl_unconfirmed', detail: 'the envelope names this receipt, but its body\'s digest is not confirmed here: check it with a GOBL tool' };
   }
   return { ok: true, code: 'ok', detail: 'the GOBL body in hand is the one the receipt names (uuid, dig)' };
@@ -792,17 +1013,23 @@ async function typeStepOf(subtle, claims, typeMetadata, noun) {
  * anchor, by its place, the organizationIdentifiers of the issuers the list names under it; OBT-RCP-10-06: a chain to a
  * listed authority whose seal names any other identifier, or none, is an unknown issuer; null or absent for an anchor,
  * or the option not given: that authority admits no seal), now (a Date), checkClaims
- * (claims => { failures: string[] }: the rules of Annex A.1 and clause 5), typeMetadata (the bytes of the type metadata
+ * (claims => { ok, failures }: the rules of Annex A.1 and clause 5; they get the claims AS SIGNED, in their two levels,
+ * and the claims pass only with `ok` true and no failure), typeMetadata (the bytes of the type metadata
  * file), fetchStatusList (uri => Promise<string>), document (the bytes of the file in hand), timeStamp (the bytes served
  * at `<address>/timestamp`), timeStampAnchors (DER certificates of the trusted time-stamp authorities), revocationLists
  * (DER CRLs a holder passes along) and fetchCrl (uri => Promise<Uint8Array>: a certificate's CRL distribution point;
  * OBT-RCP-10-07), subtle (WebCrypto).
  */
 export async function checkReceipt(compact, options = {}) {
+  // The file in hand is read once, here, and held to its form: what is no bytes is the caller's fault, said before
+  // anything is read or fetched. A value that is false is "no file in hand".
+  const givenFile = options.document;
+  const fileInHand = givenFile ? fileBytesOf(givenFile) : undefined;
+  if (fileInHand === null) throw new TypeError(NO_DOCUMENT);
   options = crlFetchOnce(options);
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const now = nowOf(options);
-  const anchors = options.trustAnchors ?? [];
+  const anchors = anchorsRead(options.trustAnchors, 'trustAnchors'); // read once, here; null where an entry cannot be read
   const steps = [];
   const step = (id, ok, code, detail) => { steps.push({ id, ok, code, detail }); return ok; };
   const result = (verdict, extra = {}) => ({
@@ -834,7 +1061,7 @@ export async function checkReceipt(compact, options = {}) {
   // Step 4 is read first: a time stamp from a trusted authority sets the time the chain is checked at (OBT-RCP-10-04: "A
   // checker shall validate the chain at the time-stamp time"). Its step is reported in its place, after the signature.
   let stamp = null;
-  if (options.timeStamp) stamp = await readTimeStamp(options.timeStamp, { issuerJwt, anchors: options.timeStampAnchors ?? [], now, subtle });
+  if (options.timeStamp) stamp = await readTimeStamp(options.timeStamp, { issuerJwt, anchors: options.timeStampAnchors ?? [], anchorsOption: 'timeStampAnchors', now, subtle });
   let at = stamp?.ok === true ? stamp.genTime : now;
   let anchored = await anchoredChainOf(subtle, h.x5c, anchors, options.trustAnchorIssuers, options.trustAnchorPolicies, at);
   // The time stamp's own chain at the current time (OBT-RCP-7-11: no certificate of it revoked now), by the
@@ -859,7 +1086,7 @@ export async function checkReceipt(compact, options = {}) {
     const current = await anchoredChainOf(subtle, h.x5c, anchors, options.trustAnchorIssuers, options.trustAnchorPolicies, now);
     const fallback = current.ok ? current : current.expired ? await chainAtStatedTime() : null;
     const mayFetch = Boolean(options.fetchCrl) && Boolean(fallback?.ok && fallback.chain.anchored);
-    const undone = await stampRevocationOf(subtle, stamp.certificates, stamp.genTime, now, options.revocationLists, mayFetch ? options.fetchCrl : undefined);
+    const undone = await stampRevocationOf(subtle, stamp.certificates, stamp.genTime, now, options.revocationLists, mayFetch ? options.fetchCrl : undefined, options[PARSED]);
     if (undone) {
       stamp = { ok: null, code: undone.code, detail: `${undone.detail}: the time stamp is not relied on, and the chain is checked at the current time` };
       at = now;
@@ -899,7 +1126,7 @@ export async function checkReceipt(compact, options = {}) {
   if (!chain.anchored) step('revocation', null, 'not_run', 'the issuer is not on the OBT issuer list: no revocation to check');
   else {
     const issuers = chain.certs.map((c, k) => chain.certs[k + 1] ?? chain.anchor);
-    const rev = await revocationOf(subtle, chain.certs, issuers, at, now, options.revocationLists, options.fetchCrl);
+    const rev = await revocationOf(subtle, chain.certs, issuers, at, now, options.revocationLists, options.fetchCrl, null, options[PARSED]);
     // With no trusted time stamp, the receipt's own `iat` is the only word on when it sealed. A revocation from before
     // that time (a key compromise counts from its invalidity date) leaves it not valid; one from after it says nothing
     // against a receipt sealed before it, which only a time stamp proves: not checked, never not valid (10-04, 10-07).
@@ -923,20 +1150,27 @@ export async function checkReceipt(compact, options = {}) {
   }
 
   // 5. The disclosures, then the claims against Annex A.1 and clause 5.
-  let claims;
+  let asSigned;
+  const placed = [];
+  const sdPlaces = [];
   try {
-    claims = await discloseClaims(subtle, jws.payload, disclosures);
-    step('disclosures', true, 'ok', `${disclosures.length} disclosure(s) match their digests`);
+    asSigned = await discloseClaims(subtle, jws.payload, disclosures, {
+      onPlaced: (path, name) => placed.push({ path, name }), onSd: (path, kind) => sdPlaces.push({ path, kind }),
+    });
   } catch (err) {
     step('disclosures', false, 'bad_disclosure', err.message);
     return result('not_valid', { issuer, timeStamp });
   }
-  if (options.checkClaims) {
-    let failures;
-    try { ({ failures } = options.checkClaims(claims)); } catch (err) { failures = [`the claims cannot be checked: ${err.message}`]; }
-    if (failures.length) { step('claims', false, 'bad_claims', failures.slice(0, 5).join('; ')); return result('not_valid', { issuer, claims, timeStamp }); }
-    step('claims', true, 'ok', 'the claims follow Annex A.1, clause 5 and the country annex');
-  } else step('claims', null, 'not_run', 'no claims rules given');
+  const hidden = receiptDisclosureProblemOf(jws.payload, placed, sdPlaces);
+  if (hidden) { step('disclosures', false, 'bad_disclosure', hidden); return result('not_valid', { issuer, timeStamp }); }
+  step('disclosures', true, 'ok', `${disclosures.length} disclosure(s) match their digests`);
+  // The rules take the claims as signed, in their two levels. `claims`, for the answer and for every step below, is
+  // the same as ONE flat object; null for a receipt outside its two levels.
+  const ruling = ruledClaims(asSigned, RECEIPT_TOP, options.checkClaims);
+  const claims = ruling.claims;
+  if (ruling.failures.length) { step('claims', false, 'bad_claims', ruling.failures.slice(0, 5).join('; ')); return result('not_valid', { issuer, claims, timeStamp }); }
+  if (ruling.ruled) step('claims', true, 'ok', 'the claims follow Annex A.1, clause 5 and the country annex');
+  else step('claims', null, 'not_run', 'no claims rules given');
 
   // 6. vct and vct#integrity against the type metadata.
   const typed = await typeStepOf(subtle, claims, options.typeMetadata, 'receipt');
@@ -949,7 +1183,7 @@ export async function checkReceipt(compact, options = {}) {
     step('time', false, 'out_of_time', 'the receipt is not in force now (nbf, exp)');
     return result('not_valid', { issuer, claims, timeStamp });
   }
-  step('time', true, 'ok', `in force until ${new Date(claims.exp * 1000).toISOString().slice(0, 10)}`);
+  step('time', true, 'ok', `in force until ${dayWordsOf(claims.exp)}`);
 
   // 8. The status list.
   let status = null;
@@ -967,8 +1201,8 @@ export async function checkReceipt(compact, options = {}) {
   if (!chain.anchored) step('status', null, 'not_run', 'the issuer is not on the OBT issuer list: the status list it names is not fetched');
   else if (options.fetchStatusList) {
     let token = null;
-    try { token = await options.fetchStatusList(ref.uri); } catch (err) {
-      step('status', null, 'unreachable', `the status list could not be fetched: ${err.message}`);
+    try { token = await plainCall(options.fetchStatusList, ref.uri); } catch (err) {
+      step('status', null, 'unreachable', `the status list could not be fetched: ${messageOf(err)}`);
     }
     if (typeof token !== 'string') {
       if (!steps.some((x) => x.id === 'status')) step('status', null, 'unreachable', 'the status list fetcher gave no token');
@@ -996,8 +1230,8 @@ export async function checkReceipt(compact, options = {}) {
   } else step('status', null, 'not_run', 'the status list was not fetched');
 
   // 9. The binding to the document in hand.
-  if (options.document) {
-    const b = await bindingOf(claims.document, options.document, subtle);
+  if (fileInHand) {
+    const b = await bindingOf(claims.document, fileInHand, subtle);
     step('binding', b.ok, b.code, b.detail);
     if (b.ok === false) return result('not_valid', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
   } else step('binding', null, 'not_run', 'no document given');
@@ -1009,11 +1243,14 @@ export async function checkReceipt(compact, options = {}) {
   // inside its old validity, and an authority lists no revocation after the expiry. So the receipt is not relied on,
   // and it is never called not valid (10-04): an honest receipt has its time stamp (7-04), which places the chain.
   if (noTrustedTime) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
+  // OBT-CHK-5.1-04: no claim rules, no type metadata, no status read or a revocation not checked is never `valid`. A
+  // receipt of an unknown issuer stays `unknown_issuer`: its status is not fetched, and it is not relied on anyway.
+  if (chain.anchored && unreadStepOf(steps, RECEIPT_MAY_NOT_RUN)) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
   return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat, statusListExp, statusListTtl, timeStamp });
 }
 
 /** The steps of a Business Key's check (OBT Part 1 clause 8.2), in order. */
-export const KEY_STEP_IDS = ['parse', 'header', 'signature', 'revocation', 'disclosures', 'claims', 'listed_facts', 'type', 'time', 'status', 'holder'];
+export const KEY_STEP_IDS = Object.freeze(['parse', 'header', 'signature', 'revocation', 'disclosures', 'claims', 'listed_facts', 'type', 'time', 'status', 'holder']);
 /**
  * The places where this check does not read OBT-KEY-8-04 for a Business Key, each with its words. Beside an Agent
  * Permit, in a parts file and beside a standing deal step the key carries no KB-JWT (Part 1 OBT-KEY-6.1-01). Beside
@@ -1037,10 +1274,11 @@ export const KEY_BINDING_MAX_AGE_S = 300;
  * signing input (its header and payload, before the second "."). Not of the signature: an ECDSA signature has a second
  * valid form (s and n - s), so a digest over it would give one key two names.
  */
-export async function keyDigestOf(compact, subtle = globalThis.crypto.subtle) {
+export async function keyDigestOf(compact, subtle = subtleOf()) {
   // The text as sent (OBT-RCP-8.3-02): nothing is trimmed, so a text with white space before it has another name
   // than the key, and matches no key that a checker holds. The check of the key itself refuses such a text.
-  const issuerJwt = String(compact).split('~')[0];
+  if (typeof compact !== 'string') throw new TypeError('a key is a text: its digest is of the text that was sent');
+  const issuerJwt = compact.split('~')[0];
   const signingInput = issuerJwt.split('.').slice(0, 2).join('.');
   return `obt-key:sha256:${bytesToB64url(await sha256(subtle, enc.encode(signingInput)))}`;
 }
@@ -1057,9 +1295,9 @@ export async function keyDigestOf(compact, subtle = globalThis.crypto.subtle) {
  * `iss_not_bound`). A text from outside never makes it throw; an option that is no option of its form does.
  */
 export async function keySealOf(compact, options = {}) {
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const now = nowOf(options);
-  const anchors = options.trustAnchors ?? [];
+  const anchors = anchorsRead(options.trustAnchors, 'trustAnchors'); // read once, here; null where an entry cannot be read
   const no = (code, detail) => ({ sealed: false, code, detail });
   let jws;
   try {
@@ -1140,25 +1378,33 @@ export function keyCheckGaps(steps) {
  * or not: a holder may withhold a disclosure, its digest is still there); null when they hold.
  */
 function keyDisclosureProblemOf(payload, placed, sdPlaces) {
+  // The groups that hold a key's digests (`business`, `facts`, `checked`) are members of `obt` (the naming rule): a
+  // place of a digest is `obt.<group>`, one level down. `obt` itself, and the top level, hold none. A member's path
+  // in the words below is relative to `obt`, as OBT's text names it.
+  const groupOf = (path) => (path.length === 2 && path[0] === 'obt' ? path[1] : null);
   for (const { path, kind } of sdPlaces) {
-    if (kind !== 'object' || path.length !== 1 || !Object.hasOwn(KEY_SD_COUNTS, path[0])) {
-      return `a selectively disclosable ${kind === 'array' ? 'array element' : 'member'} at ${path.length ? path.join('.') : 'the top level'}, where a key has none (OBT-KEY-6.2-01)`;
+    const group = groupOf(path);
+    if (kind !== 'object' || group === null || !Object.hasOwn(KEY_SD_COUNTS, group)) {
+      return `a selectively disclosable ${kind === 'array' ? 'array element' : 'member'} at ${placeWordsOf(path)}, where a key has none (OBT-KEY-6.2-01)`;
     }
   }
+  // A key with no object `obt` holds no group, so no digest of a group: said in those words, not as a count.
+  if (!isObject(payload.obt)) return 'the key has no object `obt`, which holds the groups with a key\'s digests: `business`, `facts`, `checked` (OBT-KEY-6.2-02)';
+  const own = payload.obt;
   for (const [group, count] of Object.entries(KEY_SD_COUNTS)) {
-    const sd = isObject(payload[group]) ? payload[group]._sd : undefined;
+    const sd = isObject(own[group]) ? own[group]._sd : undefined;
     if (!Array.isArray(sd) || sd.length !== count) return `${group} holds ${Array.isArray(sd) ? sd.length : 0} digests, not ${count} (OBT-KEY-6.2-02)`;
   }
-  const mayHide = (path, name) => path.length === 1 && name !== null && (
-    (Object.hasOwn(KEY_HIDDEN, path[0]) && KEY_HIDDEN[path[0]].includes(name))
-    || (path[0] === 'checked' && Object.entries(KEY_HIDDEN).some(([g, ms]) => ms.some((m) => name === `${g}.${m}`))));
+  const mayHide = (path, name) => { const group = groupOf(path); return group !== null && name !== null && (
+    (Object.hasOwn(KEY_HIDDEN, group) && KEY_HIDDEN[group].includes(name))
+    || (group === 'checked' && Object.entries(KEY_HIDDEN).some(([g, ms]) => ms.some((m) => name === `${g}.${m}`)))); };
   for (const { path, name } of placed) {
-    if (!mayHide(path, name)) return `a disclosure of ${[...path, name ?? '[]'].join('.')}, which a key never hides (OBT-KEY-6.2-01)`;
+    if (!mayHide(path, name)) return `a disclosure of ${placeWordsOf([...path, name ?? '[]'])}, which a key never hides (OBT-KEY-6.2-01)`;
   }
   for (const [group, members] of Object.entries(KEY_HIDDEN)) {
     for (const m of members) {
-      if (isObject(payload[group]) && Object.hasOwn(payload[group], m)) return `${group}.${m} is in the payload in clear (OBT-KEY-6.2-01)`;
-      if (isObject(payload.checked) && Object.hasOwn(payload.checked, `${group}.${m}`)) return `checked.${group}.${m} is in the payload in clear (OBT-KEY-6.2-01)`;
+      if (isObject(own[group]) && Object.hasOwn(own[group], m)) return `${group}.${m} is in the payload in clear (OBT-KEY-6.2-01)`;
+      if (isObject(own.checked) && Object.hasOwn(own.checked, `${group}.${m}`)) return `checked.${group}.${m} is in the payload in clear (OBT-KEY-6.2-01)`;
     }
   }
   return null;
@@ -1170,7 +1416,7 @@ function evidenceByProblemOf(claims, issuer) {
   if (!isObject(claims.checked)) return null;
   for (const [member, entry] of Object.entries(claims.checked)) {
     const by = isObject(entry) && isObject(entry.evidence) ? entry.evidence.by : undefined;
-    if (by !== org) return `the check of ${member} names ${by === undefined ? 'no one' : `"${by}"`}, not the certificate's organization (OBT-KEY-8-07)`;
+    if (by !== org) return `the check of ${member} names ${by === undefined ? 'no one' : typeof by === 'string' ? `"${by}"` : 'a value that is no text'}, not the certificate's organization (OBT-KEY-8-07)`;
   }
   return null;
 }
@@ -1220,7 +1466,10 @@ export async function holderBindingOf(subtle, kbJws, shown, cnf, options, now, n
  * its entry of `checked`. The claims given are not changed: the answer is a copy.
  */
 function withoutUnlistedFacts(claims, named) {
-  const out = structuredClone(claims);
+  // A copy of the claims, of the three groups that this reader takes members out of, and no deeper: the claims come
+  // from outside, and a copy of every level (structuredClone) of a deep member ends the check with a RangeError.
+  const out = { ...claims };
+  for (const group of ['business', 'facts', 'checked']) if (isObject(out[group])) out[group] = { ...out[group] };
   const factsNotListed = [];
   for (const group of ['business', 'facts']) {
     if (!isObject(out[group])) continue;
@@ -1265,9 +1514,9 @@ export async function checkKey(compact, options = {}) {
     }
   }
   options = crlFetchOnce(options);
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const now = nowOf(options);
-  const anchors = options.trustAnchors ?? [];
+  const anchors = anchorsRead(options.trustAnchors, 'trustAnchors'); // read once, here; null where an entry cannot be read
   const anchorFacts = options.trustAnchorFacts;
   if (anchorFacts !== undefined) {
     const facts = (x) => isObject(x) && Object.values(x).every((names) => Array.isArray(names) && [...names].every((n) => typeof n === 'string'));
@@ -1327,18 +1576,18 @@ export async function checkKey(compact, options = {}) {
   if (!chain.anchored) step('revocation', null, 'not_run', 'the issuer is not on the OBT issuer list: no revocation to check');
   else {
     const issuers = chain.certs.map((c, k) => chain.certs[k + 1] ?? chain.anchor);
-    const rev = await revocationOf(subtle, chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl);
+    const rev = await revocationOf(subtle, chain.certs, issuers, now, now, options.revocationLists, options.fetchCrl, null, options[PARSED]);
     step('revocation', rev.ok, rev.code, rev.detail);
     if (rev.ok === false) return result('not_valid', { issuer });
     revocationUnread = rev.ok !== true;
   }
 
   // 4. Each disclosure's digest, only the paths a key may hide, the fixed digest counts.
-  let claims;
+  let asSigned;
   const placed = [];
   const sdPlaces = [];
   try {
-    claims = await discloseClaims(subtle, jws.payload, disclosures, {
+    asSigned = await discloseClaims(subtle, jws.payload, disclosures, {
       onPlaced: (path, name) => placed.push({ path, name }), onSd: (path, kind) => sdPlaces.push({ path, kind }), noun: 'key',
     });
   } catch (err) {
@@ -1350,13 +1599,12 @@ export async function checkKey(compact, options = {}) {
   step('disclosures', true, 'ok', `${disclosures.length} disclosure(s) match their digests`);
 
   // 5. The claims against Annex A.1, clause 5 and Annex A.3; every check's `by` the certificate's organization (8-07).
-  let ruled = null;
-  if (options.checkClaims) {
-    let failures;
-    try { ({ failures } = options.checkClaims(claims)); } catch (err) { failures = [`the claims cannot be checked: ${err.message}`]; }
-    if (failures.length) { step('claims', false, 'bad_claims', failures.slice(0, 5).join('; ')); return result('not_valid', { issuer, claims }); }
-    ruled = true;
-  }
+  // The rules take the claims as signed, in their two levels. `claims`, for the answer and for every step below, is
+  // the same as ONE flat object; null for a key outside its two levels.
+  const ruling = ruledClaims(asSigned, KEY_TOP, options.checkClaims);
+  let claims = ruling.claims;
+  if (ruling.failures.length) { step('claims', false, 'bad_claims', ruling.failures.slice(0, 5).join('; ')); return result('not_valid', { issuer, claims }); }
+  const ruled = ruling.ruled ? true : null;
   const by = evidenceByProblemOf(claims, issuer);
   if (by) { step('claims', false, 'by_not_issuer', by); return result('not_valid', { issuer, claims }); }
   step('claims', ruled, ruled ? 'ok' : 'not_run', ruled ? 'the claims follow Annex A.1, clause 5 and Annex A.3' : 'no claims rules given (each check names the certificate\'s organization)');
@@ -1390,7 +1638,7 @@ export async function checkKey(compact, options = {}) {
     step('time', false, 'out_of_time', 'the key\'s exp is after the end of its seal certificate (OBT-KEY-8-07)');
     return result('not_valid', { issuer, claims });
   }
-  step('time', true, 'ok', `in force until ${new Date(claims.exp * 1000).toISOString().slice(0, 10)}`);
+  step('time', true, 'ok', `in force until ${dayWordsOf(claims.exp)}`);
 
   // 8. The status list: one bit per key (OBT-KEY-8-02, 9-01).
   let status = null;
@@ -1408,8 +1656,8 @@ export async function checkKey(compact, options = {}) {
   if (!chain.anchored) step('status', null, 'not_run', 'the issuer is not on the OBT issuer list: the status list it names is not fetched');
   else if (options.fetchStatusList) {
     let token = null;
-    try { token = await options.fetchStatusList(ref.uri); } catch (err) {
-      step('status', null, 'unreachable', `the status list could not be fetched: ${err.message}`);
+    try { token = await plainCall(options.fetchStatusList, ref.uri); } catch (err) {
+      step('status', null, 'unreachable', `the status list could not be fetched: ${messageOf(err)}`);
     }
     if (typeof token !== 'string') {
       if (!steps.some((x) => x.id === 'status')) step('status', null, 'unreachable', 'the status list fetcher gave no token');
@@ -1455,8 +1703,8 @@ export async function checkKey(compact, options = {}) {
   if (status && status !== 'valid') return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
   // A key is relied on now, for what an agent does next: a status the checker did not read (not fetched, the list
   // unreachable, or signed by a revoked seal), or a seal or list signer whose revocation it could not check (a stolen
-  // seal key signs the key AND its list: the CRL is the one control left), is never "valid" (Part 6 OBT-CHK-5.3-03). A
-  // receipt keeps clause 5.1: valid, with `complete` false.
-  if ((status === null || revocationUnread) && chain.anchored) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
+  // seal key signs the key AND its list: the CRL is the one control left), is never "valid" (Part 6 OBT-CHK-5.3-03).
+  // Nor are claims or a type the checker did not check (OBT-CHK-5.1-04, as a receipt and an Agent Permit).
+  if (chain.anchored && (status === null || revocationUnread || unreadStepOf(steps, KEY_MAY_NOT_RUN))) return result('do_not_rely', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
   return result(chain.anchored ? 'valid' : 'unknown_issuer', { issuer, claims, status, statusListIat, statusListExp, statusListTtl });
 }

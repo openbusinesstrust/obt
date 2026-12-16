@@ -103,3 +103,29 @@ describe('🔒 the extensions that say whether a certificate is a seal', () => {
     expect(() => parseCertificate(swap(POLICIES, write(0x30, write(0x30, oidTlv('88378001')))))).toThrow(RangeError);
   });
 });
+
+describe('🔒 a BOOLEAN is one byte, 0x00 or 0xFF, and an INTEGER holds a byte (X.690 8.2.1, 8.3.1, 11.1)', () => {
+  const BASIC = '0603551d13'; // 2.5.29.19, as it stands in an extension
+  const root = bytes('example-root.der');
+  const withBasic = (value: Uint8Array, critical?: Uint8Array): Uint8Array => withExtensions(root, (list) => [
+    ...list.filter((e) => !isExt(e, BASIC)),
+    write(0x30, cat(Uint8Array.from(Buffer.from(BASIC, 'hex')), ...(critical ? [write(0x01, critical)] : []), write(0x04, value))),
+  ]);
+  it('the example root is a CA, and a basicConstraints written again in DER reads the same', () => {
+    expect(parseCertificate(root).isCa).toBe(true);
+    const again = parseCertificate(withBasic(write(0x30, cat(write(0x01, Uint8Array.from([0xff])), write(0x02, Uint8Array.from([0])))), Uint8Array.from([0xff])));
+    expect(again.isCa).toBe(true);
+    expect(again.pathLen).toBe(0);
+  });
+  it('a cA of no byte is refused: it would be read from the INTEGER\'s tag after it, as TRUE', () => {
+    expect(() => parseCertificate(withBasic(write(0x30, cat(write(0x01, new Uint8Array(0)), write(0x02, Uint8Array.from([0]))))))).toThrow(RangeError);
+  });
+  it('a BOOLEAN of 0x01 or of two bytes is not DER: refused, in cA and in the critical flag', () => {
+    expect(() => parseCertificate(withBasic(write(0x30, write(0x01, Uint8Array.from([0x01])))))).toThrow(RangeError);
+    expect(() => parseCertificate(withBasic(write(0x30, write(0x01, Uint8Array.from([0xff, 0xff])))))).toThrow(RangeError);
+    expect(() => parseCertificate(withBasic(write(0x30, write(0x01, Uint8Array.from([0xff]))), new Uint8Array(0)))).toThrow(RangeError);
+  });
+  it('a pathLenConstraint of no byte is refused', () => {
+    expect(() => parseCertificate(withBasic(write(0x30, cat(write(0x01, Uint8Array.from([0xff])), write(0x02, new Uint8Array(0))))))).toThrow(RangeError);
+  });
+});

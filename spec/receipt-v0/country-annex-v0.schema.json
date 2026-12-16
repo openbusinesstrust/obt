@@ -17,6 +17,7 @@
     "regions",
     "national_acts",
     "exemption_codes",
+    "customer_liable_mention",
     "withholding_bases",
     "withholding_waivers",
     "patterns",
@@ -65,13 +66,13 @@
     "report_authority": {
       "description": "The code of the State's tax authority in `report[].to` (Part 3 5.8-01): the country code, `-`, its short name.",
       "type": "string",
-      "pattern": "^[A-Z]{2}-[A-Z0-9]{2,16}$"
+      "pattern": "^[A-Z]{2}-[A-Z]{2,8}$"
     },
     "report_regimes": {
       "description": "The national reporting regimes of `report[].regime` (Part 3 5.8-06), each with what it is. Empty: the State has none.",
       "type": "object",
       "propertyNames": {
-        "pattern": "^[A-Z]{2}-[A-Z0-9-]{2,24}$"
+        "pattern": "^[A-Z]{2}-[A-Z0-9]{2,12}$"
       },
       "additionalProperties": {
         "type": "string",
@@ -122,11 +123,22 @@
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
-        "pattern": "^[A-Z]{2}-[A-Za-z0-9-]{1,32}$"
+        "pattern": "^[A-Z]{2}-[A-Z0-9-]{2,24}$"
       },
       "additionalProperties": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "approving_acts": {
+      "description": "An act of `national_acts` that another act of `national_acts` approves and prints in its annex: the code of the act -> the code of the act that approves it. A mention may name the approving act of an act the decision cites (Part 7 OBT-PT-3-08).",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z]{2}-[A-Z0-9-]{2,24}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}-[A-Z0-9-]{2,24}$"
       }
     },
     "exemption_codes_source": {
@@ -197,8 +209,7 @@
                 "G",
                 "O",
                 "L",
-                "M",
-                "B"
+                "M"
               ]
             },
             "additionalProperties": {
@@ -208,15 +219,16 @@
                 },
                 {
                   "type": "string",
-                  "pattern": "^VATEX-[A-Z]{2}-[A-Z0-9-]+$"
+                  "pattern": "^VATEX-[A-Z]{2}-[0-9A-Z/-]{1,24}$"
                 }
               ]
             }
           },
           "category_source": {
             "enum": [
-              "at_text",
-              "engine"
+              "authority_text",
+              "convention",
+              "law"
             ]
           },
           "applies_from": {
@@ -226,6 +238,12 @@
         }
       }
     },
+    "customer_liable_mention": {
+      "description": "The words a document carries for a decision whose customer is liable (Directive Art. 226 point (11a)), in the State's language, whatever the exemption code (Part 7 clause 5).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
     "withholding_bases": {
       "description": "The legal bases of a withholding the State's annex defines, each with its rate in percent (Part 3 5.6). Empty: none.",
       "type": "object",
@@ -234,7 +252,7 @@
       },
       "additionalProperties": {
         "type": "string",
-        "pattern": "^(0|[1-9][0-9]?)(\\.[0-9]*[1-9])?$"
+        "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{0,2}[1-9])?)$"
       }
     },
     "withholding_waivers": {
@@ -267,7 +285,7 @@
       }
     },
     "block_members": {
-      "description": "The members of the country block: at the top, in a decision, in `withholding` (Part 3 5.10-02).",
+      "description": "The members of the country block: as a member of `obt` (`top`), in a decision, in `withholding` (Part 3 5.10-01, 5.10-02).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -310,7 +328,7 @@
     "list_item_act": {
       "description": "The act code (of `national_acts`) whose lists of reduced rates a decision cites (Part 3 5.5-19).",
       "type": "string",
-      "pattern": "^[A-Z]{2}-[A-Za-z0-9-]{1,32}$"
+      "pattern": "^[A-Z]{2}-[A-Z0-9-]{2,24}$"
     },
     "list_item_pattern": {
       "description": "The one written form of an item of those lists, as an ECMA-262 regular expression.",

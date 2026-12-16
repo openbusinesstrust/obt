@@ -49,10 +49,16 @@
     "PT-DL-21-2007": "Decreto-Lei n.º 21/2007",
     "PT-RENUNCIA": "Regime da renúncia à isenção do IVA nas operações relativas a bens imóveis",
     "PT-DL-362-1999": "Decreto-Lei n.º 362/99",
+    "PT-OURO": "Regime especial aplicável ao ouro para investimento",
     "PT-DL-19-2017": "Decreto-Lei n.º 19/2017",
     "PT-DL-97-2026": "Decreto-Lei n.º 97/2026",
     "PT-LEI-17-2023": "Lei n.º 17/2023",
-    "PT-LEI-10-A-2022": "Lei n.º 10-A/2022"
+    "PT-LEI-10-A-2022": "Lei n.º 10-A/2022",
+    "PT-OSS": "Regimes especiais do imposto sobre o valor acrescentado aplicáveis aos sujeitos passivos que prestem serviços a pessoas que não sejam sujeitos passivos, efetuem vendas à distância e determinadas transmissões internas de bens"
+  },
+  "approving_acts": {
+    "PT-RENUNCIA": "PT-DL-21-2007",
+    "PT-OURO": "PT-DL-362-1999"
   },
   "exemption_codes_source": {
     "table": "CÓDIGOS DE MOTIVO DE ISENÇÃO - Manual de Integração de Software - Comunicação das Faturas à AT (Autoridade Tributária e Aduaneira)",
@@ -67,9 +73,10 @@
       ],
       "legal_basis": "Artigo 16.º n.º 6 alíneas a) a d) do CIVA",
       "categories": {
-        "E": "VATEX-EU-79-C"
+        "E": null,
+        "O": "VATEX-EU-O"
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M02": {
       "mentions": [
@@ -79,7 +86,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M04": {
       "mentions": [
@@ -89,7 +96,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "law"
     },
     "M05": {
       "mentions": [
@@ -97,9 +104,10 @@
       ],
       "legal_basis": "Artigo 14.º do CIVA",
       "categories": {
-        "G": "VATEX-EU-G"
+        "G": "VATEX-EU-G",
+        "E": null
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M06": {
       "mentions": [
@@ -109,7 +117,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "law"
     },
     "M07": {
       "mentions": [
@@ -119,7 +127,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M09": {
       "mentions": [
@@ -129,7 +137,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M10": {
       "mentions": [
@@ -139,7 +147,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M11": {
       "mentions": [
@@ -149,7 +157,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M12": {
       "mentions": [
@@ -159,7 +167,7 @@
       "categories": {
         "E": "VATEX-EU-D"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M13": {
       "mentions": [
@@ -169,7 +177,7 @@
       "categories": {
         "E": "VATEX-EU-F"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M14": {
       "mentions": [
@@ -179,7 +187,7 @@
       "categories": {
         "E": "VATEX-EU-I"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M15": {
       "mentions": [
@@ -189,7 +197,7 @@
       "categories": {
         "E": "VATEX-EU-J"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M16": {
       "mentions": [
@@ -197,9 +205,10 @@
       ],
       "legal_basis": "Artigo 14.º do RITI",
       "categories": {
-        "K": "VATEX-EU-IC"
+        "K": "VATEX-EU-IC",
+        "E": null
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M19": {
       "mentions": [
@@ -210,7 +219,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M20": {
       "mentions": [
@@ -220,7 +229,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M21": {
       "mentions": [
@@ -228,9 +237,10 @@
       ],
       "legal_basis": "Artigo 72.º n.º 4 do CIVA",
       "categories": {
-        "E": null
+        "E": null,
+        "O": "VATEX-EU-O"
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M25": {
       "mentions": [
@@ -240,7 +250,7 @@
       "categories": {
         "O": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M26": {
       "mentions": [
@@ -250,7 +260,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "at_text"
+      "category_source": "convention"
     },
     "M30": {
       "mentions": [
@@ -260,7 +270,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M31": {
       "mentions": [
@@ -270,7 +280,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M32": {
       "mentions": [
@@ -280,7 +290,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M33": {
       "mentions": [
@@ -290,7 +300,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M34": {
       "mentions": [
@@ -300,7 +310,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "convention"
     },
     "M35": {
       "mentions": [
@@ -310,7 +320,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine",
+      "category_source": "law",
       "applies_from": "2026-07-01"
     },
     "M40": {
@@ -322,7 +332,7 @@
         "AE": "VATEX-EU-AE",
         "O": "VATEX-EU-O"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M41": {
       "mentions": [
@@ -332,7 +342,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "at_text"
+      "category_source": "law"
     },
     "M42": {
       "mentions": [
@@ -342,7 +352,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M43": {
       "mentions": [
@@ -352,7 +362,7 @@
       "categories": {
         "AE": "VATEX-EU-AE"
       },
-      "category_source": "at_text"
+      "category_source": "law"
     },
     "M44": {
       "mentions": [
@@ -360,9 +370,10 @@
       ],
       "legal_basis": "Artigo 6.º do CIVA – Regras específicas",
       "categories": {
+        "AE": "VATEX-EU-AE",
         "O": "VATEX-EU-O"
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M45": {
       "mentions": [
@@ -372,7 +383,7 @@
       "categories": {
         "E": null
       },
-      "category_source": "engine"
+      "category_source": "law"
     },
     "M46": {
       "mentions": [
@@ -382,7 +393,7 @@
       "categories": {
         "G": "VATEX-EU-G"
       },
-      "category_source": "at_text"
+      "category_source": "law"
     },
     "M99": {
       "mentions": [
@@ -390,22 +401,38 @@
       ],
       "legal_basis": "Outras situações de não liquidação do imposto (Exemplos: artigo 2.º n.º 2; artigo 3.º n.ºs 4, 6 e 7; artigo 4.º n.º 5, todos do CIVA).",
       "categories": {
+        "AE": "VATEX-EU-AE",
         "O": "VATEX-EU-O"
       },
-      "category_source": "engine"
+      "category_source": "law"
     }
   },
+  "customer_liable_mention": "IVA - autoliquidação",
   "withholding_bases": {
     "cirs_101_1_a": "16.5",
     "cirs_101_1_b": "23",
     "cirs_101_1_c": "11.5",
-    "cirs_101_1_d": "20"
+    "cirs_101_1_d": "20",
+    "circ_94_1_a": "25",
+    "circ_94_1_b": "25",
+    "circ_94_1_c": "25",
+    "circ_94_1_d": "21.5"
   },
   "withholding_waivers": {
     "cirs_101b_1_a": "Sem retenção, nos termos do n.º 1 do artigo 101.º-B do Código do IRS.",
     "cirs_101b_1_b": "Sem retenção, nos termos do n.º 1 do artigo 101.º-B do Código do IRS.",
     "cirs_101b_1_c": null,
-    "cirs_101b_1_d": null
+    "cirs_101b_1_d": null,
+    "circ_97_1_a": null,
+    "circ_97_1_b": null,
+    "circ_97_1_d": null,
+    "circ_97_1_e": null,
+    "circ_97_1_f": null,
+    "circ_97_1_g": null,
+    "circ_97_1_h": null,
+    "circ_97_1_i": null,
+    "circ_97_1_j": null,
+    "circ_97_2": null
   },
   "patterns": {
     "atcud": "^[A-Z0-9]{8,}-[0-9]+$",

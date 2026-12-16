@@ -1,3 +1,6 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
+/** The WebCrypto types the declarations name, from the platform's own `crypto` (no DOM library needed). */
+export type { SubtleCrypto, CryptoKey, JsonWebKey } from './webCrypto.mjs';
 /** The OBT receipt checker (Part 3 clause 8.2). See index.mjs. */
 export type StepId = 'parse' | 'header' | 'signature' | 'timestamp' | 'revocation' | 'disclosures' | 'claims' | 'type' | 'time' | 'status' | 'binding';
 export type StatusWord = 'valid' | 'invalid' | 'suspended' | 'withdrawn' | 'replaced' | 'corrected' | 'unknown';
@@ -14,7 +17,9 @@ export interface CheckResult {
   /**
    * `do_not_rely` for a receipt: a status other than valid, or a certificate of the seal's chain on a revocation list
    * from a time after the one the receipt states, with no trusted time stamp from before it (`status` is then the status read, or null when none was read),
-   * or a seal that has expired with no trusted time stamp in hand (the header step is `seal_expired`; `status` as before).
+   * or a seal that has expired with no trusted time stamp in hand (the header step is `seal_expired`; `status` as before),
+   * or a step other than `timestamp` and `binding` that did not run: no claim rules, no type metadata, no status read, a
+   * revocation not checked (Part 6 OBT-CHK-5.1-04).
    */
   verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid';
   /** true only when all eleven steps ran. */
@@ -34,7 +39,12 @@ export interface CheckResult {
 }
 
 export interface CheckOptions {
-  /** DER certificates of the OBT issuer list. None: every chain is "an unknown issuer" (OBT-RCP-8-02). */
+  /**
+   * DER certificates of the OBT issuer list. None: every chain is "an unknown issuer" (OBT-RCP-8-02). An entry that the
+   * checker's reader cannot read is skipped: the chain then reaches no authority through it. To see a broken set-up at
+   * once, run `anchorsOf(list, 'trustAnchors')` when the list is loaded: it throws a TypeError that names the entry.
+   * A value that is no list is a TypeError of the check itself.
+   */
   trustAnchors?: Uint8Array[];
   /**
    * For each of `trustAnchors`, by its place, the organizationIdentifiers of the issuers the OBT issuer list names under
@@ -51,8 +61,11 @@ export interface CheckOptions {
    */
   trustAnchorPolicies?: ReadonlyArray<Readonly<Record<string, readonly string[]>> | null | undefined>;
   now?: Date;
-  /** The rules of Annex A.1, clause 5 and the country annex (the package's `./rules`). */
-  checkClaims?: (claims: Record<string, unknown>) => { failures: string[] };
+  /**
+   * The rules of Annex A.1, clause 5 and the country annex (the package's `./rules`). They get the claims AS SIGNED, in
+   * their two levels. The claims pass only with `ok` true and no failure; an answer in another form is a refusal.
+   */
+  checkClaims?: (claims: Record<string, unknown>) => { ok: boolean; failures: string[] };
   /** The bytes of the receipt type's metadata file. */
   typeMetadata?: Uint8Array;
   /**
@@ -60,14 +73,27 @@ export interface CheckOptions {
    * Neither is called for a receipt whose chain reaches no listed issuer: the address is that issuer's own word.
    */
   fetchStatusList?: (uri: string) => Promise<string>;
-  /** The bytes of the document in hand (step 9). */
+  /**
+   * The bytes of the document in hand (step 9), a `Uint8Array`. The option is read once, at the top of the check: a
+   * value that is no bytes is a TypeError there, before anything is read or fetched; a value that is false is no file
+   * in hand. An e-invoice is read within the bounds of `xmlCanonical.mjs` (32 MB, 1,000,000 nodes, a canonical form of
+   * at most 16 characters for each byte of the file): a file past one is `xml_unreadable`.
+   */
   document?: Uint8Array;
   /** The receipt's RFC 3161 time stamp: the bytes served at `<address>/timestamp` (application/timestamp-reply). */
   timeStamp?: Uint8Array;
-  /** DER certificates of the trusted (qualified) time-stamp authorities. A stamp from another one is not relied on. */
+  /**
+   * DER certificates of the trusted (qualified) time-stamp authorities. A stamp from another one is not relied on. A
+   * unit that the list names by itself is relied on with no revocation list read: the list's own status of that
+   * service is its revocation. An entry that the checker's reader cannot read is skipped; then a stamp whose chain
+   * ends at a unit's own entry is not relied on (`stamp_not_checked`): the unreadable entry may be the certificate
+   * that issued the unit. `anchorsOf(list, 'timeStampAnchors')` says at once that an entry cannot be read.
+   */
   timeStampAnchors?: Uint8Array[];
   /**
-   * DER CRLs a holder passes along (OBT-RCP-10-07), beside the ones `fetchCrl` reads (at most 8 of each). Each one its
+   * DER CRLs a holder passes along (OBT-RCP-10-07), beside the ones `fetchCrl` reads (two for each certificate of the
+   * chain, at most 10). Of the given ones the first 8 entries are read, and an entry that cannot be read is one of
+   * them: put the lists that matter first. Each one its
    * issuer signed may show a revocation. It shows that a certificate was NOT revoked only to a checker that cannot fetch
    * that certificate's CRL (no `fetchCrl`, or no distribution point), and only when issued at or after the time checked.
    * The CRLs of the time-stamp authority go here too (OBT-RCP-7-11): for a certificate of the stamp's chain one of them
@@ -99,6 +125,10 @@ export interface KeyCheckStep {
 }
 
 export interface KeyCheckResult {
+  /**
+   * `do_not_rely` for a key: a status other than valid, or a step other than `holder` that did not run (no claim rules,
+   * no type metadata, no status read, a revocation not checked: Part 6 OBT-CHK-5.1-04 and 5.3-03).
+   */
   verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid';
   /** true only when all eleven steps ran. With the option `beside`: the ten steps other than `holder`. */
   complete: boolean;
@@ -143,6 +173,7 @@ export const KEY_BESIDE: Readonly<Record<KeyBeside, string>>;
 export const KEY_BESIDE_NO_KB: readonly ['permit', 'part', 'standing_step'];
 
 export interface KeyCheckOptions {
+  /** As `CheckOptions.trustAnchors`: an entry that the reader cannot read is skipped; `anchorsOf` says so at once. */
   trustAnchors?: Uint8Array[];
   trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>;
   /**
@@ -153,8 +184,11 @@ export interface KeyCheckOptions {
    */
   trustAnchorPolicies?: ReadonlyArray<Readonly<Record<string, readonly string[]>> | null | undefined>;
   now?: Date;
-  /** The rules of Part 1 Annex A.1, clause 5 and Annex A.3 (the package's `./key-rules`). */
-  checkClaims?: (claims: Record<string, unknown>) => { failures: string[] };
+  /**
+   * The rules of Part 1 Annex A.1, clause 5 and Annex A.3 (the package's `./key-rules`). They get the claims AS SIGNED,
+   * in their two levels. The claims pass only with `ok` true and no failure; an answer in another form is a refusal.
+   */
+  checkClaims?: (claims: Record<string, unknown>) => { ok: boolean; failures: string[] };
   /** The bytes of the key type's metadata file. */
   typeMetadata?: Uint8Array;
   fetchStatusList?: (uri: string) => Promise<string>;
@@ -186,6 +220,19 @@ export interface KeyCheckOptions {
 }
 
 export const KEY_STEP_IDS: readonly KeyStepId[];
+/** How deep the claims of a key, a receipt or a permit may nest (objects and lists), each disclosure in its place: a deeper document is `bad_disclosure` (Part 0 clause 9.1). */
+export const CLAIMS_MAX_DEPTH: 64;
+/**
+ * The names that may stand at the top level of a Business Key as it is signed (OBT Part 0 clause 9.1). Every other
+ * member is OBT's own, a member of `obt`: `rev_id`, `business`, `facts`, `checked`. The list allows a name; the claim
+ * rules say which ones a key must hold.
+ */
+export const KEY_TOP: readonly ['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', '_sd_alg'];
+/**
+ * The same for a Compliance Receipt. Its own members, in `obt`: `replaces`, `rev_id`, `document`, `seller`, `buyer`,
+ * `made_by`, `decisions`, `withholding`, `checks`, `report`, `assurance`, `code_lists`, the block of a country annex (`pt`).
+ */
+export const RECEIPT_TOP: readonly ['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'jti', 'iat', 'nbf', 'exp', 'status', '_sd_alg'];
 /** OBT-KEY-8-04: a KB-JWT's iat within this many seconds of now. */
 export const KEY_BINDING_MAX_AGE_S: number;
 /** Part 3 OBT-RCP-9.3-02: a status list token's `exp` at most this many seconds after its `iat` (the permit's reader refuses a longer one). */
@@ -215,12 +262,21 @@ export function keyStepsNotMade(steps: unknown): Exclude<KeyStepId, 'holder'>[];
  */
 export function keyCheckGaps(steps: unknown): string[];
 export function checkReceipt(compact: string, options?: CheckOptions): Promise<CheckResult>;
+
+/**
+ * For a caller's start-up: a list of the certificates that the checker itself holds (`trustAnchors`,
+ * `timeStampAnchors`), read strictly. A TypeError for a list that is no list, and for an entry that is no certificate:
+ * `<option>[<place>] is a certificate that the checker itself holds: these bytes are no certificate`. A check itself
+ * skips such an entry, so one odd certificate of a real authority never stops every check.
+ */
+export { anchorsOf } from './x509.mjs';
 export function b64urlToBytes(s: string): Uint8Array;
-/** Step 9 alone: is `bytes` the document `document` (the receipt's `document` claim) names? null = not confirmed. */
+/** Step 9 alone: is `bytes` the document `document` (the receipt's `document` claim) names? null = not confirmed. A TypeError for `bytes` that are no `Uint8Array`. */
 export function bindingOf(document: unknown, bytes: Uint8Array, subtle?: SubtleCrypto): Promise<{ ok: boolean | null; code: string; detail: string }>;
 /** GOBL's short rule: JSON with sorted keys, no spaces (Part 3 clause 8.2 step 9). */
 /** Vets one signer now, on its own: its chain to the OBT issuer list under its pin, and its revocation (OBT-RCP-9.5-02). */
 export function checkSignerNow(x5c: string[], options?: {
+  /** As `CheckOptions.trustAnchors`: an entry that the reader cannot read is skipped; `anchorsOf` says so at once. */
   trustAnchors?: Uint8Array[];
   trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>;
   /**
@@ -236,6 +292,11 @@ export function checkSignerNow(x5c: string[], options?: {
   subtle?: SubtleCrypto;
 }): Promise<{ ok: true; detail: string } | { ok: false; code: 'bad_chain' | 'not_listed' | 'revoked' | 'not_checked'; detail: string }>;
 
+/** A value of a document as words in a detail, never a throw: a text as it is, a number, true, false or null as JSON writes it, a list or an object by its kind only. */
+export function shownValue(value: unknown): string;
+/** The words of an error that a caller's own function threw (a fetcher), never a throw of its own. */
+export function messageOf(error: unknown): string;
+/** GOBL's short rule for a body's digest (sorted keys, no spaces). Throws a RangeError for a body that nests deeper than CLAIMS_MAX_DEPTH (Part 3 clause 8.2 step 9); `bindingOf` answers `gobl_unconfirmed` for it. */
 export function goblShortCanonical(value: unknown): string;
 export function bytesToB64url(bytes: Uint8Array): string;
 

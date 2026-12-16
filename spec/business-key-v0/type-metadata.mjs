@@ -36,6 +36,7 @@ const HIDDEN_M = new Set(['business.name']);
 const CHECKED_M = new Set(['business.country', 'business.legal_form', 'business.name']);
 
 const LABELS = {
+  obt: 'OBT claims',
   iss: 'Issuer', iss_reg_id: 'Issuer registration number', vct: 'Credential type', 'vct#integrity': 'Credential type integrity',
   iat: 'Issued at', nbf: 'Valid from', exp: 'Valid until', cnf: 'Holder key', jwk: 'Public key', kty: 'Key type (JWK)',
   crv: 'Curve', x: 'X', y: 'Y', status: 'Status', status_list: 'Status list', idx: 'Index', uri: 'Address',
@@ -58,8 +59,10 @@ const resolve = (node) => {
 };
 
 const claims = [];
+// A member's path inside `obt` (Part 0 clause 9.1): the text and the lists above name OBT's own members by it.
+const inner = (key) => (key.startsWith('obt.') ? key.slice('obt.'.length) : key);
 function add(path, label, mandatory) {
-  const key = path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]');
+  const key = inner(path.map((p) => (p === null ? '[]' : p)).join('.').replace(/\.\[\]/g, '[]'));
   claims.push({ path, display: [{ locale: 'en', label }], ...(mandatory ? { mandatory: true } : {}), sd: SD.has(key) ? 'always' : 'never' });
 }
 function walk(node, path, chainRequired) {
@@ -67,7 +70,7 @@ function walk(node, path, chainRequired) {
   const required = new Set(n.required ?? []);
   for (const [name, child] of Object.entries(n.properties ?? {})) {
     const p = [...path, name];
-    const mandatory = chainRequired && (required.has(name) || HIDDEN_M.has(p.join('.')));
+    const mandatory = chainRequired && (required.has(name) || HIDDEN_M.has(inner(p.join('.'))));
     add(p, labelOf(name), mandatory);
     descend(child, p, mandatory);
   }
@@ -84,10 +87,10 @@ walk(schema, [], true);
 // `checked` is keyed by the path of the member it backs (5.5): one claim per path the schema allows, labelled by that
 // member, with its entry's members and the evidence's.
 const entry = resolve(schema.$defs.checkedEntry);
-for (const p of schema.properties.checked.propertyNames.enum) {
+for (const p of schema.properties.obt.properties.checked.propertyNames.enum) {
   const m = CHECKED_M.has(p);
-  add(['checked', p], `Check of: ${labelOf(p.split('.')[1])}`, m);
-  walk(entry, ['checked', p], m);
+  add(['obt', 'checked', p], `Check of: ${labelOf(p.split('.')[1])}`, m);
+  walk(entry, ['obt', 'checked', p], m);
 }
 
 // What each fact means (Part 1 clause 5.4) and how often the issuer checks each fact and identifier again (Annex A.3),

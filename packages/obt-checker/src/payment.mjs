@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 8 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The payment note (Part 11 clause 7.3, version 1, draft): the signed word of one side of a deal on money of the
 // deal. `sent`, by the side that sent the money, or `taken`, by the side that took it. It states; it proves no
@@ -40,6 +40,7 @@
 // It reads no rail, and it holds no amount to the agreed terms (7-23).
 import { stepFormHolds, accountOnChainOf } from '../rules/step-rules.mjs';
 import { readNote, noteClaimsFault, signerFails, GOT_ACT } from './got.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const PAYMENT_TYP = 'obt-payment+jwt';
 /**
@@ -105,7 +106,7 @@ const isAgreement = (a) => isObject(a) && typeof a.step === 'string' && typeof a
 
 export async function checkPayment(note, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { signer, agreements, sameBusiness = [], subtle = globalThis.crypto.subtle } = options;
+  const { signer, agreements, sameBusiness = [], subtle = subtleOf() } = options;
   // `includes(undefined)` finds a hole of a group: each list is read by index.
   if (!Array.isArray(sameBusiness) || ![...sameBusiness].every((g) => Array.isArray(g) && [...g].every((d) => typeof d === 'string'))) throw new TypeError('sameBusiness is a list of groups of key digests; or it is left out');
   // Each list is read by index ([...x]): `every` alone passes over a hole.

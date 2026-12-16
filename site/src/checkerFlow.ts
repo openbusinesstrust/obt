@@ -330,6 +330,11 @@ function verdictOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Ch
     if (r.steps.some((x) => x.id === 'header' && x.code === 'seal_expired')) {
       return { tone: 'bad', mark: '!', title: V.sealExpiredSince, line: V.sealExpiredSinceLine };
     }
+    // No step failed, and a check that matters was not made: the checker does not rely on the receipt until it is
+    // (Part 6 OBT-CHK-5.1-04). The same words as a "valid" with such a step: not fully checked.
+    if (!r.steps.some((x) => x.ok === false) && unmadeOf(r).length > 0) {
+      return { tone: 'warn', mark: '!', title: V.validIncomplete, line: V.validIncompleteLine };
+    }
     const s = (r.status ?? 'unknown') as Exclude<ReceiptStatusWord, 'valid'>;
     return { tone: 'bad', mark: '!', title: s === 'unknown' ? V.statusUnknown : W.status[s], line: W.statusLine[s] ?? W.statusLine.unknown };
   }

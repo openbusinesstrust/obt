@@ -93,7 +93,9 @@ export async function factPathOf(compact: string, kind: ReceiptBreak): Promise<s
     return null;
   };
   const at = find(payload, []);
-  return at ? [...at, member[1]].join('.') : member[1];
+  // The receipt's own members are in `obt` (Part 3 OBT-RCP-5.1-10); a path is named inside it, as the text names it.
+  const inside = at && at[0] === 'obt' ? at.slice(1) : at;
+  return inside ? [...inside, member[1]].join('.') : member[1];
 }
 
 /** The example receipt, broken one way, through the real check. */

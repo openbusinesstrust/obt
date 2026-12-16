@@ -17,8 +17,9 @@
 // This reader reads no revocation list. A good answer carries the chain that holds now (`certificates`), and
 // checkReceipt reads the CRLs of that chain (index.mjs: a listed certificate is `stamp_revoked`, not relied on).
 
-import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy } from './x509.mjs';
+import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy, anchorsRead } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 /** "This checker cannot read this" (an algorithm, a curve): the stamp is not relied on, never called broken. */
 class Unsupported extends Error {}
@@ -65,7 +66,13 @@ function generalizedTime(bytes, node) {
   const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.(\d{1,9}))?Z$/.exec(s);
   if (!m) throw new RangeError('TSTInfo: genTime is not YYYYMMDDhhmmss[.s]Z');
   const ms = m[7] ? Number(m[7].padEnd(3, '0').slice(0, 3)) : 0;
-  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]), ms));
+  const six = m.slice(1, 7).map(Number);
+  const date = new Date(Date.UTC(six[0], six[1] - 1, six[2], six[3], six[4], six[5], ms));
+  // A text that is no date (a 30 February, a month 13, an hour 25) is not read as another day: the date reads back as
+  // the same six numbers, or it is no time (as a certificate's times, x509.mjs).
+  const back = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()];
+  if (!six.every((n, i) => n === back[i])) throw new RangeError('TSTInfo: genTime is a time that is no date');
+  return date;
 }
 
 const smallInt = (bytes, node) => {
@@ -147,14 +154,17 @@ function chainSearch(subtle, pool, anchors, at) {
   const reaches = async (chain, mode, when = at, found = null) => {
     const c = chain[chain.length - 1];
     if (!holds(c, mode, when)) return false;
-    if (anchors.some((a) => sameBytes(a.der, c.der))) {
-      // The list names this certificate itself. When it also names the certificate that issued it, the chain found
+    if (anchors.some((a) => sameBytes(a.tbs, c.tbs))) {
+      // The list names this certificate itself. The SIGNED PART is compared, byte for byte: the list vouches for that
+      // part (the key and the names). A certificate has more than one text, even in its one form: an ECDSA signature
+      // has two values (s, and n minus s), and both name the same certificate. When the list also names the
+      // certificate that issued it, the chain found
       // ends at that one, so its CRL is read for this certificate: an entry of the list never hides a revocation
       // that another entry of the same list publishes.
       if (found) {
         let above = null;
         for (const a of anchors) {
-          if (!sameBytes(a.der, c.der) && sameBytes(c.issuerRaw, a.subjectRaw) && maySignCertificates(a) && holds(a, mode, when) && (await signs(c, a))) { above = a; break; }
+          if (!sameBytes(a.tbs, c.tbs) && sameBytes(c.issuerRaw, a.subjectRaw) && maySignCertificates(a) && holds(a, mode, when) && (await signs(c, a))) { above = a; break; }
         }
         found.push(...chain, ...(above ? [above] : []));
       }
@@ -187,17 +197,12 @@ function distinctCertificates(bytes, nodes) {
   for (const n of nodes) {
     const der = bytes.slice(n.at, n.next);
     if (out.some((o) => sameBytes(o.der, der))) continue;
-    out.push(parseCertificate(der));
+    // A certificate of the token that this reader does not read is left out: it adds no path. When it is the signer's
+    // own, the signer is then not found, and the stamp is not read.
+    let certificate;
+    try { certificate = parseCertificate(der); } catch { continue; }
+    out.push(certificate);
     if (out.length > MAX_TOKEN_CERTIFICATES) throw tooMany();
-  }
-  return out;
-}
-
-/** The anchors this reader can read; one it cannot read is skipped, never a reason to refuse every stamp. */
-function readableAnchors(anchors) {
-  const out = [];
-  for (const a of anchors ?? []) {
-    try { out.push(parseCertificate(a)); } catch { /* skipped */ }
   }
   return out;
 }
@@ -216,13 +221,25 @@ function readableAnchors(anchors) {
  * Answers { ok: true, genTime, tsa, nonce, certificates } | { ok: false, code, detail } | { ok: null, code, detail }:
  * nonce is the TSTInfo's nonce (its INTEGER content bytes) or null, for the requester's own check; certificates is the
  * chain that holds at `now` (DER, the signer first, the trusted anchor last), for the caller's own revocation check.
- * A call with no `issuerJwt` (or an empty one) is the caller's fault: a TypeError, no answer.
+ * A call with no `issuerJwt` (or an empty one) is the caller's fault: a TypeError, no answer. The same for a reply that
+ * is no bytes, for `now` that is no Date with a time, and for `anchors` that is no list. An entry of `anchors` that this
+ * reader cannot read is skipped (anchorsRead, x509.mjs): one bad entry of a list is never a reason to refuse every
+ * stamp. With such an entry, a stamp whose chain ends at the unit's own entry is not relied on (`stamp_not_checked`).
  */
 export async function readTimeStamp(reply, opts) {
   // The stamp is over the receipt's issuer-signed JWT. With none given there is nothing to compare it with: it would be
   // read as the empty text, a stamp over the empty text would pass, and the `iat` rule below would not be read.
   if (typeof opts?.issuerJwt !== 'string' || opts.issuerJwt === '') throw new TypeError('readTimeStamp needs the receipt\'s issuer-signed JWT (opts.issuerJwt)');
-  const subtle = opts.subtle ?? globalThis.crypto.subtle;
+  // What is no option of its form is the caller's fault too: the reply is bytes, `now` is a Date that holds a time.
+  if (!(reply instanceof Uint8Array) && !(reply instanceof ArrayBuffer)) throw new TypeError('the time-stamp reply (a check\'s option timeStamp) is bytes (DER)');
+  if (opts.now !== undefined && (Object.prototype.toString.call(opts.now) !== '[object Date]' || Number.isNaN(opts.now.getTime()))) throw new TypeError('now is a Date that holds a time; leave it out for the clock');
+  // The caller's list, read once: null where an entry cannot be read.
+  // `anchorsOption`: the name under which the caller of a check wrote the list, for the words of a TypeError. It is
+  // read once.
+  const named = opts.anchorsOption;
+  const anchorsAsRead = anchorsRead(opts.anchors, typeof named === 'string' ? named : 'anchors');
+  const anchors = anchorsAsRead.filter((a) => a !== null);
+  const subtle = subtleOf(opts.subtle);
   const bytes = reply instanceof Uint8Array ? reply : new Uint8Array(reply);
   const bad = (detail) => ({ ok: false, code: 'bad_timestamp', detail });
   if (bytes.length > MAX_REPLY_BYTES) {
@@ -313,7 +330,7 @@ export async function readTimeStamp(reply, opts) {
       : await subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, signature, signedBytes);
     if (!verified) return bad('the time stamp\'s signature does not verify');
     const tsa = nameValue(signerCert.subject, 'O') ?? nameValue(signerCert.subject, 'CN') ?? 'unnamed';
-    const reaches = chainSearch(subtle, pool, readableAnchors(opts.anchors), genTime);
+    const reaches = chainSearch(subtle, pool, anchors, genTime);
     if (!(await reaches([signerCert], 'strict'))) {
       // A chain to the trusted list that holds only when the stamp's time is ignored: a trusted authority's certificate
       // that was not valid when it stamped - broken.
@@ -341,11 +358,20 @@ export async function readTimeStamp(reply, opts) {
     if (!(await reaches([signerCert], 'strict', current, chain))) {
       return { ok: null, code: 'stamp_expired', detail: `a certificate of the time-stamp authority has ended since it stamped (it does not hold at ${current.toISOString()}), and this checker reads no archive time stamp (OBT-RCP-7-10): the chain is checked at the current time` };
     }
+    // The chain ends at the unit's own entry (the list names the certificate of the stamp itself), and an entry of
+    // the list could not be read. When a list also names the certificate that issued a unit, that one's CRL is read
+    // for the unit (chainSearch). The checker cannot know that the unreadable entry is not that certificate: so the
+    // stamp is not relied on. (With every entry read, a unit that the list names by itself is relied on with no CRL:
+    // the list's own status of that service is its revocation.) A chain that ends at an authority's entry is as ever.
+    if (chain.length === 1 && anchorsAsRead.length !== anchors.length) {
+      return { ok: null, code: 'stamp_not_checked', detail: `stamped by "${tsa}", whose certificate the trusted list names by itself; an entry of that list could not be read, and it may be the certificate that issued this one, whose revocation list would be read for it: the chain is checked at the current time` };
+    }
     // `certificates`: the chain that holds at the current time, as DER, the signer first and the trusted anchor last.
     // This reader reads no revocation list: checkReceipt reads the chain's CRLs (index.mjs, OBT-RCP-7-11 and 10-07).
     return { ok: true, genTime, tsa, nonce, certificates: chain.map((c) => c.der) };
   } catch (err) {
     if (err instanceof Unsupported) return { ok: null, code: 'unsupported_timestamp', detail: `${err.message}: the chain is checked at the current time` };
-    return bad(`the time stamp cannot be read: ${err instanceof Error ? err.message : String(err)}`);
+    // The reader's own words (a RangeError); for any other fault the words of a part that is not there, never the engine's.
+    return bad(`the time stamp cannot be read: ${err instanceof RangeError ? err.message : 'a part that the form needs is not there'}`);
   }
 }

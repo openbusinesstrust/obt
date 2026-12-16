@@ -11,7 +11,7 @@ import { webcrypto } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { permitOptionsOf } from './vectorOptions.mjs';
-import { checkPermit, permitDigestOf, PERMIT_CODES, PERMIT_STEP_IDS } from '../src/permit.mjs';
+import { checkPermit, permitDigestOf, PERMIT_CODES, PERMIT_STEP_IDS, PERMIT_TOP } from '../src/permit.mjs';
 import type { PermitCheckOptions } from '../src/permit.mjs';
 import { checkStep, STEP_TYP_1 } from '../src/step.mjs';
 import { replayDeal, DEAL_FILE_FORM } from '../src/replay.mjs';
@@ -36,6 +36,71 @@ function inputsOf(o: VectorOptions, fetched: Array<string | null> = []): PermitC
 }
 const failedCodes = (steps: Array<{ id: string; code: string }>): Record<string, string> =>
   Object.fromEntries(steps.filter((s) => s.code !== 'ok').map((s) => [s.id, s.code]));
+
+describe('🔴 the two levels of a permit (OBT Part 0, the naming rule) are held by the check itself', () => {
+  // The vectors whose permit is outside its two levels (fixtures/permit-vectors.json, the naming rule), by their names.
+  const OUTSIDE = [
+    'the form of before the naming rule: every member at the top level', 'obt is a list', 'obt is null', 'a name that is in no list, at the top level',
+    'acts at the top level, beside obt', 'rev_id at the top level, and the other four in obt', 'adm_exp in obt, and none at the top level',
+    'adm_exp at the top level and in obt', 'exp in obt beside the one at the top level', 'cnf in obt beside the one at the top level', 'obt in obt',
+    'a registered name that a permit does not hold, at the top level: jti',
+  ];
+  const named = (name: string): Vector => { const v = file.vectors.find((x) => x.name === name); if (!v) throw new Error(`no vector "${name}"`); return v; };
+  it.each(OUTSIDE.map((n) => [n]))('%s: refused at the claims step with claim rules and with none, and the answer holds no claims', async (name) => {
+    const v = named(name);
+    for (const rules of [true, false]) {
+      const options = inputsOf(v.options);
+      if (!rules) delete options.checkClaims;
+      // With no rules the check still reads the permit's claims: it never reads a permit outside its two levels, and never throws.
+      const got = await checkPermit(v.permit, options);
+      expect([got.verdict, failedCodes(got.steps).claims, got.claims, got.signer], `${name}, rules ${rules}`).toEqual(['not_valid', 'bad_claims', null, null]);
+    }
+  });
+  it('a permit in its two levels: `claims` is one flat object, with rules and with none; its own members are in no `obt` there', async () => {
+    const v = named('shown in a call');
+    for (const rules of [true, false]) {
+      const options = inputsOf(v.options);
+      if (!rules) delete options.checkClaims;
+      const got = await checkPermit(v.permit, options);
+      // With no claim rules the claims step does not run, and a permit is never `valid`; its claims are read all the same.
+      expect([got.verdict, failedCodes(got.steps).claims]).toEqual(rules ? ['valid', undefined] : ['do_not_rely', 'not_run']);
+      // The names of the top level that a permit of a business holds (no issuer's names; `_sd_alg` is the disclosures step's), and its own five.
+      expect(Object.keys(got.claims ?? {}).sort()).toEqual([...PERMIT_TOP.filter((n) => n !== 'iss' && n !== 'iss_reg_id' && n !== '_sd_alg'), 'rev_id', 'agent', 'acts', 'ts12', 'approval'].sort());
+      if (rules) expect(got.signer?.acts).toEqual((got.claims as { acts: string[] }).acts);
+    }
+  });
+});
+
+describe('🔴 the claim rules of a permit check: their answer is held to its form, and they get the claims as signed', () => {
+  const named = (name: string): Vector => { const v = file.vectors.find((x) => x.name === name); if (!v) throw new Error(`no vector "${name}"`); return v; };
+  const withRules = async (v: Vector, checkClaims: (claims: unknown) => unknown) => checkPermit(v.permit, { ...inputsOf(v.options), checkClaims: checkClaims as never });
+  it('an answer that is not { ok, failures }, or that says ok false and names no failure, is a refusal: never a pass, never a throw', async () => {
+    const v = named('shown in a call');
+    for (const answer of [{}, null, 'ok', { ok: false, failures: [] }, { ok: true }, { failures: [] }, { ok: true, failures: 'none' }, { ok: true, failures: [7] }, { ok: true, failures: ['the rule says no'] }]) {
+      const got = await withRules(v, () => answer);
+      expect([got.verdict, failedCodes(got.steps).claims, got.signer], JSON.stringify(answer)).toEqual(['not_valid', 'bad_claims', null]);
+    }
+    // The control: rules that pass in their form.
+    expect((await withRules(v, () => ({ ok: true, failures: [] }))).verdict).toBe('valid');
+  });
+  it('the rules get the claims as signed (the two levels, the disclosure in its place), and the answer\'s claims are read after the rules ran', async () => {
+    const v = named('shown in a call');
+    let seen: Record<string, unknown> | undefined;
+    const got = await withRules(v, (c) => { seen = c as Record<string, unknown>; return checkPermitClaims(c, { signer: 'business' }); });
+    expect(got.verdict).toBe('valid');
+    expect(Object.keys(seen?.obt as object).sort()).toEqual(['acts', 'agent', 'approval', 'rev_id', 'ts12']);
+    expect(seen).not.toHaveProperty('acts');
+    expect(seen).not.toHaveProperty('_sd_alg');
+    expect(got.claims).not.toHaveProperty('obt');
+    // Rules that change what they took: the steps after them, and the answer, read what the rules left.
+    const odd = named('a member that no permit has, in obt');
+    const kept = await withRules(odd, (c) => checkPermitClaims(c, { signer: 'business' }));
+    expect([kept.verdict, failedCodes(kept.steps).claims]).toEqual(['not_valid', 'bad_claims']);
+    const cut = await withRules(odd, (c) => { delete ((c as { obt: Record<string, unknown> }).obt).limit; return checkPermitClaims(c, { signer: 'business' }); });
+    expect(cut.verdict).not.toBe('not_valid');
+    expect(cut.claims).not.toHaveProperty('limit');
+  });
+});
 
 describe('🔴 OBT-PMT-8.3: each permit vector gets its verdict and the code of each step', () => {
   it('each name once; every code of the check has a vector; every verdict is there', () => {
@@ -141,11 +206,15 @@ describe('🔴 the three checks fit together: a key\'s result, then the permit, 
     const permitPayload = {
       _sd_alg: 'sha-256', vct: 'https://openbusinesstrust.eu/vct/permit/v0', 'vct#integrity': integrity,
       iat, nbf: iat, exp: iat + 90 * 86400, adm_nbf: iat, adm_exp: iat + 60 * 86400,
-      cnf: { jwk: agent.jwk }, status: { status_list: { idx: 5, uri } }, rev_id: '9001', agent: { app: 'app_buyer', client_id: 'cl_1' },
+      cnf: { jwk: agent.jwk }, status: { status_list: { idx: 5, uri } },
       subAttrs: [{ sub_id: buyer, attrs: { country: 'DE', legal_form: 'company', _sd: [b64u(await sha(tax)), ...decoys].sort() } }],
-      acts: ['request', 'offer', 'order', 'accept'],
-      ts12: { start_date: day(iat), end_date: day(iat + 60 * 86400), reference_number: 'obt-p-compose1', purpose: 'Buy consulting for the business' },
-      approval: { how: 'holder_key', time: `${new Date((iat - 60) * 1000).toISOString().slice(0, 19)}Z` },
+      // The naming rule (Part 0 clause 9.1): the permit's own names are members of `obt`.
+      obt: {
+        rev_id: '9001', agent: { app: 'app_buyer', client_id: 'cl_1' },
+        acts: ['request', 'offer', 'order', 'accept'],
+        ts12: { start_date: day(iat), end_date: day(iat + 60 * 86400), reference_number: 'obt-p-compose1', purpose: 'Buy consulting for the business' },
+        approval: { how: 'holder_key', time: `${new Date((iat - 60) * 1000).toISOString().slice(0, 19)}Z` },
+      },
     };
     const permit = `${await sign({ typ: 'dc+sd-jwt', alg: 'ES256' }, permitPayload, business.k)}~${tax}~`;
     const list = await sign({ typ: 'statuslist+jwt', alg: 'ES256' }, {

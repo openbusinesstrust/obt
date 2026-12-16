@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Checks the Business Key of a TEST world with the reference checker:   node packages/obt-test-kit/check.mjs <folder>
+// With the kit's npm package:                                           npx @openbusinesstrust/test-kit check <folder>   (cli.mjs)
 // The holder shows the key with a fresh KB-JWT for this check's own audience and nonce, and the checker is given the
 // world's own options (its test authority as the one trust anchor). `--hide name,tax_id,vat_id`: members to keep back.
 // Then, for a world with a test shop: the shop's key, a test deal of three steps, a cancel note for the test permit,
 // and a test mandate export, read by the reference replay.
-import fs from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { loadWorld } from './src/index.mjs';
 import { checkerOf, checkerModule } from './src/checker.mjs';
+import { startedHere } from './src/started.mjs';
+
+/** What `check` takes, for a usage line. */
+export const CHECK_TAKES = '<the folder of a test world> [--hide name,tax_id,vat_id]';
 
 export const CHECK_AUDIENCE = 'https://checker.example';
 
@@ -58,11 +61,12 @@ async function dealLines(world, { checkKey, checkKeyClaims }) {
   };
 }
 
-export async function main(args) {
+/** Checks a world, and gives the lines to print and whether every answer is the valid one. `name`: how the one who started the kit names this command. */
+export async function main(args, { name = 'check.mjs' } = {}) {
   const hideAt = args.indexOf('--hide');
   const hide = hideAt < 0 ? [] : String(args[hideAt + 1] ?? '').split(',');
   const rest = hideAt < 0 ? args : [...args.slice(0, hideAt), ...args.slice(hideAt + 2)];
-  if (rest.length !== 1 || rest[0].startsWith('-')) throw new RangeError('usage: check.mjs <the folder of a test world> [--hide name,tax_id,vat_id]');
+  if (rest.length !== 1 || rest[0].startsWith('-')) throw new RangeError(`usage: ${name} ${CHECK_TAKES}`);
   const world = await loadWorld(rest[0]);
   const { checkKey, checkKeyClaims } = await checkerOf();
   const nonce = Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).toString('base64url');
@@ -82,6 +86,6 @@ export async function main(args) {
   return { lines: [...lines, ...more.lines], valid: result.verdict === 'valid' && result.complete === true && more.ok };
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+if (startedHere(import.meta.url)) {
   main(process.argv.slice(2)).then(({ lines, valid }) => { process.stdout.write(`${lines.join('\n')}\n`); if (!valid) process.exitCode = 2; }, (err) => { process.stderr.write(`${err.message}\n`); process.exitCode = 1; });
 }

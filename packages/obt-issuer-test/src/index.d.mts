@@ -129,7 +129,8 @@ export interface PackInHand { pack: string; version: string; sha256: string; cas
 
 /**
  * Reads a test set and its instances. `file` is the path of the set's file. `packs` are the VAT packs in hand
- * (default: those of the package `@openbusinesstrust/vat-conformance`); they are trusted. A wrong argument is a
+ * (default: every published version of the package `@openbusinesstrust/vat-conformance`'s packs, `loadPublishedPacks`:
+ * a set names the version it was made from); they are trusted. A wrong argument is a
  * TypeError. Else it throws an Error that names the file, and the sale where there is one, when the set cannot be
  * read, is not I-JSON or has not its form; when a pack that it names is not one of the packs in hand; when a sale
  * has not the facts or the expected decision of its case; when an instance cannot be read, is reached through a

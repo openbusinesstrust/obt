@@ -9,6 +9,9 @@
  */
 import schema from './data/permit-v0.schema.json' with { type: 'json' };
 import { permitSchemaValidator } from './permitSchemaValidator.js';
+import { notAsSigned, ownMembersOf } from './members.js';
+import { listedFailures, tooLargeToRead } from './claimSize.js';
+import { utcSecondsOf } from './utcTime.js';
 
 export { permitSchemaValidator };
 
@@ -23,7 +26,7 @@ export const PERMIT_MAX_DAYS = 366;
 const REV_ID_MAX = 2n ** 64n - 1n;
 /** OBT-PMT-5.5-01: each act's number is its place in the schema's list (clause 5.5's table, the same order). */
 const ACT_NUMBER: ReadonlyMap<string, number> = new Map(
-  (schema.properties.acts.items.enum as string[]).map((act, i) => [act, i + 1]),
+  (schema.properties.obt.properties.acts.items.enum as string[]).map((act, i) => [act, i + 1]),
 );
 
 interface PermitClaims {
@@ -32,14 +35,14 @@ interface PermitClaims {
 }
 
 const utcDateOf = (numericDate: number): string => new Date(numericDate * 1000).toISOString().slice(0, 10);
-/** The seconds of a UTC time YYYY-MM-DDTHH:MM:SSZ, or null when it is no real time. */
-function secondsOf(s: string): number | null {
-  const ms = Date.parse(s);
-  return Number.isNaN(ms) || `${new Date(ms).toISOString().slice(0, 19)}Z` !== s ? null : ms / 1000;
-}
 
-/** Each rule of clause 5 (and 7-03) that a schema cannot state and the claims break, as "<requirement id>: <what>". */
+/**
+ * Each rule of clause 5 (and 7-03) that a schema cannot state and the claims break, as "<requirement id>: <what>", read
+ * on the permit's claims as one flat object (the top level and the members of `obt`), once its claims as signed passed
+ * the schema. Claims as signed (with `obt`) are the caller's error: a TypeError, never an answer of no problems.
+ */
 export function permitClaimProblems(c: PermitClaims, { signer = 'business' }: PermitCheckOptions = {}): string[] {
+  notAsSigned(c, 'permitClaimProblems: c');
   const out: string[] = [];
   // 5.2-01 for a permit the business signed (no iss, no iss_reg_id) is in the schema.
   if (signer === 'business' && c.approval.how !== 'holder_key') out.push('OBT-PMT-7-03: a permit the business signed says approval.how holder_key');
@@ -56,16 +59,36 @@ export function permitClaimProblems(c: PermitClaims, { signer = 'business' }: Pe
   // A date equal to the UTC date of a time is a real calendar date (Part 1 OBT-KEY-5.1-04).
   if (c.ts12.start_date !== utcDateOf(c.adm_nbf)) out.push('OBT-PMT-5.6-01: ts12.start_date is not the UTC date of adm_nbf');
   if (c.ts12.end_date !== utcDateOf(c.adm_exp)) out.push('OBT-PMT-5.6-02: ts12.end_date is not the UTC date of adm_exp');
-  const approved = secondsOf(c.approval.time);
+  const approved = utcSecondsOf(c.approval.time);
   if (approved === null) out.push('OBT-PMT-5.7-02: approval.time is not a real UTC time');
   else if (approved > c.iat) out.push('OBT-PMT-5.7-02: approval.time is after iat');
   return out;
 }
 
-/** OBT-PMT-8.3-01: the claims against the schema of Annex A.1, then the rules of clause 5 a schema cannot state. */
+/**
+ * OBT-PMT-8.3-01: the claims as signed, in their two levels (Part 0 clause 9.1: the registered, SD-JWT VC and ETSI TS
+ * 119 472-1 claims at the top, OBT's own members in `obt`), against the schema of Annex A.1; then the rules of clause 5
+ * a schema cannot state, on ONE flat object of the claims.
+ */
 export function checkPermitClaims(claims: unknown, options: PermitCheckOptions = {}): PermitCheckResult {
+  // A list of acts longer than the schema allows is refused before the schema runs: the schema's check that the acts
+  // are unique compares each pair, and a permit of many thousand acts would hold a checker for minutes.
+  const acts = claims !== null && typeof claims === 'object' ? (claims as { obt?: { acts?: unknown } }).obt?.acts : undefined;
+  if (Array.isArray(acts) && acts.length > ACT_NUMBER.size) return { ok: false, failures: [`schema: /obt/acts must NOT have more than ${ACT_NUMBER.size} items`] };
+  // The list of acts first (its own, more telling refusal), then the bound on the whole claims (claimSize.ts).
+  const tooLarge = tooLargeToRead(claims);
+  if (tooLarge !== null) return { ok: false, failures: [tooLarge] };
   const validate = permitSchemaValidator();
-  if (!validate(claims)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
-  const failures = permitClaimProblems(claims as PermitClaims, options);
-  return { ok: failures.length === 0, failures };
+  // As the receipt check: the schema's own code can end with an error on a hostile value (two entries `{"toString": 0}`
+  // of a list that holds no two equal ones); the claims are then refused with fixed words, never the engine's message.
+  let inSchema: boolean;
+  try {
+    inSchema = validate(claims);
+  } catch {
+    return { ok: false, failures: ['OBT-PMT-5.1-01: the claims cannot be read by the schema'] };
+  }
+  if (!inSchema) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
+  const { obt: _own, ...top } = claims as Record<string, unknown>;
+  const failures = permitClaimProblems({ ...ownMembersOf(claims, 'checkPermitClaims: claims'), ...top } as unknown as PermitClaims, options);
+  return { ok: failures.length === 0, failures: listedFailures(failures) };
 }

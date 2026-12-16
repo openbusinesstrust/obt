@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { checkReceipt, bindingOf, STEP_IDS, type CheckOptions } from '../src/index.mjs';
 import { checkReceiptClaims } from '../rules/receipt-rules.mjs';
 
@@ -58,7 +58,8 @@ describe('🔴 a valid receipt with no time stamp given: every step passes but s
   });
   it('a holder that dropped the disclosures: still valid, the tax ids absent (Part 3 clause 8.1)', async () => {
     const [jwt] = text('receipt-valid.sd-jwt').trim().split('~');
-    const r = await checkReceipt(`${jwt}~`, full({ checkClaims: undefined }));
+    // The claim rules pass on it: they ask no tax id that a holder may leave out.
+    const r = await checkReceipt(`${jwt}~`, full());
     expect(r.verdict).toBe('valid');
     expect((r.claims as { seller: Record<string, unknown> }).seller.tax_id).toBeUndefined();
   });
@@ -98,7 +99,8 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     const withStamp = await checkReceipt(text('receipt-seal-expired.sd-jwt'), { ...stamped('stamp-seal-expired.tsr'), revocationLists: [bytes('crl-expiring-seal-kept.der')] });
     expect([withStamp.verdict, withStamp.complete]).toEqual(['valid', true]);
     const olderCrl = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr'));
-    expect([olderCrl.verdict, olderCrl.complete, codes(olderCrl).revocation]).toEqual(['valid', false, 'not_checked']);
+    // A revocation not checked: not relied on (Part 6 OBT-CHK-5.1-04).
+    expect([olderCrl.verdict, olderCrl.complete, codes(olderCrl).revocation]).toEqual(['do_not_rely', false, 'not_checked']);
   });
   it.each([
     ['another receipt\'s stamp', 'stamp-other-receipt.tsr', 'over another receipt'],
@@ -193,11 +195,14 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     expect(stampStep(await withList('crl-tsa-unit-superseded-earlier.der'))?.detail).toMatch(/revoked from 2027-01-14T10:50:00.000Z.*not before that time/);
     expect(stampStep(await withList('crl-tsa-unit-superseded-invalid-earlier.der'))?.detail).toMatch(/revoked from 2027-01-14T10:50:00.000Z/);
     // What the stamp was needed for is then not proved. A seal revoked after the stamp's time: with the stamp it
-    // sealed before (valid), also when the unit was superseded since; with a unit that keeps no stamp only the receipt
-    // says so (do_not_rely, as with no stamp).
+    // sealed before (revocation ok), also when the unit was superseded since; with a unit that keeps no stamp only the
+    // receipt says so (revoked_time_unproven, as with no stamp). The status list of these fixtures is sealed by the same
+    // seal, so its status is not shown (list_seal_revoked) and the receipt is not relied on in each case (Part 6 OBT-CHK-5.1-04).
     const sealRevoked = (...lists: string[]) => checkReceipt(text('receipt-valid.sd-jwt'), stamped('stamp-valid.tsr', { ...inHand(...lists), fetchCrl: fetching('crl-seal-revoked.der') }));
-    expect((await sealRevoked('crl-seal-revoked.der')).verdict).toBe('valid');
-    expect((await sealRevoked('crl-seal-revoked.der', 'crl-tsa-unit-superseded.der')).verdict).toBe('valid');
+    for (const lists of [['crl-seal-revoked.der'], ['crl-seal-revoked.der', 'crl-tsa-unit-superseded.der']]) {
+      const r = await sealRevoked(...lists);
+      expect([r.verdict, codes(r).timestamp, codes(r).revocation, codes(r).status], lists.join(' + ')).toEqual(['do_not_rely', 'ok', 'ok', 'list_seal_revoked']);
+    }
     const both = await sealRevoked('crl-seal-revoked.der', 'crl-tsa-unit-revoked.der');
     expect([both.verdict, codes(both).timestamp, codes(both).revocation]).toEqual(['do_not_rely', 'stamp_revoked', 'revoked_time_unproven']);
     // An expired seal: valid with its stamp, also of a unit superseded since; with a unit that keeps no stamp it has
@@ -221,11 +226,13 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     expect(codes(listed).timestamp).toBe('stamp_revoked');
     // A checker that fetches none: the authority's CRL passed along shows the absence while it is current now.
     const offline = (...lists: string[]) => run({ fetchCrl: undefined, ...inHand(...lists) });
+    // (The status list is read at a later time than that CRL, and sealed by the same seal: whether its seal was revoked
+    // then is not known, so the receipt is not relied on (Part 6 OBT-CHK-5.1-04).)
     const held = await offline('crl-after-stamp.der', 'crl-tsa-valid.der');
-    expect([held.verdict, codes(held).timestamp, codes(held).revocation]).toEqual(['valid', 'ok', 'ok']);
+    expect([held.verdict, codes(held).timestamp, codes(held).revocation, codes(held).status]).toEqual(['do_not_rely', 'ok', 'ok', 'list_seal_not_checked']);
     for (const lists of [['crl-after-stamp.der'], ['crl-after-stamp.der', 'crl-tsa-valid-past-next-update.der']]) {
       const r = await offline(...lists);
-      expect([r.verdict, r.complete, codes(r).timestamp, codes(r).revocation], lists.join(' + ')).toEqual(['valid', false, 'stamp_not_checked', 'not_checked']);
+      expect([r.verdict, r.complete, codes(r).timestamp, codes(r).revocation], lists.join(' + ')).toEqual(['do_not_rely', false, 'stamp_not_checked', 'not_checked']);
     }
     // What the stamp was needed for is then not proved: an expired seal, and a seal revoked after the stamp's time.
     const expired = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr', { fetchCrl: undefined, ...inHand('crl-expiring-seal-kept.der') }));
@@ -282,9 +289,10 @@ describe('🔴 the time stamp (OBT-RCP-7-04 and 10-04, Part 3 clause 8.2 step 4)
     const without = await checkReceipt(text('receipt-seal-expired.sd-jwt'), full({ ...inHand('crl-expiring-seal-revoked-after-iat.der'), fetchCrl: undefined }));
     expect([without.verdict, codes(without).header, codes(without).revocation]).toEqual(['do_not_rely', 'seal_expired', 'revoked_time_unproven']);
     expect(without.steps.filter((s) => s.ok === false)).toEqual([]);
-    // With its stamp (5 seconds after it sealed, before the revocation) it sealed before: valid.
+    // With its stamp (5 seconds after it sealed, before the revocation) it sealed before: revocation ok. Its status list,
+    // sealed by the same seal and read later, has no CRL in hand from that time: not relied on (Part 6 OBT-CHK-5.1-04).
     const withStamp = await checkReceipt(text('receipt-seal-expired.sd-jwt'), stamped('stamp-seal-expired.tsr', { ...inHand('crl-expiring-seal-revoked-after-iat.der', 'crl-tsa-valid.der'), fetchCrl: undefined }));
-    expect([withStamp.verdict, codes(withStamp).timestamp, codes(withStamp).revocation]).toEqual(['valid', 'ok', 'ok']);
+    expect([withStamp.verdict, codes(withStamp).timestamp, codes(withStamp).revocation, codes(withStamp).status]).toEqual(['do_not_rely', 'ok', 'ok', 'list_seal_not_checked']);
   });
   it('bytes that are not a stamp (BER, empty), a truncated stamp, a stamp with a flipped byte: not valid, never a throw', async () => {
     const good = bytes('stamp-valid.tsr');
@@ -353,6 +361,22 @@ describe('🔴 what is never valid', () => {
     const forged = Buffer.from(JSON.stringify(['salt-salt-salt-salt', 'tax_id', 'PT999999991'])).toString('base64url');
     const r = await checkReceipt(`${text('receipt-valid.sd-jwt').trim()}${forged}~`, full());
     expect(codes(r).disclosures).toBe('bad_disclosure');
+  });
+  it('more disclosures than the signed receipt has digests: refused before any is hashed or read (OBT-RCP-6.3-01)', async () => {
+    // Disclosures are not signed: anyone can add some to a real receipt. Each would else be hashed and read first.
+    const added = Array.from({ length: 5000 }, (_, i) => Buffer.from(JSON.stringify([`salt-${i}-salt-salt-salt`, 'x', i])).toString('base64url'));
+    const r = await checkReceipt(`${text('receipt-valid.sd-jwt').trim()}${added.join('~')}~`, full());
+    expect(r.verdict).toBe('not_valid');
+    expect(codes(r).disclosures).toBe('bad_disclosure');
+    expect(r.steps.find((s) => s.id === 'disclosures')?.detail).toMatch(/^\d+ disclosures for \d+ digests in the signed receipt/);
+  });
+  it('no WebCrypto (a plain-http page): a wrong call, a TypeError, never a verdict on the receipt', async () => {
+    await expect(checkReceipt(text('receipt-valid.sd-jwt'), full({ subtle: {} as SubtleCrypto }))).rejects.toThrow(TypeError);
+    vi.stubGlobal('crypto', { getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto) });
+    try {
+      await expect(checkReceipt(text('receipt-valid.sd-jwt'), full())).rejects.toThrow(/no WebCrypto/);
+    } finally { vi.unstubAllGlobals(); }
+    expect((await checkReceipt(text('receipt-valid.sd-jwt'), full())).verdict).toBe('valid');
   });
   it('before nbf and after exp: not in force', async () => {
     expect(codes(await checkReceipt(text('receipt-valid.sd-jwt'), full({ now: new Date('2027-01-14T10:00:00Z') }))).time).toBe('out_of_time');
@@ -494,6 +518,23 @@ describe('🔴 the binding: the PDF, the e-invoice or the GOBL envelope (Part 3 
     env.head.ignore = ['GOBL-HEAD-01'];
     expect(await bindingOf(goblClaims.document, new TextEncoder().encode(JSON.stringify(env)))).toMatchObject({ ok: false, code: 'gobl_rules_off' });
   });
+  it('an envelope that is not I-JSON (RFC 7493): "not confirmed", never a pass, though its last members are the sealed ones', async () => {
+    const text = new TextDecoder().decode(envelope);
+    const DOC = /"doc"\s*:\s*\{/;
+    expect(DOC.test(text)).toBe(true);
+    // A member name twice: a reader that keeps the first `code` sees another document than one that keeps the last.
+    const twice = new TextEncoder().encode(text.replace(DOC, '"doc": {"code": "FAKE-1",'));
+    expect(await bindingOf(goblClaims.document, twice)).toMatchObject({ ok: null, code: 'gobl_unconfirmed' });
+    // A byte that is not UTF-8, inside a text the digest does not read.
+    const tail = text.lastIndexOf('}');
+    const notUtf8 = new Uint8Array([...new TextEncoder().encode(`${text.slice(0, tail)},"x":"`), 0xff, ...new TextEncoder().encode('"}')]);
+    expect(await bindingOf(goblClaims.document, notUtf8)).toMatchObject({ ok: null, code: 'gobl_unconfirmed' });
+    // A byte order mark in front.
+    expect(await bindingOf(goblClaims.document, new Uint8Array([0xef, 0xbb, 0xbf, ...envelope]))).toMatchObject({ ok: null, code: 'gobl_unconfirmed' });
+    // Not I-JSON and naming another document: refused as before.
+    const otherTwice = new TextEncoder().encode(text.replace(DOC, '"doc": {"code": "FAKE-1",').replace(String((goblClaims.document.gobl as { uuid: string }).uuid), '01a1f0a1-0000-7000-8000-000000000000'));
+    expect(await bindingOf(goblClaims.document, otherTwice)).toMatchObject({ ok: false, code: 'other_document' });
+  });
 });
 
 describe('🔴 OBT-RCP-10-06: a listed authority vouches only for the issuers its entry names', () => {
@@ -523,9 +564,9 @@ describe('🔴 OBT-RCP-10-06: a listed authority vouches only for the issuers it
 
 describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it sealed', () => {
   const rev = (r: Awaited<ReturnType<typeof checkReceipt>>) => r.steps.find((x) => x.id === 'revocation');
-  it('no CRL given and none fetched: not checked, never "not revoked"; the receipt valid but the check not complete', async () => {
+  it('no CRL given and none fetched: not checked, never "not revoked"; the receipt not relied on (Part 6 OBT-CHK-5.1-04)', async () => {
     const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [], fetchCrl: undefined }));
-    expect(r.verdict).toBe('valid');
+    expect(r.verdict).toBe('do_not_rely');
     expect(r.complete).toBe(false);
     expect(rev(r)).toMatchObject({ ok: null, code: 'not_checked' });
   });
@@ -552,11 +593,11 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
   it('🔴 the authority cannot be reached: a CRL given shows a revocation, never an absence (OBT-RCP-10-07)', async () => {
     const offline = async (): Promise<Uint8Array> => { throw new Error('offline'); };
     const valid = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-valid.der')], fetchCrl: offline }));
-    expect([valid.verdict, valid.complete, rev(valid)?.code]).toEqual(['valid', false, 'not_checked']);
+    expect([valid.verdict, valid.complete, rev(valid)?.code]).toEqual(['do_not_rely', false, 'not_checked']);
     const stamp = { timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')] };
     // (The time-stamp authority's own address answers, so the stamp is relied on and the time checked is its time.)
     const afterStamp = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der')], fetchCrl: fetching(null) }));
-    expect([afterStamp.verdict, codes(afterStamp).timestamp, rev(afterStamp)?.code]).toEqual(['valid', 'ok', 'not_checked']);
+    expect([afterStamp.verdict, codes(afterStamp).timestamp, rev(afterStamp)?.code]).toEqual(['do_not_rely', 'ok', 'not_checked']);
     const revoked = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-compromised-earlier.der')], fetchCrl: offline }));
     expect([revoked.verdict, rev(revoked)?.code]).toEqual(['not_valid', 'seal_revoked']);
   });
@@ -564,11 +605,13 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
     const stamp = { timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')], fetchCrl: undefined };
     // (The time-stamp authority's CRL is passed along too, current now, so the stamp is relied on.)
     const after = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-after-stamp.der'), bytes('crl-tsa-valid.der')] }));
-    expect([after.verdict, codes(after).timestamp, rev(after)?.code]).toEqual(['valid', 'ok', 'ok']);
+    // The receipt's seal is shown not revoked at the stamp's time. Its status list, sealed by the same seal and read
+    // later, is not: not relied on (Part 6 OBT-CHK-5.1-04).
+    expect([after.verdict, codes(after).timestamp, rev(after)?.code, codes(after).status]).toEqual(['do_not_rely', 'ok', 'ok', 'list_seal_not_checked']);
     const before = await checkReceipt(text('receipt-valid.sd-jwt'), full({ ...stamp, revocationLists: [bytes('crl-valid.der'), bytes('crl-tsa-valid.der')] }));
-    expect([before.verdict, codes(before).timestamp, rev(before)?.code]).toEqual(['valid', 'ok', 'not_checked']);
+    expect([before.verdict, codes(before).timestamp, rev(before)?.code]).toEqual(['do_not_rely', 'ok', 'not_checked']);
   });
-  it('🔴 revoked after it sealed: with no stamp do not rely (the step `revoked_time_unproven`, never not valid), valid with the stamp from before the revocation', async () => {
+  it('🔴 revoked after it sealed: with no stamp do not rely (the step `revoked_time_unproven`, never not valid), shown not revoked when it sealed with the stamp from before the revocation', async () => {
     const now = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-revoked.der')] }));
     // Whoever holds a revoked key writes any `iat`: with no trusted time stamp the receipt is not shown as valid.
     expect([now.verdict, now.complete, now.status]).toEqual(['do_not_rely', false, null]);
@@ -578,8 +621,10 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
     // A key compromise counts from its invalidity date: one at or before the receipt's iat stays not valid.
     const compromised = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes('crl-seal-compromised-earlier.der')] }));
     expect([compromised.verdict, rev(compromised)?.code]).toEqual(['not_valid', 'seal_revoked']);
+    // With the stamp from before the revocation, the receipt's seal was not revoked when it sealed. Its status list is
+    // sealed by the same seal, which is revoked now: the list shows no status, so not relied on (Part 6 OBT-CHK-5.1-04).
     const then = await checkReceipt(text('receipt-valid.sd-jwt'), full({ timeStamp: bytes('stamp-valid.tsr'), timeStampAnchors: [bytes('example-tsa-root.der')], revocationLists: [bytes('crl-seal-revoked.der')] }));
-    expect(then.verdict).toBe('valid');
+    expect([then.verdict, codes(then).status]).toEqual(['do_not_rely', 'list_seal_revoked']);
     expect(rev(then)).toMatchObject({ ok: true, code: 'ok' });
   });
   it('a key compromise known from before the stamp: not valid even with the stamp', async () => {
@@ -602,7 +647,7 @@ describe('🔴 OBT-RCP-10-07: the seal certificate was not revoked when it seale
     for (const f of ['crl-other-signer.der', 'crl-expired.der', 'crl-critical-unknown.der']) {
       const r = await checkReceipt(text('receipt-valid.sd-jwt'), full({ revocationLists: [bytes(f)], fetchCrl: undefined }));
       expect(rev(r), f).toMatchObject({ ok: null, code: 'not_checked' });
-      expect(r.verdict, f).toBe('valid');
+      expect(r.verdict, f).toBe('do_not_rely');
     }
   });
   it('an issuer not on the list: no revocation to check', async () => {

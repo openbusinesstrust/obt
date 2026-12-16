@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 5 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The state of ONE deal, read from ONE business's own record, and what the check of a step (checkStep, clause 9)
 // needs from that record. Part 11 says what a receiver's record must show (OBT-TRM-9-07), and its rules for that
@@ -57,6 +57,7 @@ import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
 import { ANSWERS, stepDigestOf, STEP_TYP_1, STEP_TYPS, isQuantity, quantityUnits, quantityText, stepMembersOf } from './step.mjs';
 import { isRefusalCode, refusalWordOf } from './refused.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 const PROPOSALS = ['quote', 'offer', 'order']; // clause 3.1
 /** The kinds that always answer a step (5.2-02). */
@@ -151,7 +152,9 @@ const closesNothing = (p, a) => p.kind === 'deliver' || p.kind === 'confirm' || 
  * of its signer" the same way, whatever the order the steps arrived in. An `iat` orders only its signer's own
  * steps: it decides no receive time (8.2-01, 8.2-03).
  */
-const laterThan = (iat, digest, iat0, digest0) => iat > iat0 || (iat === iat0 && digest > digest0);
+// Numbers only: `>` turns an object into a number by its own members and may throw; a step whose `iat` is no number is
+// no later step (checkStep refuses it; recordFor reads steps it did not check).
+const laterThan = (iat, digest, iat0, digest0) => typeof iat === 'number' && typeof iat0 === 'number' && (iat > iat0 || (iat === iat0 && digest > digest0));
 const isLater = (x, y) => laterThan(x.p.iat, x.digest, y.p.iat, y.digest);
 const isSealedCall = (entry) => entry !== null && entry.p.kind === 'request' && entry.p.sealed_until !== undefined;
 
@@ -242,7 +245,7 @@ export function notesOf({ at, reached, notedAt, refusal, refusalNotedAt }) {
 }
 
 /** The record with one more step. `at`: when the business got it, or sent it. `more.reached`: when the other side got a step the business sent. */
-export async function applyStep(state, compact, at, more = {}, subtle = globalThis.crypto.subtle) {
+export async function applyStep(state, compact, at, more = {}, subtle = subtleOf()) {
   if (!isTime(at)) throw new TypeError('at is the time the business got or sent the step: a NumericDate');
   // `refusal` is the caller's own part (what a refusal note that passed its check carries): its form is held for every
   // step, before the step is read.
@@ -448,7 +451,7 @@ export async function applyStep(state, compact, at, more = {}, subtle = globalTh
 }
 
 /** The record after each entry, in order: `{ step, at, reached?, standingInForce? }`. It stops at the first entry it refuses. */
-export async function dealState(entries, options = {}, subtle = globalThis.crypto.subtle) {
+export async function dealState(entries, options = {}, subtle = subtleOf()) {
   if (!Array.isArray(entries)) throw new TypeError('entries is the list of the record: { step, at }');
   let state = newDeal(options);
   for (const [i, e] of entries.entries()) {
@@ -465,7 +468,7 @@ export async function dealState(entries, options = {}, subtle = globalThis.crypt
  * `outside`: the facts no single deal holds: `standingInForce` (10-05), `railRefHeld` (12-13) and `answeredSignerValid`.
  * `again`: the record holds this very step: it is the same step, sent again.
  */
-export async function recordFor(state, compact, at, outside = {}, subtle = globalThis.crypto.subtle) {
+export async function recordFor(state, compact, at, outside = {}, subtle = subtleOf()) {
   if (!isTime(at)) throw new TypeError('at is the time the business got the step: a NumericDate');
   const p = payloadOf(compact);
   if (p === null) return { again: false, answered: undefined, record: {} };
@@ -554,7 +557,7 @@ function stepFacts(state, p, a, record) {
  * A fact that turns on a time this record does not hold is left out: a third party's check then names its row as
  * not made (9-12). The other side's own record is never shown here: this is one business's word on it.
  */
-export async function recordForSent(state, compact, reached, outside = {}, subtle = globalThis.crypto.subtle) {
+export async function recordForSent(state, compact, reached, outside = {}, subtle = subtleOf()) {
   const p = payloadOf(compact);
   if (p === null) return { again: false, answered: undefined, record: {} };
   const digest = await stepDigestOf(compact, subtle);

@@ -47,7 +47,24 @@ test('a world: a .gitignore that holds *, and files whose names start with TEST-
     const file = JSON.parse(fs.readFileSync(path.join(world.folder, name), 'utf8'));
     assert.match(file.TEST_ONLY, /TEST world.*Never commit it/);
     assert.equal(typeof file.jwk.d, 'string');
+    // Readable by their owner only, whatever the umask (a mode of the file system that has modes).
+    if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(world.folder, name)).mode & 0o077, 0, name);
   }
+  if (process.platform !== 'win32') assert.equal(fs.statSync(world.folder).mode & 0o077, 0, 'the folder');
+});
+
+test('the key of a world as signed: registered names at the top level, its own members in `obt`, the digests one level down', async () => {
+  const { KEY_TOP } = await checkerModule('');
+  for (const key of [world.key, world.shop.key]) {
+    const signed = payloadOf(key);
+    assert.deepEqual(Object.keys(signed), ['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', 'obt', '_sd_alg']);
+    assert.ok(Object.keys(signed).every((n) => n === 'obt' || KEY_TOP.includes(n)));
+    assert.deepEqual(Object.keys(signed.obt), ['rev_id', 'business', 'facts', 'checked']);
+    assert.deepEqual([signed.obt.business._sd.length, signed.obt.facts._sd.length, signed.obt.checked._sd.length, Object.hasOwn(signed.obt, '_sd'), Object.hasOwn(signed, '_sd')], [7, 4, 9, false, false]);
+  }
+  // The checker's answer holds the same claims as ONE flat object: every reader keeps its paths.
+  const r = await check(world, await world.presentKey({ audience: AUD, nonce: 'nonce-1', now: NOW }));
+  assert.deepEqual([Object.hasOwn(r.claims, 'obt'), typeof r.claims.rev_id, r.claims.business.country, Object.hasOwn(r.claims.business, '_sd')], [false, 'string', TEST_BUSINESS.country, false]);
 });
 
 test('the reference checker takes the key of a world: valid, every step ran; shown by its holder', async () => {
@@ -105,7 +122,7 @@ test('the marks of a test: TEST and (not real) in the names, every address under
   for (const a of own) assert.match(new URL(a).hostname, /\.example$/, a);
   assert.equal(new URL(TEST_ISSUER).protocol, 'https:');
   // The one exception: the identifiers of the type and of the evidence types are the standard's own.
-  const standard = [claims.vct, ...Object.values(claims.checked).filter((v) => v && v.evidence).map((v) => v.evidence.type)];
+  const standard = [claims.vct, ...Object.values(claims.obt.checked).filter((v) => v && v.evidence).map((v) => v.evidence.type)];
   for (const a of standard) assert.equal(new URL(a).hostname, 'openbusinesstrust.eu', a);
   assert.deepEqual([claims.iss_reg_id, TEST_ISSUER_ID, TEST_SEAL_POLICY], ['VATPT-000000000', 'VATPT-000000000', '2.999.1']);
   assert.match(TEST_BUSINESS.tax_id, /^PT0/); assert.match(TEST_BUSINESS.name, /\(not real\)$/);
@@ -209,7 +226,9 @@ test('the permit\'s status list: signed with the holder key for the time of the 
 test('the agent may act until the end of the day before the world ends; the permit is of this world\'s business only', async () => {
   const claims = payloadOf(world.permit);
   const end = Math.floor(world.ends.getTime() / 1000);
-  assert.deepEqual([claims.adm_exp, claims.exp, claims.ts12.end_date], [Math.floor(end / 86400) * 86400 - 1, end, new Date((Math.floor(end / 86400) * 86400 - 1) * 1000).toISOString().slice(0, 10)]);
+  // The permit as signed: its times at the top level, and its own members (`ts12`, `acts`) in `obt` (the naming rule).
+  assert.deepEqual(Object.keys(claims.obt), ['rev_id', 'agent', 'acts', 'ts12', 'approval']);
+  assert.deepEqual([claims.adm_exp, claims.exp, claims.obt.ts12.end_date], [Math.floor(end / 86400) * 86400 - 1, end, new Date((Math.floor(end / 86400) * 86400 - 1) * 1000).toISOString().slice(0, 10)]);
   const last = new Date(claims.adm_exp * 1000); const past = new Date((claims.adm_exp + 1) * 1000);
   const at_ = async (now) => permitCheck(world, await world.presentPermit({ audience: AUD, nonce: 'nonce-1', now }), { now });
   assert.equal((await at_(last)).verdict, 'valid');
@@ -446,8 +465,8 @@ test('signStep signs what it is given, by the signer that is named; it checks no
   assert.deepEqual((({ ok, code }) => [ok, code])(await checkStep(old.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD })), [false, 'bad_payload']);
   // Each registered JWT name goes to the top level, where the rule puts it (a step holds two of them: a step with
   // another one is in its two levels, and a receiver refuses it). The kit's list is the checker's.
-  const { TOP_NAMES, readClaims } = await import('../../obt-checker/src/obtClaim.mjs');
-  for (const name of TOP_NAMES) assert.deepEqual((await world.signStep({ kind: 'x', [name]: 1 })).payload, { [name]: 1, obt: { kind: 'x' } }, name);
+  const { TOP_NAMES, EAA_NAMES, readClaims } = await import('../../obt-checker/src/obtClaim.mjs');
+  for (const name of [...TOP_NAMES, ...EAA_NAMES]) assert.deepEqual((await world.signStep({ kind: 'x', [name]: 1 })).payload, { [name]: 1, obt: { kind: 'x' } }, name);
   const withExp = await world.signStep({ kind: 'accept', deal: d.deal, answers: d.quote.digest, from: world.keyDigest, to: world.shop.keyDigest, iat: T, exp: T + 60 });
   assert.equal(readClaims(withExp.payload, ['iat', 'status', 'exp']).ok, true);
   assert.deepEqual((({ ok, code }) => [ok, code])(await checkStep(withExp.compact, { receivedAt: T, signer: BUSINESS, own: [world.shop.keyDigest], answered: d.quote.compact, record: RECORD })), [false, 'bad_payload']);
@@ -568,7 +587,7 @@ test('a cancel note for the test permit: a receiver takes it, and from then it r
   await assert.rejects(world.refusalNote(cancel, 'not_taken'), TypeError);
 });
 
-test('a world of an earlier kit (no test shop) still loads: its key and its agent work, and what needs the shop says so', async () => {
+test('a world with no test shop still loads: its key and its agent work, and what needs the shop says so', async () => {
   const folder = place();
   // By the clock, as the command reads the world by the clock.
   const now = new Date();
@@ -629,6 +648,22 @@ test('the status lists: each function answers a promise; the two keys are cancel
   assert.deepEqual([await statusOf(world.key, shopOnly), await statusOf(world.shop.key, shopOnly)], ['valid', 'invalid']);
   const both = await world.statusList({ now: NOW, cancelled: true, shopCancelled: true });
   assert.deepEqual([await statusOf(world.key, both), await statusOf(world.shop.key, both)], ['invalid', 'invalid']);
+});
+
+test('a world of an earlier kit, with a Business Key in the form of before the naming rule, does not load', async () => {
+  const folder = place();
+  await makeWorld(folder, { now: NOW });
+  const file = path.join(folder, WORLD_FILES.key);
+  const [jwt, ...shown] = fs.readFileSync(file, 'utf8').split('~');
+  const [header, body, signature] = jwt.split('.');
+  const { obt, ...top } = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+  fs.writeFileSync(file, [`${header}.${Buffer.from(JSON.stringify({ ...top, ...obt })).toString('base64url')}.${signature}`, ...shown].join('~'));
+  await assert.rejects(loadWorld(folder), /^RangeError: .* a test world of an earlier test kit: .* Make a new world$/);
+  // A key file that is no key, and no key file: other words, the same advice.
+  fs.writeFileSync(file, 'not a key');
+  await assert.rejects(loadWorld(folder), /^RangeError: .* holds no Business Key that can be read .* Make a new world$/);
+  fs.unlinkSync(file);
+  await assert.rejects(loadWorld(folder), /^RangeError: .* holds no Business Key that can be read .* Make a new world$/);
 });
 
 test('a world with one of the two files of the test shop is not whole: it does not load', async () => {

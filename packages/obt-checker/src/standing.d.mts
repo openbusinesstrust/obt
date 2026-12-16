@@ -1,3 +1,4 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
 /** Part 11 OBT-TRM-10-02: a standing step's status list has 4 bits per entry. */
 export const STANDING_STATUS_BITS: 4;
 /** Part 11 OBT-TRM-10-03: the one value of an entry that is "in force". */

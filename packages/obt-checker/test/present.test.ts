@@ -124,19 +124,29 @@ describe('🔴 DRAFT, Present: the nonce store of one process (OBT-PRS-4.3)', ()
 });
 
 describe('🔴 the one reader of a call proof (OBT Part 0, the naming rule): callNamedBy', () => {
-  const good = { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt: { call: 'sha256:x' } };
+  const DIGEST = `sha256:${'A'.repeat(43)}`;
+  const good = { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt: { call: DIGEST } };
   it('the closed form names its call: exactly iat, aud, nonce, sd_hash and obt, and obt exactly call', () => {
     expect([...present.CALL_PROOF_TOP]).toEqual(['iat', 'aud', 'nonce', 'sd_hash']);
-    expect(present.callNamedBy(good)).toBe('sha256:x');
+    expect(present.callNamedBy(good)).toBe(DIGEST);
+    // `call` is a call digest in its form (4.2-01): another text names no call.
+    // The last character of a digest holds two bits that are 0: `B` there is another spelling that no encoder writes.
+    for (const last of 'AEIMQUYcgkosw048') expect(present.callNamedBy({ ...good, obt: { call: `${DIGEST.slice(0, -1)}${last}` } }), last).toBe(`${DIGEST.slice(0, -1)}${last}`);
+    for (const call of [`${DIGEST.slice(0, -1)}B`, `${DIGEST.slice(0, -1)}_`, `${DIGEST}\n`, `${DIGEST}\r\n`, `\n${DIGEST}`, [DIGEST], { toString: () => DIGEST }]) {
+      expect(present.callNamedBy({ ...good, obt: { call } }), JSON.stringify(call)).toBeNull();
+    }
+    for (const call of ['sha256:x', 'x', '', DIGEST.slice(7), DIGEST.slice(0, -1), `${DIGEST}A`, `${DIGEST}=`, DIGEST.replace('A', '+'), DIGEST.replace('A', '/'), ` ${DIGEST}`, DIGEST.toUpperCase(), `sha512:${'A'.repeat(43)}`]) {
+      expect(present.callNamedBy({ ...good, obt: { call } }), JSON.stringify(call)).toBeNull();
+    }
   });
   it('any other form names no call (null): a receiver that reads a KB-JWT\'s claims itself never reads obt.call by hand', () => {
     const others: unknown[] = [
-      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt_call: 'sha256:x' }, { ...good, obt_call: 'sha256:x' }, { ...good, call: 'sha256:x' },
-      { ...good, exp: 2 }, { ...good, jti: 'j' }, { ...good, obt: { call: 'sha256:x', more: 1 } }, { ...good, obt: { call: 'sha256:x', iat: 1 } },
-      { ...good, obt: { call: 7 } }, { ...good, obt: {} }, { ...good, obt: null }, { ...good, obt: ['sha256:x'] }, { ...good, obt: 'sha256:x' },
-      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h' }, null, 'sha256:x', [], undefined, 7,
+      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h', obt_call: DIGEST }, { ...good, obt_call: DIGEST }, { ...good, call: DIGEST },
+      { ...good, exp: 2 }, { ...good, jti: 'j' }, { ...good, obt: { call: DIGEST, more: 1 } }, { ...good, obt: { call: DIGEST, iat: 1 } },
+      { ...good, obt: { call: 7 } }, { ...good, obt: {} }, { ...good, obt: null }, { ...good, obt: [DIGEST] }, { ...good, obt: DIGEST },
+      { iat: 1, aud: 'a', nonce: 'n', sd_hash: 'h' }, null, DIGEST, [], undefined, 7,
       // Each of the four claims of RFC 9901 is required, not only allowed (a proof without one is no KB-JWT).
-      { obt: { call: 'sha256:x' } }, ...present.CALL_PROOF_TOP.map((n) => Object.fromEntries(Object.entries(good).filter(([k]) => k !== n))),
+      { obt: { call: DIGEST } }, ...present.CALL_PROOF_TOP.map((n) => Object.fromEntries(Object.entries(good).filter(([k]) => k !== n))),
     ];
     for (const other of others) expect(present.callNamedBy(other), JSON.stringify(other)).toBeNull();
   });
@@ -290,20 +300,27 @@ describe('🔴 DRAFT, Present: a caller and a receiver agree (kbClaimsFor, a sig
 
 describe('🔴 DRAFT, Present on the REAL key check (the seam: checkCall, checkKey, the reader of the KB-JWT)', () => {
   // The landed Business Key fixtures (Part 1): a real key under the example root, shown with a real KB-JWT for
-  // https://checker.example and the nonce of the key vectors. Their KB-JWT has no `obt` with the digest of a call (Part 1 has none), so the
-  // furthest a call with them gets is the digest row: call_changed.
+  // https://checker.example and the nonce of the key vectors. Their KB-JWT is no proof of a call (Part 1 has none: no
+  // `obt` with the digest of a call), so a call with one of them ends at row (3), for its form: call_changed, as soon as
+  // its signature holds. The rows that are about a later row (the audience, the nonce, the key check) use the one REAL
+  // CALL of the fixtures (call-real-key.json: the same key with a proof of its call, for the same receiver and nonce),
+  // and change the receiver's side.
   const kv = readKeyVectors() as { defaults: Record<string, unknown> & { now: string; audience: string; nonce: string } };
   const text = (name: string) => fs.readFileSync(path.join(FIXTURES, name), 'utf8').trim();
   const now = new Date(kv.defaults.now);
-  const run = async (keyFile: string, over: Record<string, unknown>) => {
+  const REAL = JSON.parse(text('call-real-key.json')) as { call: present.Call & { fields: [string, string][] }; receiver: string; nonce: string };
+  /** A call that carries a key file as it is: a key shown with its own KB-JWT (no proof of a call), or with none. */
+  const plain = (keyFile: string): present.Call => ({ binding: 'http', method: 'GET', target: '/', fields: [['OBT-Key', text(keyFile)]] });
+  /** `side`: what this receiver is and holds (default: the receiver and the nonce that the fixtures name). */
+  const run = async (call: present.Call, over: Record<string, unknown>, side: { receiver?: string; nonce?: string } = {}) => {
     const taken: string[] = []; const asked: string[] = [];
-    const got = await present.checkCall({ binding: 'http', method: 'GET', target: '/', fields: [['OBT-Key', text(keyFile)]] }, {
-      receiver: kv.defaults.audience, now,
+    const got = await present.checkCall(call, {
+      receiver: side.receiver ?? kv.defaults.audience, now,
       // The receiver's own key check: the real one, with no audience and no nonce (Present compares those itself).
       checkKey: (key) => { asked.push(key); return checkKey(key, keyOptionsOf({ ...over, audience: null, nonce: null }, kv.defaults, checkKeyClaims)); },
       // The real check, with the same issuer list: no network.
       keySealed: async (key) => (await keySealOf(key, keyOptionsOf({ ...over, audience: null, nonce: null }, kv.defaults, checkKeyClaims))).sealed,
-      takeNonce: (n) => { taken.push(n); return n === kv.defaults.nonce ? now.getTime() / 1000 - 10 : undefined; },
+      takeNonce: (n) => { taken.push(n); return n === (side.nonce ?? kv.defaults.nonce) ? now.getTime() / 1000 - 10 : undefined; },
     });
     return { got, taken, asked };
   };
@@ -333,76 +350,93 @@ describe('🔴 DRAFT, Present on the REAL key check (the seam: checkCall, checkK
       checkPermitNoList: (permit, key) => checkPermit(permit, { ...permitOptions, key, fetchStatusList: lists({}) }),
     })).toEqual([]);
   });
-  const rows: [string, string, Record<string, unknown>, string][] = [
-    ['a real key, shown by its holder for this receiver with its nonce: every row holds but the digest', 'key-shown.sd-jwt', {}, 'call_changed'],
-    ['a KB-JWT signed by another key', 'key-shown-by-another-key.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT over more than was shown', 'key-shown-hash-of-more.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT signed ten minutes before', 'key-shown-too-long-ago.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT signed ten minutes after', 'key-shown-from-the-future.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT whose alg is not ES256', 'key-shown-wrong-alg.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT whose typ is not kb+jwt', 'key-shown-wrong-typ.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT whose header names a critical extension', 'key-shown-kb-crit.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT with no aud', 'key-shown-kb-no-aud.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT with no nonce', 'key-shown-kb-no-nonce.sd-jwt', {}, 'bad_binding'],
-    ['a KB-JWT for another checker', 'key-shown-to-another-checker.sd-jwt', {}, 'wrong_audience'],
-    ['a KB-JWT with another nonce', 'key-shown-with-another-nonce.sd-jwt', {}, 'bad_nonce'],
-    ['a key its issuer made invalid', 'key-shown.sd-jwt', { status_list: 'key-status-cancelled.jwt' }, 'bad_key'],
-    ['a key whose status list cannot be read', 'key-shown.sd-jwt', { status_list: null }, 'bad_key'],
-    ['a key of an issuer on no list', 'key-shown.sd-jwt', { trust_anchors: [] }, 'bad_key'],
-    ['a key with no KB-JWT', 'key-valid.sd-jwt', {}, 'bad_form'],
+  // [name, the call, a change of the key check's inputs, this receiver's side, the code, does the call reach the key check?]
+  const KEY_OF_REAL = REAL.call.fields[0][1];
+  const rows: [string, present.Call, Record<string, unknown>, { receiver?: string; nonce?: string }, string, boolean][] = [
+    // The fixtures' own receiver and nonce are the ones of the real call: the control.
+    ['the real call: every row holds', REAL.call, {}, {}, 'ok', true],
+    ['a real key, shown by its holder with a KB-JWT that is no proof of a call: refused for its form as soon as its signature holds', plain('key-shown.sd-jwt'), {}, {}, 'call_changed', false],
+    ['a KB-JWT signed by another key', plain('key-shown-by-another-key.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT over more than was shown', plain('key-shown-hash-of-more.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT signed ten minutes before', plain('key-shown-too-long-ago.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT signed ten minutes after', plain('key-shown-from-the-future.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT whose alg is not ES256', plain('key-shown-wrong-alg.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT whose typ is not kb+jwt', plain('key-shown-wrong-typ.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT whose header names a critical extension', plain('key-shown-kb-crit.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT with no aud', plain('key-shown-kb-no-aud.sd-jwt'), {}, {}, 'bad_binding', false],
+    ['a KB-JWT with no nonce', plain('key-shown-kb-no-nonce.sd-jwt'), {}, {}, 'bad_binding', false],
+    // The form of the proof is named before its audience and its nonce: a KB-JWT that is no proof of a call spends no nonce.
+    ['a KB-JWT that is no proof of a call, for another checker: the form is named, not the audience', plain('key-shown-to-another-checker.sd-jwt'), {}, {}, 'call_changed', false],
+    ['a KB-JWT that is no proof of a call, with another nonce: the form is named, and no nonce is taken', plain('key-shown-with-another-nonce.sd-jwt'), {}, {}, 'call_changed', false],
+    // A proof of a call in its form: the audience, the nonce, then the key check.
+    ['the real call, at another receiver', REAL.call, {}, { receiver: 'https://other-checker.example' }, 'wrong_audience', false],
+    ['the real call, at a receiver that holds another nonce', REAL.call, {}, { nonce: 'another-nonce' }, 'bad_nonce', false],
+    ['the real call, and a key its issuer made invalid', REAL.call, { status_list: 'key-status-cancelled.jwt' }, {}, 'bad_key', true],
+    ['the real call, and a key whose status list cannot be read', REAL.call, { status_list: null }, {}, 'bad_key', true],
+    ['the real call, and a key of an issuer on no list', REAL.call, { trust_anchors: [] }, {}, 'bad_key', true],
+    ['a key with no KB-JWT', plain('key-valid.sd-jwt'), {}, {}, 'bad_form', false],
   ];
-  it.each(rows)('%s', async (_name, keyFile, over, code) => {
-    const { got, taken, asked } = await run(keyFile, over);
+  it.each(rows)('%s', async (_name, call, over, side, code, reaches) => {
+    const { got, taken, asked } = await run(call, over, side);
     expect(got.code).toBe(code);
-    if (code === 'bad_form') { expect(asked).toEqual([]); expect(taken).toEqual([]); return; }
-    // Row (3) is read before row (2): a call whose KB-JWT fails does not reach the key check. Every other call reached
-    // it, and it got the key without its KB-JWT. 6-03: the nonce is taken only when the KB-JWT's signature and audience
-    // hold: a call that is refused for them (`bad_binding`, `wrong_audience`) spends none.
-    const whole = text(keyFile);
-    const row3 = code === 'bad_binding' || code === 'wrong_audience' || code === 'bad_nonce';
-    expect(asked).toEqual(row3 ? [] : [whole.slice(0, whole.lastIndexOf('~') + 1)]);
-    // And only a key that a listed issuer sealed: the key of an issuer on no list spends none.
-    expect(taken.length).toBe(code === 'bad_binding' || code === 'wrong_audience' || over.trust_anchors !== undefined ? 0 : 1);
+    // Row (3) is read before row (2): a call whose KB-JWT fails (its signature, its form, its audience, its nonce) does
+    // not reach the key check. Every other call reached it, and it got the key without its KB-JWT.
+    // Each call of these rows is an HTTP call whose first field is its key.
+    const whole = (call as unknown as { fields: [string, string][] }).fields[0][1];
+    expect(asked).toEqual(reaches ? [whole.slice(0, whole.lastIndexOf('~') + 1)] : []);
+    // 6-03: the nonce is taken only when the KB-JWT's signature, its form and its audience hold, and a listed issuer
+    // sealed the key: a call that is refused before that spends none.
+    const spends = code === 'ok' || code === 'bad_nonce' || (code === 'bad_key' && over.trust_anchors === undefined);
+    expect(taken, `${code}`).toEqual(spends ? [REAL.nonce] : []);
+    expect(whole === KEY_OF_REAL).toBe(call === REAL.call);
   });
   // A key is no secret: whoever got it once can send it again. It cannot sign for it. Such a call makes the receiver
   // read nothing from the network: no status list, no revocation list (OBT-PRS-6-01).
   it('🔴 a call whose KB-JWT fails makes the real key check read nothing from the network; the holder\'s own call does', async () => {
-    const reads = async (keyFile: string) => {
+    const reads = async (call: present.Call, side: { receiver?: string; nonce?: string } = {}) => {
       const read: string[] = [];
       const o = keyOptionsOf({ audience: null, nonce: null }, kv.defaults, checkKeyClaims);
       const { fetchStatusList, fetchCrl } = o;
-      const got = await present.checkCall({ binding: 'http', method: 'GET', target: '/', fields: [['OBT-Key', text(keyFile)]] }, {
-        receiver: kv.defaults.audience, now,
+      const got = await present.checkCall(call, {
+        receiver: side.receiver ?? kv.defaults.audience, now,
         checkKey: (key) => checkKey(key, {
           ...o,
           ...(fetchStatusList ? { fetchStatusList: async (uri: string) => { read.push(uri); return fetchStatusList(uri); } } : {}),
           ...(fetchCrl ? { fetchCrl: async (uri: string) => { read.push(uri); return fetchCrl(uri); } } : {}),
         }),
         keySealed: async (key) => (await keySealOf(key, o)).sealed,
-        takeNonce: (n) => (n === kv.defaults.nonce ? now.getTime() / 1000 - 10 : undefined),
+        takeNonce: (n) => (n === (side.nonce ?? kv.defaults.nonce) ? now.getTime() / 1000 - 10 : undefined),
       });
       return { code: got.code, read: read.length };
     };
     // The control: the holder's own call reaches the key check, which reads the key's status list.
-    const holder = await reads('key-shown.sd-jwt');
-    expect(holder.code).toBe('call_changed');
+    const holder = await reads(REAL.call);
+    expect(holder.code).toBe('ok');
     expect(holder.read).toBeGreaterThan(0);
-    const rows3: [string, string][] = [['key-shown-by-another-key.sd-jwt', 'bad_binding'], ['key-shown-to-another-checker.sd-jwt', 'wrong_audience'], ['key-shown-with-another-nonce.sd-jwt', 'bad_nonce']];
-    for (const [keyFile, code] of rows3) expect(await reads(keyFile), keyFile).toEqual({ code, read: 0 });
+    // A KB-JWT that fails (its signature, its form), and the real call at another receiver or with a nonce that this
+    // receiver does not hold: nothing is read.
+    const rows3: [string, present.Call, { receiver?: string; nonce?: string }, string][] = [
+      ['signed by another key', plain('key-shown-by-another-key.sd-jwt'), {}, 'bad_binding'],
+      ['no proof of a call', plain('key-shown.sd-jwt'), {}, 'call_changed'],
+      ['the real call at another receiver', REAL.call, { receiver: 'https://other-checker.example' }, 'wrong_audience'],
+      ['the real call with a nonce that is not held', REAL.call, { nonce: 'another-nonce' }, 'bad_nonce'],
+    ];
+    for (const [name, call, side, code] of rows3) expect(await reads(call, side), name).toEqual({ code, read: 0 });
   });
-  // A receiver whose key check has no claim rules, or no type metadata: the real checkKey says `valid` with that step
-  // not run. Row (2) asks every step of Part 1 clause 8.2 but the key binding, so the call does not rest on it.
-  it.each(['checkClaims', 'typeMetadata'] as const)('a real key, and a key check with no %s: valid and not whole is bad_key, again', async (leftOut) => {
+  // A receiver whose key check has no claim rules, or no type metadata: the real checkKey says `do_not_rely` with that
+  // step not run (Part 6 OBT-CHK-5.1-04). Row (2) asks every step of Part 1 clause 8.2 but the key binding, so the call does not rest on it.
+  it.each(['checkClaims', 'typeMetadata'] as const)('a real key, and a key check with no %s: not whole is bad_key, again', async (leftOut) => {
     const options: KeyCheckOptions = { ...keyOptionsOf({ audience: null, nonce: null }, kv.defaults, checkKeyClaims) };
     delete options[leftOut];
     const answers: string[] = [];
-    const got = await present.checkCall({ binding: 'http', method: 'GET', target: '/', fields: [['OBT-Key', text('key-shown.sd-jwt')]] }, {
+    // The real call: a proof in its form, so that the call reaches the key check.
+    const got = await present.checkCall(REAL.call, {
       receiver: kv.defaults.audience, now,
       checkKey: async (key) => { const r = await checkKey(key, options); answers.push(`${r.verdict} ${r.complete}`); return r; },
       keySealed: async (key) => (await keySealOf(key, options)).sealed,
       takeNonce: (n) => (n === kv.defaults.nonce ? now.getTime() / 1000 - 10 : undefined),
     });
-    expect(answers).toEqual(['valid false']);
+    expect(answers).toEqual(['do_not_rely false']);
     expect([got.code, got.ok ? null : got.word]).toEqual(['bad_key', 'again']);
   });
   it('the types: the answer of checkKey is the answer that checkCall reads, with its complete and its steps', () => {

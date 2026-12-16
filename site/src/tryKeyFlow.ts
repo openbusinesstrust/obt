@@ -141,8 +141,9 @@ export function changedFact(compact: string): { compact: string; changed: string
     return { compact: parts.join('~'), changed: `business.${a[1]}`, changedWhere: 'disclosure' };
   }
   const [h, p, s] = parts[0].split('.');
-  const body = JSON.parse(dec.decode(fromB64url(p))) as { facts: Record<string, unknown> };
-  body.facts.activity_registered_at_least_years = Number(body.facts.activity_registered_at_least_years ?? 0) + 2;
+  // The key's own members are in `obt` (Part 1 OBT-KEY-5.1-06): its facts are `obt.facts`.
+  const body = JSON.parse(dec.decode(fromB64url(p))) as { obt: { facts: Record<string, unknown> } };
+  body.obt.facts.activity_registered_at_least_years = Number(body.obt.facts.activity_registered_at_least_years ?? 0) + 2;
   parts[0] = [h, textB64url(JSON.stringify(body)), s].join('.');
   return { compact: parts.join('~'), changed: 'facts.activity_registered_at_least_years', changedWhere: 'clear' };
 }

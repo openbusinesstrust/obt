@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 6 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // To which account may the buyer's software send, or lock, a token payment of a deal (OBT-TRM-8.3-07)?
 // Version 0: to the `pay_to` of the agreed terms (8.3-02), for the `asset` of that entry, after an agreement the
@@ -49,6 +49,7 @@
 //       account_differs        `account` is no IBAN, or its digest with each entry's salt is the digest of none
 //       no_agreement           the record does not show the agreement as made (as tokenPayTo)
 import { bytesToB64url } from './index.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const PAY_TO_CODES = Object.freeze(['ok', 'not_the_buyer', 'no_agreement', 'no_token_entry', 'pay_to_not_by_holder']);
 export const BANK_PAY_TO_CODES = Object.freeze(['ok', 'not_the_buyer', 'no_agreement', 'no_account_entry', 'account_not_by_holder', 'account_differs']);
@@ -84,7 +85,7 @@ export function ibanOf(text) {
   return rest === 1 ? iban : null;
 }
 
-export async function accountDigestOf(salt, iban, subtle = globalThis.crypto.subtle) {
+export async function accountDigestOf(salt, iban, subtle = subtleOf()) {
   if (typeof salt !== 'string' || !SALT.test(salt)) throw new TypeError('salt is the account_salt of a bank_transfer entry: 16 bytes in base64url (8.3-10)');
   const account = ibanOf(iban);
   if (account === null) return null;
@@ -101,7 +102,7 @@ const stepsOfDeal = (state) => [...(state.standing && state.steps.length > 0 && 
 /** The `bank_transfer` entries of a step's payload that name an account by its digest (5.3-20, 8.3-10). */
 const accountEntries = (p) => (Array.isArray(p.payment_methods) ? p.payment_methods.filter((m) => isObject(m) && m.means === 'bank_transfer' && typeof m.account_salt === 'string' && SALT.test(m.account_salt) && typeof m.account_digest === 'string' && DIGEST.test(m.account_digest)) : []);
 
-export async function bankPayTo(state, account, subtle = globalThis.crypto.subtle) {
+export async function bankPayTo(state, account, subtle = subtleOf()) {
   if (!isObject(state) || !Array.isArray(state.own) || !Array.isArray(state.steps) || state.agreement === undefined || state.ended === undefined) throw new TypeError('state is the state of a deal (deal.mjs)');
   if (state.buyer === null || !state.own.includes(state.buyer)) return fail('not_the_buyer', 'this record is not the record of the deal\'s buyer');
   if (state.agreement === null) return fail('no_agreement', 'the record holds no agreement, and no accept or order of the buyer that can be one (8.3-07)');

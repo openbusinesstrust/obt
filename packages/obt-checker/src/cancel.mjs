@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 2, version 1, draft). Not landed. 8 December 2026.
+// EXPERIMENTAL (OBT Part 2, version 1, draft): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The cancel note: a business's signed word that one of its Agent Permits is cancelled.
 //   header   {"alg":"ES256","typ":"obt-cancel+jwt"}
@@ -25,6 +25,7 @@
 import { readNote, noteClaimsFault, noteClaimsOf, GOT_TYP } from './got.mjs';
 import { stepDigestOf } from './step.mjs';
 import { STATUS_LIST_MAX_LIFE_S } from './index.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const CANCEL_TYP = 'obt-cancel+jwt';
 /** A note whose `iat` is more than this after the checker's clock is not taken yet: the room for two clocks. */
@@ -43,7 +44,7 @@ const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/u;
 const iso = (s) => new Date(s * 1000).toISOString();
 
 /** The name of a cancel note: over its header and payload as sent, as a step digest is (Part 11 OBT-TRM-6.2-01). */
-export const cancelNoteDigestOf = (note, subtle = globalThis.crypto.subtle) => stepDigestOf(note, subtle);
+export const cancelNoteDigestOf = (note, subtle = subtleOf()) => stepDigestOf(note, subtle);
 
 async function verifies(subtle, jwk, r) {
   if (r.signature.length !== 64) return false;
@@ -82,7 +83,7 @@ export function peekCancelNote(note) {
 
 /** The check of a cancel note: its form, the key that signed it, its time. In that order. */
 export async function checkCancelNote(note, options = {}) {
-  const { signer, now, subtle = globalThis.crypto.subtle } = options;
+  const { signer, now, subtle = subtleOf() } = options;
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new TypeError('now is the time of the check: a Date');
 
   // ---- the form ----
@@ -222,7 +223,7 @@ export const CANCEL_DOOR_CODES = Object.freeze({
 });
 
 export async function takeCancel(note, options = {}) {
-  const { now, takes, own, keyOf, store, signGot, subtle = globalThis.crypto.subtle } = options;
+  const { now, takes, own, keyOf, store, signGot, subtle = subtleOf() } = options;
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new TypeError('now is the receiver\'s clock: a Date');
   if (typeof takes !== 'boolean') throw new TypeError('takes is true when the receiver\'s door file names `cancel`, else false');
   if (typeof own !== 'string' || !KEY.test(own)) throw new TypeError('own is the key digest of the receiver\'s own Business Key');

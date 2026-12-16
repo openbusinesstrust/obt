@@ -1,3 +1,4 @@
+import type { SubtleCrypto, JsonWebKey } from './webCrypto.mjs';
 /** The check of an Agent Permit that a business signed with its holder key (OBT Part 2 clause 8.3). See permit.mjs. */
 import type { StepPermitSigner } from './step.mjs';
 
@@ -17,7 +18,11 @@ export interface PermitKey {
 }
 export interface PermitCheckOptions {
   key?: PermitKey; now?: Date;
-  /** The permit's data rules (rules/permit-rules.mjs `checkPermitClaims`). */
+  /**
+   * The claim rules (the permit rules bundle's `checkPermitClaims`). They get the claims AS SIGNED, the one disclosure in
+   * its place: the names of the top level, and the permit's own members in `obt` (OBT Part 0, the naming rule). An
+   * answer that is not `{ ok, failures }`, or that says `ok` false, is a refusal (`bad_claims`).
+   */
   checkClaims?: (claims: unknown, options: { signer: 'business' }) => { ok: boolean; failures: string[] };
   typeMetadata?: Uint8Array; fetchStatusList?: (uri: string) => Promise<string | null>;
   /**
@@ -44,7 +49,10 @@ export interface PermitCheckOptions {
 export type PermitVerdict = 'valid' | 'not_valid' | 'do_not_rely' | 'unknown_issuer';
 export interface PermitStep { id: string; ok: boolean | null; code: string; detail: string }
 export interface PermitCheckResult {
-  verdict: PermitVerdict; complete: boolean; claims: Record<string, unknown> | null; status: 'valid' | 'invalid' | null;
+  verdict: PermitVerdict; complete: boolean;
+  /** The permit's claims as ONE flat object (the names of its top level and the members of `obt`), the disclosure in its place; null before the claims step, and for a permit outside its two levels. */
+  claims: Record<string, unknown> | null;
+  status: 'valid' | 'invalid' | null;
   statusListIat: number | null; permitDigest: string | null; holderBound: boolean | null;
   /** The `exp` and the `ttl` of the status list whose answer the status step read (`statusListUsable`), else null. */
   statusListExp: number | null;
@@ -59,11 +67,17 @@ export interface PermitCheckResult {
   signer: StepPermitSigner | null;
   steps: PermitStep[];
 }
+/**
+ * The names that may stand at the top level of a permit as it is signed: the registered names, SD-JWT VC's, `_sd_alg`, and
+ * the claims of an attestation that OBT uses. Every other member is a member of `obt`. The list allows a name; the claim
+ * rules say which ones a permit must hold.
+ */
+export const PERMIT_TOP: readonly ['iss', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', '_sd_alg', 'iss_reg_id', 'adm_nbf', 'adm_exp', 'subAttrs'];
 export const PERMIT_STEP_IDS: readonly string[];
 /** Part 3 OBT-RCP-9.3-02: a status list token's `exp` at most this many seconds after its `iat`. */
 export const STATUS_LIST_MAX_LIFE_S: number;
 /** Every code a step can give when it does not pass, by step (Part 6 clause 6.9). */
-export const PERMIT_CODES: Record<string, readonly string[]>;
+export const PERMIT_CODES: Readonly<Record<string, readonly string[]>>;
 export function checkPermit(compact: string, options?: PermitCheckOptions): Promise<PermitCheckResult>;
 /** The permit digest (OBT-PMT-6.4-01). */
 export function permitDigestOf(compact: string, subtle?: SubtleCrypto): Promise<string>;

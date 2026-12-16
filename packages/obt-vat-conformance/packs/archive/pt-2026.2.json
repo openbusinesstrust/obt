@@ -1524,7 +1524,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -1611,7 +1611,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {

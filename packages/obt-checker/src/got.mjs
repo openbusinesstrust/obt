@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 5 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The got note: the receiver's signed word that it got one step, and when.
 //   header   {"alg":"ES256","typ":"obt-got+jwt"}
@@ -21,6 +21,7 @@ import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes } from './index.mjs';
 import { stepDigestOf, stepMembersOf, IAT_TOLERANCE } from './step.mjs';
 import { readClaims, readClaimsOfCompact } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const GOT_TYP = 'obt-got+jwt';
 /** The act of an Agent Permit that lets its key sign a got note: "when the business got a step". */
@@ -196,7 +197,7 @@ export const gotFormOf = (note) => noteFormOf(note, GOT_FORM);
 
 export async function checkNote(note, options, form) {
   const fail = (code, detail) => ({ ok: false, code, rule: form.codes[code], detail });
-  const { step, signer, sentAt, answeredAt, subtle = globalThis.crypto.subtle } = options;
+  const { step, signer, sentAt, answeredAt, subtle = subtleOf() } = options;
   if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
   if ((sentAt === undefined) !== (answeredAt === undefined)) throw new TypeError('sentAt and answeredAt come together; leave both out for a third party');
   if (sentAt !== undefined && (!isDate(sentAt) || !isDate(answeredAt) || answeredAt < sentAt)) throw new TypeError('sentAt and answeredAt are NumericDates, in that order');

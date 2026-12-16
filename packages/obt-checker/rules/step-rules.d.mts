@@ -4,8 +4,6 @@ export function checkStepClaims(payload: unknown): { ok: boolean; failures: stri
 export function stepClaimProblems(payload: Record<string, unknown>): string[];
 /** A step's payload as signed (`iat` and `status` at the top, the other members in `obt`: Part 0 clause 9.1) as one flat object of its members. A payload with no object `obt` throws a TypeError. */
 export function stepMembersOf(signed: { iat: number; status?: unknown; obt: Record<string, unknown> }): Record<string, unknown>;
-/** The validator of Annex E.1's schema, compiled with the options of the reference; `errors` holds what its last call refused. */
-export function stepSchemaValidator(): { (payload: unknown): boolean; errors?: Array<{ instancePath: string; message?: string }> | null };
 /** The edition of the EN 16931 code lists a step's `currency` and `unit` are read against (5.3-13, 5.3-15). */
 export const STEP_CODE_LIST_EDITION: string;
 /** `quantity` times `unit_price` (six decimals each), rounded half up to two decimals (OBT-TRM-5.5-04). */

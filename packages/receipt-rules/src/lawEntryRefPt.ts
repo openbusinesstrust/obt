@@ -4,7 +4,8 @@
  * `58.º-A n.º 1`, `Lista I verba 2.27`, `Lista I verba 2.5 a)`).
  *
  * THE ACT KEYS are the third column of the annex's table of national acts (`obt-part7-pt-annex.md`, Annex A). A test
- * holds this table equal to that one, row for row, and to the act codes of `data/pt-annex-v0.json`.
+ * holds this table equal to that one, row for row, and to the act codes of `data/pt-annex-v0.json` (a row whose key is
+ * "none yet" has no entry here).
  *
  * THE WRITTEN FORM is the annex's rule, written here with no VAT engine behind it (a public checker carries none).
  * The first issuer's tests hold it equal to what its VAT engine's own renderer writes, for every provision the engine
@@ -32,6 +33,10 @@ export const PT_ACT_KEYS: Readonly<Record<string, string>> = Object.freeze({
   'PT-DL-97-2026': 'pt:dl.2026.97',
   'PT-LEI-17-2023': 'pt:lei.2023.17',
   'PT-LEI-10-A-2022': 'pt:lei.2022.10-a',
+  // The special regimes (OSS, IOSS) that Lei n.º 47/2020 approves in its Anexo I: an act of its own (LexPin LEXPIN-5-07).
+  'PT-OSS': 'pt:oss',
+  // PT-OURO (the gold regime that Decreto-Lei n.º 362/99 approves in its annex) has no key yet: its Annex A row says
+  // "none yet", so a `law` entry that cites it has no `ref`.
 });
 
 /** The act whose annexes are the rate lists (the annex's `list_item_act`), and how a reference names such an annex. */

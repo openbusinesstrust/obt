@@ -34,10 +34,11 @@
 // when it is left out): a checker may keep a list until its NextUpdate (5-06), and after it the list gives no anchor,
 // for any t (5-02: "no issuer is listed for it").
 // Both take only what readIssuerList gave: a list that was not checked gives no anchor.
-import { parseCertificate, issuedBy, sameBytes } from './x509.mjs';
+import { parseCertificate, issuedBy, sameBytes, noCertificate, base64Bytes, toBase64 } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
 import { IAT_TOLERANCE } from './step.mjs';
 import { nowOf, b64urlToBytes } from './index.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 const NS = 'https://openbusinesstrust.eu/ns/lote/v0/';
 /** Table 1: the LoTEType of the OBT issuer list (4-06). */
@@ -134,19 +135,7 @@ const isPostal = (v) => isList(v) && v.every((x) => hasOnly(x, ['lang', 'StreetA
 const isAddress = (v, postal, electronic) => hasOnly(v, [postal, electronic]) && isPostal(v[postal])
   && isUris(v[electronic], (u) => isMailto(u) || isHttps(u)) && v[electronic].some((x) => isMailto(x.uriValue)) && v[electronic].some((x) => isHttps(x.uriValue));
 
-const toBase64 = (bytes) => { let text = ''; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };
 const b64url = (bytes) => toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-/**
- * The bytes of a text in base64 (the standard alphabet, with its padding), or null. Only the ONE text of those bytes:
- * a text with other bits in its last character, which decodes to the same bytes, is refused.
- */
-function base64Bytes(v) {
-  if (typeof v !== 'string' || v === '' || !/^[A-Za-z0-9+/]+={0,2}$/.test(v)) return null;
-  let bytes;
-  try { bytes = Uint8Array.from(atob(v), (c) => c.charCodeAt(0)); } catch { return null; }
-  // The text of these bytes, with its padding: a text with no padding, or with a stray bit, is another text.
-  return toBase64(bytes) === v ? bytes : null;
-}
 /**
  * DER, read strictly: one value that fills the bytes, each length in its shortest form and inside its parent, no
  * length left open, no tag of more than one byte. "The base64 of its DER" (Table 3): one certificate has one text, so
@@ -372,10 +361,12 @@ function objectOf(bytes) {
 
 export async function readIssuerList(jws, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { anchor, lastSequence, fetchedFrom = ISSUER_LIST_ADDRESS, subtle = globalThis.crypto.subtle } = options;
+  const { anchor, lastSequence, fetchedFrom = ISSUER_LIST_ADDRESS, subtle = subtleOf() } = options;
   if (!(anchor instanceof Uint8Array)) throw new TypeError('anchor is the list operator\'s certificate that the checker holds (DER bytes)');
   let signer;
-  try { signer = parseCertificate(anchor); } catch { throw new TypeError('anchor is the list operator\'s certificate that the checker holds: these bytes are no certificate'); }
+  // The one certificate that the list rests on: with it unreadable there is nothing to go on with, so it is the
+  // caller's fault, in the words of anchorsOf.
+  try { signer = parseCertificate(anchor); } catch { throw new TypeError(noCertificate('anchor')); }
   if (lastSequence !== undefined && !(Number.isSafeInteger(lastSequence) && lastSequence >= 0)) throw new TypeError('lastSequence is the sequence number of the newest list read before; or it is left out');
   if (!isHttps(fetchedFrom)) throw new TypeError('fetchedFrom is the https address that the checker read the list from; or it is left out for the OBT host\'s address');
   const now = nowOf(options);

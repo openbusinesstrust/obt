@@ -28,6 +28,7 @@
 
 import { decodeJws, verifyEs256, inflate, bytesToB64url, b64urlToBytes, checkSignerNow, hasExactly, STATUS_LIST_HEADER } from './index.mjs';
 import { parseCertificate, nameValue } from './x509.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const OBT_STATUS_BASE = 'https://openbusinesstrust.eu/status/';
 /** A status list token is a few kilobytes; a body larger than this is refused before it is read. */
@@ -47,7 +48,7 @@ const MAX_LIFETIME_S = 2 * 3600;
 const CLOCK_SKEW_S = 300;
 
 /** The SHA-256 of a certificate's SubjectPublicKeyInfo, base64url: how a folder registers a key. */
-export async function spkiSha256(certificateDer, subtle = globalThis.crypto.subtle) {
+export async function spkiSha256(certificateDer, subtle = subtleOf()) {
   const cert = parseCertificate(certificateDer);
   return bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', cert.spki)));
 }
@@ -82,7 +83,7 @@ export function folderOf(uri, base = OBT_STATUS_BASE) {
  *      or { ok: false, status: 400 | 403 | 409 | 413 | 422 | 500 | 503, code, detail }.
  */
 export async function acceptStatusListUpload({
-  uri, body, registry, current = null, now, base = OBT_STATUS_BASE, subtle = globalThis.crypto.subtle,
+  uri, body, registry, current = null, now, base = OBT_STATUS_BASE, subtle = subtleOf(),
   trustAnchors, trustAnchorIssuers, trustAnchorPolicies, revocationLists, fetchCrl,
 }) {
   const refuse = (status, code, detail) => ({ ok: false, status, code, detail });

@@ -3,6 +3,7 @@
 // more: the SubjectPublicKeyInfo of a certificate, and its public key for an ES256 signature. Both come from the one
 // reader that every check of this package uses (x509.mjs), so a caller reads the same key as the checker does.
 import { importKey, parseCertificate } from './x509.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 function certificateOf(certificateDer) {
   if (!(certificateDer instanceof Uint8Array)) throw new TypeError('a certificate is its DER bytes (a Uint8Array)');
@@ -23,7 +24,7 @@ export function certificateSpki(certificateDer) {
  * A RangeError for bytes that are not one certificate, and for a certificate whose key is no P-256 key (ES256 is
  * ECDSA with P-256 and SHA-256, RFC 7518 clause 3.4); a TypeError for what is no bytes.
  */
-export async function certificateEs256Key(certificateDer, subtle = globalThis.crypto.subtle) {
+export async function certificateEs256Key(certificateDer, subtle = subtleOf()) {
   const { key, ec } = await importKey(certificateOf(certificateDer), 'SHA-256', subtle);
   if (!ec || ec.namedCurve !== 'P-256') throw new RangeError('the key of the certificate is no P-256 key');
   return key;

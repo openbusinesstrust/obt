@@ -9,6 +9,7 @@
  */
 import { checkKey, keyDigestOf } from '@openbusinesstrust/checker';
 import { checkPermit, PERMIT_STEP_IDS, type PermitCheckResult, type PermitKey } from '@openbusinesstrust/checker/permit';
+import { claimsOf } from '@openbusinesstrust/checker/claim';
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { checkPermitClaims } from '@openbusinesstrust/receipt-rules/permit-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
@@ -144,18 +145,20 @@ export function permitClaimsOf(o: {
   // `iat` is still the day before, and its next midnight would not be after now.
   const admNbf = o.startsLater ? Math.floor(t / 86400) * 86400 + 86400 : iat;
   const admExp = endOfMonth(iat, 2);
-  return {
+  // The top level and OBT's own members in `obt` (Part 2 OBT-PMT-5.1-04): claimsOf holds the two levels apart.
+  return claimsOf({
     vct: o.vct, 'vct#integrity': o.typeMetadataSri,
     iat, nbf: iat, exp: admExp + 1, adm_nbf: admNbf, adm_exp: admExp,
     cnf: { jwk: { kty: 'EC', crv: 'P-256', x: o.agent.x, y: o.agent.y } },
     status: { status_list: { idx: PERMIT_INDEX, uri: PERMIT_LIST_URI } },
+    subAttrs: [{ sub_id: o.keyDigest, attrs: { country: o.business.country, legal_form: o.business.legal_form } }],
+  }, {
     rev_id: '8261807092322174268',
     agent: { app: 'example_app', client_id: 'example-agent' },
-    subAttrs: [{ sub_id: o.keyDigest, attrs: { country: o.business.country, legal_form: o.business.legal_form } }],
     acts: [...o.acts],
     ts12: { start_date: utcDate(admNbf), end_date: utcDate(admExp), reference_number: 'obt-p-example', purpose: purposeOf(o.acts) },
     approval: { how: 'holder_key', time: isoSeconds(iat - 60) },
-  };
+  });
 }
 
 /**
@@ -176,10 +179,10 @@ async function signedPermitOf(claims: Record<string, unknown>, taxId: string, si
 /** "The agent gives itself more time": the signed payload's end moved one month later, the signature kept. */
 export function laterEnd(jwt: string): string {
   const [h, p, s] = jwt.split('.');
-  const body = JSON.parse(dec.decode(fromB64url(p))) as { adm_exp: number; exp: number; ts12: { end_date: string } };
+  const body = JSON.parse(dec.decode(fromB64url(p))) as { adm_exp: number; exp: number; obt: { ts12: { end_date: string } } };
   body.adm_exp = endOfMonth(body.adm_exp, 1);
   body.exp = body.adm_exp + 1;
-  body.ts12.end_date = utcDate(body.adm_exp);
+  body.obt.ts12.end_date = utcDate(body.adm_exp);
   return [h, textB64url(JSON.stringify(body)), s].join('.');
 }
 

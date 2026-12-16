@@ -10,18 +10,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { clone, clean, cases, good } from './cases.mjs';
+import { clone, clean, cases, good, asSigned, cloneSigned, levelCases } from './cases.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const VECTORS_FILE = join(here, 'vectors.json');
 const RULE = /^(OBT-[A-Z]+-\d+(?:\.\d+)?-\d+):/;
 const RULE_NAME = /^OBT-[A-Z]+-\d+(?:\.\d+)?-\d+$/;
 
-/** The claims a mutation makes, as JSON (no undefined members). */
+/** The claims a mutation of the members makes, as signed (two levels, Part 0 clause 9.1), as JSON (no undefined members). */
 const claimsOf = (mutate) => {
   const c = clone();
   mutate(c);
-  return JSON.parse(JSON.stringify(clean(c)));
+  return JSON.parse(JSON.stringify(asSigned(clean(c))));
+};
+/** The claims a level case makes: the example as signed, its levels broken. */
+const levelClaimsOf = (mutate) => {
+  const c = cloneSigned();
+  mutate(c);
+  return JSON.parse(JSON.stringify(c));
 };
 
 /** The rule a first failure names: an OBT rule name, or "schema". */
@@ -47,7 +53,13 @@ export function vectorsText() {
     if (refused_by !== 'schema' && rule !== undefined) throw new Error(`${name}: schema_rule names a rule for a copy the schema does not refuse`);
     return { name, refused_by, ...(rule ? { rule } : {}), claims: claimsOf(m) };
   });
-  const unused = Object.keys(schemaRule).filter((n) => !cases.some(([c]) => c === n));
+  for (const [name, m] of levelCases) {
+    const refused_by = refusedByOf(expected[name]);
+    const rule = schemaRule[name];
+    if (refused_by !== 'schema' || !RULE_NAME.test(rule ?? '')) throw new Error(`${name}: a level case is the schema's to refuse, with its rule`);
+    invalid.push({ name, refused_by, rule, claims: levelClaimsOf(m) });
+  }
+  const unused = Object.keys(schemaRule).filter((n) => !cases.some(([c]) => c === n) && !levelCases.some(([c]) => c === n));
   if (unused.length) throw new Error(`schema_rule names cases that do not exist: ${unused.join('; ')}`);
   const lines = (list) => list.map((v) => `    ${JSON.stringify(v)}`).join(',\n');
   return [

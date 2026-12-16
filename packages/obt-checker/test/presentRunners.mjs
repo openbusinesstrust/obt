@@ -155,6 +155,14 @@ export function runPresentTables(file, m) {
   if (!same(m.CALL_CODES, file.codes)) problems.push(`CALL_CODES is ${show(m.CALL_CODES)}, wanted ${show(file.codes)}`);
   for (const [name, value] of Object.entries(file.constants)) if (m[name] !== value) problems.push(`${name} is ${show(m[name])}, wanted ${show(value)}`);
   const seen = new Set(file.vectors.flatMap((v) => [v.expect.code, ...(v.again ? [v.again.expect.code] : [])]));
+  // Each refusal names ONE row, and it is a row that the table names for its code (a code may come from two rows).
+  for (const v of file.vectors) {
+    for (const e of [v.expect, ...(v.again ? [v.again.expect] : [])]) {
+      if (e.code === 'ok') continue;
+      const rows = typeof file.codes[e.code] === 'string' ? file.codes[e.code].split(' or ') : [];
+      if (!rows.includes(e.rule)) problems.push(`${v.name}: the row ${e.rule} is no row of ${e.code} (${rows.join(', ')})`);
+    }
+  }
   for (const code of Object.keys(file.codes)) if (!seen.has(code)) problems.push(`no vector has the code ${code}`);
   const names = [...file.vectors, ...file.throws, ...file.kb_claims, ...file.nonce_store].map((v) => v.name);
   if (new Set(names).size !== names.length) problems.push('a name is twice in the file');

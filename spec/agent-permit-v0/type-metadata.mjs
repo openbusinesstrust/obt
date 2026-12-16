@@ -34,6 +34,7 @@ const LABELS = {
   country: 'Country', legal_form: 'Legal form', tax_id: 'Tax number', acts: 'Acts', ts12: 'Mandate words (TS12)',
   start_date: 'Start date', end_date: 'End date', reference_number: 'Reference number', purpose: 'Purpose',
   approval: 'Approval', how: 'How it was approved', time: 'Approved at',
+  obt: 'OBT claims',
 };
 const labelOf = (name) => LABELS[name] ?? (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, ' ');
 
@@ -77,15 +78,15 @@ const heading = '### 5.5 `acts`';
 const at = part2.indexOf(heading);
 if (at < 0) throw new Error(`Part 2 has no heading "${heading}"`);
 const section = part2.slice(at + heading.length).split(/\n#{2,3} /)[0];
-/** Text for a statement: no code marks, no clause numbers in brackets, no open point. */
-const plain = (t) => t.replace(/ \*\*\[open\]\*\*:.*$/, '').replace(/ \((?:Part \d+[^)]*|[0-9.]+-[0-9]+)\)/g, '').replace(/`/g, '').trim();
+/** Text for a statement: no code marks, no clause numbers in brackets, no open point (`[open]` or `[open: kind]`, Part 0). */
+const plain = (t) => t.replace(/ \*\*\[open(?:: [a-z]+)?\]\*\*:.*$/, '').replace(/ \((?:Part \d+[^)]*|[0-9.]+-[0-9]+)\)/g, '').replace(/`/g, '').trim();
 const ACTS = {};
 const numbers = [];
 for (const line of section.split('\n')) {
   const m = /^\| `([a-z_]+)` \| (\d+) \| (.+) \|$/.exec(line);
   if (m) { ACTS[m[1]] = plain(m[3]); numbers.push(`\`${m[1]}\` ${m[2]}`); }
 }
-const listed = schema.properties.acts.items.enum;
+const listed = schema.properties.obt.properties.acts.items.enum;
 if (JSON.stringify(Object.keys(ACTS)) !== JSON.stringify(listed)) throw new Error(`Part 2's acts (${Object.keys(ACTS)}) are not the schema's (${listed})`);
 // Annex A.2's code list row names the same acts with the same numbers as clause 5.5.
 const codeRow = /^\| `acts` \| (.+) \|$/m.exec(part2.slice(part2.indexOf('### A.2 Code lists')));

@@ -109,7 +109,9 @@ function labelsOf(file) {
   const out = new Map();
   for (const c of meta.claims) {
     const label = c.display?.find((d) => d.locale === 'en')?.label;
-    if (label) out.set(c.path.map((p) => (p === null ? '*' : p)).join('.'), label);
+    // A member path in the text is a path inside `obt` (Part 0 clause 9.1): a claim of `obt` is labelled by it too.
+    const key = c.path.map((p) => (p === null ? '*' : p)).join('.');
+    if (label) { out.set(key, label); if (c.path[0] === 'obt' && c.path.length > 1) out.set(key.slice(4), label); }
   }
   return (path) => {
     const label = out.get(path);
@@ -150,8 +152,12 @@ const keyRow = (c, L) => [L('cnf'), `a public key, ${c.cnf.jwk.kty} ${c.cnf.jwk.
 // The examples.
 
 const KEY_FILE = 'business-key-v0/example-claims.json';
+/** A credential's claims as the text names them (Part 0 clause 9.1): the top level and the members of `obt`, as one flat object. */
+const flatOf = (signed) => { const { obt, ...top } = signed; return { ...top, ...obt }; };
+
 function keyBlock() {
-  const c = readJson(KEY_FILE);
+  const signedKey = readJson(KEY_FILE);
+  const c = flatOf(signedKey);
   const L = labelsOf('business-key-v0/type-metadata.json');
   coverAll(KEY_FILE, c, ['iss', 'iss_reg_id', 'nbf', 'exp', 'cnf', 'status', 'business', 'facts', 'checked'],
     ['vct', 'vct#integrity', 'iat', 'rev_id']);
@@ -175,7 +181,7 @@ function keyBlock() {
   rows.push(...issuerRows(c, L), keyRow(c, L), statusRow(c, L));
   return {
     card: cardOf(rows),
-    json: jsonOf(c),
+    json: jsonOf(signedKey),
     jsonWords: 'the claims after disclosure processing, every disclosure shown',
     tryAt: ['try-key', 'the Business Key tab'],
   };
@@ -183,7 +189,10 @@ function keyBlock() {
 
 const PERMIT_FILE = 'agent-permit-v0/example-claims.json';
 function permitBlock() {
-  const c = readJson(PERMIT_FILE);
+  // The permit's claims as the text names them: the top level and the members of `obt`, as one flat object.
+  const signed = readJson(PERMIT_FILE);
+  const { obt, ...top } = signed;
+  const c = { ...top, ...obt };
   const L = labelsOf('agent-permit-v0/type-metadata.json');
   coverAll(PERMIT_FILE, c, ['iss_reg_id', 'nbf', 'exp', 'adm_nbf', 'adm_exp', 'cnf', 'status', 'agent', 'subAttrs', 'acts',
     'ts12', 'approval'], ['vct', 'vct#integrity', 'iat', 'rev_id']);
@@ -204,7 +213,7 @@ function permitBlock() {
   rows.push(...issuerRows(c, L), keyRow(c, L), statusRow(c, L));
   return {
     card: cardOf(rows),
-    json: jsonOf(c),
+    json: jsonOf(signed),
     jsonWords: 'the claims after disclosure processing, the tax number disclosed',
     tryAt: ['try-permit', 'the Agent Permit tab'],
   };
@@ -255,14 +264,15 @@ function receiptRows(c, L) {
   return rows;
 }
 function receiptBlock() {
-  const c = readJson(RECEIPT_FILE);
+  const signedReceipt = readJson(RECEIPT_FILE);
+  const c = flatOf(signedReceipt);
   const L = labelsOf('receipt-v0/type-metadata.json');
   coverAll(RECEIPT_FILE, c, ['iss', 'iss_reg_id', 'nbf', 'exp', 'status', 'document', 'seller', 'buyer', 'decisions',
     'withholding', 'checks', 'report', 'made_by', 'assurance'],
   ['vct', 'vct#integrity', 'jti', 'iat', 'rev_id', 'code_lists', 'pt', 'replaces']);
   return {
     card: cardOf(receiptRows(c, L)),
-    json: jsonOf(c),
+    json: jsonOf(signedReceipt),
     jsonWords: 'the claims after disclosure processing, both tax numbers disclosed; the `pt` blocks are Part 7\'s',
     tryAt: ['try-receipt', 'the Receipt tab'],
   };
@@ -270,7 +280,7 @@ function receiptBlock() {
 
 /** Part 7: the `pt` blocks of the same receipt. */
 function ptBlock() {
-  const c = readJson(RECEIPT_FILE);
+  const c = flatOf(readJson(RECEIPT_FILE));
   const L = labelsOf('receipt-v0/type-metadata.json');
   const rows = Object.entries(c.pt).map(([k, v]) => [L(`pt.${k}`), code(v)]);
   c.decisions.forEach((x, i) => {
@@ -281,9 +291,33 @@ function ptBlock() {
   });
   return {
     card: cardOf(rows),
-    json: jsonOf({ pt: c.pt, decisions: c.decisions.map((x) => ({ pt: x.pt })) }),
+    json: jsonOf({ obt: { pt: c.pt, decisions: c.decisions.map((x) => ({ pt: x.pt })) } }),
     jsonWords: 'the `pt` blocks only; the whole receipt is in Part 3 Annex B',
     tryAt: ['try-receipt', 'the Receipt tab'],
+  };
+}
+
+const ES_RECEIPT_FILE = 'receipt-v0/example-claims-es.json';
+/** Part 7, Annex ES: the `es` blocks of Spain's example receipt, and each decision's Spanish `law` entries with their `ref`. */
+function esBlock() {
+  const c = flatOf(readJson(ES_RECEIPT_FILE));
+  const L = labelsOf('receipt-v0/type-metadata.json');
+  const isSpanish = (l) => l.act.startsWith('ES-');
+  const rows = Object.entries(c.es).map(([k, v]) => [L(`es.${k}`), code(v)]);
+  c.decisions.forEach((x, i) => {
+    const at = `${L('decisions')}${c.decisions.length > 1 ? ` ${i + 1}` : ''}`;
+    for (const [k, v] of Object.entries(x.es ?? {})) rows.push([`${at}: ${L(`decisions.*.es.${k}`)}`, k === 'mention' ? `"${v}"` : code(v)]);
+    for (const l of x.law.filter(isSpanish)) {
+      rows.push([`${at}: ${L('decisions.*.law')}`, `${code(l.act)} Art. ${l.article}${l.reading ? ` (${l.reading.replace(/_/g, ' ')})` : ''}`]);
+      if (l.ref) rows.push([`${at}: ${L('decisions.*.law.*.ref')}`, code(l.ref)]);
+    }
+  });
+  for (const [k, v] of Object.entries(c.withholding?.es ?? {})) rows.push([`${L('withholding')}: ${L(`withholding.es.${k}`)}`, code(v)]);
+  const decisions = c.decisions.map((x) => ({ vat_category: x.vat_category, vatex: x.vatex, es: x.es, law: x.law.filter(isSpanish) }));
+  return {
+    card: cardOf(rows),
+    json: jsonOf({ obt: { es: c.es, decisions, ...(c.withholding?.es ? { withholding: { es: c.withholding.es } } : {}) } }),
+    jsonWords: 'the `es` blocks and each decision\'s category and Spanish `law` entries only',
   };
 }
 
@@ -498,6 +532,7 @@ function blocks() {
     ['obt-part4-present-outline.md', 'present', viewsOf(presentBlock(), PRESENT_FILE)],
     ['obt-part6-checking-and-tests.md', 'vector', viewsOf(vectorBlock(), 'packages/obt-checker/fixtures/permit-vectors.json')],
     ['obt-part7-pt-annex.md', 'pt', viewsOf(ptBlock(), RECEIPT_FILE)],
+    ['obt-part7-es-annex.md', 'es', viewsOf(esBlock(), ES_RECEIPT_FILE)],
   ];
   for (const deal of world.ex.deals) list.push(['obt-part11-signed-terms.md', `deal ${deal.id}`, dealBlock(world, deal)]);
   list.push(['obt-part11-signed-terms.md', 'kinds', kindsBlock(world)]);

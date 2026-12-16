@@ -67,6 +67,7 @@
 //     no answer of the replay.
 //   - text of any kind: no input of the check carries one (11-11).
 import { parseIJson } from './iJson.mjs';
+import { failuresOfRules } from './obtClaim.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkApproval } from './approval.mjs';
 import { checkGot, gotFormOf, noteClaimsOf } from './got.mjs';
@@ -74,11 +75,12 @@ import { checkRefused, refusedFormOf, refusalWordOf } from './refused.mjs';
 import { stepDigestOf, STEP_TYPS, version1OnlyOf, stepClaimsOf } from './step.mjs';
 import { checkMandate, checkMandateStep, inWindowOf, isHalt, payCommitmentOf, signerOf as stepSignerOf } from './mandate.mjs';
 import { notesOf } from './deal.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 /** OBT-PMT-11.3-08 (3): the seconds a step's `iat` may be from the logged time of its check. */
 export const IAT_TOLERANCE = 300;
-export const REPLAY_STEP_CODES = ['ok', 'approved', 'breach', 'not_checked', 'fact_mismatch', 'answer_mismatch', 'version_not_in_force'];
-export const REPLAY_EXPORT_CODES = ['bad_export', 'bad_mandate', 'version_not_approved', 'bad_record', 'no_rules'];
+export const REPLAY_STEP_CODES = Object.freeze(['ok', 'approved', 'breach', 'not_checked', 'fact_mismatch', 'answer_mismatch', 'version_not_in_force']);
+export const REPLAY_EXPORT_CODES = Object.freeze(['bad_export', 'bad_mandate', 'version_not_approved', 'bad_record', 'no_rules']);
 const BREACHES = new Set(['breach', 'fact_mismatch', 'answer_mismatch', 'version_not_in_force']);
 const TOTALS = new Set(['obt:monthTotal', 'obt:dayTotal', 'obt:monthCount', 'obt:dayCount', 'obt:hourCount']);
 /** What a step may rest on (version 1, draft). */
@@ -196,15 +198,16 @@ const constraintsOf = (m) => [...(m.permission ?? []), ...(m.prohibition ?? [])]
 
 /** OBT-PMT-11.3-08: replay an export. */
 export async function replayMandate(exported, options = {}) {
-  const { rules, signerOf, subtle = globalThis.crypto.subtle } = options;
+  const { rules, signerOf, subtle = subtleOf() } = options;
   // The reader's own part. The notes are the export's (`notes`): there is no option for them.
   if (options.notes !== undefined) throw new TypeError('there is no notes option: the replay takes an export and nothing else, and reads the notes in the export (11.3-06, 11.3-08)');
   if (signerOf !== undefined && typeof signerOf !== 'function') throw new TypeError('signerOf gives the key or the permit that the reader holds for the signer of a note: a function, or left out');
   if (!rules || !['checkMandateData', 'checkRecordEntryData', 'checkExportData', 'checkStepClaims'].every((f) => typeof rules[f] === 'function')) {
     return refuse('no_rules', 'no mandate data rules were given: the replay cannot read the export');
   }
-  const shape = rules.checkExportData(exported);
-  if (!shape.ok) return refuse('bad_export', shape.failures.join('; '));
+  // The answer of each rule set is held to its form; rules that throw are a refusal in fixed words.
+  const shape = failuresOfRules(() => rules.checkExportData(exported), 'the rules could not be run on this export');
+  if (shape.length > 0) return refuse('bad_export', shape.join('; '));
 
   // (1) The mandate versions, from the first: each one of 11.2; each later one names the one before it (its digest and
   // its uid); a halt changes the rules only (11.2-27).
@@ -269,8 +272,8 @@ export async function replayMandate(exported, options = {}) {
     const bytes = enc.encode(item);
     let e;
     try { e = json(bytes); } catch (err) { return refuse('bad_record', `entry ${i + 1} is not I-JSON: ${err.message}`); }
-    const data = rules.checkRecordEntryData(e);
-    if (!data.ok) return refuse('bad_record', `entry ${i + 1}: ${data.failures.join('; ')}`);
+    const data = failuresOfRules(() => rules.checkRecordEntryData(e), 'the rules could not be run on this entry');
+    if (data.length > 0) return refuse('bad_record', `entry ${i + 1}: ${data.join('; ')}`);
     if (e.seq !== i + 1) return refuse('bad_record', `entry ${i + 1} says seq ${e.seq}`);
     if (i > 0 && e.prev !== prevDigest) return refuse('bad_record', `entry ${i + 1}'s prev is not the digest of entry ${i}`);
     if (e.at < lastAt) return refuse('bad_record', `entry ${i + 1}'s at goes back`);

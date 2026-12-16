@@ -24,12 +24,14 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Part 6: Checking and tests](https://openbusinesstrust.eu/spec/part-6.md): each step of the check, its error codes, the test vectors and the VAT test sets
 - [Part 7: Country annexes](https://openbusinesstrust.eu/spec/part-7.md): the slots a country's annex fills, the rule that reads each, and one schema for every country's machine-readable twin
 - [Part 7: Portugal annex](https://openbusinesstrust.eu/spec/part-7-pt.md): the country rules for a Portuguese invoice's receipt and a Portuguese business's key
+- [Part 7: Spain annex](https://openbusinesstrust.eu/spec/part-7-es.md): the country rules for a Spanish invoice's receipt and a Spanish business's key
 - [Part 8: Privacy and security](https://openbusinesstrust.eu/spec/part-8.md): the threats, the security and privacy requirements
 - [Part 9: Governance](https://openbusinesstrust.eu/spec/part-9.md): licences, the patent commitment, contributions, versions, who may claim conformance
 - [Part 10: Legal references](https://openbusinesstrust.eu/spec/part-10.md): how a receipt names a place in the law (a LexPin profile)
 - [Part 11: Signed Terms](https://openbusinesstrust.eu/spec/part-11.md): one signed object for each step of a deal, from a price to a redlined contract, and the agreement an invoice names
 - [Part 12: Track Record (outline)](https://openbusinesstrust.eu/spec/part-12.md): counted facts about a business's sales, from its sealed receipts and signed deal steps; never a rating
 - [Glossary](https://openbusinesstrust.eu/spec/glossary.md): every term, with its source
+- [Open points](https://openbusinesstrust.eu/spec/open-points.md): every point that the text marks as open, by its kind, and the draft rules of version 1
 - [EU rulebook: Compliance Receipt](https://openbusinesstrust.eu/spec/rulebook-receipt.md): the receipt in the EU attestation rulebook template
 
 ## Machine-readable
@@ -37,6 +39,7 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Compliance Receipt JSON Schema](https://openbusinesstrust.eu/spec/receipt-v0/receipt-v0.schema.json): Part 3, Annex A.1
 - [Claim test vectors](https://openbusinesstrust.eu/spec/receipt-v0/vectors.json): valid receipts and broken copies, each with the rule it breaks
 - [Portugal annex data](https://openbusinesstrust.eu/spec/receipt-v0/pt-annex-v0.json): the machine-readable twin of Part 7
+- [Spain annex data](https://openbusinesstrust.eu/spec/receipt-v0/es-annex-v0.json): the machine-readable twin of Part 7
 - [Business Key type metadata](https://openbusinesstrust.eu/vct/key/v0): the file at the address a key's `vct` names
 - [Business Key JSON Schema](https://openbusinesstrust.eu/spec/business-key-v0/business-key-v0.schema.json): Part 1, Annex A.1
 - [Business Key claim test vectors](https://openbusinesstrust.eu/spec/business-key-v0/vectors.json): valid keys and broken copies, each with the rule it breaks
@@ -52,6 +55,7 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 
 ## VAT test sets
 - [The VAT test sets](https://openbusinesstrust.eu/tests/index.md): every set, how to run them on an engine, the tested engines
+- [es](https://openbusinesstrust.eu/tests/es.md): Spain: the rates and items of the Ley del IVA with their conditions, its exemptions, where a service is placed, and when the customer is liable
 - [eu-core](https://openbusinesstrust.eu/tests/eu-core.md): where a supply is taxed, by whom and how (Directive 2006/112/EC), each case with the law's words
 - [eu-commission](https://openbusinesstrust.eu/tests/eu-commission.md): the European Commission's own worked examples, with its conclusions as the answers
 - [honesty](https://openbusinesstrust.eu/tests/honesty.md): a fact the decision turns on is missing: the engine says "provisional" or asks, never guesses

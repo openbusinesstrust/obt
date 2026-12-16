@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 4, 5.1-08 and 5.1-09; version 1). Not landed. 7 December 2026.
+// EXPERIMENTAL (OBT Part 4, 5.1-08 and 5.1-09; version 1): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // A business with no server collects the steps that wait for it at the other side's door.
 //   collectCall(call, options)        THE DOOR: its whole word on ONE `GET` at the door with `OBT-Deal`, in one order
@@ -16,7 +16,7 @@
 //                permits       the Agent Permits that the door's own agents signed steps of the deal with, when it
 //                              holds any: each in its compact form with no KB-JWT (it ends with `~`)
 //   gave       async ({ deal, to, steps, at }) => nothing. The door records that it gave these steps (their digests)
-//              to the caller (its key digest) at this time: a got note for one of them is held to it (H2).
+//              to the caller (its key digest) at this time: a got note for one of them is held to it.
 //   gaveOf, takeNote   as receiveCall takes them (receive.mjs): the got notes of the request.
 // A standing step is never collected: it names no deal, so no record of a deal holds it, and a collector refuses it.
 // The order: the presentation (rows (1) to (4) of 6-01); a GET carries no step and names a deal (`bad_form`); a permit
@@ -61,6 +61,7 @@ import { checkStep, againOrFinal, stepDigestOf } from './step.mjs';
 import { permitDigestOf } from './permit.mjs';
 import { GOT_ACT } from './got.mjs';
 import { FORM_ROWS, payloadOf, oneBusiness, holdNote, requestNotesOf, readNotes, signersOfCall, problemText, gotProblemText } from './receive.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 /** The top number of steps in one answer of a door (5.1-08). */
 export const COLLECT_MAX_STEPS = 8;
@@ -89,7 +90,7 @@ const ownKeys = (own) => { if (!Array.isArray(own) || own.length === 0 || !own.e
 
 export async function collectCall(call, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { own, giveNonce, checkKey, checkPermit, dealOf, gave, gaveOf, takeNote, subtle = globalThis.crypto.subtle } = options;
+  const { own, giveNonce, checkKey, checkPermit, dealOf, gave, gaveOf, takeNote, subtle = subtleOf() } = options;
   if (!isObject(call) || call.binding !== 'http' || call.method !== 'GET') throw new TypeError('collectCall is for a GET at the door: a POST there goes to receiveCall');
   ownKeys(own);
   for (const [name, f] of [['giveNonce', giveNonce], ['checkKey', checkKey], ['dealOf', dealOf], ['gave', gave], ['gaveOf', gaveOf], ['takeNote', takeNote]]) {
@@ -200,7 +201,7 @@ function contentOf(answer) {
 
 export async function takeCollected(answer, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { deal, door, signer, own, recordOf, signGot, take, checkPermit, subtle = globalThis.crypto.subtle } = options;
+  const { deal, door, signer, own, recordOf, signGot, take, checkPermit, subtle = subtleOf() } = options;
   ownKeys(own);
   if (typeof deal !== 'string' || !DEAL.test(deal)) throw new TypeError('deal is the deal that was asked for');
   if (typeof door !== 'string' || !KEY.test(door) || own.includes(door)) throw new TypeError('door is the key digest of the Business Key of the door\'s business');

@@ -13,6 +13,7 @@ import unitsJson from './data/en16931-units.json' with { type: 'json' };
 import stepSchema from './data/deal-step-v0.schema.json' with { type: 'json' };
 import { stepSchemaValidator } from './stepSchemaValidator.js';
 import { notAsSigned, ownMembersOf } from './members.js';
+import { listedFailures, tooLargeToRead } from './claimSize.js';
 
 export { stepSchemaValidator };
 
@@ -187,8 +188,18 @@ export function stepMembersOf(signed: { iat: number; status?: unknown; obt: Reco
  * 12-10 and 12-11 (one statement) a schema cannot state, on its members.
  */
 export function checkStepClaims(payload: unknown): StepCheckResult {
+  const tooLarge = tooLargeToRead(payload);
+  if (tooLarge !== null) return { ok: false, failures: [tooLarge] };
   const validate = stepSchemaValidator();
-  if (!validate(payload)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+  // As the receipt check: the schema's own code can end with an error on a hostile value (two entries `{"toString": 0}`
+  // of a list that holds no two equal ones); the claims are then refused with fixed words, never the engine's message.
+  let inSchema: boolean;
+  try {
+    inSchema = validate(payload);
+  } catch {
+    return { ok: false, failures: ['OBT-TRM-9-02: the claims cannot be read by the schema'] };
+  }
+  if (!inSchema) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   const failures = stepClaimProblems(stepMembersOf(payload as { iat: number; status?: unknown; obt: Record<string, unknown> }));
-  return { ok: failures.length === 0, failures };
+  return { ok: failures.length === 0, failures: listedFailures(failures) };
 }

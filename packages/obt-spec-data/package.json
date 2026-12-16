@@ -1,0 +1,37 @@
+{
+  "name": "@openbusinesstrust/spec-data",
+  "version": "0.1.0",
+  "description": "The JSON Schemas and the test vectors of the Open Business Trust specification (a draft of version 0), as data: for a checker or an issuer in any language. The certificates, keys and lists in it are TEST material.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    "./index.json": "./index.json",
+    "./spec/*": "./spec/*",
+    "./packages/obt-checker/fixtures/*": "./packages/obt-checker/fixtures/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "spec",
+    "packages",
+    "index.json",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openbusinesstrust/obt.git",
+    "directory": "packages/obt-spec-data"
+  },
+  "homepage": "https://openbusinesstrust.eu",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "test": "node --test test/build.test.mjs"
+  }
+}

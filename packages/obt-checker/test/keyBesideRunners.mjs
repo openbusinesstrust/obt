@@ -51,7 +51,8 @@ export async function runKeyBeside(m, optionsOf, keyText) {
     if (r.verdict !== 'valid' || r.complete !== true) p(`a place with the three members undefined: ${r.verdict}, complete ${r.complete}`);
   } catch (e) { p(`a place with the three members undefined: it threw ${String(e).slice(0, 120)}`); }
 
-  // The option forgives the holder step only: a check with no claim rules, or with no type metadata, is not complete.
+  // The option forgives the holder step only: a check with no claim rules, or with no type metadata, is not complete
+  // and not relied on (Part 6 OBT-CHK-5.1-04).
   for (const [name, leftOut, step] of [['no claim rules', 'checkClaims', 'claims'], ['no type metadata', 'typeMetadata', 'type']]) {
     for (const place of Object.keys(PLACES)) {
       const options = { ...optionsOf(NONE), beside: place };
@@ -59,7 +60,7 @@ export async function runKeyBeside(m, optionsOf, keyText) {
       let r;
       try { r = await m.checkKey(key, options); } catch (e) { p(`${name}, ${place}: it threw ${String(e).slice(0, 120)}`); continue; }
       const got = { verdict: r.verdict, complete: r.complete, steps: notOk(r) };
-      const want = { verdict: 'valid', complete: false, steps: { [step]: 'not_run', holder: 'not_run' } };
+      const want = { verdict: 'do_not_rely', complete: false, steps: { [step]: 'not_run', holder: 'not_run' } };
       if (text(got) !== text(want)) p(`${name}, ${place}: ${text(got)}, wanted ${text(want)}`);
     }
   }

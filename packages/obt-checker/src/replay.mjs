@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11). Not landed. 6 December 2026.
+// EXPERIMENTAL (OBT Part 11): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // A third party is shown ONE business's record of a deal (a deal file) and reads it: which steps pass the check
 // (checkStep, clause 9), what the record makes of them (deal.mjs), and on whose word the agreement's time rests.
@@ -144,6 +144,7 @@
 // A step the business SENT is held to the same rows as one it got, with the facts of the other side's record as far
 // as this file shows them (recordForSent): a second deliver, a statement outside its period, a step of the wrong
 // side are refused in the file of the business that sent them too.
+import { subtleOf } from './webCrypto.mjs';
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, keyDigestOf, keyCheckGaps } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
@@ -250,7 +251,7 @@ function faultOf(file) {
 }
 
 export async function replayDeal(file, options = {}) {
-  const { signerOf, checkKey, checkPermit, sameBusiness = [], subtle = globalThis.crypto.subtle } = options;
+  const { signerOf, checkKey, checkPermit, sameBusiness = [], subtle = subtleOf() } = options;
   if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
   if (options.limits !== undefined) throw new TypeError('there is no limits option: every reader takes DEAL_FILE_LIMITS');
   if (typeof signerOf !== 'function') throw new TypeError('signerOf gives the key or the permit the reader holds for a payload');

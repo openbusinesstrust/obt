@@ -425,14 +425,19 @@ describe('🔴 the seam checkKey -> checkParts, with real Business Keys', () => 
     const own = await checkParts(D, real.parts_file, { ...inputs(valid), sellerIds: [{ tax_id: tax }] });
     expect(codesOf(own)).toEqual(['part_of_the_seller']);
   });
-  it('a key whose check says valid and did not make the claims or the type step has not passed (rule 5)', async () => {
-    // The checker of this key was given no claims rules, or no type metadata: checkKey says `valid`, with that step not run.
+  it('a key whose check did not make the claims or the type step has not passed (rule 5)', async () => {
+    // The checker of this key was given no claims rules, or no type metadata: checkKey says `do_not_rely`, with that step
+    // not run (Part 6 OBT-CHK-5.1-04). A checker of before that rule said `valid` for the same check: rule 5 reads its steps, and
+    // the part has not passed either.
     const D = passed(real.deliver);
     for (const leftOut of ['checkClaims', 'typeMetadata'] as const) {
       const options = hostOptions(valid);
       delete options[leftOut];
       const got = await checkParts(D, real.parts_file, { ...inputs(valid), checkKey: keyCheckOf(valid, options) });
-      expect(got.parts.map((p) => [p.code, p.keyVerdict]), leftOut).toEqual([['part_key_not_valid', 'valid']]);
+      expect(got.parts.map((p) => [p.code, p.keyVerdict]), leftOut).toEqual([['part_key_not_valid', 'do_not_rely']]);
+      const older = async (presentation: string, moment: number) => ({ ...(await keyCheckOf(valid, options)(presentation, moment)), verdict: 'valid' as const });
+      const gotOlder = await checkParts(D, real.parts_file, { ...inputs(valid), checkKey: older });
+      expect(gotOlder.parts.map((p) => [p.code, p.keyVerdict]), `${leftOut}, a checker of before`).toEqual([['part_key_not_valid', 'valid']]);
     }
   });
   it('a host that asks the key for a key binding, or checks it at another time than the moment, gets a TypeError and no code', async () => {

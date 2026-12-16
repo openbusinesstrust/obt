@@ -45,6 +45,10 @@
       "types": "./dist/lawEntryRefPt.d.ts",
       "import": "./dist/lawEntryRefPt.js"
     },
+    "./law-entry-ref-es": {
+      "types": "./dist/lawEntryRefEs.d.ts",
+      "import": "./dist/lawEntryRefEs.js"
+    },
     "./schema-validator": {
       "types": "./dist/receiptSchemaValidator.d.ts",
       "import": "./dist/receiptSchemaValidator.js"
@@ -72,6 +76,10 @@
     "./i-json": {
       "types": "./dist/iJson.d.ts",
       "import": "./dist/iJson.js"
+    },
+    "./members": {
+      "types": "./dist/members.d.ts",
+      "import": "./dist/members.js"
     }
   },
   "files": [
@@ -86,7 +94,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@lexpin-standard/lexpin": "github:lexpin-standard/lexpin#v0.4.0",
+    "@lexpin-standard/lexpin": "0.7.0",
     "ajv": "^8.18.0"
   },
   "devDependencies": {

@@ -2063,7 +2063,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "PT123456789",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -2239,7 +2239,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -2306,7 +2306,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -2377,7 +2377,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -2452,7 +2452,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -3107,7 +3107,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -3884,7 +3884,7 @@
           "country": "FR",
           "postal_code": "75001",
           "taxable_person": true,
-          "vat_number": "FR40303265045",
+          "vat_number": "FR12345678901",
           "vat_number_valid": true
         },
         "supply": {
@@ -4003,7 +4003,7 @@
           "country": "FR",
           "postal_code": "75001",
           "taxable_person": true,
-          "vat_number": "FR40303265045",
+          "vat_number": "FR12345678901",
           "vat_number_valid": true
         },
         "supply": {
@@ -5163,7 +5163,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -5274,7 +5274,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -5682,7 +5682,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -5747,7 +5747,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -5813,7 +5813,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -5879,7 +5879,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "ESB12345674",
+          "vat_number": "ESB87654321",
           "vat_number_valid": true
         },
         "supply": {
@@ -8228,7 +8228,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -8281,7 +8281,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -8516,7 +8516,7 @@
           "country": "PT",
           "postal_code": "1000-001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -9056,7 +9056,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {
@@ -9571,7 +9571,7 @@
           "country": "ES",
           "postal_code": "28001",
           "taxable_person": true,
-          "vat_number": "PT509178944",
+          "vat_number": "PT500000001",
           "vat_number_valid": true
         },
         "supply": {

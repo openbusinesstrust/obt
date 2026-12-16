@@ -77,7 +77,7 @@ obt:MandatePermission a rdfs:Class, owl:Class, skos:Concept ;
   rdfs:subClassOf odrl:Permission ;
   owl:disjointWith obt:MandateProhibition, odrl:Duty ;
   rdfs:label "MandatePermission"@en ;
-  skos:definition "A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so \"any one of these approvers\" is one permission for each of them."@en ;
+  skos:definition "A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent: when 11.2-25 gives ask, it names that approver in consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so \"any one of these approvers\" is one permission for each of them."@en ;
   rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .
 
 obt:MandateProhibition a rdfs:Class, owl:Class, skos:Concept ;
@@ -279,5 +279,5 @@ obt:outsideRule a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
 
 <https://openbusinesstrust.eu/ns/mandate/v0/terms#own> a odrl:Party, owl:NamedIndividual, skos:Concept ;
   rdfs:label "own"@en ;
-  skos:definition "The business's own software: Its uid is a permit digest (6.4-01): the rule is read for a step signed with that permit's key, so it names the agent that holds that key; or https://openbusinesstrust.eu/ns/mandate/v0/terms#own: for a step signed with the holder key."@en ;
+  skos:definition "The business's own software: the rule is read for a step signed with the holder key."@en ;
   rdfs:isDefinedBy <https://openbusinesstrust.eu/ns/mandate/v0> .

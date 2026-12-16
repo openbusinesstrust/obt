@@ -142,16 +142,53 @@ test('the example issuer passes the second run: every receipt of the first run a
   // moved back, an item taken out, a digest changed, a word "pass" beside a check that does not pass.
   const changed = (change) => { const f = structuredClone(FIRST); change(f); return f; };
   const NOT_FIRST = /^runSecond: first is the answer of runFirst for this set \(/;
+  // The runner names its two receipts by a hash of the time of the run and the digests of the plain receipts
+  // (namedFor): one of the 45 pairs of this example's 10 plain receipts. So another time, or another digest of a
+  // plain receipt, names other receipts for 44 values of 45, and the same two for the rest, which is no fault that
+  // this answer can show. The rule is written again here, and each of 512 other values is held to it exactly: other
+  // receipts than the answer names is the one problem; the same two is none. (A validator that lets one changed run
+  // in sixteen through passes 512 exact answers once in 10 to the power 14.)
+  const NAMED_WORDS = 'named: the two receipts that the runner names for this run';
+  const namedBy = (f) => {
+    const plain = set.items.flatMap((sale, i) => (sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined ? [[sale.id, f.items[i].receipt_sha256]] : []));
+    const digest = createHash('sha256').update(`${f.time}\n${plain.map(([id, sha]) => `${id} ${sha}`).join('\n')}`).digest();
+    const a = digest.readUInt32BE(0) % plain.length;
+    const b = (a + 1 + (digest.readUInt32BE(4) % (plain.length - 1))) % plain.length;
+    return [plain[Math.min(a, b)][0], plain[Math.max(a, b)][0]];
+  };
+  assert.deepEqual(namedBy(FIRST), FIRST.named);
+  assert.equal(set.items.filter((sale) => sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined).length, 10);
+  for (const [title, others] of [
+    ['the time moved back', Array.from({ length: 256 }, (_, k) => changed((f) => { f.time = `2027-01-14T11:05:00.${String(k).padStart(3, '0')}Z`; }))],
+    ['another digest of a receipt', Array.from({ length: 256 }, (_, k) => changed((f) => { f.items[4].receipt_sha256 = k.toString(16).padStart(2, '0').repeat(32); }))],
+  ]) {
+    let other = 0;
+    for (const f of others) {
+      assert.ok(f.time !== FIRST.time || f.items[4].receipt_sha256 !== FIRST.items[4].receipt_sha256, title);
+      const same = namedBy(f).join() === FIRST.named.join();
+      assert.deepEqual(validateFirstRun(f, set), same ? [] : [NAMED_WORDS], title);
+      if (same) continue;
+      other += 1;
+      if (other <= 4) await assert.rejects(() => second(f), (e) => e instanceof TypeError && NOT_FIRST.test(e.message) && e.message.includes(NAMED_WORDS), title);
+    }
+    // 256 values that all name the same two: one case in 45 to the power 256.
+    assert.ok(other > 0, title);
+  }
+  // The other half, by a value that is looked for: the first millisecond of that second whose time names the same two
+  // receipts as the answer. Such a first run is no other run: the answer is in its form. (No such millisecond among
+  // 1,000: 44 of 45 to the power 1,000, less than one case in a thousand million.)
+  const sameTwo = Array.from({ length: 1000 }, (_, k) => changed((f) => { f.time = `2027-01-14T11:05:00.${String(k).padStart(3, '0')}Z`; }))
+    .find((f) => f.time !== FIRST.time && namedBy(f).join() === FIRST.named.join());
+  assert.ok(sameTwo !== undefined);
+  assert.deepEqual(validateFirstRun(sameTwo, set), []);
   for (const [title, f, words] of [
     ['other receipts named', changed((f) => { f.named = [OTHERS[0], OTHERS[1]]; }), 'named: the two receipts that the runner names for this run'],
     ['no receipt named', changed((f) => { f.named = []; }), 'named: the two receipts that the runner names for this run'],
     ['one receipt named twice', changed((f) => { f.named = [NAMED[0], NAMED[0]]; }), 'named: the two receipts that the runner names for this run'],
     ['receipts named that are no sale', changed((f) => { f.named = ['nope-1', 'nope-2']; }), 'named: the two receipts that the runner names for this run'],
-    ['the time moved back', changed((f) => { f.time = '2027-01-14T11:05:00.000Z'; }), 'named: the two receipts that the runner names for this run'],
     ['the time moved before the list that the run read', changed((f) => { f.time = '2027-01-14T11:04:59.999Z'; }), `${RECEIPTS[0]}: its status list is of a time after the run`],
     ['an item taken out', changed((f) => { f.items.splice(4, 1); }), 'items: one item for each sale of the set, in its order'],
     ['two items in another order', changed((f) => { [f.items[1], f.items[2]] = [f.items[2], f.items[1]]; }), 'items: one item for each sale of the set, in its order'],
-    ['another digest of a receipt', changed((f) => { f.items[4].receipt_sha256 = '0'.repeat(64); }), 'named: the two receipts that the runner names for this run'],
     ['a digest that is none', changed((f) => { f.items[4].receipt_sha256 = 'abc'; }), `${RECEIPTS[4]}: what was read of its receipt`],
     ['pass beside a check that does not pass', changed((f) => { f.items[4].checks[0].pass = false; }), `${RECEIPTS[4]}: its checks, and pass when each one passes`],
     ['an item with no check', changed((f) => { f.items[4].checks = []; }), `${RECEIPTS[4]}: its checks, and pass when each one passes`],

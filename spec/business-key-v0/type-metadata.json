@@ -245,6 +245,20 @@
     },
     {
       "path": [
+        "obt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "OBT claims"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "rev_id"
       ],
       "display": [
@@ -258,6 +272,7 @@
     },
     {
       "path": [
+        "obt",
         "business"
       ],
       "display": [
@@ -271,6 +286,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "country"
       ],
@@ -285,6 +301,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "legal_form"
       ],
@@ -299,6 +316,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "name"
       ],
@@ -313,6 +331,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "tax_id"
       ],
@@ -326,6 +345,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "vat_id"
       ],
@@ -339,6 +359,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "euid"
       ],
@@ -352,6 +373,7 @@
     },
     {
       "path": [
+        "obt",
         "business",
         "lei"
       ],
@@ -365,6 +387,7 @@
     },
     {
       "path": [
+        "obt",
         "facts"
       ],
       "display": [
@@ -378,6 +401,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "vat_number_valid"
       ],
@@ -391,6 +415,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "vat_scheme"
       ],
@@ -404,6 +429,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "activity_registered_at_least_years"
       ],
@@ -417,6 +443,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "holder_identity_assurance"
       ],
@@ -430,6 +457,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "tax_portal_access_proven"
       ],
@@ -443,6 +471,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "invoiced_net_at_least_eur"
       ],
@@ -456,6 +485,7 @@
     },
     {
       "path": [
+        "obt",
         "facts",
         "volume_period"
       ],
@@ -469,6 +499,7 @@
     },
     {
       "path": [
+        "obt",
         "checked"
       ],
       "display": [
@@ -482,6 +513,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country"
       ],
@@ -496,6 +528,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "as_of"
@@ -511,6 +544,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "source"
@@ -526,6 +560,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence"
@@ -541,6 +576,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence",
@@ -557,6 +593,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence",
@@ -573,6 +610,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence",
@@ -589,6 +627,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence",
@@ -604,6 +643,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.country",
         "evidence",
@@ -620,6 +660,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form"
       ],
@@ -634,6 +675,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "as_of"
@@ -649,6 +691,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "source"
@@ -664,6 +707,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence"
@@ -679,6 +723,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence",
@@ -695,6 +740,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence",
@@ -711,6 +757,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence",
@@ -727,6 +774,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence",
@@ -742,6 +790,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.legal_form",
         "evidence",
@@ -758,6 +807,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name"
       ],
@@ -772,6 +822,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "as_of"
@@ -787,6 +838,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "source"
@@ -802,6 +854,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence"
@@ -817,6 +870,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence",
@@ -833,6 +887,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence",
@@ -849,6 +904,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence",
@@ -865,6 +921,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence",
@@ -880,6 +937,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.name",
         "evidence",
@@ -896,6 +954,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id"
       ],
@@ -909,6 +968,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "as_of"
@@ -923,6 +983,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "source"
@@ -937,6 +998,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence"
@@ -951,6 +1013,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence",
@@ -966,6 +1029,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence",
@@ -981,6 +1045,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence",
@@ -996,6 +1061,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence",
@@ -1011,6 +1077,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.tax_id",
         "evidence",
@@ -1027,6 +1094,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id"
       ],
@@ -1040,6 +1108,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "as_of"
@@ -1054,6 +1123,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "source"
@@ -1068,6 +1138,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence"
@@ -1082,6 +1153,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence",
@@ -1097,6 +1169,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence",
@@ -1112,6 +1185,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence",
@@ -1127,6 +1201,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence",
@@ -1142,6 +1217,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.vat_id",
         "evidence",
@@ -1158,6 +1234,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid"
       ],
@@ -1171,6 +1248,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "as_of"
@@ -1185,6 +1263,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "source"
@@ -1199,6 +1278,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence"
@@ -1213,6 +1293,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence",
@@ -1228,6 +1309,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence",
@@ -1243,6 +1325,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence",
@@ -1258,6 +1341,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence",
@@ -1273,6 +1357,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.euid",
         "evidence",
@@ -1289,6 +1374,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei"
       ],
@@ -1302,6 +1388,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "as_of"
@@ -1316,6 +1403,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "source"
@@ -1330,6 +1418,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence"
@@ -1344,6 +1433,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence",
@@ -1359,6 +1449,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence",
@@ -1374,6 +1465,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence",
@@ -1389,6 +1481,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence",
@@ -1404,6 +1497,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "business.lei",
         "evidence",
@@ -1420,6 +1514,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid"
       ],
@@ -1433,6 +1528,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "as_of"
@@ -1447,6 +1543,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "source"
@@ -1461,6 +1558,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence"
@@ -1475,6 +1573,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence",
@@ -1490,6 +1589,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence",
@@ -1505,6 +1605,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence",
@@ -1520,6 +1621,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence",
@@ -1535,6 +1637,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_number_valid",
         "evidence",
@@ -1551,6 +1654,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme"
       ],
@@ -1564,6 +1668,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "as_of"
@@ -1578,6 +1683,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "source"
@@ -1592,6 +1698,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence"
@@ -1606,6 +1713,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence",
@@ -1621,6 +1729,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence",
@@ -1636,6 +1745,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence",
@@ -1651,6 +1761,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence",
@@ -1666,6 +1777,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.vat_scheme",
         "evidence",
@@ -1682,6 +1794,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years"
       ],
@@ -1695,6 +1808,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "as_of"
@@ -1709,6 +1823,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "source"
@@ -1723,6 +1838,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence"
@@ -1737,6 +1853,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence",
@@ -1752,6 +1869,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence",
@@ -1767,6 +1885,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence",
@@ -1782,6 +1901,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence",
@@ -1797,6 +1917,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.activity_registered_at_least_years",
         "evidence",
@@ -1813,6 +1934,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance"
       ],
@@ -1826,6 +1948,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "as_of"
@@ -1840,6 +1963,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "source"
@@ -1854,6 +1978,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence"
@@ -1868,6 +1993,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence",
@@ -1883,6 +2009,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence",
@@ -1898,6 +2025,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence",
@@ -1913,6 +2041,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence",
@@ -1928,6 +2057,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.holder_identity_assurance",
         "evidence",
@@ -1944,6 +2074,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven"
       ],
@@ -1957,6 +2088,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "as_of"
@@ -1971,6 +2103,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "source"
@@ -1985,6 +2118,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence"
@@ -1999,6 +2133,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence",
@@ -2014,6 +2149,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence",
@@ -2029,6 +2165,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence",
@@ -2044,6 +2181,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence",
@@ -2059,6 +2197,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.tax_portal_access_proven",
         "evidence",
@@ -2075,6 +2214,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur"
       ],
@@ -2088,6 +2228,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "as_of"
@@ -2102,6 +2243,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "source"
@@ -2116,6 +2258,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence"
@@ -2130,6 +2273,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence",
@@ -2145,6 +2289,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence",
@@ -2160,6 +2305,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence",
@@ -2175,6 +2321,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence",
@@ -2190,6 +2337,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.invoiced_net_at_least_eur",
         "evidence",
@@ -2206,6 +2354,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period"
       ],
@@ -2219,6 +2368,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "as_of"
@@ -2233,6 +2383,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "source"
@@ -2247,6 +2398,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence"
@@ -2261,6 +2413,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence",
@@ -2276,6 +2429,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence",
@@ -2291,6 +2445,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence",
@@ -2306,6 +2461,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence",
@@ -2321,6 +2477,7 @@
     },
     {
       "path": [
+        "obt",
         "checked",
         "facts.volume_period",
         "evidence",
@@ -2337,7 +2494,7 @@
     }
   ],
   "obt_schema": "https://openbusinesstrust.eu/vct/key/v0.schema.json",
-  "obt_schema#integrity": "sha256-31aoULW50ocCZnWpg+2Y17GzRdZBB3SkcSpPXIySivA=",
+  "obt_schema#integrity": "sha256-IBW3YU6k77VzjoZ40iJ+ZsQCbw/VOEI+EutqQeX2z4Y=",
   "obt_statements": {
     "members": "The members of a key and their rules are those of OBT Part 1, clause 5 and Annex A. A checker refuses a key with a member that Part 1 does not define. The name, the tax identifier, the VAT number, the EUID, the LEI and the volume fact, each with its check, are always selectively disclosable; the country and the legal form are not.",
     "facts": {

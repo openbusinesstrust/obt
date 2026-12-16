@@ -37,33 +37,34 @@
 // action (11.2-16); it reads no text of a terms document, of a message or of a name (11-11): no input carries one.
 import { parseIJson } from './iJson.mjs';
 import { bytesToB64url } from './index.mjs';
-import { notAsSigned } from './obtClaim.mjs';
+import { notAsSigned, failuresOfRules } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const MANDATE_PROFILE = 'https://openbusinesstrust.eu/ns/mandate/v0';
 export const MANDATE_OWN = `${MANDATE_PROFILE}/terms#own`;
 /** OBT-PMT-11.2-01: the most bytes a mandate version holds. */
 export const MANDATE_MAX_BYTES = 65536;
 const UNIT_PREFIX = 'http://publications.europa.eu/resource/authority/currency/';
-export const MANDATE_CODES = ['ok', 'bad_json', 'unknown_term', 'bad_member', 'no_rules'];
+export const MANDATE_CODES = Object.freeze(['ok', 'bad_json', 'unknown_term', 'bad_member', 'no_rules']);
 
 const enc = new TextEncoder();
 const fail = (code, detail, rule) => ({ ok: false, code, ...(rule ? { rule } : {}), detail });
 
 /** OBT-PMT-11.2-02: the mandate digest of a version's bytes. */
-export async function mandateDigestOf(bytes, subtle = globalThis.crypto.subtle) {
+export async function mandateDigestOf(bytes, subtle = subtleOf()) {
   if (!(bytes instanceof Uint8Array)) throw new TypeError('a mandate version is its bytes (a Uint8Array)');
   return `obt-mandate:sha256:${bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', bytes)))}`;
 }
 
 /** RFC 7638 and RFC 9278: the JWK thumbprint URI, with SHA-256, of a P-256 public key. */
-export async function thumbprintUriOf(jwk, subtle = globalThis.crypto.subtle) {
+export async function thumbprintUriOf(jwk, subtle = subtleOf()) {
   const members = `{"crv":"${jwk.crv}","kty":"${jwk.kty}","x":"${jwk.x}","y":"${jwk.y}"}`;
   return `urn:ietf:params:oauth:jwk-thumbprint:sha-256:${bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', enc.encode(members))))}`;
 }
 
 /** OBT-PMT-11.2-01 to 11.2-20: is this a mandate version? Reads the bytes as they are. */
 export async function checkMandate(bytes, options = {}) {
-  const { rules, subtle = globalThis.crypto.subtle } = options;
+  const { rules, subtle = subtleOf() } = options;
   if (!(bytes instanceof Uint8Array)) throw new TypeError('a mandate version is its bytes (a Uint8Array)');
   if (typeof rules !== 'function') return fail('no_rules', 'no mandate data rules were given: the check cannot read the form');
   if (bytes.length > MANDATE_MAX_BYTES) return fail('bad_json', `more than ${MANDATE_MAX_BYTES} bytes`, 'OBT-PMT-11.2-01');
@@ -74,13 +75,21 @@ export async function checkMandate(bytes, options = {}) {
   if (mandate === null || typeof mandate !== 'object' || Array.isArray(mandate)) return fail('bad_json', 'not one JSON object', 'OBT-PMT-11.2-01');
   const odd = oddCodePointIn(mandate);
   if (odd) return fail('bad_json', `${odd} (I-JSON, RFC 7493 clause 2.1, and 11.2-01)`, 'OBT-PMT-11.2-01');
-  const data = rules(mandate);
-  if (!data.ok) return fail(data.code === 'unknown_term' ? 'unknown_term' : 'bad_member', data.failures.join('; '), 'OBT-PMT-11.2');
-  for (const approver of mandate['obt:approvers']) {
-    if (approver.uid !== await thumbprintUriOf(approver['obt:publicKey'], subtle)) {
-      return fail('bad_member', `the approver ${approver.uid} is not the thumbprint of its public key`, 'OBT-PMT-11.2-10');
+  // A rules bundle answers, and its answer is held to its form ({ ok, failures }): the mandate is read on only with
+  // `ok` true and no failure. Its `code` is read once, and only of an answer in its form. Were the rules ever to
+  // throw, the mandate is refused in fixed words, never a throw out of here.
+  let code = 'bad_member';
+  const failures = failuresOfRules(() => rules(mandate), 'the rules could not be run on this mandate', (answer) => { if (answer.code === 'unknown_term') code = 'unknown_term'; });
+  if (failures.length > 0) return fail(code, failures.join('; '), 'OBT-PMT-11.2');
+  // The rules vouched for the members that are read next: the approvers, and the key of each. Rules that say ok for a
+  // mandate that lacks them did not check it: a refusal in fixed words, never an error of the engine.
+  try {
+    for (const approver of mandate['obt:approvers']) {
+      if (approver.uid !== await thumbprintUriOf(approver['obt:publicKey'], subtle)) {
+        return fail('bad_member', `the approver ${approver.uid} is not the thumbprint of its public key`, 'OBT-PMT-11.2-10');
+      }
     }
-  }
+  } catch { return fail('bad_member', 'the claims cannot be checked: the claim rules vouched for a member they did not check', 'OBT-PMT-11.2'); }
   return { ok: true, code: 'ok', detail: 'a mandate version of the closed profile', mandate, digest: await mandateDigestOf(bytes, subtle) };
 }
 

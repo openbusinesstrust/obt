@@ -18,6 +18,7 @@ export interface CaseFacts {
     business_proof?: 'non_eu_tax_certificate' | 'non_eu_tax_number' | 'other_proof';
     location_evidence?: Array<{ kind: LocationEvidenceKind; country: string; provided_by: 'customer' | 'supplier' | 'third_party' }>;
     acquisitions_taxed?: boolean;
+    legal_form?: 'natural_person' | 'legal_person' | 'public_body';
     location_presumption?: { article: 'art_24a' | 'art_24b_a' | 'art_24b_b' | 'art_24b_c'; country: string };
   };
   supply: {
@@ -127,6 +128,8 @@ export declare function validatePack(pack: unknown): string[];
 /** One pack file, checked: an earlier version in `packs/archive/`, or a pack of your own. */
 export declare function loadPack(file: string): Pack;
 export declare function loadPacks(dir?: string): Pack[];
+/** Every published version of the packs of `dir`: the live ones and each earlier one of `dir/archive/` that is one by its SHA-256. */
+export declare function loadPublishedPacks(dir?: string, earlier?: Readonly<Record<string, string>>): Pack[];
 /** The pack files of `dir` that are run: each `.json` file with no file of the same name in `dir/archive/`. */
 export declare function livePackFiles(dir?: string): string[];
 /** The name of the first member a JSON text writes twice in one object; null when it writes none twice. */

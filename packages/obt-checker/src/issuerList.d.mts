@@ -1,3 +1,4 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
 /** The OBT issuer list (OBT Part 5): its reader, the status of a service at a time, the trust anchors at a time. See issuerList.mjs. */
 
 /** Table 1: the LoTEType of the OBT issuer list. */
@@ -8,6 +9,8 @@ export const ISSUER_LIST_ADDRESS: 'https://openbusinesstrust.eu/lists/issuers.jw
 export const ISSUER_LIST_SERVICE_TYPES: Readonly<{ receipt: string; key: string }>;
 /** The facts and identifiers that a Business Key service may name in `OBTFacts`: the first column of Part 1 Annex A.3. */
 export const ISSUER_LIST_FACTS: readonly string[];
+/** Table 3: a service names at most this many certificate policies of its issuer's seals. */
+export const ISSUER_LIST_MAX_SEAL_POLICIES: 8;
 export type IssuerListCode =
   | 'ok' | 'not_compact' | 'bad_base64url' | 'not_json' | 'bad_header' | 'wrong_signer' | 'signer_expired' | 'bad_signature'
   | 'not_the_list' | 'bad_list' | 'signer_not_operator' | 'rolled_back' | 'not_yet_issued' | 'expired';
@@ -92,6 +95,9 @@ export interface KeyTrustAnchorsAt extends TrustAnchorsAt {
  * 5-05: the trust anchors and their pins at the time t, for receipts or for Business Keys. `now` is the current time
  * (the clock when it is left out): a checker keeps a list until its NextUpdate (5-06), and after it the list gives no
  * anchor, for any t (5-02: no issuer is listed). `t` is always given: a time that holds no time is a TypeError.
+ * `list` is the very object that readIssuerList of this copy of the package answered: a copy of it (structuredClone, a
+ * JSON round trip, an object of the same shape) or a list read by another installed copy is a TypeError. So only a list
+ * whose signature this checker verified gives anchors.
  */
 export function trustAnchorsAt(list: IssuerList, t: Date, kind: 'receipt', now?: Date): TrustAnchorsAt;
 export function trustAnchorsAt(list: IssuerList, t: Date, kind: 'key', now?: Date): KeyTrustAnchorsAt;

@@ -9,6 +9,9 @@
 |---------|------------|------------|
 | 0.1 | 30-11-2026 | First draft, for OBT Part 3 v0 |
 | 0.1 | 02-12-2026 | The check is said to need no call to the issuer, with the lists it reads (was "offline") |
+| 0.1 | 11-12-2026 | The claims in two levels: OBT's own under the one claim `obt` (each attribute is a member of `obt`), and the ask to register `obt`; 150 claims |
+| 0.1 | 13-12-2026 | Plainer words throughout; no rule changed |
+| 0.1 | 13-12-2026 | 2.1 names a check's provenance among the selectively disclosable claims, as section 3.2 does |
 
 **Feedback:**
 
@@ -18,16 +21,17 @@
 
 ### 1.1 Document scope and purpose
 
-An OBT Compliance Receipt states how the VAT of one invoice, credit note or debit note was decided: for each set of
-lines, the VAT treatment, the rate, the EU VAT category and VATEX code, the law it rests on (as ELI links), the facts
-it rests on and where each came from, the checks the issuer made (for example the buyer's VAT number in VIES), and the
-report of the document to the tax authority. The issuer seals it when the document is issued.
+An OBT Compliance Receipt states how the VAT of one invoice, credit note or debit note was decided. For each set of
+lines it gives the VAT treatment, the rate, the EU VAT category and VATEX code, the law it rests on (as ELI links),
+and the facts it rests on with where each came from. It also gives the checks the issuer made (for example the
+buyer's VAT number in VIES) and the report of the document to the tax authority. The issuer seals the receipt when
+the document is issued.
 
 It exists because the EU invoice model (EN 16931) carries the result of the VAT decision, not its reason. A buyer,
 its accountant, an auditor, a financier or a software agent that relies on the invoice can check the receipt against
 the invoice it holds, without asking the issuer, and learn why the VAT is what it is.
 
-The subject of a receipt is a document, not a person. Its rules are OBT Part 3 [OBT-3]; this rulebook gives them in
+The subject of a receipt is a document, not a person. Its rules are in OBT Part 3 [OBT-3]. This rulebook gives them in
 the form of the EU attestation catalogue and points to the clause of each.
 
 ### 1.2 Document structure
@@ -68,16 +72,23 @@ in the European Union, which are neither SD-JWT VC QEAAs nor SD-JWT VC PuB-EAAs,
 claim." A receipt therefore carries no `category`. A Relying Party knows that a receipt is a non-qualified EAA because
 `category` is absent and the signing certificate in `x5c` is not a qualified certificate. The template's value
 "eaa:eu:non-qualified" (template, section 2.1) and the attribute `attestation_legal_category` that [Topic 12] ARB_25
-names are not used, because the ETSI profile that [HAIP] and the ARF apply forbids the claim. **[open]**: this
+names are not used, because the ETSI profile that [HAIP] and the ARF apply forbids the claim. **[open: waits]**: this
 conflict between ARB_12, ARB_25, the template and EAA-5.2.2.1-01 is raised with the catalogue when this rulebook is
 filed. If the catalogue settles on an attribute, a new type version carries it [OBT-0, principle C2].
 
-**Design.** Every value is from a closed list or a pattern: a receipt holds no free text. The tax numbers of the
-seller and the buyer are selectively disclosable and hidden by default; all other claims are not disclosable
-selectively. A receipt names no person, address or line description [OBT-3, clause 5.4].
+**Design.** Every value comes from a closed list or a pattern, so a receipt holds no free text. The tax numbers of the
+seller and the buyer are selectively disclosable and hidden by default. A check's provenance is selectively disclosable
+where [OBT-3, 5.7-09] says so (section 3.2). No other claim is selectively disclosable. A receipt names no person,
+address or line description [OBT-3, clause 5.4].
 
-The presence of each attribute is mandatory (M) or conditional (C) below. The full rules, and the members inside
-each attribute, are in [OBT-3, clause 5].
+Each attribute below is mandatory (M) or conditional (C). The full rules and the members of each attribute are in
+[OBT-3, clause 5].
+
+**Two levels [OBT-0, 9.1; OBT-3, 5.1-10].** Every attribute of sections 2.2 to 2.4, and `rev_id`, `code_lists` and
+`replaces`, is a member of one claim, `obt`. In the JWT, `document` is `obt.document`. The top level holds only the
+registered claims, the names of SD-JWT VC, the claim `iss_reg_id` of [ETSI TS 119 472-1] and `obt`. A Data
+Identifier of sections 2.2 to 2.4 names an attribute by its path inside `obt`. The metadata tables (2.5 to 2.7)
+also hold top-level claims, so they give the whole path (`obt.rev_id`).
 
 ### 2.2 Mandatory attributes
 
@@ -111,9 +122,9 @@ None. Every attribute is mandatory or conditional.
 | `iat`, `nbf` | When the issuer signed the receipt; `nbf` equals `iat` [OBT-3, 5.2-04] | number (NumericDate) | `1799920920` |
 | `exp` | The end of the governing State's keeping period for the document [OBT-3, 5.2-05] | number (NumericDate) | `2145916800` |
 | `jti` | The receipt's identifier, at least 128 random bits [OBT-3, 5.2-06] | string | `5QK2V8M3XJ7TFA9W4N6PB1HDQ7` |
-| `rev_id` | A second revocation identifier, at least 63 random bits [OBT-3, 5.2-07] | string | `15993721004415` |
+| `obt.rev_id` | A second revocation identifier, at least 63 random bits [OBT-3, 5.2-07] | string | `7706000632102628220` |
 | `status` | The status list reference [OBT-3, 9.1] | object | `{"status_list": {"idx": 731044, "uri": "https://openbusinesstrust.eu/status/..."}}` |
-| `code_lists` | The edition of the EN 16931 code lists the codes come from [OBT-3, 5.2-09] | object | `{"en16931": "v17b"}` |
+| `obt.code_lists` | The edition of the EN 16931 code lists the codes come from [OBT-3, 5.2-09] | object | `{"en16931": "v17b"}` |
 
 ### 2.6 Optional metadata
 
@@ -125,13 +136,13 @@ None.
 |------------------------|--------------|--------------|--------------|
 | `iss` | The issuer's HTTPS origin, when its signing certificate binds it [OBT-3, 5.2-01] | string | `https://issuer.example` |
 | `iss_reg_id` | The issuer's identifier as ETSI TS 119 472-1 EAA-5.2.4.1-08 writes it, unless `x5c` carries a qualified certificate [OBT-3, 5.2-02] | string | `VATPT-000000000` |
-| `replaces` | On a replacement receipt: the `jti` of the receipt it replaces [OBT-3, 5.2-08] | string | `5QK2V8M3XJ7TFA9W4N6PB1HDQ7` |
+| `obt.replaces` | On a replacement receipt: the `jti` of the receipt it replaces [OBT-3, 5.2-08] | string | `5QK2V8M3XJ7TFA9W4N6PB1HDQ7` |
 
 ## 3 Attestation encoding
 
 ### 3.1 ISO/IEC 18013-5-compliant encoding
 
-Not supported in this version. A receipt is not presented in proximity: a Relying Party checks it against the
+Not supported in this version. A receipt is not presented in proximity. A Relying Party checks it against the
 document it holds, from the receipt itself (ARB_02, chapter 4).
 
 ### 3.2 SD-JWT VC-based encoding
@@ -143,17 +154,19 @@ complies with the 'IETF SD-JWT VC Profile' of [HAIP] section 6.1 and with [ETSI 
 The attestation type (`vct`) is `https://openbusinesstrust.eu/vct/receipt/v0`. It is unique: the domain is the OBT
 domain, and a new version of the type gets a new `vct` [OBT-0, principle C2].
 
-Claim names: `iss`, `iat`, `nbf`, `exp`, `jti`, `vct`, `vct#integrity` and `status` are registered JWT or SD-JWT VC
-claims. All other claim names are Private Names specific to this attestation type (ARB_06b).
+The claims `iss`, `iat`, `nbf`, `exp`, `jti`, `vct`, `vct#integrity` and `status` are registered JWT or SD-JWT VC
+claims, and `iss_reg_id` is a claim of [ETSI TS 119 472-1]. Every other attribute is a member of one claim, `obt`, a
+Private Name of OBT (ARB_06b) [OBT-0, 9.1]. OBT asks for the registration of `obt` in the IANA JSON Web Token Claims
+registry.
 
-**Selective disclosure (ARB_30).** The type metadata [OBT-3, Annex A.2] states it for each of its 148 claims (ARB_31).
-In short:
+**Selective disclosure (ARB_30).** The type metadata [OBT-3, Annex A.2] states it for each of its 150 claims (ARB_31),
+and this table sums it up:
 
 | **Data Identifier** | **Attribute identifier** | **Encoding format** | **Notes** |**Disclosable**|
 |---------------------|--------------------------|---------------------|-----------|---------------|
-| seller tax id | `seller.tax_id` | string | With decoy digests [OBT-3, 6.3] | MUST |
-| buyer tax id | `buyer.tax_id` | string | With decoy digests [OBT-3, 6.3] | MUST |
-| provenance of a check | `checks[].provenance` | object | The signed answer of an attested check [OBT-3, 5.7.3] | MAY |
+| seller tax id | `obt.seller.tax_id` | string | With decoy digests [OBT-3, 6.3] | MUST |
+| buyer tax id | `obt.buyer.tax_id` | string | With decoy digests [OBT-3, 6.3] | MUST |
+| provenance of a check | `obt.checks[].provenance` | object | The signed answer of an attested check [OBT-3, 5.7.3] | MAY |
 | every other claim, top level and nested | as chapter 2 | as [OBT-3] | | MUST NOT |
 
 The `category` attribute is not used (section 2.1).
@@ -161,14 +174,14 @@ The `category` attribute is not used (section 2.1).
 **Examples.**
 
 * The JWT claim set: `spec/receipt-v0/example-claims.json` in the OBT repository.
-* The issued SD-JWT: `packages/obt-checker/fixtures/receipt-valid.sd-jwt` (5 736 characters, signed by an example
-  issuer under an example root). **[open]**: inline both here when the rulebook is filed.
+* The issued SD-JWT: `packages/obt-checker/fixtures/receipt-valid.sd-jwt` (5 778 characters, signed by an example
+  issuer under an example root). **[open: build]**: inline the claim set and the issued SD-JWT here when the rulebook is filed.
 * Human-readable: the header is `{"typ": "dc+sd-jwt", "alg": "ES256", "x5c": [<example seal certificate>]}`. The
   payload is the claim set above with the two tax ids replaced by digests. The SD-JWT carries two disclosures:
   `["<salt>", "tax_id", "PT123456780"]` for the seller and `["<salt>", "tax_id", "DE123456789"]` for the buyer. The
   receipt says that invoice FT 2027/118 of 14 January 2027, €1,000.00 to a German business, is reverse charged
-  (category AE, VATEX-EU-AE, Directive 2006/112/EC Arts. 44 and 196), that the buyer's VAT number was valid in VIES,
-  and that the Portuguese Tax Authority accepted its report.
+  (category AE, VATEX-EU-AE, Directive 2006/112/EC Arts. 44 and 196). It also says that the buyer's VAT number was
+  valid in VIES, and that the Portuguese Tax Authority accepted the invoice's report.
 
 ### 3.3 W3C Verifiable Credentials Data Model-based encoding
 
@@ -183,19 +196,26 @@ finances. The seller shows how it treated a sale. Each checks the receipt agains
 **PID.** A Relying Party need not request or verify a PID: the receipt is about a document, not about the person who
 presents it.
 
-**Relying Party obligations.** A Relying Party checks a receipt by the nine steps of [OBT-3, clause 8.2]: parse it and
-refuse a key binding JWT; check the header and build the chain of `x5c` to a trust anchor of chapter 5; check the
-signature; check the time stamp and validate the chain at its time, revocation included; check each disclosure and the
-claims against the type's rules; check `vct` and `vct#integrity` against the type metadata; check `nbf` and `exp`;
-read the status (chapter 6); and check that the receipt names the document the Relying Party holds (by the hash of
-its file, or of its e-invoice). A receipt that
-fails a step is not relied on. It reports an issuer its trust anchors do not list as "signed by an unknown issuer"
-[OBT-3, 8-02]. It does not contact the issuer [OBT-3, 8-01]. The reference checker is open source [OBT-6].
+**Relying Party obligations.** A Relying Party checks a receipt by the nine steps of [OBT-3, clause 8.2]:
+
+1. Parse it and refuse a key binding JWT.
+2. Check the header and build the chain of `x5c` to a trust anchor of chapter 5.
+3. Check the signature.
+4. Check the time stamp and validate the chain at its time, revocation included.
+5. Check each disclosure and the claims against the type's rules.
+6. Check `vct` and `vct#integrity` against the type metadata.
+7. Check `nbf` and `exp`.
+8. Read the status (chapter 6).
+9. Check that the receipt names the document the Relying Party holds (by the hash of its file, or of its e-invoice).
+
+A receipt that fails a step is not relied on. The Relying Party reports an issuer its trust anchors do not list as
+"signed by an unknown issuer" [OBT-3, 8-02]. It does not contact the issuer [OBT-3, 8-01]. The reference checker is
+open source [OBT-6].
 
 **Presentation.** The holder hands over the receipt as a file, or its address, which the document prints [OBT-3,
 5.3-13, 7-05]. A holder who uses a European Digital Identity Wallet can request and obtain its receipt in that wallet
-[OBT-3, 7-08]. The check needs no call to the issuer: once the Relying Party holds the trust anchors, a fresh status list and a fresh
-revocation list of the certification authority, it runs offline.
+[OBT-3, 7-08]. The check needs no call to the issuer. It runs offline once the Relying Party holds the trust anchors,
+a fresh status list and a fresh revocation list of the certification authority.
 
 **Device binding (ARB_34).** A receipt is not device-bound and carries no holder key (`cnf`) [OBT-3, 5.2-11]: whoever
 holds the document may show its receipt. `cryptographically_bound_to` is not used.
@@ -204,22 +224,25 @@ holds the document may show its receipt. `cryptographically_bound_to` is not use
 
 ## 5 Trust anchors
 
-A Relying Party takes the issuer's signing certificate only from `x5c` [OBT-3, 10-01] and accepts a chain only to a
+A Relying Party takes the issuer's signing certificate only from `x5c` [OBT-3, 10-01]. It accepts a chain only to a
 certification authority that the OBT issuer list names for receipts, and only for an issuer that the list's entry names
-by its `organizationIdentifier` [OBT-3, 10-02, 10-06]. The OBT issuer list is a list of trusted entities in the format
-of [ETSI TS 119 602], as [TS11] section 4.3.1 recommends, published by the OBT host. Its entry for an issuer is how a
-Relying Party verifies that the provider is authorised to issue this type of attestation (ARB_26). **[open]**: the
-list's address and its signing, with OBT Part 5.
+by its `organizationIdentifier` [OBT-3, 10-02, 10-06].
+
+The OBT issuer list is a list of trusted entities in the format of [ETSI TS 119 602], as [TS11] section 4.3.1
+recommends. The OBT host publishes it. An issuer's entry in the list is how a Relying Party verifies that the provider
+is authorised to issue this type of attestation (ARB_26).
+
+**[open: build]**: the list's address and its signing, with OBT Part 5.
 
 ## 6 Revocation
 
 A receipt is revocable. It carries a status in a Token Status List [Token Status List], in the version
 [CIR 2026/1731] sets for attestations issued to wallets [OBT-3, 9.1]. Its values take 4 bits: `valid`, `invalid` (the
 document was cancelled), `suspended` (under review), `withdrawn` (the issuer's statement was wrong) and `replaced` (a
-newer receipt exists); a Relying Party treats any other value as "do not rely" [OBT-3, 9.2].
+newer receipt exists). A Relying Party treats any other value as "do not rely" [OBT-3, 9.2].
 
 The lists are retrieved at `https://openbusinesstrust.eu/status/` (each issuer's own folder) [OBT-3, 9.5-01]. An
-issuer may host them on its own domain; the receipt's `status.status_list.uri` gives the full address.
+issuer may host them on its own domain. The receipt's `status.status_list.uri` gives the full address.
 
 ## 7 Compliance
 
@@ -248,8 +271,8 @@ issuer may host them on its own domain; the receipt's `status.status_list.uri` g
 | ARB_34 | Not device-bound (chapter 4) |
 | ARB_01, 03, 06a, 10, 11, 13, 14, 16, 18, 20, 23 | Not applicable: no mdoc, and not a QEAA or a PuB-EAA |
 
-eIDAS: the issuer keeps the personal data of its receipt service logically separate (Art. 45h(1), (2)) [OBT-3, 7-09]
-and lets an EU wallet user request and obtain a receipt (Art. 45g(1)) [OBT-3, 7-08].
+eIDAS: the issuer keeps the personal data of its receipt service logically separate (Art. 45h(1), (2)) [OBT-3, 7-09].
+The issuer also lets an EU wallet user request and obtain a receipt (Art. 45g(1)) [OBT-3, 7-08].
 
 ## 8 References
 

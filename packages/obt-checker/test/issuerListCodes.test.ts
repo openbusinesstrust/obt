@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { ISSUER_LIST_CODES, ISSUER_LIST_BAD_LIST_ROWS } from '../src/issuerList.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** Part 6 where it is: in `spec/` beside the packages, or in a `spec/` folder one level under `docs/`. */
+/** Part 6 where it is: in `spec/` beside the packages, or in a `spec/` folder deeper in the tree. */
 const PART6 = ((): string | undefined => {
   const name = 'obt-part6-checking-and-tests.md';
   const root = path.join(HERE, '../../..');

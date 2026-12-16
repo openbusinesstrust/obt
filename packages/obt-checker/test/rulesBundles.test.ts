@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import * as stepRules from '../rules/step-rules.mjs';
 import * as partRules from '../rules/part-rules.mjs';
+import * as permitRules from '../rules/permit-rules.mjs';
 
 const rulesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'rules');
 const bundles = fs.readdirSync(rulesDir).filter((f) => f.endsWith('.mjs'));
@@ -39,5 +40,16 @@ describe('🔴 a rule function on members refuses a payload as signed (Part 0 cl
   it('partNoteClaimProblems: a payload as signed is a TypeError; its members are read', () => {
     expect(() => partRules.partNoteClaimProblems({ exp: 1, obt: { from: 'a', to: 'a' } } as never)).toThrow(TypeError);
     expect(partRules.partNoteClaimProblems({ exp: 1, from: 'a', to: 'a', shown: 's', for: 'f' } as never)).toEqual(['9-13 rule 1: to is equal to from']);
+  });
+});
+
+describe('🔴 a permit with a very long list of acts is refused at once', () => {
+  it('300,000 acts: refused for the length of the list, in well under a second (the schema compares each pair of acts)', () => {
+    const acts = Array.from({ length: 300_000 }, (_, i) => `act-${i}`);
+    const started = Date.now();
+    const r = permitRules.checkPermitClaims({ obt: { acts } }, { signer: 'business' });
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(r.ok).toBe(false);
+    expect(r.failures).toEqual(['schema: /obt/acts must NOT have more than 14 items']);
   });
 });

@@ -1,8 +1,10 @@
-/** DRAFT. A third party's replay of one business's record of a deal (a deal file). See replay.mjs. */
+import type { SubtleCrypto } from './webCrypto.mjs';
+// EXPERIMENTAL: A third party's replay of one business's record of a deal (a deal file). See replay.mjs.
 import type { StepSigner, StepCode, StepRowNotChecked } from './step.mjs';
 import type { DealSummary } from './deal.mjs';
 import type { KeyResultLike } from './present.mjs';
 import type { PermitCheckResult } from './permit.mjs';
+/** @experimental */
 export interface DealFileEntry {
   /** The compact step, and when the business got it, or sent it. */
   step: string; at: number;
@@ -48,14 +50,21 @@ export interface DealFileEntry {
 /**
  * A cancel note of the record (Part 2 clause 9.1, version 1, draft) with the receiver's signed word for it (Part 11
  * OBT-TRM-7-25), both in compact form; `sentAt` and `notedAt`: the business's own call around that word, both or none.
+ * @experimental
  */
 export interface DealFileCancel { note: string; got: string; sentAt?: number; notedAt?: number }
+/** @experimental */
 export interface DealFile { form: 'obt-deal-file-draft-1'; own: string[]; keys?: string[]; permits?: string[]; cancels?: DealFileCancel[]; entries: DealFileEntry[] }
+/** @experimental */
 export type ReplayProblem = 'bad_file' | 'step_refused' | 'step_twice' | 'signer_ended' | 'late_not_marked' | 'marked_late' | 'note_on_got_step' | 'note_refused' | 'refusal_note_refused' | 'got_after_final_refusal'
   | 'reached_before_send' | 'reached_not_as_note' | 'not_recorded' | 'standing_status_refused' | 'kept_list_out_of_place'
   | 'cancel_refused' | 'cancel_word_refused' | 'after_cancel_note';
-/** Whose word a step's receive time is. */
+/**
+ * Whose word a step's receive time is.
+ * @experimental
+ */
 export type ReplayTime = 'record' | 'got_note' | 'claimed' | 'none';
+/** @experimental */
 export interface ReplayEntry {
   step: string | null; kind: string | null; sent: boolean | null;
   /** The code of checkStep; 'again' for a step the file holds already; null when the entry holds no step. */
@@ -70,8 +79,12 @@ export interface ReplayEntry {
    */
   keptLists: Array<'permitStatus' | 'standingStatus'>;
 }
-/** What also decides the agreement and is the word of the business alone, whatever `on` says. */
+/**
+ * What also decides the agreement and is the word of the business alone, whatever `on` says.
+ * @experimental
+ */
 export type ReplayOwnWord = 'whole' | 'got_times' | 'outside_facts';
+/** @experimental */
 export interface ReplayResult {
   ok: boolean;
   /** `cancel`: for a problem of a cancel note of the file (`entry` is then null), its place in `cancels`. */
@@ -84,8 +97,12 @@ export interface ReplayResult {
    */
   rests: null | { agreement: 'made' | 'undecided'; on: 'deliver' | 'confirm' | 'got_note' | 'claimed' | 'record' | null; by: string | null; ownWord: ReplayOwnWord[]; notChecked: StepRowNotChecked[] };
 }
-/** `stepChars`: the characters of a step, a got note, a key or a permit. `keys`, `permits`: the texts in each list. */
+/**
+ * `stepChars`: the characters of a step, a got note, a key or a permit. `keys`, `permits`: the texts in each list.
+ * @experimental
+ */
 export interface DealFileLimits { entries: number; own: number; stepChars: number; keys: number; permits: number; cancels: number }
+/** @experimental */
 export interface ReplayOptions {
   /**
    * The Business Key or the Agent Permit the reader itself holds and checked for a step or a got note with this
@@ -108,7 +125,11 @@ export interface ReplayOptions {
   sameBusiness?: string[][];
   subtle?: SubtleCrypto;
 }
+/** @experimental */
 export const DEAL_FILE_FORM: 'obt-deal-file-draft-1';
+/** @experimental */
 export const DEAL_FILE_LIMITS: Readonly<DealFileLimits>;
+/** @experimental */
 export const REPLAY_PROBLEMS: readonly ReplayProblem[];
+/** @experimental */
 export function replayDeal(file: unknown, options: ReplayOptions): Promise<ReplayResult>;

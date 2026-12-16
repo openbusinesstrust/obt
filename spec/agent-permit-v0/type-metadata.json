@@ -271,60 +271,6 @@
     },
     {
       "path": [
-        "rev_id"
-      ],
-      "display": [
-        {
-          "locale": "en",
-          "label": "Cancel id"
-        }
-      ],
-      "mandatory": true,
-      "sd": "never"
-    },
-    {
-      "path": [
-        "agent"
-      ],
-      "display": [
-        {
-          "locale": "en",
-          "label": "Agent"
-        }
-      ],
-      "mandatory": true,
-      "sd": "never"
-    },
-    {
-      "path": [
-        "agent",
-        "app"
-      ],
-      "display": [
-        {
-          "locale": "en",
-          "label": "App"
-        }
-      ],
-      "mandatory": true,
-      "sd": "never"
-    },
-    {
-      "path": [
-        "agent",
-        "client_id"
-      ],
-      "display": [
-        {
-          "locale": "en",
-          "label": "Client id"
-        }
-      ],
-      "mandatory": true,
-      "sd": "never"
-    },
-    {
-      "path": [
         "subAttrs"
       ],
       "display": [
@@ -415,6 +361,78 @@
     },
     {
       "path": [
+        "obt"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "OBT claims"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "rev_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Cancel id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "agent"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Agent"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "agent",
+        "app"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "App"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "agent",
+        "client_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Client id"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "acts"
       ],
       "display": [
@@ -428,6 +446,7 @@
     },
     {
       "path": [
+        "obt",
         "ts12"
       ],
       "display": [
@@ -441,6 +460,7 @@
     },
     {
       "path": [
+        "obt",
         "ts12",
         "start_date"
       ],
@@ -455,6 +475,7 @@
     },
     {
       "path": [
+        "obt",
         "ts12",
         "end_date"
       ],
@@ -469,6 +490,7 @@
     },
     {
       "path": [
+        "obt",
         "ts12",
         "reference_number"
       ],
@@ -483,6 +505,7 @@
     },
     {
       "path": [
+        "obt",
         "ts12",
         "purpose"
       ],
@@ -497,6 +520,7 @@
     },
     {
       "path": [
+        "obt",
         "approval"
       ],
       "display": [
@@ -510,6 +534,7 @@
     },
     {
       "path": [
+        "obt",
         "approval",
         "how"
       ],
@@ -524,6 +549,7 @@
     },
     {
       "path": [
+        "obt",
         "approval",
         "time"
       ],
@@ -538,7 +564,7 @@
     }
   ],
   "obt_schema": "https://openbusinesstrust.eu/vct/permit/v0.schema.json",
-  "obt_schema#integrity": "sha256-lDZSiiCMsFhK+Sr0WeC8Auk2FrPykLaeVekgEl3Zias=",
+  "obt_schema#integrity": "sha256-MeiGJs5MKZNUd3XekqZ8VvbmUfGSMx1uGjaU3lIdpgY=",
   "obt_statements": {
     "members": "The members of a permit and their rules are those of OBT Part 2, clause 5 and Annex A. A checker refuses a permit with a member that Part 2 does not define.",
     "acts": {

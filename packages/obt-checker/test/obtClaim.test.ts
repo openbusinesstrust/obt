@@ -3,7 +3,7 @@
  * level holds registered names and `obt`; every name of OBT's own is a member of `obt`.
  */
 import { describe, it, expect } from 'vitest';
-import { OBT_CLAIM, TOP_NAMES, claimsOf, notAsSigned, readClaims, readClaimsOfCompact } from '../src/obtClaim.mjs';
+import { EAA_NAMES, OBT_CLAIM, TOP_NAMES, claimsOf, notAsSigned, readClaims, readClaimsOfCompact } from '../src/obtClaim.mjs';
 
 const FROM = 'obt-key:sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const compactOf = (payload: unknown) => `e30.${Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload), 'utf8').toString('base64url')}.AAAA`;
@@ -62,6 +62,19 @@ describe('🔴 the naming rule: registered names at the top level, OBT\'s own na
     expect(notAsSigned(read.claims, 'step')).toBe(read.claims);
     // A value that is no object is the caller's to refuse: the guard gives it back.
     for (const other of [undefined, null, 'x', 7]) expect(notAsSigned(other, 'x')).toBe(other);
+  });
+  it('🔴 the second list: a claim of an attestation stands at the top level of a document that names it, and never in `obt`', () => {
+    expect([...EAA_NAMES]).toEqual(['iss_reg_id', 'adm_nbf', 'adm_exp', 'subAttrs']);
+    expect(EAA_NAMES.filter((n) => (TOP_NAMES as readonly string[]).includes(n))).toEqual([]);
+    const permit = { iat: 1, adm_exp: 9, subAttrs: [{ sub_id: 'x' }], obt: { acts: ['order'] } };
+    expect(readClaims(permit, ['iat', 'adm_exp', 'subAttrs'])).toEqual({ ok: true, claims: { iat: 1, adm_exp: 9, subAttrs: [{ sub_id: 'x' }], acts: ['order'] }, own: { acts: ['order'] } });
+    // A document that does not name them holds none of them: not at its top level, and not in `obt`.
+    expect(readClaims(permit, ['iat']).ok).toBe(false);
+    for (const name of EAA_NAMES) {
+      expect(readClaims({ iat: 1, obt: { acts: ['order'], [name]: 1 } }, ['iat', name]).ok, name).toBe(false);
+      expect(() => claimsOf({ iat: 1 }, { [name]: 1 }), name).toThrow(TypeError);
+      expect(claimsOf({ [name]: 1 }, { acts: [] }), name).toEqual({ [name]: 1, obt: { acts: [] } });
+    }
   });
   it('a reader names only names of the top level: any other is its own error', () => {
     for (const top of [['from'], ['obt'], ['iat', 'iat'], 'iat', [7], null]) expect(() => readClaims({ obt: {} }, top as never), JSON.stringify(top)).toThrow(TypeError);

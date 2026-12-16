@@ -126,7 +126,7 @@ export async function runRealPermitCall(real, m, digests, checks) {
     // The business's status list cannot be read: the permit is not relied on, and the caller may try again.
     ['the status list of the permits cannot be read', real.call, checks.checkKeyBeside, checks.checkPermitNoList, 'bad_permit', 'again', ['nonce true', KEY_OK, 'permit do_not_rely status:unreachable,act:not_run,holder:not_run']],
     // A key check that left out a step (no type metadata): the call does not rest on it, and the permit is not asked.
-    ['a key check with no type metadata', real.call, checks.checkKeyNotWhole, checks.checkPermit, 'bad_key', 'again', ['nonce true', 'key valid false type:not_run,holder:not_run']],
+    ['a key check with no type metadata', real.call, checks.checkKeyNotWhole, checks.checkPermit, 'bad_key', 'again', ['nonce true', 'key do_not_rely false type:not_run,holder:not_run']],
   ];
   for (const [name, call, keyCheck, permitCheck, code, word, asked, over] of rows) {
     const r = await run(name, call, keyCheck, permitCheck, over);
@@ -138,14 +138,24 @@ export async function runRealPermitCall(real, m, digests, checks) {
   const keyText = real.call.fields.find(([n]) => n === 'OBT-Key')[1];
   const permitText = real.call.fields.find(([n]) => n === 'OBT-Permit')[1];
   const permitShown = permitText.slice(0, permitText.lastIndexOf('~') + 1);
+  // That key check says do_not_rely (OBT-CHK-5.1-04): the permit fails with its key.
   try {
     const r = await checks.checkPermit(permitShown, await checks.checkKeyNotWhole(keyText));
-    if (r.verdict !== 'do_not_rely' || notOk(r) !== 'anchor:key_not_complete') p(`the permit on a key check with no type metadata: ${r.verdict} ${notOk(r)}, wanted do_not_rely anchor:key_not_complete`);
+    if (r.verdict !== 'do_not_rely' || notOk(r) !== 'anchor:key_not_valid') p(`the permit on a key check with no type metadata: ${r.verdict} ${notOk(r)}, wanted do_not_rely anchor:key_not_valid`);
   } catch (e) { p(`the permit on a key check with no type metadata: it threw ${String(e).slice(0, 160)}`); }
-  // A key result whose `complete` is false at its first read and true after (a getter): each check reads it once,
+  // A checker of before that rule said `valid` for the same check, with `complete` false: the permit reads its steps.
+  const older = async (key) => {
+    const r = await checks.checkKeyNotWhole(key);
+    return { verdict: 'valid', keyDigest: r.keyDigest, claims: r.claims, steps: r.steps, complete: r.complete };
+  };
+  try {
+    const r = await checks.checkPermit(permitShown, await older(keyText));
+    if (r.verdict !== 'do_not_rely' || notOk(r) !== 'anchor:key_not_complete') p(`the permit on a key check of before, with no type metadata: ${r.verdict} ${notOk(r)}, wanted do_not_rely anchor:key_not_complete`);
+  } catch (e) { p(`the permit on a key check of before, with no type metadata: it threw ${String(e).slice(0, 160)}`); }
+  // That answer with a `complete` that is false at its first read and true after (a getter): each check reads it once,
   // so the first answer counts. The receiver here does not read `complete` itself.
   const turning = async (key) => {
-    const r = await checks.checkKeyNotWhole(key);
+    const r = await older(key);
     let reads = 0;
     return { verdict: r.verdict, keyDigest: r.keyDigest, claims: r.claims, steps: r.steps, get complete() { reads += 1; return reads > 1; } };
   };

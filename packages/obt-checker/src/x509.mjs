@@ -1,12 +1,37 @@
 // A minimal DER and X.509 reader for the OBT receipt checker: only what Part 3 clause 8.2 steps 2 and 3 need (the chain
 // from x5c to a trust anchor, each certificate's validity, its key, its subject and its subjectAltName URIs). No
-// dependency: it runs as it is in a browser and in Node (WebCrypto). Every read is bounded by its parent's length; a
-// malformed certificate throws a RangeError, which the checker reports as a failed step.
+// dependency: it runs as it is in a browser and in Node (WebCrypto). Every read is bounded by its parent's length. A
+// certificate that this reader does not read throws a RangeError, which the checker reports as a failed step; so does
+// a revocation list, which the checker then does not use.
 
+import { subtleOf } from './webCrypto.mjs';
 const OID_NAMES = {
   '2.5.4.6': 'C', '2.5.4.10': 'O', '2.5.4.11': 'OU', '2.5.4.3': 'CN', '2.5.4.97': 'organizationIdentifier',
   '2.5.4.5': 'serialNumber', '2.5.4.7': 'L', '2.5.4.8': 'ST',
 };
+
+/**
+ * A reader's answer, or a RangeError. Bytes that lack a part that the form needs (a certificate with no signature, a
+ * list with no body) make the code below read a member of a part that is not there: the engine's TypeError. Only
+ * that fault is turned into the RangeError; any other error is a fault of this reader's own code, and it shows.
+ */
+function malformedIsARangeError(read) {
+  try { return read(); } catch (err) {
+    if (err instanceof TypeError) throw new RangeError('DER: a part that the form needs is not there');
+    throw err;
+  }
+}
+
+/**
+ * The bytes that a reader reads: a Uint8Array as it is, another view or an ArrayBuffer as its bytes. A reader makes
+ * no bytes from anything else (a number, a text, an object with a length): that is no DER.
+ */
+function bytesOf(der) {
+  if (der instanceof Uint8Array) return der;
+  if (ArrayBuffer.isView(der)) return new Uint8Array(der.buffer, der.byteOffset, der.byteLength);
+  if (der instanceof ArrayBuffer) return new Uint8Array(der);
+  throw new RangeError('DER: not bytes');
+}
 
 /** One TLV at `at`: its tag, the start and end of its content, and its end (single-byte tags; DER lengths). */
 export function tlv(bytes, at, end = bytes.length) {
@@ -36,9 +61,17 @@ export function children(bytes, node) {
   return out;
 }
 
+/**
+ * The longest OID that is read, in bytes of content. A sub-identifier is read as one whole number, and that read costs
+ * the square of its length: without a bound, one OID of 100 KB in a certificate costs seconds, before any signature.
+ * The OIDs that a check reads are a few bytes (2.25.<a UUID>, the longest form in use, is 20).
+ */
+const MAX_OID_BYTES = 64;
+
 export function oidOf(bytes, node) {
   const b = bytes.subarray(node.start, node.end);
   if (b.length === 0) throw new RangeError('DER: empty OID');
+  if (b.length > MAX_OID_BYTES) throw new RangeError(`DER: an OID of more than ${MAX_OID_BYTES} bytes is not read`);
   // X.690 8.19: the first sub-identifier holds the first TWO arcs (40 * first + second), and it may take more than
   // one byte (2.999 is 0x88 0x37). Read every sub-identifier in base 128, then part the first one.
   // Each sub-identifier is a whole number of any size (2.25.<a UUID> has 39 digits): read with BigInt, so two OIDs
@@ -60,8 +93,16 @@ export function oidOf(bytes, node) {
 
 const text = (bytes, node) => new TextDecoder().decode(bytes.subarray(node.start, node.end));
 
-/** A small non-negative DER INTEGER (a path length). */
+/** A DER BOOLEAN, or a field implicitly tagged as one: exactly one byte, 0x00 or 0xFF (X.690 clauses 8.2.1, 11.1). A
+ * shorter one would be read from the byte after it. */
+function boolOf(bytes, node) {
+  if (node.end - node.start !== 1 || (bytes[node.start] !== 0x00 && bytes[node.start] !== 0xff)) throw new RangeError('X.509: a BOOLEAN that is not one byte, 0x00 or 0xFF');
+  return bytes[node.start] === 0xff;
+}
+
+/** A small non-negative DER INTEGER (a path length). An INTEGER holds at least one byte (X.690 clause 8.3.1). */
 function intOf(bytes, node) {
+  if (node.end - node.start < 1) throw new RangeError('X.509: an INTEGER with no content');
   if (node.end - node.start > 4 || bytes[node.start] & 0x80) throw new RangeError('X.509: an integer out of range');
   let v = 0;
   for (let i = node.start; i < node.end; i += 1) v = (v * 256) + bytes[i];
@@ -82,7 +123,49 @@ function timeOf(bytes, node) {
   if (!m) throw new RangeError('X.509: bad time');
   let year = Number(m[1]);
   if (node.tag === 0x17) year += year >= 50 ? 1900 : 2000;
-  return new Date(Date.UTC(year, Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6])));
+  const [month, day, hour, minute, second] = [m[2], m[3], m[4], m[5], m[6]].map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  // A text that is no date (a 30 February, a month 13, an hour 25) is not read as another day: the date reads back
+  // as the same six numbers, or it is no time.
+  const back = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()];
+  if (![year, month, day, hour, minute, second].every((n, i) => n === back[i])) throw new RangeError('X.509: a time that is no date');
+  return date;
+}
+
+/** UTF-8 and UTF-16 as they are: bytes that are not the encoding are refused, never replaced, and a byte order mark is kept. */
+const exactUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const exactUtf16 = new TextDecoder('utf-16be', { fatal: true, ignoreBOM: true });
+/** ASCII as it is: a byte past 0x7F is no ASCII. */
+const asciiOf = (b) => (b.every((x) => x < 0x80) ? String.fromCharCode(...b) : null);
+/** UTF-32BE (UniversalString): whole code points, none a surrogate and none past U+10FFFF. */
+function utf32Of(b) {
+  if (b.length % 4 !== 0) return null;
+  let out = '';
+  for (let i = 0; i < b.length; i += 4) {
+    const cp = ((b[i] * 0x1000000) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3]);
+    if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) return null;
+    out += String.fromCodePoint(cp);
+  }
+  return out;
+}
+/**
+ * A name's attribute value by its ASN.1 string type (RFC 5280 4.1.2.4: DirectoryString, and the PrintableString and
+ * IA5String some attributes take): UTF8String as UTF-8, BMPString as UTF-16, UniversalString as UTF-32, and
+ * PrintableString, IA5String and TeletexString when each byte is ASCII. Exact: a byte order mark is kept and no byte is
+ * replaced. Any other value (another type, bytes that are not their type's) is null: it equals no pin, and a check that
+ * shows the name says "unnamed".
+ */
+function directoryStringOf(bytes, node) {
+  const b = bytes.subarray(node.start, node.end);
+  try {
+    switch (node.tag) {
+      case 0x0c: return exactUtf8.decode(b);
+      case 0x1e: return b.length % 2 === 0 ? exactUtf16.decode(b) : null;
+      case 0x1c: return utf32Of(b);
+      case 0x13: case 0x16: case 0x14: return asciiOf(b);
+      default: return null;
+    }
+  } catch { return null; }
 }
 
 /** A Name as its RDNs: each RDN a list of { type, value }. Multi-valued RDNs are kept as they are. */
@@ -90,7 +173,7 @@ function nameOf(bytes, node) {
   return children(bytes, node).map((set) => children(bytes, set).map((atv) => {
     const [type, value] = children(bytes, atv);
     const oid = oidOf(bytes, type);
-    return { type: OID_NAMES[oid] ?? oid, value: text(bytes, value) };
+    return { type: OID_NAMES[oid] ?? oid, value: directoryStringOf(bytes, value) };
   }));
 }
 
@@ -98,16 +181,65 @@ function nameOf(bytes, node) {
  * The parts of a DER certificate the checker reads. `tbs` is the exact signed bytes; `spki` the SubjectPublicKeyInfo
  * TLV (WebCrypto imports it as 'spki'); `subjectRaw` and `issuerRaw` the exact Name bytes (a chain links by them).
  */
-export function parseCertificate(der) {
-  const bytes = der instanceof Uint8Array ? der : new Uint8Array(der);
+/** The length of a TLV in its one DER form: the short form under 128, and no zero byte at the start of the long form. */
+function shortestLength(bytes, node) {
+  const first = bytes[node.at + 1];
+  if ((first & 0x80) && (node.end - node.start < 0x80 || bytes[node.at + 2] === 0)) throw new RangeError('DER: a length that is not in its shortest form');
+}
+
+/**
+ * The wrapper of a signature in the one form that this reader takes, for a certificate and for a list: the lengths of
+ * the whole and of the signature in their shortest form, the algorithm outside the signed part byte for byte the one
+ * inside it, the signature a bit string with no unused bits, and an ECDSA signature one SEQUENCE of two INTEGERs,
+ * each positive and in its shortest form, and nothing more. What is inside the signed part is held by the signature
+ * itself. So one certificate, or one list, is one text, but for the two values of an ECDSA signature.
+ */
+function oneFormOf(bytes, what, whole, outer, inner, signature) {
+  shortestLength(bytes, whole);
+  shortestLength(bytes, signature);
+  if (!sameBytes(bytes.subarray(outer.at, outer.next), bytes.subarray(inner.at, inner.next))) throw new RangeError(`${what}: the algorithm outside the signed part is not the one inside it`);
+  if (signature.tag !== 0x03 || signature.end === signature.start || bytes[signature.start] !== 0) throw new RangeError(`${what}: the signature is not a bit string with no unused bits`);
+  if (SIG_KEY[oidOf(bytes, children(bytes, outer)[0])] !== 'ec') return;
+  ecdsaIntegersOf(bytes.subarray(signature.start + 1, signature.end), what);
+}
+
+/**
+ * The two INTEGERs of a DER ECDSA signature (Ecdsa-Sig-Value, RFC 3279 2.2.3): one SEQUENCE that fills the bytes, its
+ * length and each integer's in their shortest form, each integer positive and in its shortest form, and nothing more.
+ * The one rule for every ECDSA signature this checker reads in DER: a certificate's, a list's, a time stamp's. So the
+ * same signature is one text, and no one can write other bytes of a valid one.
+ */
+function ecdsaIntegersOf(sig, what) {
+  const seq = tlv(sig, 0);
+  if (seq.tag !== 0x30 || seq.next !== sig.length) throw new RangeError(`${what}: the ECDSA signature is not one SEQUENCE`);
+  shortestLength(sig, seq);
+  const integers = children(sig, seq);
+  if (integers.length !== 2) throw new RangeError(`${what}: an ECDSA signature is two integers`);
+  for (const n of integers) {
+    if (n.tag !== 0x02 || n.end === n.start) throw new RangeError(`${what}: a part of the ECDSA signature is no INTEGER`);
+    shortestLength(sig, n);
+    if (sig[n.start] & 0x80) throw new RangeError(`${what}: a negative integer in the ECDSA signature`);
+    if (sig[n.start] === 0 && n.end - n.start > 1 && !(sig[n.start + 1] & 0x80)) throw new RangeError(`${what}: an integer of the ECDSA signature that is not in its shortest form`);
+  }
+  return integers;
+}
+
+export function parseCertificate(der) { return malformedIsARangeError(() => certificateOf(der)); }
+function certificateOf(der) {
+  const bytes = bytesOf(der);
   const cert = tlv(bytes, 0);
   if (cert.tag !== 0x30 || cert.next !== bytes.length) throw new RangeError('X.509: not one certificate');
-  const [tbs, sigAlg, sigVal] = children(bytes, cert);
+  const parts = children(bytes, cert);
+  // The signed part, the algorithm, the signature, and nothing after them.
+  if (parts.length !== 3) throw new RangeError('X.509: a certificate is three parts');
+  const [tbs, sigAlg, sigVal] = parts;
   const t = children(bytes, tbs);
   let i = 0;
   if (t[0].tag === 0xa0) i += 1; // [0] version
   const serial = t[i]; i += 1;
+  if (serial.tag !== 0x02) throw new RangeError('X.509: the serial number is no INTEGER');
   const sigAlgInner = t[i]; i += 1;
+  oneFormOf(bytes, 'X.509', cert, sigAlg, sigAlgInner, sigVal);
   const issuer = t[i]; i += 1;
   const validity = t[i]; i += 1;
   const subject = t[i]; i += 1;
@@ -161,14 +293,14 @@ export function parseCertificate(der) {
       const id = oidOf(bytes, parts[0]);
       if (seen.has(id)) throw new RangeError('X.509: an extension twice');
       seen.add(id);
-      const critical = parts.length === 3 && parts[1].tag === 0x01 && bytes[parts[1].start] !== 0;
+      const critical = parts.length === 3 && parts[1].tag === 0x01 && boolOf(bytes, parts[1]);
       const value = parts[parts.length - 1]; // OCTET STRING (a critical BOOLEAN may sit between)
       if (value.tag !== 0x04) throw new RangeError('X.509: an extension value is not an OCTET STRING');
       const inner = tlv(bytes, value.start, value.end);
       if (id === '2.5.29.19') {
         const bc = children(bytes, inner);
         let k = 0;
-        if (bc[k] && bc[k].tag === 0x01) { out.isCa = bytes[bc[k].start] !== 0; k += 1; }
+        if (bc[k] && bc[k].tag === 0x01) { out.isCa = boolOf(bytes, bc[k]); k += 1; }
         if (bc[k] && bc[k].tag === 0x02) out.pathLen = intOf(bytes, bc[k]);
       } else if (id === '2.5.29.15') {
         if (inner.tag !== 0x03 || inner.end - inner.start < 1) throw new RangeError('X.509: bad keyUsage');
@@ -231,9 +363,9 @@ function issuingDistributionPointOf(bytes, node) {
       const full = names.length === 1 && names[0].tag === 0xa0 ? names[0] : null;
       if (!full) { out.unsupported = true; continue; }
       out.uris = children(bytes, full).filter((gn) => gn.tag === 0x86).map((gn) => text(bytes, gn));
-    } else if (p.tag === 0x81) out.onlyUser = bytes[p.start] !== 0;
-    else if (p.tag === 0x82) out.onlyCa = bytes[p.start] !== 0;
-    else if ((p.tag === 0x84 || p.tag === 0x85) && bytes[p.start] === 0) continue;
+    } else if (p.tag === 0x81) out.onlyUser = boolOf(bytes, p);
+    else if (p.tag === 0x82) out.onlyCa = boolOf(bytes, p);
+    else if ((p.tag === 0x84 || p.tag === 0x85) && !boolOf(bytes, p)) continue;
     else out.unsupported = true;
   }
   return out;
@@ -248,15 +380,19 @@ function issuingDistributionPointOf(bytes, node) {
  * expiredCertsOnCRL extension (ITU-T X.509, 2.5.29.60), or null: the CRL keeps the entries of certificates that expired
  * at or after that time.
  */
-export function parseCrl(der) {
-  const bytes = der instanceof Uint8Array ? der : new Uint8Array(der);
+export function parseCrl(der) { return malformedIsARangeError(() => crlOf(der)); }
+function crlOf(der) {
+  const bytes = bytesOf(der);
   const list = tlv(bytes, 0);
   if (list.tag !== 0x30 || list.next !== bytes.length) throw new RangeError('CRL: not one CRL');
-  const [tbs, sigAlg, sigVal] = children(bytes, list);
+  const parts = children(bytes, list);
+  if (parts.length !== 3) throw new RangeError('CRL: a list is three parts');
+  const [tbs, sigAlg, sigVal] = parts;
   const t = children(bytes, tbs);
   let i = 0;
   if (t[i] && t[i].tag === 0x02) i += 1; // version (v2)
   const sigAlgInner = t[i]; i += 1;
+  oneFormOf(bytes, 'CRL', list, sigAlg, sigAlgInner, sigVal);
   const issuer = t[i]; i += 1;
   const thisUpdate = timeOf(bytes, t[i]); i += 1;
   let nextUpdate = null;
@@ -266,7 +402,7 @@ export function parseCrl(der) {
     for (const e of children(bytes, node)) {
       const parts = children(bytes, e);
       const id = oidOf(bytes, parts[0]);
-      const critical = parts.length === 3 && parts[1].tag === 0x01 && bytes[parts[1].start] !== 0;
+      const critical = parts.length === 3 && parts[1].tag === 0x01 && boolOf(bytes, parts[1]);
       const value = parts[parts.length - 1];
       if (value.tag !== 0x04) throw new RangeError('CRL: an extension value is not an OCTET STRING');
       if (!read(id, tlv(bytes, value.start, value.end)) && critical) unknownCritical.push(id);
@@ -285,6 +421,8 @@ export function parseCrl(der) {
           return false;
         });
       }
+      // A serial listed twice is a list that says two things of one certificate: no entry wins, the list is not read.
+      if (revoked.has(serialHex)) throw new RangeError('CRL: a serial number is listed twice');
       revoked.set(serialHex, item);
     }
     i += 1;
@@ -308,6 +446,45 @@ export function parseCrl(der) {
     issuerRaw: bytes.subarray(issuer.at, issuer.next),
     thisUpdate, nextUpdate, revoked, unknownCritical, idp, expiredCertsSince,
   };
+}
+
+/** The words for an option that must be a list of the checker's own certificates and is no list. */
+const noList = (option) => `${option} is the list of the certificates that the checker itself holds (DER bytes)`;
+/** The words for a certificate of the checker's own set-up that cannot be read. `what` names the option and the place in it. */
+export const noCertificate = (what) => `${what} is a certificate that the checker itself holds: these bytes are no certificate`;
+
+/**
+ * The certificates that the checker itself holds (its trust anchors), each read, in the places of the list; null in
+ * the place of one that this reader cannot read. THE one reading of an anchor list: a check reads its list once, with
+ * this, and skips a null. So the verdict does not rest on where an unreadable entry stands, and that entry is never
+ * called a fault of the document. These lists hold real certificates of real authorities, and this reader is a small
+ * one: one certificate in a form that it does not read is no reason to stop every check. A caller that wants to see a
+ * broken set-up at once runs anchorsOf. No list given (undefined, null) is an empty list; a thing that is no list is
+ * the caller's fault, a TypeError, as for every other option that is not in its form.
+ */
+export function anchorsRead(list, option) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list)) throw new TypeError(noList(option));
+  // By its places, each entry in its own try: a place with nothing in it, and an entry that cannot be read at all, are null too.
+  const read = [];
+  for (let n = 0; n < list.length; n += 1) {
+    let certificate = null;
+    try { certificate = parseCertificate(list[n]); } catch { certificate = null; }
+    read.push(certificate);
+  }
+  return read;
+}
+
+/**
+ * The strict twin of anchorsRead, for a caller to run once when it loads its set-up: the same certificates, or a
+ * TypeError for a list that is no list and for an entry that is no certificate, with the place of the entry.
+ */
+export function anchorsOf(list, option) {
+  if (!Array.isArray(list)) throw new TypeError(noList(option));
+  return anchorsRead(list, option).map((certificate, n) => {
+    if (certificate === null) throw new TypeError(noCertificate(`${option}[${n}]`));
+    return certificate;
+  });
 }
 
 /** The first value of an attribute in a subject (e.g. 'O', 'organizationIdentifier'), across single and multi RDNs. */
@@ -343,10 +520,28 @@ export function canVerify(cert, issuer) {
   return issuer.keyAlgorithm === '1.2.840.10045.2.1' && Boolean(KEY_PARAMS[issuer.namedCurve]);
 }
 
-/** A DER ECDSA signature (SEQUENCE { r, s }) as WebCrypto's raw r || s of `size` bytes each. */
-export function rawEcdsa(sig, size) {
+/**
+ * An ECDSA signature (SEQUENCE { r, s }) as WebCrypto's raw r || s of `size` bytes each; a RangeError for bytes that
+ * are no such signature: a tag other than a SEQUENCE of two INTEGERs, a third part, a negative integer, bytes after
+ * the SEQUENCE. It reads the
+ * signature of a time-stamp token as the time-stamp authority wrote it: a length in a longer form and zero bytes before
+ * an integer are taken, as before. A certificate's and a list's signature were held to their one DER form when they
+ * were read (ecdsaIntegersOf).
+ */
+export function rawEcdsa(sig, size) { return malformedIsARangeError(() => rawEcdsaOf(sig, size)); }
+function rawEcdsaOf(given, size) {
+  const sig = bytesOf(given);
   const seq = tlv(sig, 0);
-  const [r, s] = children(sig, seq);
+  if (seq.tag !== 0x30) throw new RangeError('ECDSA: the signature is no SEQUENCE');
+  if (seq.next !== sig.length) throw new RangeError('ECDSA: bytes after the signature');
+  const parts = children(sig, seq);
+  if (parts.length > 2) throw new RangeError('ECDSA: an ECDSA signature is two integers');
+  // Fewer than two parts: a part that the form needs is not there (malformedIsARangeError).
+  const [r, s] = parts;
+  for (const n of [r, s]) {
+    if (n.tag !== 0x02 || n.end === n.start) throw new RangeError('ECDSA: a part of the ECDSA signature is no INTEGER');
+    if (sig[n.start] & 0x80) throw new RangeError('ECDSA: a negative integer in the ECDSA signature');
+  }
   const fit = (n) => {
     let v = sig.subarray(n.start, n.end);
     while (v.length > size && v[0] === 0) v = v.subarray(1);
@@ -362,7 +557,7 @@ export function rawEcdsa(sig, size) {
 }
 
 /** Imports a certificate's key for verifying, with the hash its signer uses. */
-export async function importKey(cert, hash, subtle = globalThis.crypto.subtle) {
+export async function importKey(cert, hash, subtle = subtleOf()) {
   if (cert.keyAlgorithm === '1.2.840.10045.2.1') {
     const p = KEY_PARAMS[cert.namedCurve];
     if (!p) throw new RangeError(`unsupported curve ${cert.namedCurve}`);
@@ -375,7 +570,7 @@ export async function importKey(cert, hash, subtle = globalThis.crypto.subtle) {
 }
 
 /** Whether `issuer`'s key signed `cert` (its TBS bytes). */
-export async function issuedBy(cert, issuer, subtle = globalThis.crypto.subtle) {
+export async function issuedBy(cert, issuer, subtle = subtleOf()) {
   if (!canVerify(cert, issuer)) return false;
   const hash = SIG_HASH[cert.signatureAlgorithm];
   // Never a throw: a signature that is not even well formed for the key is not this issuer's signature.
@@ -389,3 +584,18 @@ export async function issuedBy(cert, issuer, subtle = globalThis.crypto.subtle) 
 }
 
 export const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** Bytes as base64 (the standard alphabet, with its padding). */
+export const toBase64 = (bytes) => { let text = ''; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };
+/**
+ * The bytes of a text in base64 (the standard alphabet, with its padding), or null. Only the ONE text of those bytes:
+ * no white space, no missing padding, no other bits in its last character. "The base64 of its DER" (an x5c entry,
+ * RFC 7515 4.1.6; an entry of the issuer list, its Table 3): one certificate has one text.
+ */
+export function base64Bytes(v) {
+  if (typeof v !== 'string' || v === '' || !/^[A-Za-z0-9+/]+={0,2}$/.test(v)) return null;
+  let bytes;
+  try { bytes = Uint8Array.from(atob(v), (c) => c.charCodeAt(0)); } catch { return null; }
+  // The text of these bytes, with its padding: a text with no padding, or with a stray bit, is another text.
+  return toBase64(bytes) === v ? bytes : null;
+}

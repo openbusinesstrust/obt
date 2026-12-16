@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker. Not landed. 9 December 2026.
+// EXPERIMENTAL: a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // A note and the document it corrects (OBT Part 6 OBT-CHK-5.4-01; Part 3 OBT-RCP-5.3-14). A checker that holds the
 // receipt of a credit or debit note, and the receipt at an `address` that one of the note's `preceding` entries
@@ -16,7 +16,10 @@
 // whose status is `corrected` is `do_not_rely` by itself (5.4-02): a relying party reads it with the note's receipt,
 // as here, before it relies on its amounts or its VAT.
 // Two claims objects come from two receipts, from outside: a member that is missing or in another form gives an
-// answer, never a throw. Only an argument that is no object is the caller's own error.
+// answer, never a throw. Only an argument that is no object, or one that is a payload as signed (it holds `obt`), is
+// the caller's own error.
+
+import { notAsSigned } from './obtClaim.mjs';
 
 export const PRECEDING_CODES = Object.freeze(['ok', 'preceding_absent', 'preceding_mismatch']);
 
@@ -25,6 +28,8 @@ const fail = (code, detail) => ({ ok: false, code, detail });
 
 export function checkPreceding(note, preceding) {
   if (!isObject(note) || !isObject(preceding)) throw new TypeError('note and preceding are the claims of two receipts: two objects');
+  // The flat objects that the receipt check answers, not two payloads as signed.
+  notAsSigned(note, 'note'); notAsSigned(preceding, 'preceding');
   const doc = isObject(preceding.document) ? preceding.document : {};
   const address = doc.address;
   // A receipt has its address (5.3-13). One that shows none is named by no entry.

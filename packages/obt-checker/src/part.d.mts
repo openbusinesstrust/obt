@@ -1,3 +1,4 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
 /** The check of the parts of a delivery: OBT Part 11 clause 8.8 and row 9-13 (a working minimum). See part.mjs. */
 export const PART_TYP: 'obt-part+jwt';
 /** The names of the top level of a part note (OBT Part 0, the naming rule): `exp`. Its other members are in `obt`. */

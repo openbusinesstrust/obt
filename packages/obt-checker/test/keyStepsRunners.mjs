@@ -110,13 +110,12 @@ export function runKeySteps(m) {
     if (text(got) !== text(want)) problems.push(`gaps, ${name}: ${text(got)}, wanted ${text(want)}`);
   }
 
-  // The two functions hold the ten steps as they were at load: a caller that empties the exported list changes
-  // no answer. The list is put back at once (no await between).
-  const kept = [...m.KEY_STEP_IDS];
-  try {
-    m.KEY_STEP_IDS.length = 0;
-    if (text(m.keyStepsNotMade(undefined)) !== text(BUT_HOLDER)) problems.push('with KEY_STEP_IDS emptied, keyStepsNotMade names no step: every key would be whole');
-    if (text(m.keyCheckGaps([])) !== text([`not made: ${BUT_HOLDER.join(', ')}`])) problems.push('with KEY_STEP_IDS emptied, keyCheckGaps finds no gap');
-  } finally { m.KEY_STEP_IDS.length = 0; m.KEY_STEP_IDS.push(...kept); }
+  // A caller cannot empty the exported list (it is frozen: in a module, the write is a TypeError), and the two
+  // functions still name the ten steps after the try.
+  let emptied = false;
+  try { m.KEY_STEP_IDS.length = 0; emptied = m.KEY_STEP_IDS.length === 0; } catch (e) { if (!(e instanceof TypeError)) throw e; }
+  if (emptied || !Object.isFrozen(m.KEY_STEP_IDS)) problems.push('a caller can empty KEY_STEP_IDS');
+  if (text(m.keyStepsNotMade(undefined)) !== text(BUT_HOLDER)) problems.push('after a try to empty KEY_STEP_IDS, keyStepsNotMade does not name the ten steps');
+  if (text(m.keyCheckGaps([])) !== text([`not made: ${BUT_HOLDER.join(', ')}`])) problems.push('after a try to empty KEY_STEP_IDS, keyCheckGaps does not find the gap');
   return problems;
 }

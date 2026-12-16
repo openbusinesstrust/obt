@@ -18,7 +18,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { loadPacks, repeatedJsonMember, strayMemberOf } from '@openbusinesstrust/vat-conformance';
+import { loadPublishedPacks, repeatedJsonMember, strayMemberOf } from '@openbusinesstrust/vat-conformance';
 
 export const TEST_SET_FORMAT = 'obt-issuer-test-set/v0';
 /** The test set that this package publishes. */
@@ -263,7 +263,8 @@ const isPack = (p) => isObject(p) && typeof p.pack === 'string' && typeof p.vers
 export function loadTestSet(file = TEST_SET_FILE, options = {}) {
   if (typeof file !== 'string' || file === '') throw new TypeError('loadTestSet: file is the path of the set, a text');
   if (!isObject(options)) throw new TypeError('loadTestSet: the options are an object');
-  const packs = options.packs === undefined ? loadPacks() : options.packs;
+  // Default: every published version of the packs (a set names the version it was made from, live or archived).
+  const packs = options.packs === undefined ? loadPublishedPacks() : options.packs;
   if (!Array.isArray(packs) || !eachOf(packs, isPack)) throw new TypeError('loadTestSet: packs is a list of packs, as loadPacks gives them');
   const name = basename(file);
   let bytes;
@@ -281,9 +282,11 @@ export function loadTestSet(file = TEST_SET_FILE, options = {}) {
 
   const inHand = new Map();
   for (const named of set.packs) {
-    const pack = packs.find((p) => p.pack === named.pack);
-    if (!pack || pack.version !== named.version || pack.sha256 !== named.sha256) {
-      throw new Error(`${name}: the set names the pack ${named.pack} ${named.version} (SHA-256 ${named.sha256}); the VAT packs in hand have ${pack ? `${pack.version} (SHA-256 ${pack.sha256})` : 'no such pack'}`);
+    const pack = packs.find((p) => p.pack === named.pack && p.version === named.version);
+    if (!pack || pack.sha256 !== named.sha256) {
+      // The version the set names when it is in hand (its SHA-256 differs), else every version of that pack in hand.
+      const held = (pack ? [pack] : packs.filter((p) => p.pack === named.pack)).map((p) => `${p.version} (SHA-256 ${p.sha256})`);
+      throw new Error(`${name}: the set names the pack ${named.pack} ${named.version} (SHA-256 ${named.sha256}); the VAT packs in hand have ${held.length > 0 ? held.join(', ') : 'no such pack'}`);
     }
     inHand.set(named.pack, new Map(pack.cases.map((c) => [c.id, c])));
   }

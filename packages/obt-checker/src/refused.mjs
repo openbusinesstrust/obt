@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 11 clause 7.2). Not landed. 8 December 2026.
+// EXPERIMENTAL (OBT Part 11 clause 7.2): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The refusal note: the receiver's signed word that it refused one step, with the code it refused it for, and when
 // the step arrived.

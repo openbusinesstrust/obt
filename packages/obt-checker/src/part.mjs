@@ -65,6 +65,7 @@ import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url, keyDigestOf, keyStepsNotMade } from './index.mjs';
 import { checkPartNoteClaims, checkPartsFile } from '../rules/part-rules.mjs';
 import { readClaims } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const PART_TYP = 'obt-part+jwt';
 export const PARTS_FILE_MEDIA_TYPE = 'application/obt-parts+json';
@@ -100,17 +101,17 @@ const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-
 const digestOf = async (subtle, prefix, ascii) => `${prefix}${bytesToB64url(await sha256(subtle, enc.encode(ascii)))}`;
 
 /** The part digest (OBT-TRM-8.8-03): over the ASCII of the note's signing input, so it is one for either form of the signature. */
-export async function partDigestOf(compact, subtle = globalThis.crypto.subtle) {
+export async function partDigestOf(compact, subtle = subtleOf()) {
   return digestOf(subtle, 'obt-part:sha256:', compact.slice(0, compact.lastIndexOf('.')));
 }
 
 /** A note's `shown` (8.8): over the ASCII of one presentation of a Business Key with no key binding. */
-export async function shownDigestOf(presentation, subtle = globalThis.crypto.subtle) {
+export async function shownDigestOf(presentation, subtle = subtleOf()) {
   return digestOf(subtle, 'sha256:', presentation);
 }
 
 /** A note's `for` (8.8): over the ASCII of the salt, a full stop and the step digest of the subcontractor's `deliver`. */
-export async function forDigestOf(salt, stepDigest, subtle = globalThis.crypto.subtle) {
+export async function forDigestOf(salt, stepDigest, subtle = subtleOf()) {
   return digestOf(subtle, 'sha256:', `${salt}.${stepDigest}`);
 }
 
@@ -283,7 +284,7 @@ function keyCheckOf(checked, from, moment) {
 }
 
 export async function checkParts(deliver, partsFile, options = {}) {
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const d = deliverOf(deliver);
   const listed = d.parts ?? [];
   const held = partsFile !== undefined && partsFile !== null;

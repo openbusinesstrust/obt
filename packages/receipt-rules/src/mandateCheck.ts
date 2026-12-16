@@ -16,6 +16,10 @@ import stepSchema from './data/deal-step-v0.schema.json' with { type: 'json' };
 import { mandateSchemaValidator } from './mandateSchemaValidator.js';
 import { mandateRecordEntrySchemaValidator } from './mandateRecordEntrySchemaValidator.js';
 import { mandateExportSchemaValidator } from './mandateExportSchemaValidator.js';
+import { listedFailures } from './claimSize.js';
+import { utcSecondsOf } from './utcTime.js';
+
+export { utcSecondsOf };
 
 export { mandateSchemaValidator, mandateRecordEntrySchemaValidator, mandateExportSchemaValidator };
 // The replay reads each kept step by Part 11's own data rules (9-02): the same module, so one bundle serves the replay.
@@ -45,7 +49,6 @@ const KEY_DIGEST = new RegExp(`^obt-key:sha256:${D43}$`, 'u');
 const STEP_DIGEST = new RegExp(`^sha256:${D43}$`, 'u');
 const MONEY2 = /^(0\.00|0\.(0[1-9]|[1-9][0-9])|[1-9][0-9]{0,14}\.[0-9]{2})$/u;
 const DECIMAL6 = /^(0|[1-9][0-9]{0,12})\.[0-9]{6}$/u;
-const UTC = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$/u;
 /** OBT-PMT-11.2-24: an outside rule's IRI is an absolute https URI (RFC 3986), 1 to 512 characters, no space,
  * compared as a string. The same pattern as the record entry schema's `rule`. */
 const HTTPS_IRI = /^https:\/\/[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?([/?#][!-~]*)?$/u;
@@ -85,13 +88,6 @@ export const LEFT_OPERANDS: Readonly<Record<string, OperandRow>> = {
   'obt:hourCount': { ops: LIMIT, value: 'whole' },
   'obt:outsideRule': { ops: ['eq'], value: 'iri', iri: true, permissionOnly: true },
 };
-
-/** The seconds of a UTC time YYYY-MM-DDThh:mm:ssZ, or null when it is no real time. */
-export function utcSecondsOf(s: string): number | null {
-  if (!UTC.test(s)) return null;
-  const ms = Date.parse(s);
-  return Number.isNaN(ms) || `${new Date(ms).toISOString().slice(0, 19)}Z` !== s ? null : ms / 1000;
-}
 
 interface Constraint { uid: string; leftOperand: string; operator: string; rightOperand: unknown; unit?: string }
 interface Rule { uid: string; assignee?: { '@type': 'Party'; uid: string }; constraint?: Constraint[]; duty?: Array<{ consentingParty: string }> }
@@ -262,26 +258,26 @@ export function checkMandateData(mandate: unknown): MandateCheckResult {
   const validate = mandateSchemaValidator();
   if (!validate(mandate)) {
     const errors = validate.errors ?? [];
-    return { ok: false, code: schemaCodeOf(errors as SchemaError[], mandate), failures: errors.map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+    return { ok: false, code: schemaCodeOf(errors as SchemaError[], mandate), failures: listedFailures(errors.map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   }
   const failures = mandateProblems(mandate as Mandate);
-  return { ok: failures.length === 0, code: failures.length ? 'bad_member' : 'ok', failures };
+  return { ok: failures.length === 0, code: failures.length ? 'bad_member' : 'ok', failures: listedFailures(failures) };
 }
 
 /** OBT-PMT-11.3-03: one record entry's object against the schema of Annex A.4; `prev` from entry 2 (11.3-02). */
 export function checkRecordEntryData(entry: unknown): DataCheckResult {
   const validate = mandateRecordEntrySchemaValidator();
-  if (!validate(entry)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+  if (!validate(entry)) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   const e = entry as { seq: number; prev?: string };
   const failures: string[] = [];
   if (e.seq === 1 && e.prev !== undefined) failures.push('OBT-PMT-11.3-02: entry 1 has a prev');
   if (e.seq > 1 && e.prev === undefined) failures.push('OBT-PMT-11.3-02: a later entry has no prev');
-  return { ok: failures.length === 0, failures };
+  return { ok: failures.length === 0, failures: listedFailures(failures) };
 }
 
 /** OBT-PMT-11.3-06: an export's object against the schema of Annex A.4. */
 export function checkExportData(exported: unknown): DataCheckResult {
   const validate = mandateExportSchemaValidator();
-  if (!validate(exported)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+  if (!validate(exported)) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   return { ok: true, failures: [] };
 }

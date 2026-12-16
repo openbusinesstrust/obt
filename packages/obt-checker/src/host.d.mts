@@ -1,3 +1,4 @@
+import type { SubtleCrypto } from './webCrypto.mjs';
 /** The OBT host's upload check (OBT-RCP-9.5-02). See host.mjs. */
 export const OBT_STATUS_BASE: string;
 export const MAX_TOKEN_CHARS: number;

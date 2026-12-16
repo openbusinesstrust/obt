@@ -13,6 +13,7 @@ import { RECEIPT_ANNEXES } from './receiptCheck.js';
 import { RECEIPT_PAGE_WORDS, type PageLang, type ReceiptPageWords, type ReceiptStatusWord } from './receiptPageWords.js';
 import { engineTestOf, type EngineListingEntry } from './engineTest.js';
 import type { ReceiptViewFormat } from './receiptViewFormat.js';
+import { notAsSigned } from './members.js';
 
 /**
  * Any value as HTML text: the shared escapeHtml (& < > " '), so a value is safe in text and in a quoted attribute. The
@@ -87,6 +88,7 @@ export const SHIELD = '<svg width="20" height="20" viewBox="0 0 24 24" fill="non
 export interface ReceiptView {
   status: ReceiptStatusWord | null;
   holder: string;
+  /** The receipt's claims as one flat object: the top level and the members of `obt` (never the payload as signed). */
   claims: Record<string, unknown>;
 }
 
@@ -106,7 +108,9 @@ export function renderReceiptBody(
 ): string {
   const f = opts.format;
   const w = RECEIPT_PAGE_WORDS[lang];
-  const c = view.claims;
+  // The claims as one flat object of members (a checker's answer reads them so); a payload as signed is the caller's
+  // error, never a receipt drawn with no members (Part 0 clause 9.1).
+  const c = notAsSigned(view.claims, 'renderReceiptBody: view.claims');
   const d = obj(c.document);
   const seller = obj(c.seller);
   const buyer = obj(c.buyer);

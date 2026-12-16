@@ -1,3 +1,4 @@
+import type { SubtleCrypto, CryptoKey } from './webCrypto.mjs';
 /**
  * The SubjectPublicKeyInfo (DER) of a certificate (DER), as this package's own reader of certificates reads it.
  * A RangeError for bytes that are not one certificate; a TypeError for what is no bytes.

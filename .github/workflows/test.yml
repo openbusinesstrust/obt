@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The publish workflow runs these same steps on the commit of a version tag, before a package leaves.
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,8 +14,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - name: The receipt rules' install (the checker's tests read its sources)
@@ -31,6 +35,9 @@ jobs:
       - name: The test kit (after the checker's install; the kit uses it)
         working-directory: packages/obt-test-kit
         run: npm ci && npm test
+      - name: The data package (its build, its packed files, one version for the three packages)
+        working-directory: packages/obt-spec-data
+        run: npm test
       - name: The receipt rules
         working-directory: packages/receipt-rules
         run: npm ci && npm run build && npm test
@@ -54,6 +61,8 @@ jobs:
         run: node spec/agent-permit-v0/type-metadata.mjs --check
       - name: The Present example is today's
         run: node spec/present-v0/make-example.mjs --check
+      - name: The open points page is today's
+        run: node site/build/make-open-points.mjs --check
       - name: The whole site builds
         working-directory: packages/receipt-rules
         run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"

@@ -53,7 +53,7 @@ describe('the receipt rules say what the spec\'s claim vectors say', () => {
 });
 
 describe('the data the rules read are the spec\'s files, byte for byte', () => {
-  it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
+  it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'es-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
     expect(fs.readFileSync(path.join(HERE, '../data', file)).equals(fs.readFileSync(path.join(SPEC, file)))).toBe(true);
   });
 });
@@ -98,9 +98,10 @@ describe('the Business Key rules say what the spec\'s key vectors say (Part 1)',
   });
   it('a copy the schema refuses is refused at one member (the same member of each checked entry counts once)', () => {
     const validate = keySchemaValidator();
-    const wrong = keys.invalid.filter((v) => v.refused_by === 'schema').filter((v) => {
+    // A level case (Part 0 clause 9.1) breaks the two levels themselves, not one member: the schema names each level.
+    const wrong = keys.invalid.filter((v) => v.refused_by === 'schema' && !v.name.includes('Part 0 clause 9.1')).filter((v) => {
       validate(v.claims);
-      return new Set((validate.errors ?? []).map((e) => e.instancePath.replace(/^\/checked\/[^/]+\//, '/checked/*/'))).size !== 1;
+      return new Set((validate.errors ?? []).map((e) => e.instancePath.replace(/^\/obt\/checked\/[^/]+\//, '/obt/checked/*/'))).size !== 1;
     }).map((v) => v.name);
     expect(wrong).toEqual([]);
   });
@@ -122,21 +123,22 @@ describe('the Business Key rules say what the spec\'s key vectors say (Part 1)',
     expect(Object.keys(expected.first_failure).sort()).toEqual([...keys.invalid, ...keys.issued_invalid].map((v) => v.name).sort());
   });
   it('the issuer\'s own check of its full claims needs the members a holder may hide (OBT-KEY-5.3-03 to 5.3-05)', () => {
-    const example = keys.valid[0].claims as { business: Record<string, unknown>; checked: Record<string, unknown> };
+    // The claims as signed: the key's own members in `obt` (Part 1 OBT-KEY-5.1-06).
+    const example = keys.valid[0].claims as { obt: { business: Record<string, unknown>; checked: Record<string, unknown> } };
     expect(checkKeyClaims(example, { issued: true })).toEqual({ ok: true, failures: [] });
     for (const [member, rule] of [['name', 'OBT-KEY-5.3-03'], ['tax_id', 'OBT-KEY-5.3-04']] as const) {
       const c = structuredClone(example);
-      delete c.business[member];
-      delete c.checked[`business.${member}`];
+      delete c.obt.business[member];
+      delete c.obt.checked[`business.${member}`];
       expect(checkKeyClaims(c).ok).toBe(true);
       expect(checkKeyClaims(c, { issued: true }).failures.map(ruleOf)).toEqual([rule]);
     }
   });
   it('the issuer\'s own check reads a member only in its form too (OBT-KEY-5.1-05)', () => {
-    const c = structuredClone(keys.valid[0].claims) as { business: Record<string, unknown>; facts: Record<string, unknown>; checked: Record<string, unknown> };
-    delete c.business.vat_id;
-    delete c.checked['business.vat_id'];
-    c.facts.vat_number_valid = false;
+    const c = structuredClone(keys.valid[0].claims) as { obt: { business: Record<string, unknown>; facts: Record<string, unknown>; checked: Record<string, unknown> } };
+    delete c.obt.business.vat_id;
+    delete c.obt.checked['business.vat_id'];
+    c.obt.facts.vat_number_valid = false;
     expect(checkKeyClaims(c, { issued: true }).failures.map(ruleOf)).toEqual(['schema']);
   });
   it('the fact profiles are Annex A.3\'s: freshness and evidence kinds, row by row', () => {

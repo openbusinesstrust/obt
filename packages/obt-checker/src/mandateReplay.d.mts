@@ -1,3 +1,4 @@
+import type { SubtleCrypto, JsonWebKey } from './webCrypto.mjs';
 /** OBT Part 2 clause 11.3: the replay of an export. */
 export const IAT_TOLERANCE: 300;
 export const REPLAY_STEP_CODES: readonly string[];

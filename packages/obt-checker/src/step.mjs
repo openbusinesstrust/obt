@@ -82,10 +82,11 @@
 //                  sealed            the compact form of the sealed step that counts in the round (11-03)
 //   terms        the bytes of the terms document, when the checker holds it (OBT-TRM-9-08)
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
+import { subtleOf } from './webCrypto.mjs';
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkStepClaims } from '../rules/step-rules.mjs';
-import { readClaims, readClaimsOfCompact, notAsSigned } from './obtClaim.mjs';
+import { readClaims, readClaimsOfCompact, notAsSigned, failuresOfRules } from './obtClaim.mjs';
 
 export const STEP_TYP = 'obt-step+jwt';
 /** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. A checker knows no other. */
@@ -99,7 +100,7 @@ export const STEP_TYPS = Object.freeze({ [STEP_TYP]: 0, [STEP_TYP_1]: 1 });
 export const IAT_TOLERANCE = 300;
 
 /** Every code checkStep gives, with the requirement it belongs to. The vectors hold at least one step for each. */
-export const STEP_CODES = {
+export const STEP_CODES = Object.freeze({
   ok: null,
   not_compact: '9-01', bad_base64url: '9-01', not_json: '9-01', bad_header: '9-01',
   bad_payload: '9-02',
@@ -120,7 +121,7 @@ export const STEP_CODES = {
   period_overlap: '9-07', period_not_ended: '9-07', period_after_until: '9-07', total_mismatch: '9-07', over_cap: '9-07',
   terms_mismatch: '9-08', terms_not_clean: '9-08',
   sealed_late: '9-10', second_sealed: '9-10', not_in_round: '9-10', salt_outside_round: '9-10', opened_early: '9-10',
-};
+});
 
 /**
  * DRAFT (Part 11 9-12, one more column of its code table; Part 4 6-06 points to it). The refusals that are not final:
@@ -139,12 +140,12 @@ export function againOrFinal(code) {
 }
 
 /** Which kinds a kind may answer (OBT-TRM-5.2-02). */
-export const ANSWERS = {
+export const ANSWERS = Object.freeze(Object.fromEntries(Object.entries({
   standing: [], request: ['quote', 'offer', 'order'], quote: ['request', 'offer', 'order'],
   offer: ['request', 'quote', 'standing'], order: ['request', 'quote', 'standing'], accept: ['quote', 'offer', 'order'],
   decline: ['request', 'quote', 'offer', 'order', 'sealed'], sealed: ['request'], deliver: ['accept', 'order'],
   confirm: ['deliver'],
-};
+}).map(([k, v]) => [k, Object.freeze(v)])));
 const SELLER_KINDS = ['standing', 'quote', 'deliver']; // 5.2-03
 const BUYER_KINDS = ['offer', 'order', 'confirm'];
 /** A proposal (clause 3.1): 8.2-02 says when one is open. A standing step has its own rule (10-05). */
@@ -197,9 +198,13 @@ export const STEP_TOP = Object.freeze(['iat', 'status']);
 export function stepClaimsOf(signed, rules = checkStepClaims) {
   // The rules first, on the payload as signed: only a payload that they take is read. A payload that they take is in
   // the two levels, so the read holds; were the rules and STEP_TOP ever to differ, the step is refused, never read.
-  const data = rules(signed);
-  if (!data.ok) return { ok: false, failures: data.failures };
-  const levels = readClaims(signed, STEP_TOP);
+  // A rules bundle answers, and its answer is held to its form ({ ok, failures }): the step is read only with `ok`
+  // true and no failure. Were the rules ever to throw, the step is refused in fixed words, never a throw out of here.
+  const failures = failuresOfRules(() => rules(signed), 'the rules could not be run on this payload');
+  if (failures.length > 0) return { ok: false, failures };
+  // A payload that cannot be read at all (a member that throws when it is read) is refused too.
+  let levels;
+  try { levels = readClaims(signed, STEP_TOP); } catch { return { ok: false, failures: ['the payload cannot be read'] }; }
   return levels.ok ? { ok: true, claims: levels.claims } : { ok: false, failures: [levels.detail] };
 }
 /**
@@ -264,13 +269,13 @@ function readHeld(compact, version) {
 }
 
 /** The step digest (OBT-TRM-6.2-01): over the ASCII of the signing input, so it is one for either form of the signature. */
-export async function stepDigestOf(compact, subtle = globalThis.crypto.subtle) {
+export async function stepDigestOf(compact, subtle = subtleOf()) {
   const end = compact.lastIndexOf('.');
   return `sha256:${bytesToB64url(await sha256(subtle, enc.encode(compact.slice(0, end))))}`;
 }
 
 /** The terms digest (OBT-TRM-6.3-01): over the exact bytes of the document. */
-export async function termsDigestOf(bytes, subtle = globalThis.crypto.subtle) {
+export async function termsDigestOf(bytes, subtle = subtleOf()) {
   return `sha256:${bytesToB64url(await sha256(subtle, bytes))}`;
 }
 
@@ -301,7 +306,7 @@ async function verifies(subtle, jwk, step) {
 }
 
 export async function checkStep(compact, options = {}) {
-  const subtle = options.subtle ?? globalThis.crypto.subtle;
+  const subtle = subtleOf(options.subtle);
   const { receivedAt, signer, own, answered, terms } = options;
   if (options.tolerance !== undefined) throw new TypeError('there is no tolerance option: every check takes 300 seconds between two clocks');
   const record = options.record ?? {};

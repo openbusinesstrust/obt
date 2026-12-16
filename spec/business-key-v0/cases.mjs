@@ -9,8 +9,26 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const base = JSON.parse(readFileSync(join(here, 'example-claims.json'), 'utf8'));
+// The example as signed is in two levels (Part 0 clause 9.1): the registered and ETSI TS 119 472-1 names at the top,
+// OBT's own members in `obt`. A case mutates the MEMBERS, as one flat object, as the text names them; asSigned puts a
+// case back in the two levels for the check and the vectors. A level case (levelCases) breaks the levels themselves.
+const signedBase = JSON.parse(readFileSync(join(here, 'example-claims.json'), 'utf8'));
+/**
+ * The names of the top level; every other member is OBT's own, a member of `obt`. `_sd_alg` and `_sd` are names of
+ * SD-JWT, at the top level as signed: a case that leaves one in the processed claims leaves it there.
+ */
+export const TOP = Object.freeze(['iss', 'iss_reg_id', 'vct', 'vct#integrity', 'iat', 'nbf', 'exp', 'cnf', 'status', '_sd_alg', '_sd']);
+/** A case's flat members in their two levels. A name the document does not define goes in `obt` (an own name). */
+export const asSigned = (flat) => {
+  const top = {};
+  const own = {};
+  for (const [k, v] of Object.entries(flat)) (TOP.includes(k) ? top : own)[k] = v;
+  return { ...top, obt: own };
+};
+export const base = (() => { const { obt, ...top } = signedBase; return { ...top, ...obt }; })();
 export const clone = () => structuredClone(base);
+/** The example as signed, for a level case. */
+export const cloneSigned = () => structuredClone(signedBase);
 /** No member set to undefined survives into the claims. */
 export const clean = (o) => JSON.parse(JSON.stringify(o));
 
@@ -77,7 +95,7 @@ export const cases = [
   ['an issuer that is not an origin (OBT-KEY-5.2-01)', (c) => { c.iss = 'https://issuer.example/keys'; }],
   ['an issuer registration number in lower case, its checks left as they are (OBT-KEY-5.2-01)', (c) => { c.iss_reg_id = 'vatpt-000000000'; }],
   ['a key with no nbf (OBT-KEY-5.2-03)', (c) => { delete c.nbf; }],
-  ['an iat past the largest exact JSON integer (OBT-KEY-5.1-04)', (c) => { c.iat = 2 ** 53; }],
+  ['an iat past the largest exact JSON integer, so also past the year 9999 (OBT-KEY-5.1-04)', (c) => { c.iat = 2 ** 53; }],
   ['an issuer registration number in another form than VAT (OBT-KEY-5.2-01)', (c) => { c.iss_reg_id = 'NTRPT-000000000'; for (const e of Object.values(c.checked)) e.evidence.by = 'NTRPT-000000000'; }],
   ['the receipt\'s type, not the key\'s (OBT-KEY-5.2-02)', (c) => { c.vct = 'https://openbusinesstrust.eu/vct/receipt/v0'; }],
   ['a type integrity in another form (OBT-KEY-5.2-02)', (c) => { c['vct#integrity'] = 'sha384-' + 'A'.repeat(64); }],
@@ -123,7 +141,10 @@ export const cases = [
   ['a country block no annex defines for keys (OBT-KEY-5.7-01)', (c) => { c.pt = { cae: '62010' }; }],
   // The frame.
   ['a check dated on a day that does not exist (OBT-KEY-5.1-04)', (c) => { c.checked['facts.holder_identity_assurance'].as_of = '2026-02-29'; }],
-  ['an issue time after the year 9999 (OBT-KEY-5.1-04)', (c) => { c.iat = 253_402_300_800; c.nbf = c.iat; c.exp = c.iat + DAY; }],
+  // The schema bounds a date (Annex A.1), and a copy that the schema refuses breaks one member: iat alone.
+  ['an issue time after the year 9999 (OBT-KEY-5.1-04)', (c) => { c.iat = 253_402_300_800; }],
+  ['a start after the year 9999 (OBT-KEY-5.1-04)', (c) => { c.nbf = 253_402_300_800; }],
+  ['an end after the year 9999 (OBT-KEY-5.1-04)', (c) => { c.exp = 253_402_300_800; }],
   ['nbf differs from iat (OBT-KEY-5.2-03)', (c) => { c.nbf = c.iat + 60; }],
   ['exp more than 366 days after iat (OBT-KEY-5.2-04)', (c) => { c.exp = c.iat + 367 * DAY; }],
   ['exp not after iat (OBT-KEY-5.2-04)', (c) => { c.exp = c.iat; }],
@@ -177,6 +198,15 @@ export const cases = [
 ];
 
 export const good = [
+  ['a key that ends in the last second of the year 9999 (OBT-KEY-5.1-04)', (c) => {
+    const days = (Date.UTC(9998, 11, 31) - Date.parse(`${new Date(c.iat * 1000).toISOString().slice(0, 10)}T00:00:00Z`)) / 86_400_000;
+    const moved = (date) => new Date(Date.parse(date.length === 10 ? `${date}T00:00:00Z` : date) + days * 86_400_000).toISOString();
+    c.exp = 253_402_300_799; c.iat = c.exp - 365 * DAY; c.nbf = c.iat;
+    for (const entry of Object.values(c.checked)) {
+      entry.as_of = moved(entry.as_of).slice(0, 10);
+      if (entry.evidence?.time !== undefined) entry.evidence.time = moved(entry.evidence.time).replace('.000Z', 'Z');
+    }
+  }],
   ['a company: its register through BRIS, an EUID and an LEI (OBT-KEY-4-07, 5.3-06, 5.3-07)', company],
   ['the volume fact the business chose to show, with its closed year (OBT-KEY-5.4-06, 5.4-07)', volume],
   ['the name, tax identifier and VAT number hidden: the fact that VIES confirmed the number stands alone (OBT-KEY-5.1-03, 5.3-05, 6.2-01)', (c) => { hide(c, 'business.name'); hide(c, 'business.tax_id'); hide(c, 'business.vat_id'); }],
@@ -212,4 +242,14 @@ export const issuedCases = [
 // The issuer's own check that a copy passes (with the example): each is valid as shown too.
 export const issuedGood = [
   ['a company of a State with no annex for keys: no tax identifier, its EUID, LEI and VAT number (OBT-KEY-4-10)', noAnnex],
+];
+
+// The two levels themselves (Part 0 clause 9.1), each broken in one way on the example AS SIGNED: the schema refuses
+// each one. asSigned never makes these, so they are cases of their own.
+export const levelCases = [
+  // A copy, never a move: the member stays at its own level too, so only the rule of the levels refuses the case.
+  ['an own member at the top level too (OBT-KEY-5.1-06, Part 0 clause 9.1)', (s) => { s.rev_id = s.obt.rev_id; }],
+  ['a name of the top level in obt too (OBT-KEY-5.1-06, Part 0 clause 9.1)', (s) => { s.obt.iat = s.iat; }],
+  ['the form of before the rule: every member at the top level, no obt (OBT-KEY-5.1-06, Part 0 clause 9.1)', (s) => { Object.assign(s, s.obt); delete s.obt; }],
+  ['obt is no object (OBT-KEY-5.1-06, Part 0 clause 9.1)', (s) => { s.obt = []; }],
 ];

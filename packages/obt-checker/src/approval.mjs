@@ -20,6 +20,7 @@
 //   - topOrigin: WebAuthn sets it only in another origin's frame, which the check refuses (cross_origin).
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const APPROVAL_TYPE = 'obt-approval-1';
 const PART_TYP = 'obt-part+jwt';
@@ -135,7 +136,7 @@ export function derToRaw(der) {
  * version (Part 2 clause 11.2). `publicKey`: the approver's registered public key, an EC P-256 JWK. `origin`: the
  * origin of the business's own software; `rpId`: its relying party id (by default the origin's host name, with no port).
  */
-export async function checkApproval(record, step, { publicKey, origin, rpId, subtle = globalThis.crypto.subtle } = {}) {
+export async function checkApproval(record, step, { publicKey, origin, rpId, subtle = subtleOf() } = {}) {
   if (typeof record !== 'object' || record === null) return fail('bad_record', 'the record is not an object');
   let approvalRaw, authData, clientRaw, signature;
   try {
@@ -182,7 +183,7 @@ export async function checkApproval(record, step, { publicKey, origin, rpId, sub
   }
   if (typeof client !== 'object' || client === null || client.type !== 'webauthn.get') return fail('bad_client_data', 'its type is not webauthn.get');
   if (client.challenge !== bytesToB64url(await sha256(subtle, approvalRaw))) return fail('wrong_challenge', 'its challenge is not the SHA-256 of the approval bytes');
-  if (client.origin !== origin) return fail('wrong_origin', `its origin is ${String(client.origin)}, not ${origin}`);
+  if (client.origin !== origin) return fail('wrong_origin', `its origin is ${typeof client.origin === 'string' ? client.origin : 'not a text'}, not ${origin}`);
   if (client.crossOrigin !== undefined && client.crossOrigin !== false) return fail('cross_origin', 'it was made in another origin\'s frame');
 
   // (3) The authenticator data: the relying party, user present and user verified.

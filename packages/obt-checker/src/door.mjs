@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 4, the door). Not landed. 6 December 2026.
+// EXPERIMENTAL (OBT Part 4, the door): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // The door file: a business's signed word on where it takes steps, and what it takes there.
 //   header   {"alg":"ES256","typ":"obt-door+jwt"}
@@ -50,6 +50,7 @@ import { b64urlToBytes } from './index.mjs';
 import { IAT_TOLERANCE } from './step.mjs';
 import { needsRead } from './present.mjs';
 import { readClaims } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 export const DOOR_TYP = 'obt-door+jwt';
 /** The names of the top level of a door file (OBT Part 0, the naming rule): registered names, with their registered meaning. */
@@ -342,7 +343,7 @@ export function peekDoor(compact) {
 
 export async function checkDoor(compact, options = {}) {
   holdOptions(options);
-  const { signer, fetchedFrom, now, heldIat, subtle = globalThis.crypto.subtle } = options;
+  const { signer, fetchedFrom, now, heldIat, subtle = subtleOf() } = options;
   const r = read(compact);
   if (!r.ok) return r;
   const p = r.payload;

@@ -4,7 +4,7 @@ Before an AI agent relies on a deal, it needs three answers: who is this busines
 is the VAT on this sale right? OBT gives each answer as open proof that a business, its AI agent and its invoice are
 what they claim. Built on the EU wallet standards. Free to use, free to check.
 
-Status: v0 working draft, 5 Dec 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
+Status: v0 working draft, 13 Dec 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
 
 ## Check a receipt
 
@@ -21,11 +21,11 @@ force; read the status list (and check its signer was not revoked); compare with
 
 The answers: valid; signed by an unknown issuer (the seal checks out, the issuer is not on the OBT issuer list: do not
 rely on it as an OBT receipt); do not rely on it (cancelled, under review, withdrawn or replaced); not valid. Each
-answer also says whether every check could be made (`complete`): a check that could not be made (no time stamp, no
-document in hand, a revocation list or status list that could not be read, a document whose content could not be
-compared) leaves a valid receipt valid, but not complete. When the only checks not made are the time stamp and the
-document, rely on it (the page shows Valid); for any other missing check, do not rely on it until that check is made:
-the answer names it (Part 3 clause 8.2; Part 6 clause 5.1).
+answer also says whether every check could be made (`complete`). When the only checks not made are the time stamp
+and the document (no time stamp, no document in hand, a document whose content could not be compared), a valid
+receipt stays valid, but not complete: rely on it (the page shows Valid). When any other check could not be made (a
+revocation list or status list that could not be read), the answer is do not rely on it, and it names that check
+(Part 3 clause 8.2; Part 6 clause 5.1).
 
 The examples on the page are sealed under an example authority that is not real, so the page checks them against it
 alone. Anything pasted or dropped is checked against the OBT issuer list. Until the first issuer is listed, every real
@@ -180,7 +180,7 @@ const result = await checkReceipt(receipt, {
   document: invoiceBytes,       // the file in hand, to compare
 });
 // result.verdict: 'valid' | 'unknown_issuer' | 'do_not_rely' | 'not_valid'
-// result.complete: false when a check could not be made (no revocation list, no status list); result.status: null then
+// result.complete: false when a check could not be made; with no revocation list or status list read, the verdict is 'do_not_rely'
 ```
 
 ## Versions
@@ -189,8 +189,8 @@ What each version holds (Part 0, clause 9).
 
 | Version | Holds |
 | --- | --- |
-| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal annex; a reference checker; the VAT test sets |
-| v0.5 | Parts 1, 2, 4 and 5 normative and built; the Spain annex; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
+| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal and Spain annexes; a reference checker; the VAT test sets |
+| v0.5 | Parts 1, 2, 4 and 5 normative and built; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
 | v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
 
 ## Open by default
@@ -227,8 +227,8 @@ show them, and what your agent may agree never leaves your business.
 **Do I need an EU wallet?** No. Your software can hold the credentials. They follow the EU wallet standards, so an EU
 wallet and an EU checker read them too, without new code.
 
-**Which countries?** The rules name no country. Each country's values sit in its own annex. Portugal has one today;
-Spain and France come next.
+**Which countries?** The rules name no country. Each country's values sit in its own annex. Portugal and Spain have one today;
+France comes next.
 
 **Is it finished?** No. It is a working draft, open for comment on GitHub. The checker and the test sets on this page
 run today.

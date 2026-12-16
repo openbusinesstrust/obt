@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { certificate, emptyCrl } from './der.mjs';
-import { callProofOf } from './checker.mjs';
+import { callProofOf, checkerModule } from './checker.mjs';
 import { makeMandateExport } from './mandateExport.mjs';
 
 export const WORLD_FORMAT = 'obt-test-world/v0';
@@ -60,11 +60,16 @@ const GOT_TYP = 'obt-got+jwt'; const REFUSED_TYP = 'obt-refused+jwt'; const CANC
  */
 const OBT = 'obt';
 /**
- * The names that stand at the top level of a JWT: the registered names that OBT uses (RFC 7519, RFC 7800, the Token
- * Status List, SD-JWT) and SD-JWT VC's. A deal step holds two of them, `iat` and `status`. The kit checks no member, so
- * it places each of them where the rule puts it: a step with another one (`exp`) is a step that a receiver refuses.
+ * The names that stand at the top level of a JWT, and never in `obt`: the reference checker's own two lists (its
+ * module of the naming rule: the registered names and SD-JWT VC's, and the claims of an attestation that OBT uses).
+ * The kit keeps no copy of them. A deal step holds two of them, `iat` and `status`. The kit checks no member, so it
+ * places each name where the rule puts it: a step with another one (`exp`) is a step that a receiver refuses.
  */
-const TOP_NAMES = Object.freeze(['iss', 'iat', 'nbf', 'exp', 'jti', 'aud', 'cnf', 'status', 'nonce', 'sd_hash', '_sd', '_sd_alg', 'vct', 'vct#integrity']);
+const topNames = async () => {
+  const { TOP_NAMES, EAA_NAMES } = await checkerModule('claim');
+  if (!Array.isArray(TOP_NAMES) || !Array.isArray(EAA_NAMES)) throw new Error('the test kit and the reference checker are not of one version: the checker\'s module of the naming rule has no list of top level names');
+  return [...TOP_NAMES, ...EAA_NAMES];
+};
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /**
  * The members of a payload as one object: the names of its top level and the members of its `obt` (when it has one).
@@ -116,15 +121,19 @@ async function issueKey({ sealKey, sealDer, holderJwk, iat, exp, random, subtle,
     iss: TEST_ISSUER, iss_reg_id: TEST_ISSUER_ID, vct: KEY_VCT, 'vct#integrity': `sha256-${Buffer.from(await sha256(subtle, TYPE_METADATA)).toString('base64')}`,
     iat, nbf: iat, exp, cnf: { jwk: holderJwk },
     status: { status_list: { idx: statusIdx, uri: TEST_KEY_STATUS_URI } },
-    // A decimal text of 63 random bits, with no zero first (Part 1 5.2-07).
-    rev_id: ((BigInt(`0x${Buffer.from(random(8)).toString('hex')}`) >> 1n) | (1n << 62n)).toString(),
-    business: { country: business.country, legal_form: business.legal_form, _sd: filled(digests.business, 7) },
-    facts: { vat_number_valid: true, activity_registered_at_least_years: 3, tax_portal_access_proven: true, _sd: filled([], 4) },
-    checked: {
-      // A company's form comes from its register (BRIS), never from the tax authority (Part 7 OBT-PT-6-03).
-      'business.country': entry('PT-AT', 'tax-portal-login'), 'business.legal_form': business.legal_form === 'company' ? entry('BRIS', 'business-register') : entry('PT-AT', 'tax-portal-login'),
-      'facts.vat_number_valid': entry('VIES', 'vies'), 'facts.activity_registered_at_least_years': entry('PT-AT', 'tax-register'),
-      'facts.tax_portal_access_proven': entry('PT-AT', 'tax-portal-login'), _sd: filled(digests.checked, 9),
+    // The naming rule (Part 0 clause 9.1): the key's own members are in `obt`. The digests sit one level down, in
+    // `obt.business`, `obt.facts` and `obt.checked`; `obt` itself holds none.
+    [OBT]: {
+      // A decimal text of 63 random bits, with no zero first (Part 1 5.2-07).
+      rev_id: ((BigInt(`0x${Buffer.from(random(8)).toString('hex')}`) >> 1n) | (1n << 62n)).toString(),
+      business: { country: business.country, legal_form: business.legal_form, _sd: filled(digests.business, 7) },
+      facts: { vat_number_valid: true, activity_registered_at_least_years: 3, tax_portal_access_proven: true, _sd: filled([], 4) },
+      checked: {
+        // A company's form comes from its register (BRIS), never from the tax authority (Part 7 OBT-PT-6-03).
+        'business.country': entry('PT-AT', 'tax-portal-login'), 'business.legal_form': business.legal_form === 'company' ? entry('BRIS', 'business-register') : entry('PT-AT', 'tax-portal-login'),
+        'facts.vat_number_valid': entry('VIES', 'vies'), 'facts.activity_registered_at_least_years': entry('PT-AT', 'tax-register'),
+        'facts.tax_portal_access_proven': entry('PT-AT', 'tax-portal-login'), _sd: filled(digests.checked, 9),
+      },
     },
     _sd_alg: 'sha-256',
   };
@@ -148,12 +157,16 @@ async function signPermit({ holderKey, agentJwk, keyDigest, iat, exp, random, su
     vct: PERMIT_VCT, 'vct#integrity': `sha256-${Buffer.from(await sha256(subtle, PERMIT_TYPE_METADATA)).toString('base64')}`,
     iat, nbf: iat, exp, adm_nbf: iat, adm_exp: admExp, cnf: { jwk: agentJwk },
     status: { status_list: { idx: TEST_PERMIT_STATUS_IDX, uri: TEST_PERMIT_STATUS_URI } },
-    rev_id: ((BigInt(`0x${Buffer.from(random(8)).toString('hex')}`) >> 1n) | (1n << 62n)).toString(),
-    agent: { app: 'app_test', client_id: 'cl_TestAgent01' },
     subAttrs: [{ sub_id: keyDigest, attrs: { country: TEST_BUSINESS.country, legal_form: TEST_BUSINESS.legal_form, _sd: [b64u(await sha256(subtle, taxId)), b64u(random(32)), b64u(random(32))].sort() } }],
-    acts: [...TEST_PERMIT_ACTS],
-    ts12: { start_date: day(iat), end_date: day(admExp), reference_number: 'obt-p-TEST01', purpose: 'A TEST permit of a test world (not real)' },
-    approval: { how: 'holder_key', time: iso(iat - 60) },
+    // The naming rule (Part 0 clause 9.1): the names of OBT's own are members of `obt`. The registered names, SD-JWT
+    // VC's, and the claims of an attestation that OBT uses (`adm_nbf`, `adm_exp`, `subAttrs`) stand at the top level.
+    [OBT]: {
+      rev_id: ((BigInt(`0x${Buffer.from(random(8)).toString('hex')}`) >> 1n) | (1n << 62n)).toString(),
+      agent: { app: 'app_test', client_id: 'cl_TestAgent01' },
+      acts: [...TEST_PERMIT_ACTS],
+      ts12: { start_date: day(iat), end_date: day(admExp), reference_number: 'obt-p-TEST01', purpose: 'A TEST permit of a test world (not real)' },
+      approval: { how: 'holder_key', time: iso(iat - 60) },
+    },
     _sd_alg: 'sha-256',
   };
   return `${await signJws({ typ: 'dc+sd-jwt', alg: 'ES256' }, claims, holderKey, subtle)}~${taxId}~`;
@@ -170,14 +183,16 @@ function placeFault(folder) {
 /**
  * Makes a test world in `folder` (not there yet, or empty). It writes the `.gitignore` first.
  *   now      the start of the world (default: the clock). It lives WORLD_DAYS from then.
- *   random   (n) => n random bytes (default: the platform's secure source)
+ *   random   (n) => n random bytes (default: the platform's secure source): the salts, serial numbers, rev_ids and ids.
+ *            The key pairs and the signatures come from WebCrypto, so the same `random` never makes the same world.
  * It answers what loadWorld gives.
  */
 export async function makeWorld(folder, { now = new Date(), random = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)), subtle = globalThis.crypto.subtle } = {}) {
   const fault = placeFault(folder);
   if (fault !== null) throw new RangeError(fault);
   const start = secondsOf(now); const end = start + WORLD_DAYS * 86400;
-  fs.mkdirSync(folder, { recursive: true });
+  // A new folder is its owner's alone (0700), as each private key file is (0600): test keys, but no reason to show them.
+  fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
   // First: nothing of a world is ever committed by accident.
   fs.writeFileSync(path.join(folder, '.gitignore'), '*\n');
   const pair = () => subtle.generateKey(P256, true, ['sign', 'verify']);
@@ -196,14 +211,15 @@ export async function makeWorld(folder, { now = new Date(), random = (n) => glob
   const permit = await signPermit({ holderKey: holder.privateKey, agentJwk: publicJwk(agentJwk), keyDigest: await nameOf('obt-key:sha256:', key, subtle), iat: start, exp: end, random, subtle });
   const write = (name, data) => fs.writeFileSync(path.join(folder, name), data);
   const privateFile = (what, jwk) => `${JSON.stringify({ TEST_ONLY: `The private key of ${what} of a TEST world. It is not real, and it is worth nothing outside this folder. Never commit it.`, jwk }, null, 1)}\n`;
+  const writePrivate = (name, data) => fs.writeFileSync(path.join(folder, name), data, { mode: 0o600 });
   write(WORLD_FILES.authority, authorityDer); write(WORLD_FILES.seal, sealDer); write(WORLD_FILES.crl, crlDer); write(WORLD_FILES.key, key);
-  write(WORLD_FILES.authorityKey, privateFile('the test authority', await subtle.exportKey('jwk', authority.privateKey)));
-  write(WORLD_FILES.sealKey, privateFile('the test issuer\'s seal', await subtle.exportKey('jwk', seal.privateKey)));
-  write(WORLD_FILES.holderKey, privateFile('the holder of the test Business Key', holderJwk));
+  writePrivate(WORLD_FILES.authorityKey, privateFile('the test authority', await subtle.exportKey('jwk', authority.privateKey)));
+  writePrivate(WORLD_FILES.sealKey, privateFile('the test issuer\'s seal', await subtle.exportKey('jwk', seal.privateKey)));
+  writePrivate(WORLD_FILES.holderKey, privateFile('the holder of the test Business Key', holderJwk));
   write(WORLD_FILES.permit, permit);
-  write(WORLD_FILES.agentKey, privateFile('the test agent (the key of its Agent Permit)', agentJwk));
+  writePrivate(WORLD_FILES.agentKey, privateFile('the test agent (the key of its Agent Permit)', agentJwk));
   write(WORLD_FILES.shopKey, shopKey);
-  write(WORLD_FILES.shopHolderKey, privateFile('the holder of the test shop\'s Business Key', shopJwk));
+  writePrivate(WORLD_FILES.shopHolderKey, privateFile('the holder of the test shop\'s Business Key', shopJwk));
   write(WORLD_FILES.world, `${JSON.stringify({
     format: WORLD_FORMAT,
     TEST_ONLY: 'A TEST world of the OBT test kit. Nothing in it is real: the authority, the issuer, the two businesses and their Business Keys are made up, and the authority is on no issuer list.',
@@ -280,11 +296,18 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
   let about;
   try { about = JSON.parse(read(WORLD_FILES.world).toString('utf8')); } catch { throw new RangeError(`${folder} holds no test world (${WORLD_FILES.world})`); }
   if (about === null || typeof about !== 'object' || about.format !== WORLD_FORMAT) throw new RangeError(`${folder} holds no test world of the format ${WORLD_FORMAT}`);
+  // A world of an earlier kit holds a Business Key in the form of before the naming rule (OBT Part 0 clause 9.1). The
+  // reference checker refuses that key, so each test with that world fails for a reason that is not the test's.
+  let keyAsSigned;
+  try { keyAsSigned = JSON.parse(Buffer.from(read(WORLD_FILES.key).toString('utf8').split('~')[0].split('.')[1], 'base64url').toString('utf8')); } catch { throw new RangeError(`${folder} holds no Business Key that can be read (${WORLD_FILES.key}): the world is not whole. Make a new world`); }
+  if (keyAsSigned === null || typeof keyAsSigned !== 'object' || keyAsSigned[OBT] === null || typeof keyAsSigned[OBT] !== 'object') {
+    throw new RangeError(`${folder} holds a test world of an earlier test kit: its Business Key does not have its own members in \`obt\` (the naming rule). Make a new world`);
+  }
   const privateOf = async (name) => subtle.importKey('jwk', JSON.parse(read(name).toString('utf8')).jwk, P256, false, ['sign']);
   const sealKey = await privateOf(WORLD_FILES.sealKey);
   const holderKey = await privateOf(WORLD_FILES.holderKey);
   const agentKey = await privateOf(WORLD_FILES.agentKey);
-  // The test shop: in each world of this kit. A world of an earlier kit has none, and still loads.
+  // The test shop: in each world of this kit. A folder with neither of its two files still loads, with no shop.
   const shopFiles = [WORLD_FILES.shopKey, WORLD_FILES.shopHolderKey].filter((name) => fs.existsSync(path.join(folder, name)));
   if (shopFiles.length === 1) throw new RangeError(`${folder} holds ${shopFiles[0]} and not the other file of the test shop: the world is not whole. Make a new world`);
   const hasShop = shopFiles.length === 2;
@@ -379,7 +402,8 @@ export async function loadWorld(folder, { subtle = globalThis.crypto.subtle } = 
       // The two levels: each registered name at the top level, every other member in `obt`. Built from entries, so a
       // member with any name (`__proto__` too) is a member, and sets nothing.
       const entries = Object.entries(all);
-      body = { ...Object.fromEntries(entries.filter(([name]) => TOP_NAMES.includes(name))), [OBT]: Object.fromEntries(entries.filter(([name]) => !TOP_NAMES.includes(name))) };
+      const atTop = await topNames();
+      body = { ...Object.fromEntries(entries.filter(([name]) => atTop.includes(name))), [OBT]: Object.fromEntries(entries.filter(([name]) => !atTop.includes(name))) };
     }
     const compact = await signJws({ alg: 'ES256', typ: STEP_TYPS[version] }, body, signer.key, subtle);
     // The payload as signed, read back from the step (so it is no object of the caller's), and its members as one object.

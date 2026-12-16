@@ -34,12 +34,14 @@ export const SPEC_PAGES = [
   { slug: 'part-6', file: 'spec/obt-part6-checking-and-tests.md', menu: 'Part 6 · Checking and tests' },
   { slug: 'part-7', file: 'spec/obt-part7-country-annexes.md', menu: 'Part 7 · Country annexes' },
   { slug: 'part-7-pt', file: 'spec/obt-part7-pt-annex.md', menu: 'Part 7 · Portugal annex' },
+  { slug: 'part-7-es', file: 'spec/obt-part7-es-annex.md', menu: 'Part 7 · Spain annex' },
   { slug: 'part-8', file: 'spec/obt-part8-privacy-and-security.md', menu: 'Part 8 · Privacy and security' },
   { slug: 'part-9', file: 'spec/obt-part9-governance.md', menu: 'Part 9 · Governance' },
   { slug: 'part-10', file: 'spec/obt-part10-legal-references.md', menu: 'Part 10 · Legal references' },
   { slug: 'part-11', file: 'spec/obt-part11-signed-terms.md', menu: 'Part 11 · Signed Terms' },
   { slug: 'part-12', file: 'spec/obt-part12-track-record-outline.md', menu: 'Part 12 · Track Record (outline)' },
   { slug: 'glossary', file: 'spec/obt-glossary.md', menu: 'Glossary' },
+  { slug: 'open-points', file: 'spec/obt-open-points.md', menu: 'Open points' },
   { slug: 'rulebook-receipt', file: 'spec/rulebooks/obt-receipt-rulebook-v0.md', menu: 'EU rulebook · Compliance Receipt' },
 ] as const;
 
@@ -70,7 +72,7 @@ const VCT_FILES: Record<string, string> = {
   'spec/agent-permit-v0/mandate-record-entry-v0.schema.json': 'spec/agent-permit-v0/mandate-record-entry-v0.schema.json',
   'spec/agent-permit-v0/mandate-export-v0.schema.json': 'spec/agent-permit-v0/mandate-export-v0.schema.json',
 };
-/** The note the export drops at the top of a part; a tree that still holds one is this repository's, not the public one. */
+/** A note for the editors at the top of a part: no page is built from a part that holds one. */
 const PRIVATE_NOTE = /^> \*\*For us (?:only)/m;
 /** Where a test set page's relative links resolve from: the package of the sets. */
 const PACKS_PAGE_DIR = 'packages/obt-vat-conformance';
@@ -363,7 +365,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const missing = [...pageFiles].filter((f) => !specFiles.includes(f));
   if (missing.length) throw new Error(`a page's file is not in the tree: ${missing.join(', ')}`);
   for (const f of SPEC_PAGES) {
-    if (PRIVATE_NOTE.test(read(f.file))) throw new Error(`${f.file} still holds a note meant for the editors only: build from the public tree`);
+    if (PRIVATE_NOTE.test(read(f.file))) throw new Error(`${f.file} holds a note for the editors: no page is built from it`);
   }
 
   const served = new Set<string>();

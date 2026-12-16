@@ -1,4 +1,4 @@
-// DRAFT for a next version of the reference checker (OBT Part 4, Present). Not landed. 7 December 2026.
+// EXPERIMENTAL (OBT Part 4, Present): a draft for the next version of the standard. Its exports, codes and forms may change in any release of this package.
 //
 // One compact proof inside one machine call: the KB-JWT of the caller's Business Key, or of its Agent Permit, with the
 // digest of the call in `obt.call` (the naming rule, Part 0 clause 9.1: the KB-JWT of a call holds exactly `iat`, `aud`,
@@ -68,7 +68,8 @@
 import { duplicateMemberName } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url, decodeJws, holderBindingOf, keyCheckGaps, keyDigestOf, nowOf } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
-import { claimsOf, readClaims } from './obtClaim.mjs';
+import { claimsOf, notAsSigned, readClaims } from './obtClaim.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 /** The key of Present in an MCP request's `_meta` (5.2-01). */
 export const PRESENT_META = 'eu.openbusinesstrust/present';
@@ -80,13 +81,17 @@ export const CALL_BASE_1 = 'obt-call-1';
 export const NONCE_LIFE_S = 300;
 /** DRAFT (the door text, 5.1-01, ruled on 7 December): a call carries at most this many deal steps. */
 export const CALL_MAX_STEPS = 8;
-/** DRAFT (no row of Part 4 yet): the request of an MCP or A2A call nests its arrays and objects at most this deep. */
+/** The request of an MCP or A2A call nests its arrays and objects at most this deep (Part 4 OBT-PRS-6-01 (1)). */
 export const REQUEST_MAX_DEPTH = 64;
-/** Each code of this check with the row of Part 4 it comes from (6-02). `bad_step` (row 5) is the step check's. */
+/**
+ * Each code of this check with the row of Part 4 it comes from (6-02). A code that comes from more than one row names
+ * each of them (`call_changed`: the form of the proof at row (3), the digest at row (4)); an answer's `rule` is the ONE
+ * row that refused. `bad_step` (row 5) is the step check's.
+ */
 export const CALL_CODES = Object.freeze({
   ok: null,
   no_presentation: '6-02', bad_form: '6-01 (1)', bad_key: '6-01 (2)', bad_permit: '6-01 (2)',
-  bad_binding: '6-01 (3)', wrong_audience: '6-01 (3)', bad_nonce: '6-01 (3)', call_changed: '6-01 (4)',
+  bad_binding: '6-01 (3)', wrong_audience: '6-01 (3)', bad_nonce: '6-01 (3)', call_changed: '6-01 (3) or 6-01 (4)',
   // Version 1 (draft): the key passes, and it does not show a member that the receiver's ask names. Word: `again`.
   member_not_shown: '4.4-03',
 });
@@ -161,6 +166,7 @@ export function needsOfText(text) {
  * back: a hidden member is not in them. The reader names no member that the ask does not name.
  */
 export function membersNotShown(claims, needs) {
+  notAsSigned(claims, 'claims');
   return needs.filter((path) => {
     const [group, name] = path.split('.');
     const held = isObject(claims) && isObject(claims[group]) ? claims[group] : {};
@@ -186,7 +192,8 @@ const enc = new TextEncoder();
 const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => Object.hasOwn(o, k);
-const fail = (code, detail, word = 'final') => ({ ok: false, code, rule: CALL_CODES[code], word, detail });
+/** A refusal. `rule`: the row that refused; left out for a code that comes from one row. */
+const fail = (code, detail, word = 'final', rule = CALL_CODES[code]) => ({ ok: false, code, rule, word, detail });
 /** `again` when the receiver's own check could not say (its read of the status failed): the same credential may pass later. */
 const wordOf = (verdict) => (verdict === 'do_not_rely' ? 'again' : 'final');
 /** The verdicts of the key check and the permit check that a detail may name: a result's own text never goes into a detail. */
@@ -374,7 +381,7 @@ async function readCall(call, subtle) {
 }
 
 /** The call digest (4.2-01), the value of `obt.call`: `sha256:` and the base64url of the SHA-256 of the lines, each ended by one LF. */
-export async function callDigestOf(lines, subtle = globalThis.crypto.subtle) {
+export async function callDigestOf(lines, subtle = subtleOf()) {
   if (!Array.isArray(lines) || !lines.every((l) => typeof l === 'string' && !/[\r\n]/u.test(l))) throw new TypeError('lines is the list of the lines of a call base; a line holds no line feed');
   return `sha256:${bytesToB64url(await sha256(subtle, enc.encode(lines.map((l) => `${l}\n`).join(''))))}`;
 }
@@ -384,7 +391,7 @@ export async function callDigestOf(lines, subtle = globalThis.crypto.subtle) {
  * refusal of a call that has no presentation or not its form. For a caller and for a receiver: the KB-JWT is in no
  * line, so a caller makes the base before it signs.
  */
-export async function callBaseOf(call, subtle = globalThis.crypto.subtle) {
+export async function callBaseOf(call, subtle = subtleOf()) {
   const r = await readCall(call, subtle);
   if (!r.ok) return r;
   return { ok: true, lines: r.lines, obtCall: await callDigestOf(r.lines, subtle), key: r.key, permit: r.permit ?? null, steps: r.steps, deal: r.deal, parts: r.parts };
@@ -394,9 +401,18 @@ export async function callBaseOf(call, subtle = globalThis.crypto.subtle) {
 export const CALL_PROOF_TOP = Object.freeze(['iat', 'aud', 'nonce', 'sd_hash']);
 
 /**
+ * The form of a call digest (4.2-01): `sha256:` and the base64url of 32 bytes with no padding. That is 43 characters,
+ * and the last one holds 4 bits of the digest and 2 bits that are 0: one of 16 characters, so a digest has one
+ * spelling only.
+ */
+const CALL_DIGEST = /^sha256:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/;
+
+/**
  * The digest of the call that a call proof names, or null. `kbClaims`: the payload of a KB-JWT as signed. It names a
- * call when it holds exactly `iat`, `aud`, `nonce`, `sd_hash` and `obt`, and `obt` holds exactly `call`, a text (Part 0
- * clause 9.1). The ONE reader of a call proof: checkCall holds a call to it (row (4)), and a receiver that holds a
+ * call when it holds exactly `iat`, `aud`, `nonce`, `sd_hash` and `obt`, and `obt` holds exactly `call`, a call digest
+ * in its form (4.2-01: `sha256:` and 43 base64url characters, no padding; Part 0 clause 9.1). A `call` that is another
+ * text is no call digest, so the proof names no call: it is refused as a proof with no form, before a nonce is spent.
+ * The ONE reader of a call proof: checkCall holds a call to it (row (4)), and a receiver that holds a
  * KB-JWT's claims from a check of its own (`kbClaims` of checkPermit) reads the call HERE, never `obt.call` by hand: by
  * hand, a proof with more in `obt`, or with a name more at its top level, would read as a call's. It checks no
  * signature and no time: those are the key check's and the permit check's.
@@ -405,7 +421,7 @@ export function callNamedBy(kbClaims) {
   const proof = readClaims(kbClaims, CALL_PROOF_TOP);
   // Exactly: every one of the four claims of RFC 9901 is there too (readClaims allows them; it does not ask for them).
   if (!proof.ok || !CALL_PROOF_TOP.every((name) => Object.hasOwn(kbClaims, name))) return null;
-  return Object.keys(proof.own).join(',') === 'call' && typeof proof.own.call === 'string' ? proof.own.call : null;
+  return Object.keys(proof.own).join(',') === 'call' && typeof proof.own.call === 'string' && CALL_DIGEST.test(proof.own.call) ? proof.own.call : null;
 }
 
 /**
@@ -414,7 +430,7 @@ export function callNamedBy(kbClaims) {
  * carries its credentials with NO KB-JWT yet. The caller signs the payload with the `cnf` key of the permit when the
  * call has one, of the Business Key otherwise (header: typ kb+jwt, alg ES256), and puts the KB-JWT after that credential.
  */
-export async function kbClaimsFor(call, { aud, nonce, iat } = {}, subtle = globalThis.crypto.subtle) {
+export async function kbClaimsFor(call, { aud, nonce, iat } = {}, subtle = subtleOf()) {
   if (typeof aud !== 'string' || receiverIdProblem(isObject(call) ? call.binding : undefined, aud) !== null) throw new TypeError('aud is the receiver\'s id in its written form (4.1-04)');
   if (typeof nonce !== 'string' || nonce === '') throw new TypeError('nonce is the nonce the receiver gave');
   if (!Number.isSafeInteger(iat) || iat < 0) throw new TypeError('iat is a NumericDate');
@@ -451,7 +467,7 @@ export function receiverIdProblem(binding, id) {
 // ---- the receiver's check (6-01, rows 1 to 4) ----
 export async function checkCall(call, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { receiver, checkKey, checkPermit, takeNonce, needs, subtle = globalThis.crypto.subtle } = options;
+  const { receiver, checkKey, checkPermit, takeNonce, needs, subtle = subtleOf() } = options;
   if (needs !== undefined && needsFault(needs) !== null) throw new TypeError(`needs is the receiver's ask, or it is left out: ${needsFault(needs)}`);
   const problem = receiverIdProblem(isObject(call) ? call.binding : undefined, receiver);
   if (problem !== null) throw new TypeError(`receiver: ${problem}`);
@@ -467,7 +483,7 @@ export async function checkCall(call, options = {}) {
   const { k, p } = r;
   if (p === null ? k.kb === '' : (k.kb !== '' || p.kb === '')) return fail('bad_form', 'a presentation holds exactly one KB-JWT: on the permit when there is one, on the key otherwise (4.1-02)');
 
-  // 6-03: a nonce is spent only by a call that passes the signature and the audience of row (3): a call that is refused
+  // 6-03: a nonce is spent only by a call that passes the signature, the form and the audience of row (3): a call that is refused
   // before that spends none, so a caller with no key cannot fill a receiver's store of used nonces. The nonce is
   // taken below, as soon as the KB-JWT's signature and `aud` hold: before the key check, whose answer can change with
   // time. A call that is refused for its key and sent again later, byte for byte, does not pass.
@@ -489,6 +505,14 @@ export async function checkCall(call, options = {}) {
   try { stated = decodeJws(shownFirst.slice(0, shownFirst.indexOf('~'))).payload.cnf; } catch { stated = undefined; }
   const first = await holderBindingOf(subtle, kbJws, shownFirst, stated, {}, now, p === null ? 'key' : 'permit');
   if (first.ok === false) return fail('bad_binding', first.detail);
+  // The FORM of a call's proof (4.1-03), as soon as its signature holds: exactly `iat`, `aud`, `nonce`, `sd_hash` and
+  // `obt`, and `obt` exactly `call`. A KB-JWT in another form can never pass row (4), whatever its audience and its
+  // nonce: it is told so here, once. It spends no nonce, the key check is not asked for it, and it is not told of a
+  // member that the receiver asks for. WHICH call the proof names is row (4), after the nonce: a proof in its form
+  // for another call is a replay or a changed call, and its nonce is spent.
+  if (callNamedBy(kbJws.payload) === null) {
+    return fail('call_changed', 'the KB-JWT is no proof of a call in its form: it holds exactly iat, aud, nonce, sd_hash and obt, and `obt` holds exactly `call`, a call digest in its form (4.1-03, 4.2-01)', 'final', '6-01 (3)');
+  }
   if (kbJws.payload.aud !== receiver) return fail('wrong_audience', 'the KB-JWT names another receiver (`aud`, 4.1-04)');
   // 6-03: "... and its Business Key's chain reaches the OBT issuer list (a check that reads no network)". The `cnf`
   // key above is the one that the credential STATES: a caller can make a key pair and a text in the form of a key
@@ -554,7 +578,7 @@ export async function checkCall(call, options = {}) {
   // `obt_call` of before the naming rule too), a registered name in `obt`.
   const obtCall = await callDigestOf(r.lines, subtle);
   if (callNamedBy(kb) !== obtCall) {
-    return fail('call_changed', 'the KB-JWT does not name the call as it came: it holds exactly iat, aud, nonce, sd_hash and obt, and `obt.call` is the digest of the call (4.2)');
+    return fail('call_changed', 'the KB-JWT names another call than the one that came: `obt.call` is not the digest of this call (4.2)', 'final', '6-01 (4)');
   }
 
   return { ok: true, code: 'ok', binding: call.binding, keyDigest, permitDigest, signedWith: holder.noun, obtCall, nonce: kb.nonce, iat: kb.iat, steps: [...r.steps], deal: r.deal, parts: r.parts };
@@ -590,7 +614,7 @@ const NONCE_FORM = /^[A-Za-z0-9_-]{53}[AQgw]$/u;
  * 100 000). `give` and `take` answer with a promise: the MAC is WebCrypto's.
  * A receiver with more than one process needs a store they share: this one is for one process.
  */
-export function makeNonceStore({ now = () => Math.floor(Date.now() / 1000), random = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)), max = 100000, subtle = globalThis.crypto.subtle } = {}) {
+export function makeNonceStore({ now = () => Math.floor(Date.now() / 1000), random = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)), max = 100000, subtle = subtleOf() } = {}) {
   if (typeof now !== 'function' || typeof random !== 'function' || !Number.isSafeInteger(max) || max < 1) throw new TypeError('now and random are functions, and max is a whole number above 0');
   // The store's clock never goes back: it is the latest second that `now` ever gave. A clock that steps back would
   // else make the store forget, in the eyes of a later call, a nonce that it swept as too old (4.3-05: "never

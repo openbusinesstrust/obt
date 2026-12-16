@@ -22,6 +22,7 @@
 // The reader reads the whole list that it was given and asks nobody about one entry (10-06).
 // A TypeError is for the caller's own parts only (`at`). A token, a `status` and a key from outside never make one.
 import { readHolderStatusList } from './permit.mjs';
+import { subtleOf } from './webCrypto.mjs';
 
 /** Part 11 OBT-TRM-10-02: a standing step's status list has 4 bits per entry (Part 3 OBT-RCP-9.3-01). */
 export const STANDING_STATUS_BITS = 4;
@@ -37,7 +38,7 @@ const none = (detail, times = {}) => ({ inForce: null, value: null, iat: times.i
 const iso = (seconds) => new Date(seconds * 1000).toISOString();
 
 export async function standingStatusAt(token, options = {}) {
-  const { status, publicKey, at, subtle = globalThis.crypto.subtle } = options;
+  const { status, publicKey, at, subtle = subtleOf() } = options;
   if (!Number.isSafeInteger(at) || at < 0 || at > 253402300799) throw new TypeError('at is a NumericDate: the time for which the list is read');
   const entry = isObject(status) ? status.status_list : undefined;
   // The address is held here: a list with no `sub` would else be "the list of no address". The reader holds the index.

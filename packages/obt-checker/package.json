@@ -1,149 +1,193 @@
 {
   "name": "@openbusinesstrust/checker",
   "version": "0.1.0",
-  "private": true,
   "description": "The OBT compliance receipt checker (Part 3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. And the Business Key checker (Part 1 clause 8.2). Dependency-free ESM for browsers and Node.",
   "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openbusinesstrust/obt.git",
+    "directory": "packages/obt-checker"
+  },
+  "homepage": "https://openbusinesstrust.eu",
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "src/index.mjs",
   "types": "src/index.d.mts",
   "exports": {
     ".": {
+      "types": "./src/index.d.mts",
       "import": "./src/index.mjs",
-      "types": "./src/index.d.mts"
+      "default": "./src/index.mjs"
     },
     "./rules": {
+      "types": "./rules/receipt-rules.d.mts",
       "import": "./rules/receipt-rules.mjs",
-      "types": "./rules/receipt-rules.d.mts"
+      "default": "./rules/receipt-rules.mjs"
     },
     "./key-rules": {
+      "types": "./rules/key-rules.d.mts",
       "import": "./rules/key-rules.mjs",
-      "types": "./rules/key-rules.d.mts"
+      "default": "./rules/key-rules.mjs"
     },
     "./host": {
+      "types": "./src/host.d.mts",
       "import": "./src/host.mjs",
-      "types": "./src/host.d.mts"
+      "default": "./src/host.mjs"
     },
     "./timestamp": {
+      "types": "./src/timestamp.d.mts",
       "import": "./src/timestamp.mjs",
-      "types": "./src/timestamp.d.mts"
+      "default": "./src/timestamp.mjs"
     },
     "./xml": {
+      "types": "./src/xmlCanonical.d.mts",
       "import": "./src/xmlCanonical.mjs",
-      "types": "./src/xmlCanonical.d.mts"
+      "default": "./src/xmlCanonical.mjs"
     },
     "./approval": {
+      "types": "./src/approval.d.mts",
       "import": "./src/approval.mjs",
-      "types": "./src/approval.d.mts"
+      "default": "./src/approval.mjs"
     },
     "./step": {
+      "types": "./src/step.d.mts",
       "import": "./src/step.mjs",
-      "types": "./src/step.d.mts"
+      "default": "./src/step.mjs"
     },
     "./step-rules": {
+      "types": "./rules/step-rules.d.mts",
       "import": "./rules/step-rules.mjs",
-      "types": "./rules/step-rules.d.mts"
+      "default": "./rules/step-rules.mjs"
     },
     "./permit": {
+      "types": "./src/permit.d.mts",
       "import": "./src/permit.mjs",
-      "types": "./src/permit.d.mts"
+      "default": "./src/permit.mjs"
     },
     "./part": {
+      "types": "./src/part.d.mts",
       "import": "./src/part.mjs",
-      "types": "./src/part.d.mts"
+      "default": "./src/part.mjs"
     },
     "./part-rules": {
+      "types": "./rules/part-rules.d.mts",
       "import": "./rules/part-rules.mjs",
-      "types": "./rules/part-rules.d.mts"
+      "default": "./rules/part-rules.mjs"
     },
     "./permit-rules": {
+      "types": "./rules/permit-rules.d.mts",
       "import": "./rules/permit-rules.mjs",
-      "types": "./rules/permit-rules.d.mts"
+      "default": "./rules/permit-rules.mjs"
     },
     "./deal": {
+      "types": "./src/deal.d.mts",
       "import": "./src/deal.mjs",
-      "types": "./src/deal.d.mts"
+      "default": "./src/deal.mjs"
     },
     "./got": {
+      "types": "./src/got.d.mts",
       "import": "./src/got.mjs",
-      "types": "./src/got.d.mts"
+      "default": "./src/got.mjs"
     },
     "./refused": {
+      "types": "./src/refused.d.mts",
       "import": "./src/refused.mjs",
-      "types": "./src/refused.d.mts"
+      "default": "./src/refused.mjs"
     },
     "./payment": {
+      "types": "./src/payment.d.mts",
       "import": "./src/payment.mjs",
-      "types": "./src/payment.d.mts"
+      "default": "./src/payment.mjs"
     },
     "./preceding": {
+      "types": "./src/preceding.d.mts",
       "import": "./src/preceding.mjs",
-      "types": "./src/preceding.d.mts"
+      "default": "./src/preceding.mjs"
     },
     "./invoice": {
+      "types": "./src/invoice.d.mts",
       "import": "./src/invoice.mjs",
-      "types": "./src/invoice.d.mts"
+      "default": "./src/invoice.mjs"
     },
     "./pay-to": {
+      "types": "./src/payTo.d.mts",
       "import": "./src/payTo.mjs",
-      "types": "./src/payTo.d.mts"
+      "default": "./src/payTo.mjs"
     },
     "./replay": {
+      "types": "./src/replay.d.mts",
       "import": "./src/replay.mjs",
-      "types": "./src/replay.d.mts"
+      "default": "./src/replay.mjs"
     },
     "./door": {
+      "types": "./src/door.d.mts",
       "import": "./src/door.mjs",
-      "types": "./src/door.d.mts"
+      "default": "./src/door.mjs"
     },
     "./present": {
+      "types": "./src/present.d.mts",
       "import": "./src/present.mjs",
-      "types": "./src/present.d.mts"
+      "default": "./src/present.mjs"
     },
     "./receive": {
+      "types": "./src/receive.d.mts",
       "import": "./src/receive.mjs",
-      "types": "./src/receive.d.mts"
+      "default": "./src/receive.mjs"
     },
     "./collect": {
+      "types": "./src/collect.d.mts",
       "import": "./src/collect.mjs",
-      "types": "./src/collect.d.mts"
+      "default": "./src/collect.mjs"
     },
     "./claim": {
+      "types": "./src/obtClaim.d.mts",
       "import": "./src/obtClaim.mjs",
-      "types": "./src/obtClaim.d.mts"
+      "default": "./src/obtClaim.mjs"
     },
     "./mandate": {
+      "types": "./src/mandate.d.mts",
       "import": "./src/mandate.mjs",
-      "types": "./src/mandate.d.mts"
+      "default": "./src/mandate.mjs"
     },
     "./mandate-replay": {
+      "types": "./src/mandateReplay.d.mts",
       "import": "./src/mandateReplay.mjs",
-      "types": "./src/mandateReplay.d.mts"
+      "default": "./src/mandateReplay.mjs"
     },
     "./mandate-rules": {
+      "types": "./rules/mandate-rules.d.mts",
       "import": "./rules/mandate-rules.mjs",
-      "types": "./rules/mandate-rules.d.mts"
+      "default": "./rules/mandate-rules.mjs"
     },
     "./issuer-list": {
+      "types": "./src/issuerList.d.mts",
       "import": "./src/issuerList.mjs",
-      "types": "./src/issuerList.d.mts"
+      "default": "./src/issuerList.mjs"
     },
     "./certificate": {
+      "types": "./src/certificate.d.mts",
       "import": "./src/certificate.mjs",
-      "types": "./src/certificate.d.mts"
+      "default": "./src/certificate.mjs"
     },
     "./standing": {
+      "types": "./src/standing.d.mts",
       "import": "./src/standing.mjs",
-      "types": "./src/standing.d.mts"
+      "default": "./src/standing.mjs"
     },
     "./cancel": {
+      "types": "./src/cancel.d.mts",
       "import": "./src/cancel.mjs",
-      "types": "./src/cancel.d.mts"
-    }
+      "default": "./src/cancel.mjs"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
     "rules",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "test": "vitest run"

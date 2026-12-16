@@ -113,7 +113,7 @@ changes only with a new IRI.</p>
 </section>
 <section id="MandatePermission">
 <h3><code>obt:MandatePermission</code></h3>
-<p>A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so &quot;any one of these approvers&quot; is one permission for each of them.</p>
+<p>A permission of a mandate: it has exactly the members of 11.2-14 to 11.2-19. In a permission only, optional: a list of exactly one duty with exactly action obtainConsent and consentingParty, the uid of one approver of this version. An approval record (clause 12) of that approver is that consent: when 11.2-25 gives ask, it names that approver in consent. ODRL reads a duty with two consenting parties as two duties, both to be fulfilled: so &quot;any one of these approvers&quot; is one permission for each of them.</p>
 <dl>
 <dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#MandatePermission</code></dd>
 <dt>Type</dt><dd><a href="http://www.w3.org/2000/01/rdf-schema#Class"><code>rdfs:Class</code></a>, <a href="http://www.w3.org/2002/07/owl#Class"><code>owl:Class</code></a></dd>
@@ -425,7 +425,7 @@ changes only with a new IRI.</p>
 </section>
 <section id="own">
 <h3><code>obt:own</code></h3>
-<p>The business's own software: Its uid is a permit digest (6.4-01): the rule is read for a step signed with that permit's key, so it names the agent that holds that key; or https://openbusinesstrust.eu/ns/mandate/v0/terms#own: for a step signed with the holder key.</p>
+<p>The business's own software: the rule is read for a step signed with the holder key.</p>
 <dl>
 <dt>IRI</dt><dd><code>https://openbusinesstrust.eu/ns/mandate/v0/terms#own</code></dd>
 <dt>Type</dt><dd><a href="http://www.w3.org/ns/odrl/2/Party"><code>odrl:Party</code></a>, <a href="http://www.w3.org/2002/07/owl#NamedIndividual"><code>owl:NamedIndividual</code></a></dd>

@@ -8,6 +8,7 @@
 import { partNoteSchemaValidator } from './partNoteSchemaValidator.js';
 import { partsFileSchemaValidator } from './partsFileSchemaValidator.js';
 import { notAsSigned } from './members.js';
+import { listedFailures, tooLargeToRead } from './claimSize.js';
 
 export { partNoteSchemaValidator, partsFileSchemaValidator };
 
@@ -32,16 +33,20 @@ export function partNoteClaimProblems(p: PartNotePayload): string[] {
  * top, the other members in `obt`), then the half of rule 1 that a schema cannot state, on its members.
  */
 export function checkPartNoteClaims(payload: unknown): PartCheckResult {
+  const tooLarge = tooLargeToRead(payload);
+  if (tooLarge !== null) return { ok: false, failures: [tooLarge] };
   const validate = partNoteSchemaValidator();
-  if (!validate(payload)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+  if (!validate(payload)) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   const signed = payload as { exp: number; obt: Record<string, unknown> };
   const failures = partNoteClaimProblems({ ...signed.obt, exp: signed.exp } as unknown as PartNotePayload);
-  return { ok: failures.length === 0, failures };
+  return { ok: failures.length === 0, failures: listedFailures(failures) };
 }
 
 /** OBT-TRM-8.8-08: a parts file validates against its schema of Annex E.1. */
 export function checkPartsFile(value: unknown): PartCheckResult {
+  const tooLargeFile = tooLargeToRead(value);
+  if (tooLargeFile !== null) return { ok: false, failures: [tooLargeFile] };
   const validate = partsFileSchemaValidator();
-  if (!validate(value)) return { ok: false, failures: (validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`) };
+  if (!validate(value)) return { ok: false, failures: listedFailures((validate.errors ?? []).map((e) => `schema: ${e.instancePath || '/'} ${e.message}`)) };
   return { ok: true, failures: [] };
 }

@@ -1,20 +1,35 @@
 {
   "name": "@openbusinesstrust/test-kit",
   "version": "0.1.0",
-  "private": true,
   "description": "The OBT test kit: a test world on a developer's own machine (a made-up authority, issuer and Business Key, with the holder's key), for tests of a checker, a receiver or an agent. It is no issuer. ESM.",
+  "license": "Apache-2.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openbusinesstrust/obt.git",
+    "directory": "packages/obt-test-kit"
+  },
+  "homepage": "https://openbusinesstrust.eu",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
+  "bin": {
+    "obt-test-kit": "cli.mjs"
+  },
   "exports": {
     ".": {
+      "types": "./src/index.d.mts",
       "import": "./src/index.mjs",
-      "types": "./src/index.d.mts"
-    }
+      "default": "./src/index.mjs"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "cli.mjs",
     "make.mjs",
     "check.mjs",
     "README.md"
@@ -28,6 +43,6 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && node --test test/world.test.mjs"
+    "test": "npm run typecheck && node --test test/world.test.mjs test/cli.test.mjs"
   }
 }

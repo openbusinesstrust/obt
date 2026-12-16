@@ -1,0 +1,249 @@
+{
+  "$comment": "OBT Part 7, Spain annex v0 (obt-part7-es-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). The receipt rules read it for a receipt whose seller.country is ES.",
+  "country": "ES",
+  "version": "v0",
+  "national_currency": "EUR",
+  "keeping_period": {
+    "calendar_years": 5,
+    "source": "Real Decreto 1619/2012, Reglamento de facturación, art. 19.1 (the period of Ley 58/2003 General Tributaria); Ley 58/2003 arts. 66 a) and 67.1 (four years from the day after the filing deadline); RIVA art. 71.4 (the last VAT return of a year by 30 January)"
+  },
+  "report_authority": "ES-AEAT",
+  "report_regimes": {
+    "ES-SII": "Suministro Inmediato de Información: the VAT ledgers kept on the AEAT's Sede electrónica by sending each invoice record (RIVA arts. 62.6, 68 bis and 69 bis; from 1 July 2017): a monthly filer must, any other taxable person may opt in",
+    "ES-VERIFACTU": "Sistemas de emisión de facturas verificables (VERI*FACTU): each invoice record sent to the AEAT as it is made (Real Decreto 1007/2023, Reglamento, arts. 15 and 16; Orden HAC/1177/2024 art. 16); for a seller whose domicilio fiscal is in the common territory and that does not use ES-SII",
+    "ES-TICKETBAI": "TicketBAI: the invoice records that the three Diputaciones Forales of the Basque Country (Álava, Bizkaia, Gipuzkoa) ask of a seller whose taxes they administer; its acts are not read yet",
+    "ES-NAVARRA": "The invoice records that the Hacienda Foral de Navarra asks of a seller whose taxes it administers; its acts and its name are not read yet"
+  },
+  "document_kinds": {
+    "F1": [
+      "380",
+      "386"
+    ],
+    "F2": [
+      "380"
+    ],
+    "F3": [
+      "380"
+    ],
+    "R1": [
+      "381",
+      "383"
+    ],
+    "R2": [
+      "381",
+      "383"
+    ],
+    "R3": [
+      "381",
+      "383"
+    ],
+    "R4": [
+      "381",
+      "383"
+    ],
+    "R5": [
+      "381",
+      "383"
+    ]
+  },
+  "simplified_kinds": [
+    "F2",
+    "R5"
+  ],
+  "regions": [],
+  "national_acts": {
+    "ES-LIVA": "Ley 37/1992, de 28 de diciembre, del Impuesto sobre el Valor Añadido",
+    "ES-RIVA": "Reglamento del Impuesto sobre el Valor Añadido",
+    "ES-RD-1624-1992": "Real Decreto 1624/1992, de 29 de diciembre"
+  },
+  "approving_acts": {
+    "ES-RIVA": "ES-RD-1624-1992"
+  },
+  "exemption_codes_source": {
+    "table": "Diseños de registro de facturación (VERI*FACTU), DsRegistroVeriFactu.xlsx, sheet \"6) Listas\", lists L9 (CalificacionOperacion) and L10 (OperacionExenta) - Agencia Estatal de Administración Tributaria",
+    "version": "1.0 (2024-10-28)",
+    "sha256": "40ce191aa1def6e44a5f1e86d7ece727258745b34e3fe4d6abe1468252dac2ca",
+    "url": "https://www.agenciatributaria.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/DsRegistroVeriFactu.xlsx"
+  },
+  "exemption_codes": {
+    "S1": {
+      "mentions": [
+        "Operación Sujeta y No exenta - Sin inversión del sujeto pasivo."
+      ],
+      "legal_basis": "Ley 37/1992: a supply placed in Spain, taxed, the seller liable; here only a line with no VAT: the 0 % rate on goods given to a non-profit entity (art. 91.Cuatro) or a margin scheme (arts. 135 to 139, bienes usados, objetos de arte, antigüedades y objetos de colección; arts. 141 to 147, agencias de viajes)",
+      "categories": {
+        "Z": null,
+        "E": null
+      },
+      "category_source": "convention"
+    },
+    "S2": {
+      "mentions": [
+        "inversión del sujeto pasivo"
+      ],
+      "legal_basis": "Ley 37/1992 art. 84.Uno.2.º, 3.º and 4.º: the customer is liable",
+      "categories": {
+        "AE": "VATEX-EU-AE"
+      },
+      "category_source": "law"
+    },
+    "N1": {
+      "mentions": [
+        "Operación No Sujeta artículo 7, 14, otros."
+      ],
+      "legal_basis": "Ley 37/1992 art. 7 and others: an operation not subject to the tax for a reason other than its place",
+      "categories": {
+        "O": "VATEX-EU-O"
+      },
+      "category_source": "law"
+    },
+    "N2": {
+      "mentions": [
+        "Operación No Sujeta por Reglas de localización."
+      ],
+      "legal_basis": "Ley 37/1992 arts. 68 to 72 (the place of the supply): a supply placed outside Spain",
+      "categories": {
+        "AE": "VATEX-EU-AE",
+        "O": "VATEX-EU-O"
+      },
+      "category_source": "law"
+    },
+    "E1": {
+      "mentions": [
+        "Exenta por el artículo 20"
+      ],
+      "legal_basis": "Ley 37/1992 art. 20",
+      "categories": {
+        "E": null
+      },
+      "category_source": "law"
+    },
+    "E2": {
+      "mentions": [
+        "Exenta por el artículo 21"
+      ],
+      "legal_basis": "Ley 37/1992 art. 21",
+      "categories": {
+        "G": "VATEX-EU-G",
+        "E": null
+      },
+      "category_source": "law"
+    },
+    "E3": {
+      "mentions": [
+        "Exenta por el artículo 22"
+      ],
+      "legal_basis": "Ley 37/1992 art. 22",
+      "categories": {
+        "E": null
+      },
+      "category_source": "law"
+    },
+    "E4": {
+      "mentions": [
+        "Exenta por los artículos 23 y 24"
+      ],
+      "legal_basis": "Ley 37/1992 arts. 23 and 24",
+      "categories": {
+        "E": null
+      },
+      "category_source": "law"
+    },
+    "E5": {
+      "mentions": [
+        "Exenta por el artículo 25"
+      ],
+      "legal_basis": "Ley 37/1992 art. 25: K for a buyer that gives its VAT number, a transfer of own goods or a call-off stock (Uno, Tres, Cuatro); E for a new means of transport to a buyer with no VAT number (Dos)",
+      "categories": {
+        "K": "VATEX-EU-IC",
+        "E": null
+      },
+      "category_source": "convention"
+    },
+    "E6": {
+      "mentions": [
+        "Exenta por otros"
+      ],
+      "legal_basis": "Ley 37/1992, another article: art. 20 bis (goods a platform facilitates), art. 140 bis (investment gold, and an agent in it), art. 143 (travel agents, journeys outside the EU), and others",
+      "categories": {
+        "E": null
+      },
+      "category_source": "law"
+    }
+  },
+  "customer_liable_mention": "inversión del sujeto pasivo",
+  "withholding_bases": {
+    "rirpf_95_1_professional": "15",
+    "rirpf_95_1_professional_start": "7",
+    "rirpf_95_1_a_municipal_collector": "7",
+    "rirpf_95_1_b_insurance_intermediary": "7",
+    "rirpf_95_1_c_lottery_delegate": "7",
+    "rirpf_95_1_d_low_income_activity": "7",
+    "rirpf_95_4_1_pig_poultry": "1",
+    "rirpf_95_4_2_agriculture_livestock": "2",
+    "rirpf_95_5_forestry": "2",
+    "rirpf_95_6_objective_estimation": "1",
+    "rirpf_100_urban_lease": "19",
+    "rirpf_101_1_image_rights": "24",
+    "rirpf_101_2_other": "19",
+    "rirpf_101_2_intellectual_property": "15",
+    "rirpf_101_2_intellectual_property_reduced": "7",
+    "rirpf_101_2_author_advance": "7",
+    "rirpf_95_1_professional_ceuta_melilla": "6",
+    "rirpf_95_1_reduced_ceuta_melilla": "2.8",
+    "rirpf_100_urban_lease_ceuta_melilla": "7.6"
+  },
+  "withholding_waivers": {
+    "rirpf_75_3_a_exempt_income": null,
+    "rirpf_75_3_g_1_employee_housing": null,
+    "rirpf_75_3_g_2_lease_max_900": null,
+    "rirpf_75_3_g_3_lessor_without_zero_quota": null,
+    "rirpf_95_6_3_direct_estimation": null,
+    "lirpf_99_2_diplomatic_mission": null
+  },
+  "patterns": {
+    "rectification": "^I$"
+  },
+  "block_members": {
+    "top": [
+      "kind",
+      "rectification"
+    ],
+    "decision": [
+      "aeat_code",
+      "mention"
+    ],
+    "withholding": [
+      "basis",
+      "waiver"
+    ]
+  },
+  "list_item_act": "ES-LIVA",
+  "list_item_pattern": "^91\\.(?:Uno\\.(?:1\\.(?:[1-578]\\.º|6\\.º [ac]\\))|2\\.(?:[1-9]|1[0-3])\\.º|3\\.[1-3]\\.º|4(?:\\.[12]\\.º)?|5)|Dos\\.(?:1\\.(?:1\\.º [a-g]\\)|[2-7]\\.º)|2\\.[1-3]\\.º))$",
+  "national_article_pattern": "^(?:(?:[1-9][0-9]{0,2}(?: (?:bis|ter|quater|cuarter|quinquies|quinque|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quinquiesdecies|sexiesdecies|septiesdecies|octiesdecies|noniesdecies|vicies|unvicies|duovicies|tervicies|quatervicies|quinvicies|sexvicies|septvicies|octovicies|novovicies|tricies|untricies|duotricies|octodecies))?|disposición adicional (?:primera|segunda|tercera|cuarta|quinta|sexta|séptima|octava))(?:(?:\\.(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?))*|(?:(?:\\.(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?))*\\.[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))+|(?:(?:\\.(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?))*\\.(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo))?(?:\\.|, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\)(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))*)(?: (?:(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)\\.)*[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))+| (?:(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)\\.)*(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)(?:\\.|, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\)(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))*)*(?: (?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)(?:\\.(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?))*)?|, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), [1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?(?:(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))+(?: (?:(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)\\.)*[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))+| (?:(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)\\.)*(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)(?:\\.|, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\)(?:(?: |, párrafo (?:primero|segundo|tercero|cuarto|quinto|sexto|séptimo|octavo|noveno|décimo), )(?:[a-zñ]|[A-Z])\\))*)*(?: (?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?)(?:\\.(?:(?:Uno|Dos|Tres|Cuatro|Cinco|Seis|Siete|Ocho|Nueve|Diez|Once|Doce|Trece|Catorce|Quince|Dieciséis|Primero|Segundo)|[1-9][0-9]{0,2}(?:\\.[ºª](?: bis)?)?))*)?)?))$",
+  "national": {
+    "regime_authorities": {
+      "ES-SII": [
+        "ES-AEAT"
+      ],
+      "ES-VERIFACTU": [
+        "ES-AEAT"
+      ],
+      "ES-TICKETBAI": [
+        "ES-DFA",
+        "ES-DFB",
+        "ES-DFG"
+      ],
+      "ES-NAVARRA": [
+        "ES-HTN"
+      ]
+    },
+    "margin_scheme_mentions": {
+      "VATEX-EU-D": "régimen especial de las agencias de viajes",
+      "VATEX-EU-F": "régimen especial de los bienes usados",
+      "VATEX-EU-I": "régimen especial de los objetos de arte",
+      "VATEX-EU-J": "régimen especial de las antigüedades y objetos de colección"
+    },
+    "general_rate_article": "90.Uno"
+  }
+}

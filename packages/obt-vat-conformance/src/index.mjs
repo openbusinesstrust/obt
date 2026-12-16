@@ -42,9 +42,11 @@ const FACT_KEYS = {
   // acquisitions_taxed: the buyer's intra-Community acquisitions of goods are subject to VAT (Art. 2(1)(b)(i)), so a sale
   // of goods to it is no distance sale (Art. 14(4)); false: a person of Art. 3(1). location_presumption: Reg. 282/2011
   // Art. 24a or 24b places the customer, { article (Part 3 Annex A.3's location_evidence.presumption words), country }.
+  // legal_form: natural_person, legal_person or public_body, stated only where the case's own words say it (a State may
+  // make a non-taxable legal person liable for a service: Spain's LIVA art. 84.Uno.3.º b)).
   buyer: [
     'country', 'postal_code', 'taxable_person', 'vat_number', 'vat_number_valid', 'business_proof', 'location_evidence',
-    'acquisitions_taxed', 'location_presumption',
+    'acquisitions_taxed', 'location_presumption', 'legal_form',
   ],
   // The place words name the Directive's own connecting facts (Title V): where the property is (Arts. 31, 47), where
   // the service is physically carried out or the event takes place (Arts. 53 to 55), where the transport departs and
@@ -129,6 +131,7 @@ export const LOCATION_EVIDENCE_KINDS = Object.freeze([
 const EVIDENCE_PROVIDERS = new Set(['customer', 'supplier', 'third_party']);
 /** Part 3 Annex A.3 `location_evidence.presumption`, the presumptions that place a customer alone (Art. 24b(d) needs items). */
 const LOCATION_PRESUMPTIONS = new Set(['art_24a', 'art_24b_a', 'art_24b_b', 'art_24b_c']);
+const LEGAL_FORMS = new Set(['natural_person', 'legal_person', 'public_body']);
 const FREE_OF_CHARGE = new Set(['for_business']);
 const TRANSPORTED_BY = new Set(['supplier', 'customer']);
 /** The events of a call-off stock arrangement, one for each paragraph of Directive Art. 17a that changes the answer. */
@@ -223,6 +226,7 @@ export function validatePack(pack) {
     const sup = isObj(c.facts?.supply) ? c.facts.supply : {};
     if (sup.effective_use_country !== undefined && !COUNTRY.test(sup.effective_use_country)) bad.push(`${at}: facts.supply.effective_use_country is an ISO country code`);
     if (buy.acquisitions_taxed !== undefined && typeof buy.acquisitions_taxed !== 'boolean') bad.push(`${at}: facts.buyer.acquisitions_taxed is true or false`);
+    if (buy.legal_form !== undefined && !LEGAL_FORMS.has(buy.legal_form)) bad.push(`${at}: facts.buyer.legal_form is natural_person, legal_person or public_body`);
     const lp = buy.location_presumption;
     if (lp !== undefined && !(isObj(lp) && Object.keys(lp).length === 2 && LOCATION_PRESUMPTIONS.has(lp.article) && COUNTRY.test(lp.country ?? ''))) {
       bad.push(`${at}: facts.buyer.location_presumption is { article: art_24a, art_24b_a, art_24b_b or art_24b_c, country }`);
@@ -457,15 +461,25 @@ export function loadPacks(dir = PACKS_DIR) {
  * the folder, or changed there, is none: a list of hashes in the folder itself would vouch for itself. A release adds
  * one line for each version it replaces, with the hash of the file as it was published. `packs/archive.sha256` holds
  * the same hashes for `shasum -a 256 -c`; the package's test holds the two together.
+ *
+ * Re-issued on 15 December 2026: eu-commission 2026.1 and 2026.2 and pt 2026.2. Their example VAT numbers passed their
+ * check digits, so a real business could hold them; each is now the failing number that version 2026.3 of the same
+ * case uses (PT500000001, ESB87654321, FR12345678901). No other byte changed, and no case's answer. The hashes below
+ * are of the files as re-issued. As first published: eu-commission@2026.1 eb900c76fea1045569e8508bf474cca23e02e2e10e792eb829e3f309b8d189ca,
+ * eu-commission@2026.2 311c3f97493902210d9f1c2a57af4cead676b1232977fd6e1ad1a1762eb50029,
+ * pt@2026.2 69a2cef0d1f0808fc1230505c12e7e90267406da05e9a63cb954ce042acb3c3e.
  */
 export const EARLIER_VERSIONS = Object.freeze({
-  'eu-commission@2026.1': 'eb900c76fea1045569e8508bf474cca23e02e2e10e792eb829e3f309b8d189ca',
-  'eu-commission@2026.2': '311c3f97493902210d9f1c2a57af4cead676b1232977fd6e1ad1a1762eb50029',
+  'eu-commission@2026.1': '632ea1e0c035560f244ecd48e807b7c39bddae997cec40387cd4066ec10a4984',
+  'eu-commission@2026.2': '8dd795b86c587488a3e4cc15a8add4d537fc010c0bab4b7ce51e9c5d9146d1b6',
+  'eu-commission@2026.3': '6bc2b506c6fbef5c5df7c7f192e1259926bc686f47b4007b1f999b69aa686930',
   'eu-core@2026.1': '3097982a30184a071acd441365d20df4281966a019b57c7dafa4aa4850912125',
   'eu-core@2026.2': '51de79fd6d0d265c6c133c89621118a9da5c94abef4fd5600a42e09a73e3ae81',
+  'eu-core@2026.3': 'c58c9f819b8416f569abe938986982ba666a8e138926f3d01663849c6fdbe1d0',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
-  'pt@2026.2': '69a2cef0d1f0808fc1230505c12e7e90267406da05e9a63cb954ce042acb3c3e',
+  'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',
+  'pt@2026.3': '254364aaa574b12c7ab233330f4673940b0f2882b00d8b8e0ecf1c07307fe5c7',
 });
 
 /**
@@ -502,6 +516,21 @@ export function publishedPacks(dir = PACKS_DIR, earlier = EARLIER_VERSIONS) {
     out.set(key, { sha256: sha256Of(bytes), ids: old.cases.map((c) => c.id), live: false, law_read_on: old.law_read_on });
   }
   return out;
+}
+
+/**
+ * Every published version of the packs of `dir`, read whole: the live ones (`loadPacks`) and each earlier version in
+ * `dir/archive/` that is one by its SHA-256 (`earlierVersionOf`). A thing made from an earlier version (an issuer test
+ * set) names that version and is read against it: a later version of a pack does not change it.
+ */
+export function loadPublishedPacks(dir = PACKS_DIR, earlier = EARLIER_VERSIONS) {
+  const archive = join(dir, 'archive');
+  const old = existsSync(archive)
+    ? readdirSync(archive).filter((n) => n.endsWith('.json')).sort()
+      .filter((f) => earlierVersionOf(readFileSync(join(archive, f)), earlier) !== null)
+      .map((f) => loadPack(join(archive, f)))
+    : [];
+  return [...loadPacks(dir), ...old];
 }
 
 /** `publishedPacks`, as `<pack>@<version>` to the SHA-256 of its file. */

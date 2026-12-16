@@ -1,4 +1,5 @@
-/** DRAFT. May the buyer's software send a bank transfer of a deal to the payee account of this invoice (OBT-TRM-8.3-07)? See invoice.mjs. */
+// EXPERIMENTAL: May the buyer's software send a bank transfer of a deal to the payee account of this invoice (OBT-TRM-8.3-07)? See invoice.mjs.
+/** @experimental */
 export interface InvoiceMatchOptions {
   /** The claims of the invoice's receipt, from a checkReceipt whose verdict the caller took. */
   receipt?: { document?: { type?: string; number?: string; currency?: string; net?: string; vat?: string; gross?: string; /** The step digests the invoice names (Part 3 OBT-RCP-5.3-22). Read only when it is a list of texts. */ deal_steps?: string[] }; seller?: { tax_id?: string } };
@@ -29,12 +30,16 @@ export interface InvoiceMatchOptions {
   /** true when bankPayTo (payTo.mjs) passed for the account: the agreed terms name it by its digest, in a step of the seller's holder key (OBT-TRM-8.3-10). */
   accountByHolder?: boolean;
 }
+/** @experimental */
 export type InvoiceCode = 'ok' | 'no_receipt' | 'not_bound' | 'no_key' | 'key_of_another' | 'nothing_to_pay' | 'names_no_agreement' | 'names_differ' | 'names_another'
   | 'seller_id_hidden' | 'key_id_hidden' | 'invoice_not_of_seller' | 'invoice_not_to_buyer' | 'wrong_currency';
+/** @experimental */
 export type InvoiceMatchResult =
   | { ok: true; code: 'ok'; document: { type: string; number?: string; currency?: string; net?: string; vat?: string; gross?: string };
     /** Why a person of the buyer's business approves the transfer first (OBT-TRM-8.3-07). Empty: no approval is asked. */
     approve: Array<'made_by' | 'new_account'> }
   | { ok: false; code: Exclude<InvoiceCode, 'ok'>; detail: string };
-export const INVOICE_CODES: InvoiceCode[];
+/** @experimental */
+export const INVOICE_CODES: readonly InvoiceCode[];
+/** @experimental */
 export function matchInvoice(options: InvoiceMatchOptions): InvoiceMatchResult;
