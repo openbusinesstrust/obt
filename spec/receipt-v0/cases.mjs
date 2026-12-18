@@ -238,7 +238,9 @@ export const cases = [
   ['M35 on an invoice before 1 July 2026', (c) => { c.document.issue_date = '2026-06-30'; c.document.supply_date = '2026-06-30'; c.exp = Date.UTC(2037, 0, 1) / 1000; c.decisions[0].pt = { saft_exemption_code: 'M35', mention: 'IVA - autoliquidação' }; }],
   ['a withholding at 23 % that names the 11.5 % basis', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_c' } }; }],
   ['a waiver that is not in CIRS Art. 101.º-B n.º 1', (c) => { toPtPayer(c); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_z' } }; }],
-  ['an IRC withholding on board remuneration at 25 %', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_d' } }; }],
+  ['an IRC withholding on board remuneration at 25 %', (c) => { asCompany(c); toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_d' } }; }],
+  ['a German payer withholds IRC on late interest that a court declared on a service invoice (OBT-PT-4-05: capital income is obtained in Portugal only from a payer there, CIRC Art. 94.º n.º 2 with Art. 4.º n.º 3 c) 3))', (c) => { asCompany(c); lateServiceInterest(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_c_capital' } }; }],
+  ['a German payer withholds IRC on know-how it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 a))', (c) => { asCompany(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_a' } }; }],
   ['a German payer withholds Portuguese IRS (OBT-PT-4-05: no payer in Portugal)', (c) => { c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
   ['a legal reference to another article than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-04)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_45'; }],
   ['a legal reference that names no edition (OBT-RCP-5.5-37, Part 10 OBT-REF-7-02)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112/art_44'; }],
@@ -426,6 +428,24 @@ const ptNoVat = (c, rule, treatment, who, vat_category, law, pt, vatex) => {
   // O takes no rate (BR-O-05); every other category with no VAT takes 0.
   if (vat_category === 'O') delete c.decisions[0].rate; else c.decisions[0].rate = '0';
 };
+// A company seller: a number in the range of a legal person (5), which fails its check digit like every example number.
+const asCompany = (c) => { c.seller.tax_id = 'PT500000002'; };
+// Late interest that a court declared on the example's service invoice to a German business: damages, which pay for no
+// supply (CIVA Art. 16.º n.º 6 a); AT's M01 with O, as the M01 damages case), placed where that service is (Directive
+// Art. 44), and capital income for the seller (CIRS Art. 5.º n.º 2 g)).
+const lateServiceInterest = (c) => {
+  delete c.decisions[0].vatex;
+  Object.assign(c.decisions[0], { place_of_supply: { country: 'DE', rule: 'general_service' }, treatment: 'out_of_scope', liability: { who: 'none' },
+    vat: '0.00', vat_category: 'O', vatex: 'VATEX-EU-O', law: [{ act: DIRECTIVE, article: '73' }, { act: 'PT-CIVA', article: '16.º n.º 6 a)' }],
+    basis: statedFacts(), pt: { saft_exemption_code: 'M01', mention: 'Artigo 16.º n.º 6 do CIVA' } });
+  delete c.decisions[0].rate;
+};
+// The rent of a property in Lisbon, exempt (CIVA Art. 9.º n.º 29; Directive Art. 135(1)(l)), placed where the property is
+// (Directive Art. 47), with AT's code M07 and its words.
+const ptRent = (c) => {
+  ptNoVat(c, 'immovable_property', 'exempt_no_credit', 'supplier', 'E', [{ act: DIRECTIVE, article: '135(1)(l)' }, { act: 'PT-CIVA', article: '9.º n.º 29' }],
+    { saft_exemption_code: 'M07', mention: 'Isento artigo 9.º do CIVA' });
+};
 const annexBSecondCategory = [
   ['M05 with E: passenger transport to Spain, its part in Portugal exempt (CIVA Art. 14.º n.º 1 r); Directive Art. 377 with Annex X Part B(10); OBT-PT-3-06)', (c) => {
     ptNoVat(c, 'passenger_transport', 'zero_rated_credit', 'supplier', 'E', [{ act: DIRECTIVE, article: '377' }, { act: 'PT-CIVA', article: '14.º n.º 1 r)' }],
@@ -480,8 +500,11 @@ export const good = [
   ['a receipt Germany governs, its place in the Azores (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
   ['a withholding of 23 % under CIRS Art. 101.º n.º 1 b)', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
   ['no withholding, waived under CIRS Art. 101.º-B n.º 1 a)', (c) => { toPtPayer(c); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_a' } }; }],
-  ['a company seller\'s IRC withholding of 25 % on a licence of industrial property (CIRC Art. 94.º n.º 1 a), n.º 4)', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_a' } }; }],
-  ['no IRC withholding, below €25 (CIRC Art. 97.º n.º 1 j))', (c) => { toPtPayer(c, '80.00'); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'circ_97_1_j' } }; }],
+  ['a company seller\'s IRC withholding of 25 % on a licence of industrial property (CIRC Art. 94.º n.º 1 a), n.º 4)', (c) => { asCompany(c); toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_a' } }; }],
+  ['a company seller\'s IRC withholding of 25 % on the rent of an office in Lisbon, exempt, paid by a Portuguese business (CIRC Art. 94.º n.º 1 c), n.º 4; CIVA Art. 9.º n.º 29)', (c) => { asCompany(c); ptRent(c); Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' }); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_c_property' } }; }],
+  ['a German company that sub-lets a flat in Lisbon withholds IRC on its rent (OBT-PT-4-05 leaves out circ_94_1_c_property: the company is an IRC taxpayer through the rent it gets, CIRC Art. 2.º n.º 1 c), and no member states that)', (c) => { asCompany(c); ptRent(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_c_property' } }; }],
+  ['a Portuguese company receives the service at its establishment in Spain and withholds IRS at 23 % (OBT-PT-4-05: its seat is in Portugal, and CIRS Art. 101.º n.º 1 binds it)', (c) => { Object.assign(c.buyer, { country: 'PT', tax_id: 'ESB12345678', establishment_country: 'ES' }); c.decisions[0].place_of_supply = { country: 'ES', rule: 'general_service' }; c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
+  ['no IRC withholding, below €25 (CIRC Art. 97.º n.º 1 j))', (c) => { asCompany(c); toPtPayer(c, '80.00'); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'circ_97_1_j' } }; }],
   ['M40 on a service to a business outside the EU (O, VATEX-EU-O)', (c) => { Object.assign(c.buyer, { country: 'US', business_proof: 'non_eu_tax_number', vat_id_on_document: false, tax_id: 'US123456789' }); c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'US', rule: 'general_service' }, treatment: 'out_of_scope', liability: { who: 'none' }, vat_category: 'O', vatex: 'VATEX-EU-O', basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } }); delete c.decisions[0].rate; }],
   ['M43 with AE: investment gold placed in Portugal for a Portuguese business that is liable (Directive Art. 198; DL 362/99, anexo, Art. 10.º n.º 1; OBT-PT-3-12)', (c) => { ptGold(c); }],
   ['M99 with AE: goods in Spain for a Spanish business that is liable there (Directive Arts. 31 and 194), with «IVA - autoliquidação» (OBT-PT-3-06, 3-08)', (c) => { art194GoodsAbroad(c); }],

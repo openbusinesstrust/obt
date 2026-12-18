@@ -3,7 +3,8 @@
 // them. The record stays with the business; this check is for its own audit, or for a dispute. It reads no network and asks no server: the challenge is the digest of the approval
 // object itself (12-03), so a person may approve while the software is not in touch with the other side.
 //
-// checkApproval(record, step, { publicKey, origin, rpId? }) answers { ok, code, detail }:
+// checkApproval(record, step, { publicKey, origin, rpId? }) answers { ok, code, detail }. `step`: the step's compact JWS
+// or its signing input (the header and the payload, with no signature), a part note's compact form, or { mandate: bytes }:
 //   ok: true, code 'ok'          the person approved this step, or this part note, as 12-07 says
 //   ok: false, code one of        bad_record, bad_approval, step_not_approved, approved_before_step, shown_mismatch,
 //                                 bad_client_data, wrong_challenge, wrong_origin, cross_origin, wrong_rp,
@@ -85,8 +86,10 @@ async function signedOf(subtle, compact) {
     return { digest: `obt-mandate:sha256:${bytesToB64url(await sha256(subtle, compact.mandate))}`, iat: null };
   }
   if (typeof compact !== 'string') return null;
+  // A compact JWS, or its signing input (the header and the payload, no signature): an approval names a step digest,
+  // which is over the signing input alone, and a decision point (Part 2 clause 11.4) holds a step before it is signed.
   const parts = compact.split('.');
-  if (parts.length !== 3) return null;
+  if (parts.length !== 3 && parts.length !== 2) return null;
   // A byte order mark is no JSON: the payload and the header are read as the step check and the part check read them.
   const json = (part) => { try { return parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b64urlToBytes(part))); } catch { return null; } };
   const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);

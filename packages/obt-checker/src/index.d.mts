@@ -261,6 +261,12 @@ export function keyStepsNotMade(steps: unknown): Exclude<KeyStepId, 'holder'>[];
  * Empty: each step but `holder` was made, and the list holds nothing more but one `holder` step with `ok` null.
  */
 export function keyCheckGaps(steps: unknown): string[];
+/**
+ * Whether a check's steps show a step whose id and code `codes` names (step id to codes), read once; a list that
+ * cannot be read shows nothing.
+ * @experimental
+ */
+export function stepsShow(steps: unknown, codes: Readonly<Record<string, readonly string[]>>): boolean;
 export function checkReceipt(compact: string, options?: CheckOptions): Promise<CheckResult>;
 
 /**

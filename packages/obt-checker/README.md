@@ -55,10 +55,10 @@ package holds `src`, `rules` and this file. The vector files are also published 
 
 ## Experimental modules
 
-Thirteen entry points are drafts of the next version of the standard. Their exports, codes and forms may change in any
+Fourteen entry points are drafts of the next version of the standard. Their exports, codes and forms may change in any
 release of this package, and their types carry the tag `@experimental`. They are `./got`, `./refused`, `./deal`,
-`./door`, `./present`, `./receive`, `./collect`, `./cancel`, `./invoice`, `./payment`, `./pay-to`, `./preceding` and
-`./replay`.
+`./door`, `./present`, `./receive`, `./collect`, `./cancel`, `./invoice`, `./payment`, `./pay-to`, `./preceding`,
+`./replay` and `./authzen`.
 
 ## The naming rule (OBT Part 0 clause 9.1)
 
@@ -108,7 +108,7 @@ hold.
 A function that takes a step by its members takes that flat object, never the payload as signed. These answer a
 payload as signed with a TypeError:
 
-- `checkMandateStep`, `payCommitmentOf` and `signerOf` of `./mandate`;
+- `checkMandateStep`, `payCommitmentOf`, `signerOf` and `wideningFaultOf` (its `question`) of `./mandate`;
 - `matchInvoice` of `./invoice` (its `terms`);
 - `version1OnlyOf` of `./step`.
 
@@ -571,6 +571,7 @@ The draft modules, each with its vectors in `fixtures/` (made by its maker with 
 | `@openbusinesstrust/checker/replay` | A deal file, read by a third party | `deal-file-vectors.json` |
 | `@openbusinesstrust/checker/mandate` | A signed mandate version, and one step | `mandate-vectors.json`, `mandate-step-vectors.json` |
 | `@openbusinesstrust/checker/mandate-replay` | A mandate record export, replayed | `mandate-replay-vectors.json` |
+| `@openbusinesstrust/checker/authzen` | Draft: the mandate check as an AuthZEN decision point | `authzen-vectors.json` |
 | `@openbusinesstrust/checker/part` | The parts of a delivery | `part-vectors.json` |
 | `@openbusinesstrust/checker/door` | A door file (`obt-door+jwt`) | `door-vectors.json` |
 
@@ -618,9 +619,36 @@ The draft modules, each with its vectors in `fixtures/` (made by its maker with 
   check (`checkKey`, `checkPermit`), then in what it holds (`signerOf`).
 - `./mandate` checks a signed mandate version (Part 2 clause 11.2, `checkMandate` with the data rules of
   `./mandate-rules`). `checkMandateStep` says whether it allows one step: `yes`, `no` or `ask`, with the rules that
-  decided.
+  decided. `wideningFaultOf` says whether a new version is the version that Part 2 12-12 makes for a step: it gives
+  `null`, or the reason it is not. The replay checks against it each version that an approval names together with a
+  step.
 - `./mandate-replay` lets a third party replay a mandate record export (Part 2 clause 11.3, `replayMandate`). For each
-  kept step, it gives what the mandate in force said.
+  kept step, it gives what the mandate in force said. It refuses a whole export only when what every step rests on
+  breaks (the versions, their approval, the chain). An entry, a kept step, a step not sent or an approval record that
+  breaks for one step is set aside and named in `setAside`. A step that the business signed or sent gets
+  `bad_entry` when the fault is in its own entries (a signed step that the export does not keep too); a step it never
+  signed or sent is not judged, and the verdict is `not_checked`. An export may start at a `mandate` entry instead of entry 1 (11.3-06); the result then gives
+  `start`, and the verdict speaks of the steps from there.
+- `./authzen` is for a software that offers its mandate check as an AuthZEN decision point (Part 2 clause 11.4).
+  Draft: `decideAuthzen(state, body, { rules, clock, gather?, endpoint?, sign? })` is the whole decision point. It
+  takes the business's record in the form of an export, answers one request of the AuthZEN Authorization API 1.0, and
+  gives the status and body to send, and what to write: the entries (`append`), the steps to add to `not_sent` (`held`) and, for the
+  software's own signing, the steps to sign (`signed`). Write all of it in one write, only when the record still ends
+  with the entry it read and no step arrived since; else write none of it and ask again (11.4-13). A 500 writes nothing. `yes` is `true`, `no` is
+  `false`, and an `ask` is a denial that says an approval may be asked for (the AuthZEN Access Request and Approval
+  Profile). It logs `lapsed` for each held step that closed, whose latest check said `no`, whose entry was set aside, that no
+  check can pass any more, or whose hold ended (a check holds its step through the month after the check), before it
+  answers.
+  Each answer except a 500 also gives `start`: the next call may give the record from that entry on, not from entry
+  1, so the record stays small however long the business lives (11.4-12). That record also holds the kept steps of
+  the deals the request names, each kept step that such a step answers (the standing step of an order), and the quotes
+  its facts list. The decision point names the version in force again
+  once a month, so such an entry is always near.
+  `authzenRequestOf` makes the request for a step from its signing input. The parts it is made of are there too:
+  `readAuthzenRequest` reads a request, `stepFreshAt` says whether a step may still be checked, `closingTimeOf` when
+  it closes, `authzenDecisionOf` turns a `checked` entry into a decision, and `rfc3339Of` writes a NumericDate as the
+  decision's times are written. The module reads no store and no
+  network: the software keeps the record and writes what `decideAuthzen` gives.
 - `./part` checks the parts of a delivery (Part 11 clause 8.8, `checkParts`): each part note and the parts file. It
   gives one answer for each entry of the deliver step's `parts`, and a part's code never changes the step's.
 - `./door` checks a door file at `/.well-known/obt-door`: where a business takes steps, signed with the business's
@@ -639,7 +667,7 @@ its Business Key, and their proof of who calls.
 | Module | Exports | Vectors | Runner |
 |---|---|---|---|
 | `./present` | `checkCall`, `callBaseOf`, `callDigestOf`, `kbClaimsFor`, `receiverIdProblem`, `makeNonceStore`, `isDeal` | `fixtures/present-vectors.json` | `test/presentRunners.mjs` |
-| `./receive` | `receiveCall`, `httpAnswerOf`, `mcpAnswerOf`, `a2aAnswerOf` | `receive-vectors.json` | `receiveRunners.mjs` |
+| `./receive` | `receiveCall`, `httpAnswerOf`, `mcpAnswerOf`, `a2aAnswerOf`, `refusalStatusOf` | `receive-vectors.json` | `receiveRunners.mjs` |
 | `./collect` | `collectCall`, `httpCollectAnswerOf`, `takeCollected`, `nextFieldsOf` | `collect-vectors.json` | `collectRunners.mjs` |
 
 The vectors follow OBT Part 6 clause 6.8. The keys and permits in them are stand-ins: a vector gives the result of
@@ -653,8 +681,9 @@ the key check and of the permit check.
 - the call base and its digest.
 
 `receive` answers a call that carries deal steps. It checks each step, gives a got note for each step it takes, and
-names each step it refuses with its code and word. It writes the answer of each binding. A receiver that serves a
-door file answers as a door (version 1, draft).
+names each step it refuses with its code and word. It writes the answer of each binding, in one form for every
+receiver, at a door or not. `refusalStatusOf` gives the HTTP status of a refusal: 400, 401, 403 or 422, never a 5xx
+(OBT Part 4 5.1-03). A2A over HTTP+JSON takes it too, since `a2aAnswerOf` gives no status.
 
 `collect` is the collection of steps at a door (version 1, draft). It covers what a door gives on a `GET`, and what a
 collector takes from the answer. A step that names a permit comes with that permit, in the answer's `permits`. The

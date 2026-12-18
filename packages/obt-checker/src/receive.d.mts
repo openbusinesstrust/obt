@@ -186,7 +186,14 @@ export function problemText(problem: { step: string; code: string; word: string 
 export function gotProblemText(problem: { step: string; code: string }): string;
 
 /** @experimental */
-export interface HttpAnswer { status: 200 | 401 | 422; fields: Array<[string, string]> }
+export interface HttpAnswer { status: 200 | 400 | 401 | 403 | 422; fields: Array<[string, string]> }
+/**
+ * The HTTP status of a refused call (Part 4 5.1-03): 400 for a request not in its form, 401 when the call holds no
+ * proof that passes for it, 403 when the receiver refuses the key or the permit (whatever its word), 422 for a refused
+ * step. No refusal is a 5xx.
+ * @experimental
+ */
+export function refusalStatusOf(code: string): 400 | 401 | 403 | 422;
 /**
  * What MCP and A2A carry about the steps of a call.
  * @experimental
@@ -199,7 +206,8 @@ export type A2aAnswer =
   | { entry: { nonce: string; needs?: string[]; got?: string[] } }
   | { errorInfo: { '@type': typeof A2A_ERROR_TYPE; domain: typeof A2A_ERROR_DOMAIN; reason: string; metadata: { [name: string]: string } } };
 /**
- * `at.door` true: the receiver serves a door file (version 1), and `OBT-Problem` is `<code>;<word>`.
+ * `at.door` true: the receiver serves a door file (version 1). The answer is the same either way: a refused call has
+ * `OBT-Problem` `<code>;<word>`, and the status of `refusalStatusOf` (Part 4 5.1-03).
  * @experimental
  */
 export function httpAnswerOf(result: ReceiveResult, at?: { door?: boolean }): HttpAnswer;

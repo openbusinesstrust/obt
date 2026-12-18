@@ -1,6 +1,6 @@
 # OBT Part 0: Overview and principles
 
-**Version:** v0 working draft, 13 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 17 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 **The mark of an open point.** A point of this specification that is still open is marked **[open: kind]**, in the
 Part that holds it. The kind is one of four:
@@ -60,7 +60,8 @@ standards, so an EU wallet and an EU checker read them without new code.
 
 The present document describes the OBT family: what an agent sale needs under EU law (clause 4), the parts and how
 their credentials chain (clause 5), the principles that bind every part (clause 6) and the versions (clause 9). Annex A
-follows one sale from end to end; Annex B gives the roles and Annex C related work.
+follows one sale from end to end; Annex B gives the roles, Annex C related work, and Annex D the names that OBT asks
+registries for.
 
 It does not specify a credential: Parts 1 to 4 do.
 
@@ -84,6 +85,11 @@ None: clause 6 binds the other parts; it uses no external text normatively.
 - [i.7] Regulation (EU) 2016/679 (GDPR).
 - [i.8] The proposal for a European Business Wallet, COM(2025) 838.
 - [i.9] IETF RFC 7595: "Guidelines and Registration Procedures for URI Schemes".
+- [i.10] IETF RFC 9110: "HTTP Semantics", clauses 16.3.1 and 16.4.1.
+- [i.11] IETF RFC 8615: "Well-Known Uniform Resource Identifiers (URIs)".
+- [i.12] IETF RFC 7519: "JSON Web Token (JWT)", clause 10.1.
+- [i.13] IETF RFC 6838: "Media Type Specifications and Registration Procedures", clauses 3.1 and 3.2.
+- [i.14] IETF RFC 7515: "JSON Web Signature (JWS)", clause 4.1.9.
 
 ## 3 Definition of terms, symbols and abbreviations
 
@@ -337,6 +343,26 @@ attestation. This includes a European Business Wallet, proposed and not yet law 
 | Agent Permit (Part 2) | An outside agent: the permit names the agent's key, and the agent is its holder | Signed by the business, or by its issuer on the business's approval. Shown inside an agent's call (Part 4). It holds no amount |
 | Compliance Receipt (Part 3) | No one: a receipt carries no holder key (OBT-RCP-5.2-11) | It travels in its e-invoice by reference, and whoever holds the document may show it. A wallet may keep it with the document, as a file |
 
+## Annex D (informative): registrations
+
+This annex lists the names that OBT defines and that a public registry can hold: the registry of each, its registration
+procedure, and the state of each request. A name that needs no registry is a URI on the domain `openbusinesstrust.eu`, a key on
+it, or a `type` value inside an OBT document (such as `obt-approval-1` or `obt-mandate-export-1`).
+
+| Name | Kind | Defined in | Registry, and its registration procedure | State |
+| --- | --- | --- | --- | --- |
+| `OBT-Key`, `OBT-Permit`, `OBT-Step`, `OBT-Deal`, `OBT-Nonce`, `OBT-Problem`, `OBT-Needs`, `OBT-Got`, `OBT-Step-Problem`, `OBT-Refused`, `OBT-Got-Problem`, `OBT-Cancel` | HTTP fields | Part 4 clause 5.1 (`OBT-Needs`: 4.4-01) | IANA HTTP Field Name Registry, on the advice of its experts. A provisional entry needs no specification; a permanent one is Specification Required (RFC 9110 [i.10] clause 16.3.1) | Not asked. The provisional entries are asked for at the public release |
+| `OBT` | HTTP authentication scheme | Part 4 OBT-PRS-5.1-03 | IANA HTTP Authentication Scheme Registry: IETF Review, so an RFC of the IETF stream (RFC 9110 clause 16.4.1) | Not asked: the open point of Part 4 OBT-PRS-5.1-03 |
+| `obt-door` | Well-known URI | Part 4 clause 5.4 | IANA Well-Known URIs: Specification Required; status provisional for a text that is not an open standard (RFC 8615 [i.11] clauses 3.1 and 5.1) | Not asked |
+| `obt-key:`, `obt-permit:`, `obt-mandate:`, `obt-part:` | URI schemes | Clause 5.2 | IANA URI Schemes: a provisional registration (RFC 7595 [i.9]) | Not asked: the open point of clause 5.2 |
+| `obt` | JWT claim | Clause 9.1 | IANA JSON Web Token Claims: Specification Required, on the advice of its experts (RFC 7519 [i.12] clause 10.1) | Not asked |
+| The `typ` of each OBT JWS: `obt-step+jwt`, `obt-step-1+jwt`, `obt-part+jwt`, `obt-got+jwt`, `obt-refused+jwt`, `obt-payment+jwt`, `obt-cancel+jwt`, `obt-door+jwt`, `obt-vat-conformance-report+jws`, `obt-issuer-test-report+jws`; and `application/obt-steps+json`, `application/obt-parts+json` | Media types (a `typ` is the media type with no `application/`, RFC 7515 [i.14] clause 4.1.9) | Parts 2, 4, 6 and 11 | IANA Media Types. A name with no facet is in the standards tree, which takes an IETF document or a standards body that the IESG recognizes (RFC 6838 [i.13] clause 3.1). The vendor tree (`vnd.`, clause 3.2) takes a registration from anyone, after a review by an expert. The suffixes `+jwt`, `+jws` and `+json` are registered | Not asked: the open point of Part 11 OBT-TRM-6.1-05. **[open: design]**: the tree. The standards tree needs an IETF document, or OBT's move to a recognized standards body; the vendor tree needs new names, with `vnd.` |
+| `eu.openbusinesstrust/present`, `eu.openbusinesstrust/receiver`, `eu.openbusinesstrust/nonce`, `eu.openbusinesstrust/problem`, `eu.openbusinesstrust/word`, `eu.openbusinesstrust/needs` | MCP `_meta` keys | Part 4 clause 5.2 (`eu.openbusinesstrust/needs`: 4.4-01) | None: the prefix is the domain, its labels in reverse order | Needs none |
+| `https://openbusinesstrust.eu/a2a/present/v0` | A2A extension | Part 4 clause 5.3 | None: an A2A extension is named by its URI | Needs none |
+| The `vct` of each credential, the mandate profile and its context, the LoTE profile's URIs | https URIs | Parts 1, 2, 3 and 5 | None: each is an https URI on the domain | Needs none |
+
+`statuslist+jwt`, `kb+jwt` and `dc+sd-jwt` are the IETF's own names, which OBT uses as they are.
+
 ## History
 
 | Version | Date | Change |
@@ -373,3 +399,5 @@ attestation. This includes a European Business Wallet, proposed and not yet law 
 | v0 working draft | 13 December 2026 | Editorial: plainer words throughout; no rule changed. |
 | v0 working draft | 13 December 2026 | The roles (clause 7) and related work (clause 8, with 8.1 on how a wallet carries each credential) move, with their words lightly edited, to the informative Annexes B and C (C.1); clauses 7 and 8 point to them, so the front of the document is a short overview. |
 | v0 working draft | 13 December 2026 | 9.1 names the open point of Part 2 OBT-PMT-5.4-01 (whether `subAttrs` takes ETSI's own form). |
+| v0 working draft | 16 December 2026 | Annex D (new, informative): the names that OBT asks registries for (the HTTP fields, the `OBT` authentication scheme, the well-known URI, the four URI schemes, the claim `obt`, the media types of every OBT `typ`), the registry and the procedure of each, and the names that need none. An open point on the media types: the standards tree needs an IETF document or a recognized standards body, the vendor tree new names. The introduction names Annex D; references [i.10] to [i.14]. |
+| v0 working draft | 17 December 2026 | Annex D: a `type` value inside an OBT document needs no registry; the https row names Part 5's LoTE profile; `obt-door` cites RFC 8615 clauses 3.1 and 5.1; the MCP row names where `needs` is defined; the opening sentence in plain words. |

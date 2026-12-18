@@ -51,6 +51,26 @@ describe('🔴 DRAFT, collection: an own error is a TypeError, never an answer',
   });
 });
 
+describe('🔴 DRAFT, collection: the door gives its ask with every nonce (Part 4 4.4-01)', () => {
+  const nonce = 'AAAAAAAAAAAAAAAAAAAAAA';
+  const base = { receivedAt: 1, steps: [], more: false, permits: [], noted: [], gotProblems: [], told: [], nonce, needs: ['business.vat_id', 'facts.volume_period'] };
+  it('a refused GET: OBT-Needs right after OBT-Nonce, on a 401 and on a 403', () => {
+    for (const [code, word, status] of [['bad_nonce', 'again', 401], ['bad_key', 'final', 403]] as const) {
+      const http = collect.httpCollectAnswerOf({ ...base, ok: false, code, rule: 'r', word, detail: 'd' } as unknown as collect.CollectResult);
+      expect(http.status).toBe(status);
+      const names = http.fields.map(([n]) => n);
+      expect(names.slice(names.indexOf('OBT-Nonce'), names.indexOf('OBT-Nonce') + 3)).toEqual(['OBT-Nonce', 'OBT-Needs', 'Cache-Control']);
+      expect(http.fields.find(([n]) => n === 'OBT-Needs')).toEqual(['OBT-Needs', 'business.vat_id,facts.volume_period']);
+    }
+  });
+  it('a GET that passes: OBT-Needs right after OBT-Nonce; a door with no ask gives no such field', () => {
+    const ok = { ...base, ok: true, code: 'ok', deal: 'd', call: {} } as unknown as collect.CollectResult;
+    expect(collect.httpCollectAnswerOf(ok).fields.slice(0, 3).map(([n]) => n)).toEqual(['OBT-Nonce', 'OBT-Needs', 'Cache-Control']);
+    const { needs: _none, ...noAsk } = base;
+    expect(collect.httpCollectAnswerOf({ ...noAsk, ok: true, code: 'ok', deal: 'd', call: {} } as unknown as collect.CollectResult).fields.map(([n]) => n)).not.toContain('OBT-Needs');
+  });
+});
+
 describe('🔴 DRAFT, collection: the types', () => {
   it('a result and its answer have their types', () => {
     const result: collect.CollectResult = { ok: false, code: 'bad_nonce', rule: '6-01 (3)', word: 'again', detail: 'a detail', receivedAt: 1, steps: [], more: false, permits: [], noted: [], gotProblems: [], told: [], nonce: 'AAAAAAAAAAAAAAAAAAAAAA' };

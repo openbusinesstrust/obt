@@ -94,6 +94,12 @@ export async function runReplayVector(v, file, modules = {}) {
     expected.totals = byStep(v.expect.totals);
   }
   if (v.expect.note_problems !== undefined) { got.note_problems = r.notes?.problems; expected.note_problems = v.expect.note_problems; }
+  // What the replay set aside (11.3-12): every vector names it, or expects none.
+  got.set_aside = (r.setAside ?? []).map((x) => ({ part: x.part, place: x.seq ?? x.item, ...(x.step !== undefined ? { step: x.step } : {}) }));
+  expected.set_aside = v.expect.set_aside ?? [];
+  // Where the record starts (11.3-06): every vector names it, or expects entry 1.
+  got.start = r.start ?? null;
+  expected.start = v.expect.start ?? null;
   if (v.expect.first_approvers !== undefined) {
     got.first_approvers = [...(r.firstApprovers ?? [])].sort();
     expected.first_approvers = [...v.expect.first_approvers].sort();

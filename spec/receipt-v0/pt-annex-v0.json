@@ -415,7 +415,8 @@
     "cirs_101_1_d": "20",
     "circ_94_1_a": "25",
     "circ_94_1_b": "25",
-    "circ_94_1_c": "25",
+    "circ_94_1_c_capital": "25",
+    "circ_94_1_c_property": "25",
     "circ_94_1_d": "21.5"
   },
   "withholding_waivers": {

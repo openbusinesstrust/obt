@@ -127,8 +127,10 @@ describe('🔒 the receiver\'s own parts: an ask that is not in its form is the 
       expect(Object.hasOwn((mcpAnswerOf(r) as { errorData: object }).errorData, 'eu.openbusinesstrust/needs')).toBe(there);
       expect(Object.hasOwn((a2aAnswerOf(r) as { errorInfo: { metadata: object } }).errorInfo.metadata, 'needs')).toBe(there);
     }
-    // The field goes right after the nonce, before the problem.
+    // The field goes right after the nonce, before the problem: on a 403 (the key refused, no challenge) and on a 401.
     const withAsk = httpAnswerOf({ ...refused, needs: ['business.name'] } as never).fields.map(([n]) => n);
-    expect(withAsk).toEqual(['WWW-Authenticate', 'OBT-Nonce', 'OBT-Needs', 'OBT-Problem']);
+    expect(withAsk).toEqual(['OBT-Nonce', 'OBT-Needs', 'Cache-Control', 'OBT-Problem']);
+    const withAsk401 = httpAnswerOf({ ...refused, code: 'bad_nonce', word: 'again', needs: ['business.name'] } as never).fields.map(([n]) => n);
+    expect(withAsk401).toEqual(['WWW-Authenticate', 'OBT-Nonce', 'OBT-Needs', 'Cache-Control', 'OBT-Problem']);
   });
 });

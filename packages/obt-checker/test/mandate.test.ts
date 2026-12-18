@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { MANDATE_CODES, payCommitmentOf, signerOf } from '../src/mandate.mjs';
+import { MANDATE_CODES, payCommitmentOf, signerOf, wideningFaultOf } from '../src/mandate.mjs';
+import { stepMembersOf } from '../src/step.mjs';
 import { runMandateVector, runStepVector } from './mandateRunners.mjs';
 import type { MandateVector, StepVector } from './mandateRunners.mjs';
 
@@ -107,5 +108,39 @@ describe('🔴 OBT-PMT-11.2-21 to 11.2-27: each step vector gets its answer, bec
     await expect(asked({ sameBusiness: [[a, b], [b, 'obt-key:sha256:another']] }), 'a key in two groups').rejects.toThrow(TypeError);
     await expect(asked({ sameBusiness: 'all' }), 'no list of groups').rejects.toThrow(TypeError);
     await expect(asked({ quotes: [quotes[0], { ...quotes[1], until: '2027' }] }), 'an until that is no NumericDate').rejects.toThrow(TypeError);
+  });
+});
+
+// One touch (Part 2 12.5): wideningFaultOf by itself, on pieces of mandate-replay-vectors.json. The replay vectors hold
+// it on whole exports (Part 6 clause 6.10); here, its own answers and the questions it does not answer.
+describe('🔴 OBT-PMT-12-12: wideningFaultOf', () => {
+  const pieces = read('mandate-replay-vectors.json').pieces as { mandates: Record<string, string>; steps: Record<string, string> };
+  const mandate = (name: string) => JSON.parse(Buffer.from(pieces.mandates[name], 'base64url').toString('utf8')) as Record<string, unknown>;
+  const members = (name: string) => stepMembersOf(pieces.steps[name]) as Record<string, unknown> & { kind: string; iat: number };
+  const before = mandate('a first version whose obt:approvalsNeeded is 1');
+  const after = mandate('that version, widened in one touch');
+  const more = mandate('the first version whose obt:approvalsNeeded is 1, widened in one touch by a version that also raises the limit of a deal alone to 1200.00');
+  const step = members('the accept of 1500.00');
+  const question = { step, answered: members('a quote of 1500.00'), time: step.iat, signer: 'own' };
+  const approvers = before['obt:approvers'] as Array<{ uid: string }>;
+  const owner = approvers.map((a) => a.uid);
+  it('the version that 12-12 makes is null; one that changes another rule is why not', () => {
+    expect(wideningFaultOf(before, after, { question, approvers: owner })).toBeNull();
+    expect(wideningFaultOf(before, more, { question, approvers: owner })).toMatch(/does not keep the permission small/);
+    expect(wideningFaultOf(before, before, { question, approvers: owner }), 'the version itself').toMatch(/uid/);
+  });
+  it('it is made only from a permission whose duty names an approver who approved in one touch', () => {
+    const duty = ((before.permission as Array<{ duty?: Array<{ consentingParty: string }> }>).find((r) => r.duty)!.duty![0]).consentingParty;
+    expect(wideningFaultOf(before, after, { question, approvers: owner.filter((u) => u !== duty) })).toMatch(/no permission for the step's signer with a duty/);
+  });
+  it('a question it cannot read is a TypeError, never an answer', () => {
+    const ask = (q: unknown, a: unknown = owner) => () => wideningFaultOf(before, after, { question: q as never, approvers: a as never });
+    expect(ask(undefined), 'no question').toThrow(TypeError);
+    expect(ask({ ...question, step: null }), 'no step').toThrow(TypeError);
+    expect(ask({ ...question, time: '2027-02-01' }), 'a time that is no NumericDate').toThrow(TypeError);
+    expect(ask(question, 'all'), 'approvers that are no list').toThrow(TypeError);
+    expect(ask({ ...question, signer: `obt-permit:sha256:${'A'.repeat(43)}` }), 'another signer than the step names').toThrow(TypeError);
+    expect(ask({ ...question, answered: undefined }), 'an accept with no step it answers').toThrow(TypeError);
+    expect(ask({ ...question, step: { iat: step.iat, obt: { kind: 'accept' } } }), 'a payload as signed').toThrow(TypeError);
   });
 });

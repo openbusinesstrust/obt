@@ -389,3 +389,158 @@ export function checkMandateStep(mandate, question) {
   if (consent.length) return { answer: 'ask', because, consent };
   return { answer: 'no', because };
 }
+
+// ---- one touch: approve a step and widen the mandate (Part 2 clause 12.5) ----
+
+/** JSON with each object's members in the order of their names: two values with the same members compare equal. */
+const canonicalOf = (v) => (Array.isArray(v) ? `[${v.map(canonicalOf).join(',')}]`
+  : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalOf(v[k])}`).join(',')}}`
+    : JSON.stringify(v));
+const byUid = (x, y) => (x.uid < y.uid ? -1 : x.uid > y.uid ? 1 : 0);
+/**
+ * A rule with each `uid` read as its name (11.2-14), its constraints in the order of their names: the same rule of two
+ * versions compares equal, whatever the version's `uid` and the order of the constraints in the bytes (11.2-25).
+ */
+const byName = (r) => ({ ...r, uid: nameOf(r.uid), ...(r.constraint ? { constraint: r.constraint.map((c) => ({ ...c, uid: constraintNameOf(c.uid) })).sort(byUid) } : {}) });
+const sameRule = (a, b) => canonicalOf(byName(a)) === canonicalOf(byName(b));
+const WIDENED_KINDS = new Set(['quote', 'offer', 'order', 'accept']);
+const WIDENING_ADDS = ['obt:stepKind', 'obt:counterparty', 'obt:currency', 'obt:amount', 'obt:checkTime'];
+const TOTAL_OPERANDS = new Set(['obt:monthTotal', 'obt:dayTotal', 'obt:monthCount', 'obt:dayCount', 'obt:hourCount']);
+/** Is the money `limit` within the bound `b` on `obt:amount`? Money in another currency is not (11.2-23, in a permission). */
+function moneyWithin(limit, b) {
+  const right = rightOf(b);
+  if (limit.units !== 0n && limit.currency !== right.currency) return false;
+  switch (b.operator) {
+    case 'eq': return limit.units === right.units;
+    case 'lt': return limit.units < right.units;
+    case 'lteq': return limit.units <= right.units;
+    case 'gt': return limit.units > right.units;
+    case 'gteq': return limit.units >= right.units;
+    default: return false;
+  }
+}
+
+/**
+ * OBT-PMT-12-12: is `after` the wider version that the software makes from `before` for one step, at the ask of one
+ * approver (approve a step and widen the mandate in one touch, Part 2 clause 12.5)? null when it is, else a text that
+ * says why not. Both are versions that checkMandate passed; that `after` names `before` (11.2-09) is the caller's.
+ *   question   the question of the step's check (checkMandateStep's): `step`, `answered`, `time` (the logged time of
+ *              the check) and `signer` always; with `whole`, also the facts and the steps that count that the check read
+ *   approvers  the `uid`s of the approvers of `before` who approved `after` with the step in one approval object (12-13)
+ *   whole      true when `question` is the whole question of that check. Then it also holds that the new permission is
+ *              made from the permission that 12-12 picks (the one with a duty that held for the step and names the
+ *              approver, the first by `uid`), and that `after` answers `yes` for the step. Else it holds the members and
+ *              the rules alone: the new permission is then made from some permission of `before` with a duty that
+ *              names the approver, so it still turns only an `ask` into a `yes` (12.5 NOTE).
+ *   lateTime   true when `question.time` is not the time of the check but a time at or after it (the replay of a record
+ *              from a start, whose check lies before the start, 11.3-08 (4)): then a permission of `before` that can
+ *              hold no more at that time may be kept as it is or taken out, as it may have ended after the check. A
+ *              permission kept after its end lets nothing pass: its own end holds. Not with `whole`.
+ * It compares members and rules, never the bytes: the order of the rules and of the constraints changes no answer
+ * (11.2-25), and a rule keeps its name (11.2-14).
+ */
+export function wideningFaultOf(before, after, { question, approvers, whole = false, lateTime = false } = {}) {
+  if (question === null || typeof question !== 'object' || question.step === null || typeof question.step !== 'object') throw new TypeError('a question has a step');
+  if (!Number.isSafeInteger(question.time)) throw new TypeError('a question has the logged time of the check (question.time)');
+  if (!Array.isArray(approvers) || !approvers.every((a) => typeof a === 'string')) throw new TypeError('approvers is a list of approver uids');
+  if (typeof lateTime !== 'boolean' || (lateTime && whole)) throw new TypeError('lateTime is true or false, and never with whole');
+  notAsSigned(question.step, 'question.step'); notAsSigned(question.answered, 'question.answered');
+  const { step, answered } = question;
+  const signer = signerOf(step);
+  if (question.signer !== signer) throw new TypeError("question.signer is not the signer that the step names: its `permit`, or 'own' when it names none");
+  const t = BigInt(question.time);
+  // The step: a quote, an offer, an order or an accept whose amount the check derives (11.2-21).
+  if (!WIDENED_KINDS.has(step.kind)) return `one touch widens a quote, an offer, an order or an accept, not a ${step.kind} (12-12)`;
+  if (step.kind === 'accept' && answered === undefined) throw new TypeError('an accept needs the step it answers (question.answered)');
+  if (payAmountOf(step, answered) === CANNOT) return 'the check derives no amount for the step: one touch widens no such step (12-12)';
+  const terms = termsOf(question);
+  if (typeof terms.currency !== 'string' || typeof step.to !== 'string') return 'the step names no currency or no other side: one touch narrows to both (12-12)';
+  const pays = payCommitmentOf(step, answered).pays;
+
+  // Every member but the uids, the version it replaces and the rules is that of `before`.
+  if (after.uid === before.uid) return 'the new version keeps the uid of the version it replaces: 12-12 draws a new one (11.2-05)';
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (['uid', 'obt:replaces', 'dct:replaces', 'permission', 'prohibition'].includes(key)) continue;
+    if (canonicalOf(before[key]) !== canonicalOf(after[key])) return `the new version changes ${key}`;
+  }
+  const rulesOf = (list) => (list ?? []).map((r) => canonicalOf(byName(r))).sort();
+  if (canonicalOf(rulesOf(before.prohibition)) !== canonicalOf(rulesOf(after.prohibition))) return 'the new version changes a prohibition';
+
+  // The permissions: each of `before` that can still hold, as it is; each that can hold no more (an `obt:checkTime`
+  // `lt` a time not after the check, or `lteq` a time before it), out; and one more.
+  const endedBy = (r) => (r.constraint ?? []).some((c) => c.leftOperand === 'obt:checkTime' && ((c.operator === 'lt' && rightOf(c) <= t) || (c.operator === 'lteq' && rightOf(c) < t)));
+  const left = new Map((after.permission ?? []).map((r) => [nameOf(r.uid), r]));
+  for (const r of before.permission ?? []) {
+    const name = nameOf(r.uid);
+    if (endedBy(r)) {
+      // At a time after the check (lateTime), a permission that has ended by then may still have held at the check.
+      if (lateTime && left.has(name) && sameRule(left.get(name), r)) left.delete(name);
+      continue;
+    }
+    if (!left.has(name) || !sameRule(left.get(name), r)) return `the new version does not keep the permission ${name} as it is`;
+    left.delete(name);
+  }
+  if (left.size !== 1) {
+    return left.size === 0 ? 'the new version adds no permission'
+      : `the new version holds ${left.size} permissions that the version it replaces does not hold as they are: 12-12 adds one, and takes out each that can hold no more`;
+  }
+  const [wide] = left.values();
+  // A new name: a rule of the version it replaces that is taken out keeps its name, so the page of 12-11 shows the new
+  // permission as added, never as that rule changed.
+  const wideName = nameOf(wide.uid);
+  if ([...(before.permission ?? []), ...(before.prohibition ?? [])].some((r) => nameOf(r.uid) === wideName)) return `the new permission is named ${wideName}, as a rule of the version it replaces is: 12-12 gives it a name of its own`;
+  if (wide.duty !== undefined) return 'the new permission keeps a duty: one touch takes the person out of it (12-12)';
+  if (canonicalOf(wide.assignee) !== canonicalOf({ '@type': 'Party', uid: signer === 'own' ? MANDATE_OWN : signer })) return 'the new permission\'s assignee is not the step\'s signer (11.2-17)';
+
+  // The permission it is made from: one of `before` for the step's signer, with a duty that names an approver who
+  // approved in one touch. It keeps that permission's target, action and constraints, each under its own name, and
+  // adds the step's kind, its other side and its currency, the approver's limit for each step, an end, and any total
+  // or count that the approver chose.
+  const madeFrom = (r) => {
+    const rest = ({ uid, duty, assignee, constraint, ...others }) => canonicalOf(others);
+    if (rest(r) !== rest(wide)) return 'it changes the target or the action';
+    const mine = new Map((wide.constraint ?? []).map((c) => [constraintNameOf(c.uid), c]));
+    for (const c of r.constraint ?? []) {
+      const name = constraintNameOf(c.uid);
+      const w = mine.get(name);
+      if (!w || canonicalOf({ ...w, uid: name }) !== canonicalOf({ ...c, uid: name })) return `it does not keep the constraint ${name} as it is`;
+      mine.delete(name);
+    }
+    const one = (c, value) => c.operator === 'isAnyOf' && canonicalOf((c.rightOperand?.['@list'] ?? []).map(lexicalOf)) === canonicalOf([value]);
+    const seen = new Set();
+    for (const c of mine.values()) {
+      const op = c.leftOperand;
+      if (TOTAL_OPERANDS.has(op)) continue; // a total or a count that the approver chose (11.2-22), in the form of 11.2
+      if (seen.has(op)) return `it adds ${op} twice`;
+      seen.add(op);
+      if (op === 'obt:stepKind' && !one(c, step.kind)) return 'its obt:stepKind is not isAnyOf the step\'s kind alone';
+      if (op === 'obt:counterparty' && !one(c, step.to)) return 'its obt:counterparty is not isAnyOf the step\'s other side alone';
+      if (op === 'obt:currency' && !one(c, terms.currency)) return 'its obt:currency is not isAnyOf the step\'s currency alone';
+      if (op === 'obt:amount') {
+        if (c.operator !== (pays ? 'lteq' : 'gteq') || c.unit !== `${UNIT_PREFIX}${terms.currency}`) return `its limit is not obt:amount ${pays ? 'lteq' : 'gteq'} in the step's currency (11.2-22)`;
+        const outside = (r.constraint ?? []).find((b) => b.leftOperand === 'obt:amount' && !moneyWithin(rightOf(c), b));
+        if (outside) return `its limit is not within ${constraintNameOf(outside.uid)}`;
+      }
+      if (op === 'obt:checkTime' && c.operator !== 'lt') return 'its end is not obt:checkTime lt';
+      if (!WIDENING_ADDS.includes(op)) return `it adds ${op}, which one touch does not add`;
+    }
+    const missing = WIDENING_ADDS.filter((x) => !seen.has(x));
+    return missing.length > 0 ? `it does not add ${missing.join(', ')}` : null;
+  };
+  const named = (before.permission ?? []).filter((r) => r.duty !== undefined && approvers.includes(r.duty[0].consentingParty) && forSigner(r, signer)).sort(byUid);
+  if (named.length === 0) return 'the version it replaces has no permission for the step\'s signer with a duty that names the approver who approved in one touch';
+  const faults = named.map((r) => madeFrom(r));
+  const fits = named.filter((_, i) => faults[i] === null);
+  if (fits.length === 0) return `the new permission is not made from ${nameOf(named[0].uid)}: ${faults[0]}`;
+  if (!whole) return null;
+
+  // The whole question: the permission that 12-12 picks, and the answer `yes` of the new version.
+  const got = checkMandateStep(before, question);
+  if (got.answer !== 'ask') return `the version it replaces answers ${got.answer} for the step, not ask (12-12)`;
+  const q = { ...question, [QUOTES_HELD]: quotesHeldOf(question, before.assigner) };
+  const picks = approvers.map((a) => named.find((r) => r.duty[0].consentingParty === a && ruleHolds(r, q, false))).filter((r) => r !== undefined);
+  if (!fits.some((r) => picks.includes(r))) return 'the new permission is not made from the permission with a duty that held for the step and names the approver, the first by uid (12-12)';
+  const yes = checkMandateStep(after, question);
+  if (yes.answer !== 'yes') return `the new version answers ${yes.answer} for the step: 12-12 offers a version only when it answers yes`;
+  return null;
+}

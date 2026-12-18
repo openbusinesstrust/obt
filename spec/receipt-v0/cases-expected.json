@@ -106,6 +106,8 @@
     "M35 on an invoice before 1 July 2026": "OBT-PT-3-07: decision 0: M35 applies from 2026-07-01",
     "a withholding at 23 % that names the 11.5 % basis": "OBT-PT-4-02: cirs_101_1_c is 11.5 %, not 23 %",
     "an IRC withholding on board remuneration at 25 %": "OBT-PT-4-02: circ_94_1_d is 21.5 %, not 25 %",
+    "a German payer withholds IRC on late interest that a court declared on a service invoice (OBT-PT-4-05: capital income is obtained in Portugal only from a payer there, CIRC Art. 94.º n.º 2 with Art. 4.º n.º 3 c) 3))": "OBT-PT-4-05: a withholding needs a payer in Portugal, not in DE",
+    "a German payer withholds IRC on know-how it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 a))": "OBT-PT-4-05: a withholding needs a payer in Portugal, not in DE",
     "a German payer withholds Portuguese IRS (OBT-PT-4-05: no payer in Portugal)": "OBT-PT-4-05: a withholding needs a payer in Portugal, not in DE",
     "a waiver that is not in CIRS Art. 101.º-B n.º 1": "OBT-PT-4-03: cirs_101b_1_z is not a waiver of CIRS Art. 101.º-B n.º 1 or CIRC Art. 97.º",
     "a standard rate that does not say where its tier came from (OBT-RCP-5.5-19)": "OBT-RCP-5.5-19: decision 0: a S rate names where its tier came from (basis.rate)",

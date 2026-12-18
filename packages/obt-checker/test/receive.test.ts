@@ -34,12 +34,39 @@ describe('🔴 DRAFT, a call with deal steps: the receiver\'s own error is a Typ
   });
 });
 
+describe('🔴 DRAFT, a refused call: its status, its challenge and its word (Part 4 5.1-03, 5.2-03, 5.3-04, 6-02)', () => {
+  const nonce = 'AAAAAAAAAAAAAAAAAAAAAA';
+  const refusedWith = (code: string, word: 'again' | 'final') =>
+    ({ ok: false, code, rule: 'r', word, detail: 'd', receivedAt: 1, got: [], problems: [], nonce }) as unknown as receive.ReceiveResult;
+  // 400: not in its form. 401: no proof that passes. 403: the key or the permit refused, whatever its word (no refusal
+  // is a 5xx: a caller can make the receiver's read fail, and a 5xx tells proxies that the receiver is down). 422: a step.
+  const STATUS: Array<[string, 'again' | 'final', 400 | 401 | 403 | 422]> = [['no_presentation', 'again', 401], ['bad_form', 'final', 400],
+    ['bad_binding', 'final', 401], ['call_changed', 'final', 401], ['wrong_audience', 'final', 401], ['bad_nonce', 'again', 401],
+    ['bad_key', 'final', 403], ['bad_key', 'again', 403], ['bad_permit', 'final', 403], ['bad_permit', 'again', 403],
+    ['member_not_shown', 'again', 403], ['bad_step', 'final', 422], ['bad_step', 'again', 422]];
+  it.each(STATUS)('%s with the word %s is a %i, with the challenge on a 401 only, its word in OBT-Problem, and no-store', (code, word, status) => {
+    expect(receive.refusalStatusOf(code)).toBe(status);
+    const http = receive.httpAnswerOf(refusedWith(code, word));
+    expect(http.status).toBe(status);
+    expect(http.fields.filter(([n]) => n === 'WWW-Authenticate')).toEqual(status === 401 ? [['WWW-Authenticate', `OBT nonce="${nonce}"`]] : []);
+    expect(http.fields.filter(([n]) => n === 'OBT-Problem')).toEqual([['OBT-Problem', `${code};${word}`]]);
+    expect(http.fields.filter(([n]) => n === 'Cache-Control')).toEqual([['Cache-Control', 'no-store']]);
+    // One form: a receiver with no door file answers as a door does.
+    expect(receive.httpAnswerOf(refusedWith(code, word), { door: true })).toEqual(http);
+    expect((receive.mcpAnswerOf(refusedWith(code, word)) as { errorData: Record<string, unknown> }).errorData[receive.WORD_META]).toBe(word);
+    expect((receive.a2aAnswerOf(refusedWith(code, word)) as { errorInfo: { metadata: Record<string, string> } }).errorInfo.metadata.word).toBe(word);
+  });
+  it('a code no row names is a 401: the challenge is never left out of a refusal that may need it', () => {
+    for (const code of ['', 'BAD_KEY', 'toString', '__proto__', 'constructor', 'hasOwnProperty']) expect(receive.refusalStatusOf(code)).toBe(401);
+  });
+});
+
 describe('🔴 DRAFT, a call with deal steps: the types', () => {
   it('the answers of a result have their types', () => {
     const result: receive.ReceiveResult = { ok: true, code: 'ok', call: { ok: true, code: 'ok', binding: 'http', keyDigest: 'k', permitDigest: null, signedWith: 'key', obtCall: 'c', nonce: 'n', iat: 1, steps: [], deal: null, parts: null },
       receivedAt: 1, got: [], problems: [], nonce: 'AAAAAAAAAAAAAAAAAAAAAA' };
     const http: receive.HttpAnswer = receive.httpAnswerOf(result);
-    expect(http).toEqual({ status: 200, fields: [['OBT-Nonce', 'AAAAAAAAAAAAAAAAAAAAAA']] });
+    expect(http).toEqual({ status: 200, fields: [['OBT-Nonce', 'AAAAAAAAAAAAAAAAAAAAAA'], ['Cache-Control', 'no-store']] });
     const atDoor: receive.HttpAnswer = receive.httpAnswerOf(result, { door: true });
     expect(atDoor).toEqual(http);
     expect(receive.mcpAnswerOf(result)).toEqual({ meta: { [receive.NONCE_META]: 'AAAAAAAAAAAAAAAAAAAAAA' } });

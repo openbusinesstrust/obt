@@ -767,11 +767,14 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
       if (wp.waiver && inForm('/withholding/pt/waiver')) fail('OBT-PT-4-03', 'a withholding that applies has no waiver');
     } else if (wp.waiver !== undefined && inForm('/withholding/pt/waiver') && !has(annex.withholding_waivers, wp.waiver)) fail('OBT-PT-4-03', say`${wp.waiver} is not a waiver of CIRS Art. 101.º-B n.º 1 or CIRC Art. 97.º`);
     if (inForm('/withholding/applies') && w.applies === false && wp.basis && inForm('/withholding/pt/basis')) fail('OBT-PT-4-02', 'no withholding, no basis');
-    // 4-05: only a payer in Portugal withholds (where it receives the supply). Not for circ_94_1_c, whose rental income
-    // of a property in Portugal is obtained there whoever pays it.
+    // 4-05: only a payer in Portugal withholds: its seat (`country`) or the establishment that receives the supply is there
+    // (LGT Art. 13.º n.º 1; for a CIRC basis, CIRC Art. 94.º n.º 2 with Art. 4.º n.º 3 c)). Not read for
+    // circ_94_1_c_property: its debtor is an IRC or IRS taxpayer, which a payer abroad can be through income of its own
+    // obtained in Portugal, and no member states that, so the checker cannot tell.
     const payerCountry = claims.buyer?.establishment_country ?? claims.buyer?.country;
-    if (inForm('/withholding/applies') && w.applies === true && inForm('/withholding/pt/basis') && wp.basis !== 'circ_94_1_c'
-      && inForm('/buyer/country') && inForm('/buyer/establishment_country') && payerCountry !== 'PT') {
+    const payerInPortugal = claims.buyer?.country === 'PT' || claims.buyer?.establishment_country === 'PT';
+    if (inForm('/withholding/applies') && w.applies === true && inForm('/withholding/pt/basis') && wp.basis !== 'circ_94_1_c_property'
+      && inForm('/buyer/country') && inForm('/buyer/establishment_country') && !payerInPortugal) {
       fail('OBT-PT-4-05', say`a withholding needs a payer in Portugal, not in ${payerCountry}`);
     }
   }

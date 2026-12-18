@@ -30,6 +30,9 @@ function optionsOf(v, store, asked, keyResult = v.keyResult) {
     // The stand-in key is sealed by a listed issuer unless the vector says no (`keySealed: false`): 6-03.
     keySealed: async () => v.keySealed !== false,
     takeNonce: (nonce) => { asked.nonces.push(nonce); const at = store.get(nonce); store.delete(nonce); return at; },
+    // A read of the store that takes nothing (6-02: is the caller's clock behind?). It is not a take: not in `asked`.
+    // `peek: "throws"`: that read fails (6-02: the word stays `again`).
+    peekNonce: v.peek === 'throws' ? async () => { throw new Error('the store cannot be read'); } : (nonce) => store.get(nonce),
   };
 }
 
@@ -140,6 +143,7 @@ export async function runNonceStore(row, m) {
   for (const [op, a, b] of row.ops) {
     if (op === 'give') { t = a; source.push(bytesOf(b)); got.push(await store.give()); }
     else if (op === 'take') { if (b !== undefined) t = b; got.push((await store.take(a)) ?? null); }
+    else if (op === 'peek') { if (b !== undefined) t = b; got.push((await store.peek(a)) ?? null); }
     else if (op === 'size') { if (a !== undefined) t = a; got.push(store.size); }
     else if (op === 'replaceKey') { t = a; source.push(bytesOf(b)); got.push(store.replaceKey() ?? null); }
     else return [`no such op: ${op}`];

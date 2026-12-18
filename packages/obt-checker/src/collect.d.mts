@@ -54,7 +54,7 @@ export interface CollectOptions extends CheckCallOptions {
   takeNote: NonNullable<ReceiveOptions['takeNote']>;
 }
 
-interface Said { receivedAt: number; noted: string[]; gotProblems: GotProblem[]; told: ToldProblem[]; nonce: string }
+interface Said { receivedAt: number; noted: string[]; gotProblems: GotProblem[]; told: ToldProblem[]; nonce: string; /** The door's ask (`needs` of the options), in every result of a door that has one: it goes out with the nonce (Part 4 4.4-01). */ needs?: string[] }
 /**
  * `permits`: the permit of each step of `steps` that names one and that the door's record holds, once (5.1-08).
  * @experimental
@@ -72,7 +72,7 @@ export type CollectResult = CollectOk | CollectRefusal;
 export function collectCall(call: Call, options: CollectOptions): Promise<CollectResult>;
 
 /** @experimental */
-export interface HttpCollectAnswer { status: 200 | 401; fields: Array<[string, string]>; content: Uint8Array | null }
+export interface HttpCollectAnswer { status: 200 | 400 | 401 | 403; fields: Array<[string, string]>; content: Uint8Array | null }
 /** @experimental */
 export function httpCollectAnswerOf(result: CollectResult): HttpCollectAnswer;
 

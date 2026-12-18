@@ -48,3 +48,11 @@ export function payCommitmentOf(step: StepPayload, answered?: StepPayload): { pa
 /** OBT-PMT-11.2-22: is a check logged at `time` in the window that the total or count `operand` reads for a check logged at `at`? Only a time known to be outside is out. */
 export function inWindowOf(operand: string, time: number, at: number): boolean;
 export function checkMandateStep(mandate: Mandate, question: MandateQuestion): { answer: 'yes' | 'no' | 'ask'; because: string[]; consent?: string[] };
+/**
+ * OBT-PMT-12-12: is `after` the wider version that the software makes from `before` for one step, at the ask of one
+ * approver (one touch, Part 2 clause 12.5)? null when it is, else a text that says why not. `question` is the question
+ * of the step's check: `step`, `answered`, `time` and `signer` always, and with `whole` the facts and the steps that
+ * count that the check read; then it also holds the permission that 12-12 picks and the answer `yes` of `after`.
+ * `approvers`: the uids of the approvers of `before` who approved `after` with the step in one approval object.
+ */
+export function wideningFaultOf(before: Mandate, after: Mandate, options: { question: MandateQuestion; approvers: string[]; whole?: boolean; /** `question.time` is a time at or after the check: a permission ended by then may be kept or taken out. Not with `whole`. */ lateTime?: boolean }): string | null;

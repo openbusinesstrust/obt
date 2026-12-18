@@ -6,7 +6,8 @@
 //   httpAnswerOf(result, at)     the status and the fields of the HTTP answer (5.1-03, 5.1-06, 5.1-07)
 //   mcpAnswerOf(result, at)      what goes in the `_meta` of an MCP result, or in the `data` of its error (5.2-03, 5.2-05)
 //   a2aAnswerOf(result, at)      the extension entry of the A2A answer, or the ErrorInfo of its error (5.3-04, 5.3-06)
-//   `at` is `{ door: true }` for a receiver that serves a door file (version 1): there a refused call also has its word.
+//   `at` is `{ door: true }` for a receiver that serves a door file (version 1), or left out. A refused call has its
+//   word (`again` or `final`) in every answer (6-02).
 //
 // receiveCall options: those of checkCall (receiver, now, checkKey, checkPermit, takeNonce, subtle), and
 //   own        the key digests of the receiver's own Business Keys (as checkStep's `own`): one or more
@@ -88,7 +89,7 @@ export const RECEIVE_CODES = Object.freeze({ ...CALL_CODES, bad_step: '6-01 (5)'
 export const NOT_FROM_CALLER = 'not_from_caller';
 export const NONCE_META = 'eu.openbusinesstrust/nonce';
 export const PROBLEM_META = 'eu.openbusinesstrust/problem';
-/** At a door (version 1): the word of a refused call, `again` or `final`, beside its problem. */
+/** The word of a refused call, `again` or `final`, beside its problem (5.2-03, 6-02). */
 export const WORD_META = 'eu.openbusinesstrust/word';
 export const A2A_ERROR_TYPE = 'type.googleapis.com/google.rpc.ErrorInfo';
 export const A2A_ERROR_DOMAIN = 'openbusinesstrust.eu';
@@ -362,36 +363,53 @@ export const gotProblemText = (p) => `${p.step};${p.code}`;
 
 /**
  * The second argument of an answer: `{ door: true }` for a receiver that serves a door file (version 1), or left out.
- * It is the receiver's own word: a wrong one is a TypeError. At a door a refused call also has its word, `again` or
- * `final`. A receiver that serves no door file sends the version 0 answer: no version 0 reader sees another form.
+ * It is the receiver's own word: a wrong one is a TypeError. The answers have one form, at a door and elsewhere: a
+ * refused call has its word, `again` or `final`, in each binding (5.1-03, 5.2-03, 5.3-04).
  */
 function atDoor(at) {
   if (!isObject(at) || (at.door !== undefined && typeof at.door !== 'boolean')) throw new TypeError('the second argument is { door: true } for a receiver that serves a door file, or it is left out');
   return at.door === true;
 }
 
+/** The statuses of a refused call that are not 401 (5.1-03), by its code alone: the word never moves the status. */
+const REFUSAL_STATUS = Object.freeze({ bad_form: 400, bad_key: 403, bad_permit: 403, member_not_shown: 403, bad_step: 422 });
+
 /**
- * The HTTP answer: { status, fields }. 200: no step was refused. 401: the presentation failed (5.1-03). 422: the
- * presentation is good and a step was refused (5.1-07). A field is never empty: with no got note there is no `OBT-Got`.
+ * The HTTP status of a refused call (5.1-03): 400 when the request is not in its form (`bad_form`); 401 when the call
+ * holds no proof that passes for it (`no_presentation`, checks (3) and (4) of 6-01); 403 when the proof passes and the
+ * receiver refuses the key or the permit (`bad_key`, `bad_permit`, `member_not_shown`), whatever its word; 422 for a
+ * refused step (`bad_step`). No refusal is a 5xx: a caller can make the receiver's read fail (it chooses where its
+ * permits' status list lives, Part 2 OBT-PMT-9-03), and a 5xx tells proxies and alarms that the receiver is down. The
+ * word says whether the call can pass when it is made again. Only a 401 carries the challenge. A code no row names is a 401.
+ */
+export function refusalStatusOf(code) {
+  return Object.hasOwn(REFUSAL_STATUS, code) ? REFUSAL_STATUS[code] : 401;
+}
+
+/**
+ * The HTTP answer: { status, fields }. 200: no step was refused. A refused call: the status of refusalStatusOf, the
+ * challenge on a 401 only, and `OBT-Problem` with the code and its word as one text, `<code>;<word>` (`bad_key;again`),
+ * as `OBT-Step-Problem` holds a step's (5.1-03, 5.1-07). Every answer carries a nonce, so every answer says
+ * `Cache-Control: no-store` (4.3-06). A field is never empty: with no got note there is no `OBT-Got`.
  * The status of a call that passes is the host's own when its content asks another one.
- * `at` is `{ door: true }` for a receiver that serves a door file (version 1). There `OBT-Problem` holds the code of the
- * refused call and its word as one text, `<code>;<word>` (`bad_key;again`), as `OBT-Step-Problem` holds a step's. A
- * receiver that serves no door file sends the code alone, as version 0 does: no version 0 reader sees another form.
+ * `at` is `{ door: true }` for a receiver that serves a door file (version 1), or left out: the answer is the same.
  */
 export function httpAnswerOf(result, at = {}) {
-  const door = atDoor(at);
+  atDoor(at);
   const fields = [];
-  if (!result.ok && result.code !== 'bad_step') fields.push(['WWW-Authenticate', `OBT nonce="${result.nonce}"`]);
+  const status = result.ok ? 200 : refusalStatusOf(result.code);
+  if (status === 401) fields.push(['WWW-Authenticate', `OBT nonce="${result.nonce}"`]);
   fields.push(['OBT-Nonce', result.nonce]);
   // The receiver's ask, with every nonce (version 1, draft): the names, separated by a comma with no space.
   if (Array.isArray(result.needs)) fields.push([NEEDS_FIELD, result.needs.join(',')]);
-  if (!result.ok) fields.push(['OBT-Problem', door ? `${result.code};${result.word}` : result.code]);
+  fields.push(['Cache-Control', 'no-store']);
+  if (!result.ok) fields.push(['OBT-Problem', `${result.code};${result.word}`]);
   if (result.got.length > 0) fields.push(['OBT-Got', result.got.join(',')]);
   // The refusal notes (Part 11 7-16) beside the got notes: compact forms, separated by a comma with no space.
   if (Array.isArray(result.refused) && result.refused.length > 0) fields.push(['OBT-Refused', result.refused.join(',')]);
   if (result.problems.length > 0) fields.push(['OBT-Step-Problem', result.problems.map(problemText).join(',')]);
   if (Array.isArray(result.gotProblems) && result.gotProblems.length > 0) fields.push(['OBT-Got-Problem', result.gotProblems.map(gotProblemText).join(',')]);
-  return { status: result.ok ? 200 : result.code === 'bad_step' ? 422 : 401, fields };
+  return { status, fields };
 }
 
 /**
@@ -407,31 +425,31 @@ function stepsWord(result) {
 
 /**
  * The MCP answer: { meta } for the `_meta` of the result, or { errorData } for the `data` of the error (5.2-03, 5.2-05).
- * At a door the error also holds the word of the refused call under WORD_META.
+ * The error also holds the word of the refused call under WORD_META.
  */
 export function mcpAnswerOf(result, at = {}) {
-  const door = atDoor(at);
+  atDoor(at);
   const word = stepsWord(result);
   const present = word === null ? {} : { [PRESENT_META]: word };
   const ask = Array.isArray(result.needs) ? { [NEEDS_META]: [...result.needs] } : {};
   if (result.ok) return { meta: { [NONCE_META]: result.nonce, ...ask, ...present } };
-  return { errorData: { [NONCE_META]: result.nonce, ...ask, [PROBLEM_META]: result.code, ...(door ? { [WORD_META]: result.word } : {}), ...present } };
+  return { errorData: { [NONCE_META]: result.nonce, ...ask, [PROBLEM_META]: result.code, [WORD_META]: result.word, ...present } };
 }
 
 /**
  * The A2A answer: { entry } for the extension entry (`metadata` under PRESENT_A2A) of the Message or Task, or
  * { errorInfo } for the error details (5.3-04). The `metadata` of a google.rpc.ErrorInfo is a map of text to text, so
- * `got` and `problems` are each a JSON text in one entry there (5.3-06). At a door the error also holds the word of
- * the refused call in the entry `word`.
+ * `got` and `problems` are each a JSON text in one entry there (5.3-06). The error also holds the word of the refused
+ * call in the entry `word` (5.3-04).
  */
 export function a2aAnswerOf(result, at = {}) {
-  const door = atDoor(at);
+  atDoor(at);
   const word = stepsWord(result);
   if (result.ok) return { entry: { nonce: result.nonce, ...(Array.isArray(result.needs) ? { needs: [...result.needs] } : {}), ...(word ?? {}) } };
   const metadata = { nonce: result.nonce };
   // A map of text to text: the ask is one JSON text there, as `got` is.
   if (Array.isArray(result.needs)) metadata.needs = JSON.stringify(result.needs);
-  if (door) metadata.word = result.word;
+  metadata.word = result.word;
   if (word !== null) metadata.got = JSON.stringify(word.got);
   if (word !== null && word.refused !== undefined) metadata.refused = JSON.stringify(word.refused);
   if (word !== null && word.problems !== undefined) metadata.problems = JSON.stringify(word.problems);

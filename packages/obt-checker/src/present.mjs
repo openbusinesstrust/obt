@@ -48,13 +48,20 @@
 //                issuer (`keySealed`): BEFORE the key check and any read of the network, whatever the answer of the
 //                call is then. A call that is refused for its form, its KB-JWT or its audience, or whose key no
 //                listed issuer sealed, asks it nothing, and spends no nonce (6-03).
+//   peekNonce    (nonce) => the NumericDate at which this receiver gave that nonce, or undefined, as takeNonce, but it
+//                takes NOTHING (the store's `peek`). Optional. It is asked only for a KB-JWT that 6-02 would refuse
+//                with `again` for its `iat` alone: when the nonce was given more than 300 seconds after that `iat`,
+//                the caller's clock is behind, a call made again does not change it, and the word is `final`. A
+//                peekNonce that throws or rejects, or answers no NumericDate, or a time after the receiver's clock,
+//                leaves the word `again`.
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
 // The answer:   { ok: true, code: 'ok', binding, keyDigest, permitDigest, signedWith, obtCall, nonce, iat, steps, deal, parts }
 //          or   { ok: false, code, rule, word, detail, missing? }: the first check that did not pass (6-02), in the
 //               order (1), (3), (2), the ask, (4): the KB-JWT is read before the key and the permit are checked.
 //               `word` is `again` when the call made again may pass: with a new nonce and no other change
-//               (`bad_nonce`, and `bad_key` or `bad_permit` when this receiver could not read the status - the key
-//               check or the permit check answered `do_not_rely` - or its key check was not whole), or, for
+//               (`no_presentation`, made again with a presentation; `bad_nonce`, and `bad_key` or `bad_permit` when the key
+//               check or the permit check answered `do_not_rely` because a read failed or a step was not made - not
+//               for a cancel or a permit of another key, NEVER_PASS - or its key check was not whole), or, for
 //               `member_not_shown` (version 1, draft, Part 4 4.4-03), with a key that shows the members that
 //               `missing` names: a key that has no such member never passes. It is `final` otherwise.
 // A call comes from outside: whatever it holds, the check gives an answer and does not throw. A TypeError is for the
@@ -66,7 +73,7 @@
 // Not here: row (5) of 6-01, the deal steps of the call (Part 11 clause 9). The answer lists them in the order of the
 // call; the receiver checks each with checkStep.
 import { duplicateMemberName } from './iJson.mjs';
-import { b64urlToBytes, bytesToB64url, decodeJws, holderBindingOf, keyCheckGaps, keyDigestOf, nowOf } from './index.mjs';
+import { KEY_BINDING_MAX_AGE_S, b64urlToBytes, bytesToB64url, decodeJws, holderBindingOf, keyCheckGaps, keyDigestOf, nowOf, stepsShow } from './index.mjs';
 import { permitDigestOf } from './permit.mjs';
 import { claimsOf, notAsSigned, readClaims } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
@@ -194,8 +201,18 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const has = (o, k) => Object.hasOwn(o, k);
 /** A refusal. `rule`: the row that refused; left out for a code that comes from one row. */
 const fail = (code, detail, word = 'final', rule = CALL_CODES[code]) => ({ ok: false, code, rule, word, detail });
-/** `again` when the receiver's own check could not say (its read of the status failed): the same credential may pass later. */
-const wordOf = (verdict) => (verdict === 'do_not_rely' ? 'again' : 'final');
+/**
+ * The steps of a `do_not_rely` that no later call can change (6-02: the word `final`), by step id. `status`: a status of
+ * 1 on a list the check read, also one issued after the time of the check, or a cancel note the receiver took (Part 2
+ * clause 9.1); a cancelled key or permit is never valid again (Part 1 OBT-KEY-9-01, Part 2 OBT-PMT-9-01). `anchor`, of a
+ * permit (Part 6 clause 6.9): it names another Business Key, or its key names no P-256 holder key (the key of the call
+ * passed row (2) before its permit is checked, so `key_not_valid` is that case here). Every other `do_not_rely` is a
+ * read that failed or a step not made: `again`. A key's check gives `status_invalid` only (Part 6 clause 5.3).
+ */
+const NEVER_PASS = Object.freeze({ status: Object.freeze(['status_invalid', 'cancelled_after', 'permit_cancelled']), anchor: Object.freeze(['wrong_key', 'key_not_valid']) });
+/** 6-02: `again` when the receiver's own check could not say (`do_not_rely`, and its steps show nothing of NEVER_PASS;
+ * a result with no steps cannot show it), so the same credential may pass later; `final` otherwise. */
+const wordOf = (verdict, steps) => (verdict === 'do_not_rely' && !stepsShow(steps, NEVER_PASS) ? 'again' : 'final');
 /** The verdicts of the key check and the permit check that a detail may name: a result's own text never goes into a detail. */
 const VERDICTS = ['not_valid', 'do_not_rely', 'unknown_issuer'];
 const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
@@ -301,7 +318,7 @@ async function readHttp(call, subtle) {
     const n = name.toLowerCase();
     if (OBT_FIELDS.includes(n)) got.set(n, [...(got.get(n) ?? []), value]);
   }
-  if (!got.has('obt-key')) return fail('no_presentation', 'the request has no OBT-Key field');
+  if (!got.has('obt-key')) return fail('no_presentation', 'the request has no OBT-Key field', 'again');
   for (const [n, values] of got) {
     if (values.length > 1) return fail('bad_form', `the field ${n} is twice in the request (5.1-01)`);
     if (values[0] === '') return fail('bad_form', `the field ${n} is empty (5.1-01)`);
@@ -336,7 +353,7 @@ function readMcp(call) {
   const params = isObject(req.params) ? req.params : null;
   const meta = params !== null && isObject(params._meta) ? params._meta : null;
   const present = meta !== null && has(meta, PRESENT_META) ? meta[PRESENT_META] : undefined;
-  if (!isObject(present) || !has(present, 'key')) return fail('no_presentation', `the request's _meta holds no key under ${PRESENT_META}`);
+  if (!isObject(present) || !has(present, 'key')) return fail('no_presentation', `the request's _meta holds no key under ${PRESENT_META}`, 'again');
   const bad = credentialsFault(present.key, present.permit) ?? (has(present, 'steps') ? stepsFault(present.steps) : null);
   if (bad) return fail('bad_form', bad);
   if (typeof req.method !== 'string' || !METHOD.test(req.method)) return fail('bad_form', 'the method of the request is not one line of visible ASCII');
@@ -357,7 +374,7 @@ function readA2a(call) {
   const metadata = message !== null && isObject(message.metadata) ? message.metadata : null;
   const entry = metadata !== null && has(metadata, PRESENT_A2A) ? metadata[PRESENT_A2A] : undefined;
   const present = isObject(entry) && has(entry, 'present') ? entry.present : undefined;
-  if (!isObject(present) || !has(present, 'key')) return fail('no_presentation', 'the Message\'s metadata holds no key under the extension\'s URI');
+  if (!isObject(present) || !has(present, 'key')) return fail('no_presentation', 'the Message\'s metadata holds no key under the extension\'s URI', 'again');
   const bad = credentialsFault(present.key, present.permit) ?? (has(entry, 'steps') ? stepsFault(entry.steps) : null);
   if (bad) return fail('bad_form', bad);
   // 4.2-04: over HTTP+JSON the tenant comes from the request's path. A content that names another is two readings.
@@ -467,13 +484,14 @@ export function receiverIdProblem(binding, id) {
 // ---- the receiver's check (6-01, rows 1 to 4) ----
 export async function checkCall(call, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { receiver, checkKey, checkPermit, takeNonce, needs, subtle = subtleOf() } = options;
+  const { receiver, checkKey, checkPermit, takeNonce, peekNonce, needs, subtle = subtleOf() } = options;
   if (needs !== undefined && needsFault(needs) !== null) throw new TypeError(`needs is the receiver's ask, or it is left out: ${needsFault(needs)}`);
   const problem = receiverIdProblem(isObject(call) ? call.binding : undefined, receiver);
   if (problem !== null) throw new TypeError(`receiver: ${problem}`);
   if (typeof checkKey !== 'function') throw new TypeError('checkKey is a function: the key check of this receiver');
   if (checkPermit !== undefined && typeof checkPermit !== 'function') throw new TypeError('checkPermit is a function, or left out');
   if (typeof takeNonce !== 'function') throw new TypeError('takeNonce is a function: it takes a nonce out of this receiver\'s store');
+  if (peekNonce !== undefined && typeof peekNonce !== 'function') throw new TypeError('peekNonce is a function that reads a nonce of this receiver\'s store and takes nothing, or it is left out');
   if (typeof options.keySealed !== 'function') throw new TypeError('keySealed is a function: is the Business Key of the call sealed by an issuer on the OBT issuer list (keySealOf of this package, with this receiver\'s issuer list)');
   const now = nowOf(options);
 
@@ -504,7 +522,26 @@ export async function checkCall(call, options = {}) {
   let stated;
   try { stated = decodeJws(shownFirst.slice(0, shownFirst.indexOf('~'))).payload.cnf; } catch { stated = undefined; }
   const first = await holderBindingOf(subtle, kbJws, shownFirst, stated, {}, now, p === null ? 'key' : 'permit');
-  if (first.ok === false) return fail('bad_binding', first.detail);
+  if (first.ok === false) {
+    // 6-02: `again` when only the KB-JWT's `iat` is more than 300 seconds BEFORE the receiver's clock: the call made
+    // again (a new nonce, so a new KB-JWT and a new `iat`) can pass. The binding is read again at the time of its own
+    // `iat`; when it then holds, and the rest of row (3) that is read before the nonce holds too (the form of the
+    // proof, the audience), the time was all that failed. An `iat` more than 300 seconds AFTER it is the caller's clock,
+    // which a new call does not change: `final`, so a caller that obeys the word does not loop. So is an `iat` more than
+    // 300 seconds before the time at which this receiver gave the nonce that the KB-JWT names: the KB-JWT was signed
+    // after that time, so the caller's clock is behind by more than 300 seconds (read with peekNonce, which takes nothing).
+    const iat = kbJws.payload.iat;
+    let stale = Number.isSafeInteger(iat) && iat >= 0 && iat <= 253402300799 && iat * 1000 <= now.getTime()
+      && callNamedBy(kbJws.payload) !== null && kbJws.payload.aud === receiver
+      && (await holderBindingOf(subtle, kbJws, shownFirst, stated, {}, new Date(iat * 1000), p === null ? 'key' : 'permit')).ok !== false;
+    if (stale && peekNonce !== undefined && named !== null) {
+      // A read that fails, or a time that is no NumericDate or is after the receiver's clock, says nothing: `again`.
+      let given;
+      try { given = await peekNonce(named); } catch { given = undefined; }
+      if (Number.isSafeInteger(given) && given * 1000 <= now.getTime() && given - iat > KEY_BINDING_MAX_AGE_S) stale = false;
+    }
+    return fail('bad_binding', first.detail, stale ? 'again' : 'final');
+  }
   // The FORM of a call's proof (4.1-03), as soon as its signature holds: exactly `iat`, `aud`, `nonce`, `sd_hash` and
   // `obt`, and `obt` exactly `call`. A KB-JWT in another form can never pass row (4), whatever its audience and its
   // nonce: it is told so here, once. It spends no nonce, the key check is not asked for it, and it is not told of a
@@ -531,7 +568,7 @@ export async function checkCall(call, options = {}) {
   if (!isObject(keyResult) || (keyResult.keyDigest !== null && keyResult.keyDigest !== keyDigest)) throw new TypeError('checkKey gave no result for the Business Key of this call');
   // The check could not read the text as a key, whatever verdict it names: the call names no Business Key.
   if (keyResult.keyDigest === null) return fail('bad_key', 'the key check could not read the Business Key of the call (Part 1 clause 8.2)');
-  if (keyResult.verdict !== 'valid') return fail('bad_key', `the Business Key is ${VERDICTS.includes(keyResult.verdict) ? keyResult.verdict : 'not valid'} (Part 1 clause 8.2)`, wordOf(keyResult.verdict));
+  if (keyResult.verdict !== 'valid') return fail('bad_key', `the Business Key is ${VERDICTS.includes(keyResult.verdict) ? keyResult.verdict : 'not valid'} (Part 1 clause 8.2)`, wordOf(keyResult.verdict, keyResult.steps));
   // The receiver's two checks of one key do not agree: the fault is the receiver's own. Were the call taken, it
   // would pass with a nonce that was never spent.
   if (!sealed) throw new TypeError('keySealed says that no listed issuer sealed the Business Key, and checkKey says that the key is valid: the two checks of this receiver do not agree');
@@ -552,7 +589,7 @@ export async function checkCall(call, options = {}) {
     permitDigest = await permitDigestOf(p.shown, subtle);
     if (!isObject(permitResult) || (permitResult.permitDigest !== null && permitResult.permitDigest !== permitDigest)) throw new TypeError('checkPermit gave no result for the permit of this call');
     if (permitResult.permitDigest === null) return fail('bad_permit', 'the permit check could not read the permit of the call (Part 2 clause 8.3)');
-    if (permitResult.verdict !== 'valid') return fail('bad_permit', `the permit is ${VERDICTS.includes(permitResult.verdict) ? permitResult.verdict : 'not valid'} (Part 2 clause 8.3)`, wordOf(permitResult.verdict));
+    if (permitResult.verdict !== 'valid') return fail('bad_permit', `the permit is ${VERDICTS.includes(permitResult.verdict) ? permitResult.verdict : 'not valid'} (Part 2 clause 8.3)`, wordOf(permitResult.verdict, permitResult.steps));
     if (!isObject(permitResult.signer) || permitResult.signer.subId !== keyDigest) return fail('bad_permit', 'the permit names another Business Key than the one of the call (`sub_id`, 4.1-01)');
   }
 
@@ -651,6 +688,24 @@ export function makeNonceStore({ now = () => Math.floor(Date.now() / 1000), rand
       nonce.set(head, 0);
       nonce.set(await macOf(keys[0].key, head), 24);
       return bytesToB64url(nonce);
+    },
+    /** When this store gave `nonce`, as `take` answers it, or undefined; it marks nothing (peekNonce of checkCall). */
+    async peek(nonce) {
+      if (typeof nonce !== 'string' || !NONCE_FORM.test(nonce)) return undefined;
+      const bytes = b64urlToBytes(nonce);
+      const head = bytes.subarray(0, 24);
+      let by = null;
+      for (const k of keys) if (sameMac(await macOf(k.key, head), bytes.subarray(24)) && by === null) by = k.key;
+      if (by === null) return undefined;
+      const t = clock();
+      const key = keys.find((k) => k.key === by && (k.replacedAt === null || t - k.replacedAt <= NONCE_LIFE_S));
+      if (key === undefined) return undefined;
+      const given = new DataView(bytes.buffer, bytes.byteOffset).getBigUint64(16);
+      if (given > BigInt(t) || BigInt(t) - given > BigInt(NONCE_LIFE_S)) return undefined;
+      const at = Number(given);
+      if (key.replacedAt !== null && at > key.replacedAt) return undefined;
+      if (used.get(at)?.has(nonce)) return undefined;
+      return at;
     },
     async take(nonce) {
       if (typeof nonce !== 'string' || !NONCE_FORM.test(nonce)) return undefined;

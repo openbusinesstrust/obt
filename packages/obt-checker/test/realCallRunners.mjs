@@ -72,7 +72,9 @@ export async function runRealCall(real, m, digests, checkKey) {
  *   digests   key_digests of fixtures/key-vectors.json
  *   checks    the receiver's real checks: checkKey (no place named), checkKeyBeside (the key `beside` a permit),
  *             checkKeyNotWhole (a key check with no type metadata), checkPermit (with the business's status list),
- *             checkPermitNoList (the list cannot be read). Each permit check gets the key result as checkCall hands it.
+ *             checkPermitNoList (the list cannot be read), checkPermitCancelled (the receiver took a cancel note for the
+ *             permit), checkPermitOtherKey (the permit check is given another key than the one sub_id names). Each
+ *             permit check gets the key result as checkCall hands it.
  */
 export async function runRealPermitCall(real, m, digests, checks) {
   const problems = [];
@@ -125,6 +127,10 @@ export async function runRealPermitCall(real, m, digests, checks) {
     ['a receiver that takes no permit', real.call, checks.checkKeyBeside, null, 'bad_permit', 'final', ['nonce true', KEY_OK]],
     // The business's status list cannot be read: the permit is not relied on, and the caller may try again.
     ['the status list of the permits cannot be read', real.call, checks.checkKeyBeside, checks.checkPermitNoList, 'bad_permit', 'again', ['nonce true', KEY_OK, 'permit do_not_rely status:unreachable,act:not_run,holder:not_run']],
+    // 6-02: a permit the business cancelled is never valid again (Part 2 OBT-PMT-9-01), and a permit of another key
+    // never becomes one of this key: the word is `final`, though the permit check answers `do_not_rely`.
+    ['a permit the business cancelled, by a cancel note the receiver took', real.call, checks.checkKeyBeside, checks.checkPermitCancelled, 'bad_permit', 'final', ['nonce true', KEY_OK, 'permit do_not_rely status:permit_cancelled,act:not_run,holder:not_run']],
+    ['a permit whose check is given another key than the one it names', real.call, checks.checkKeyBeside, checks.checkPermitOtherKey, 'bad_permit', 'final', ['nonce true', KEY_OK, 'permit do_not_rely anchor:wrong_key']],
     // A key check that left out a step (no type metadata): the call does not rest on it, and the permit is not asked.
     ['a key check with no type metadata', real.call, checks.checkKeyNotWhole, checks.checkPermit, 'bad_key', 'again', ['nonce true', 'key do_not_rely false type:not_run,holder:not_run']],
   ];

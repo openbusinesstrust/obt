@@ -37,6 +37,17 @@ describe('🔴 OBT-PMT-12-07: each approval vector gets its code', () => {
     expect((await checkApproval(v.record, 'not.a-step', opts)).code).toBe('bad_step');
     expect((await checkApproval(v.record, v.step, { publicKey: v.public_key, origin: '' })).code).toBe('bad_record');
   });
+
+  it('a step\'s signing input (no signature) gets the answer of its compact form: the step digest is over it (Part 2 clause 11.4)', async () => {
+    const steps = file.vectors.filter((x) => typeof x.step === 'string' && x.step.split('.').length === 3);
+    expect(steps.length).toBeGreaterThan(5);
+    for (const v of steps) {
+      const opts = { publicKey: v.public_key, origin: v.origin, ...(v.rp_id ? { rpId: v.rp_id } : {}) };
+      const signingInput = v.step.split('.').slice(0, 2).join('.');
+      expect((await checkApproval(v.record, signingInput, opts)).code, v.name).toBe((await checkApproval(v.record, v.step, opts)).code);
+    }
+    expect((await checkApproval(file.vectors.find((x) => x.expect === 'ok')!.record, 'one-part', { publicKey: file.vectors[0].public_key, origin: file.vectors[0].origin })).code).toBe('bad_step');
+  });
 });
 
 describe('🔴 OBT-PMT-12-01 and 12-02: the approval object and its one form', () => {

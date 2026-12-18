@@ -125,6 +125,7 @@ export interface CallAnswer {
  * @experimental
  */
 export interface KeyResultLike {
+  /** `do_not_rely` gives the word `again`, unless `steps` show a status read as cancelled (`status_invalid`): `final`. */
   verdict: string; keyDigest: string | null; claims: { [name: string]: unknown } | null;
   complete?: boolean; steps?: ReadonlyArray<{ id: string; ok: boolean | null; code?: string; detail?: string }>;
 }
@@ -134,6 +135,9 @@ export interface KeyResultLike {
  */
 export interface PermitResultLike {
   verdict: string; permitDigest: string | null; claims: { [name: string]: unknown } | null; signer: { subId: string } | null;
+  /** `do_not_rely` gives the word `again`, unless these show a cancel (`status`: `status_invalid`, `cancelled_after`,
+   * `permit_cancelled`) or a permit of another key (`anchor`: `wrong_key`, `key_not_valid`): `final` (Part 4 6-02). */
+  steps?: ReadonlyArray<{ id: string; ok: boolean | null; code?: string; detail?: string }>;
   /** The status list token whose answer the permit check read (permit.mjs). A receiver keeps it with each step that the permit signed (Part 2 OBT-PMT-8.4-01). */
   statusListToken?: string | null;
 }
@@ -154,6 +158,12 @@ export interface CheckCallOptions {
   keySealed: (key: string) => boolean | Promise<boolean>;
   /** Takes a nonce out of this receiver's store: the NumericDate at which it was given, or undefined. */
   takeNonce: (nonce: string) => number | undefined | Promise<number | undefined>;
+  /**
+   * Reads a nonce of this receiver's store and takes nothing: the NumericDate at which it was given, or undefined (the
+   * store's `peek`). Optional. Asked only for a KB-JWT that OBT-PRS-6-02 would refuse with `again` for its `iat` alone:
+   * a nonce given more than 300 seconds after that `iat` shows a caller's clock that is behind, and the word is `final`.
+   */
+  peekNonce?: (nonce: string) => number | undefined | Promise<number | undefined>;
   /**
    * The receiver's ask (version 1, draft): the members of a Business Key that a call must show, as its door file names
    * them in `takes.needs`. A call whose key passes and does not show one is refused with `member_not_shown` (`again`).
@@ -209,6 +219,6 @@ export function checkCall(call: Call, options: CheckCallOptions): Promise<CallAn
  * before it counts for 300 seconds more. `size`: the used nonces kept now.
  * @experimental
  */
-export interface NonceStore { give(): Promise<string>; take(nonce: unknown): Promise<number | undefined>; replaceKey(): void; readonly size: number }
+export interface NonceStore { give(): Promise<string>; take(nonce: unknown): Promise<number | undefined>; /** As take, but it marks nothing. */ peek(nonce: unknown): Promise<number | undefined>; replaceKey(): void; readonly size: number }
 /** @experimental */
 export function makeNonceStore(o?: { now?: () => number; random?: (n: number) => Uint8Array; max?: number; subtle?: SubtleCrypto }): NonceStore;

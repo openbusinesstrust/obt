@@ -3,7 +3,14 @@ import type { SubtleCrypto, JsonWebKey } from './webCrypto.mjs';
 export const IAT_TOLERANCE: 300;
 export const REPLAY_STEP_CODES: readonly string[];
 export const REPLAY_EXPORT_CODES: readonly string[];
-export type ReplayStepCode = 'ok' | 'approved' | 'breach' | 'not_checked' | 'fact_mismatch' | 'answer_mismatch' | 'version_not_in_force';
+export type ReplayStepCode = 'ok' | 'approved' | 'breach' | 'not_checked' | 'fact_mismatch' | 'answer_mismatch' | 'version_not_in_force' | 'bad_entry';
+/**
+ * What the replay set aside (11.3-12): an entry of the record (its `seq`, and the step it names when it names one), or
+ * an item of `kept`, `not_sent` or `approvals` (its place in that list, from 0). An export with one is never `ok`.
+ */
+export type ReplaySetAside =
+  | { part: 'record'; seq: number; step?: string; detail: string }
+  | { part: 'kept' | 'not_sent' | 'approvals'; item: number; detail: string };
 export type ReplayExportCode = 'bad_export' | 'bad_mandate' | 'version_not_approved' | 'bad_record' | 'no_rules';
 export interface MandateRules {
   checkMandateData(mandate: unknown): { ok: boolean; code: 'ok' | 'unknown_term' | 'bad_member'; failures: string[] };
@@ -50,6 +57,10 @@ export function replayMandate(exported: unknown, options: ReplayOptions): Promis
   code: 'ok' | 'not_checked' | 'breach' | ReplayExportCode;
   detail: string;
   steps: Array<{ step: string; code: ReplayStepCode; detail: string; answer?: 'yes' | 'no' | 'ask'; because?: string[]; consent?: string[]; rests: StepRests; totals?: TotalRests[] }>;
+  /** What the replay set aside (11.3-12), in the order of the export; none for an export it refuses. */
+  setAside: ReplaySetAside[];
+  /** For a record from a start (11.3-06): the `seq` and the `at` of its first entry; null for a record from entry 1. */
+  start: { seq: number; at: number } | null;
   /** The `uid`s of the first version's approvers: the keys the chain rests on. */
   firstApprovers: string[];
   /** Over the DISTINCT steps of the answer (a step is counted once): how many rest on the other side's got note, on its refusal note, on the business's own word. */

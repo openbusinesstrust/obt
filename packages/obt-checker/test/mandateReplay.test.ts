@@ -15,12 +15,13 @@ import type { ReplayVector } from './mandateRunners.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const file = JSON.parse(fs.readFileSync(path.join(HERE, '../fixtures/mandate-replay-vectors.json'), 'utf8')) as { format: string; vectors: ReplayVector[] };
 
-describe('🔴 OBT-PMT-11.3-08 to 11.3-10: each replay vector gets its verdict and the code of each signed step', () => {
+describe('🔴 OBT-PMT-11.3-08 to 11.3-10 and 11.3-12: each replay vector gets its verdict and the code of each signed step', () => {
   it('the file is the v0 format, each name once, every code of the replay reached', () => {
     expect(file.format).toBe('obt-mandate-replay-vectors/v0');
     expect(new Set(file.vectors.map((v) => v.name)).size).toBe(file.vectors.length);
     const stepCodes = new Set(file.vectors.flatMap((v) => (v.expect.steps ?? []).map((s) => s.code)));
     for (const code of REPLAY_STEP_CODES) expect(stepCodes, code).toContain(code);
+    for (const code of stepCodes) expect(REPLAY_STEP_CODES, code).toContain(code);
     const verdicts = new Set(file.vectors.map((v) => v.expect.verdict));
     for (const code of REPLAY_EXPORT_CODES) expect(verdicts, code).toContain(code);
     for (const verdict of ['ok', 'not_checked', 'breach']) expect(verdicts, verdict).toContain(verdict);

@@ -48,6 +48,7 @@ function doorOf(v, change = {}) {
     keySealed: async () => v.keySealed !== false, // the stand-in key is sealed by a listed issuer (Part 4 6-03)
     takeNonce: (nonce) => { const at = store.get(nonce); store.delete(nonce); return at; },
     own: v.own,
+    ...(v.needs === undefined ? {} : { needs: v.needs }), // the door's ask (4.4-01)
     giveNonce: () => ('give' in change ? change.give : v.give),
     dealOf: async (ask) => {
       if (!same(keysOf(ask), ['deal'])) asked.faults.push(`dealOf was asked with the members ${keysOf(ask).join(', ')}`);
@@ -111,7 +112,9 @@ export async function runDoorVector(v, m) {
   const { options, asked } = doorOf(v);
   let got;
   try { got = await m.collectCall(v.call, without(options, STEP_PARTS)); } catch (e) { return [`collectCall threw: ${String(e).slice(0, 200)}`]; }
-  compareResult(got, v.expect.result, COLLECT_REFUSAL, problems);
+  // A door with an ask names it in every result (`needs`); `member_not_shown` names what the key does not show.
+  const members = [...COLLECT_REFUSAL, ...(v.expect.result.needs !== undefined ? ['needs'] : []), ...(v.expect.result.code === 'member_not_shown' ? ['missing'] : [])];
+  compareResult(got, v.expect.result, members, problems);
   problems.push(...asked.faults);
   if (!same(asked.events, v.expect.events)) problems.push(`the kernel asked ${show(asked.events)}, wanted ${show(v.expect.events)}`);
   if (!same(asked.gaveCalls, v.expect.gaveCalls)) problems.push(`the door recorded the gives ${show(asked.gaveCalls)}, wanted ${show(v.expect.gaveCalls)}`);

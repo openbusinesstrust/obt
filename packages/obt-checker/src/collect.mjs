@@ -8,6 +8,8 @@
 //
 // collectCall options: those of checkCall (receiver, now, checkKey, checkPermit, takeNonce, subtle), and
 //   own        the key digests of the door's own Business Keys: one or more
+//   needs      the door's ask (4.4-01), or left out: checkCall refuses a key that does not show it, and every result
+//              names it, so that every answer gives it beside the nonce
 //   giveNonce  () => a new nonce of this receiver (4.3-01)
 //   dealOf     async ({ deal }) => what the door's record holds for the deal, or nothing:
 //                steps         { step, noted } for each step of the deal, in the order the door made or got them:
@@ -56,11 +58,11 @@
 // makes takeCollected throw, whatever it holds and however long it is.
 import { parseIJson } from './iJson.mjs';
 import { nowOf } from './index.mjs';
-import { checkCall, CALL_CODES } from './present.mjs';
+import { checkCall, CALL_CODES, needsFault, NEEDS_FIELD } from './present.mjs';
 import { checkStep, againOrFinal, stepDigestOf } from './step.mjs';
 import { permitDigestOf } from './permit.mjs';
 import { GOT_ACT } from './got.mjs';
-import { FORM_ROWS, payloadOf, oneBusiness, holdNote, requestNotesOf, readNotes, signersOfCall, problemText, gotProblemText } from './receive.mjs';
+import { FORM_ROWS, payloadOf, oneBusiness, holdNote, requestNotesOf, readNotes, signersOfCall, problemText, gotProblemText, refusalStatusOf } from './receive.mjs';
 import { subtleOf } from './webCrypto.mjs';
 
 /** The top number of steps in one answer of a door (5.1-08). */
@@ -97,11 +99,14 @@ export async function collectCall(call, options = {}) {
     if (typeof f !== 'function') throw new TypeError(`${name} is a function`);
   }
   if (checkPermit !== undefined && typeof checkPermit !== 'function') throw new TypeError('checkPermit is a function, or left out');
+  if (options.needs !== undefined && needsFault(options.needs) !== null) throw new TypeError(`needs is the door's ask, or it is left out: ${needsFault(options.needs)}`);
+  // The door's ask goes out with every nonce (4.4-01): every result names it, so every answer gives it.
+  const askOf = options.needs === undefined ? {} : { needs: [...options.needs] };
   const receivedAt = Math.floor(nowOf(options).getTime() / 1000);
   // The door's own nonce first: a door whose nonce is wrong fails before it spends the caller's.
   const nonce = await giveNonce();
   if (typeof nonce !== 'string' || !NONCE.test(nonce)) throw new TypeError('giveNonce gives a nonce: 128 bits or more in base64url (4.3-01)');
-  const refused = (r) => ({ ...r, receivedAt, steps: [], more: false, permits: [], noted: [], gotProblems: [], told: [], nonce });
+  const refused = (r) => ({ ...r, receivedAt, steps: [], more: false, permits: [], noted: [], gotProblems: [], told: [], nonce, ...askOf });
 
   // ---- rows (1) to (4): the presentation ----
   const seen = { key: null, permit: null };
@@ -155,20 +160,26 @@ export async function collectCall(call, options = {}) {
   }
   if (now.length > 0) await gave({ deal: answer.deal, to: answer.keyDigest, steps: now.map((w) => w.digest), at: receivedAt });
   return { ok: true, code: 'ok', call: answer, receivedAt, deal: answer.deal, steps: now.map((w) => w.step), more: waiting.length > COLLECT_MAX_STEPS, permits,
-    noted, gotProblems, told: request.told, nonce };
+    noted, gotProblems, told: request.told, nonce, ...askOf };
 }
 
 /**
  * The HTTP answer of the door to a GET: { status, fields, content }. 200 with the content `{"steps":[...]}`, the
  * member `more` (true) only when more steps wait, and the member `permits` only when the result holds a permit
- * (5.1-08): in that order. 401 when the call was refused: `OBT-Problem` holds the code and the word, as every refused
- * call at a door has them. No answer of a GET at the door is stored (`no-store`).
+ * (5.1-08): in that order. A refused call has the status of refusalStatusOf (5.1-03: the challenge in a 401 only),
+ * and `OBT-Problem` holds the code and the word, as every refused
+ * call has them. No answer that carries a nonce is stored (`no-store`, 4.3-06). A door with an ask (`needs` of the
+ * options) gives it in `OBT-Needs`, right after `OBT-Nonce`, in every answer (4.4-01).
  */
 export function httpCollectAnswerOf(result) {
   const fields = [];
-  if (!result.ok) fields.push(['WWW-Authenticate', `OBT nonce="${result.nonce}"`]);
-  fields.push(['OBT-Nonce', result.nonce], ['Cache-Control', 'no-store']);
-  if (!result.ok) return { status: 401, fields: [...fields, ['OBT-Problem', `${result.code};${result.word}`]], content: null };
+  const status = result.ok ? 200 : refusalStatusOf(result.code);
+  if (status === 401) fields.push(['WWW-Authenticate', `OBT nonce="${result.nonce}"`]);
+  fields.push(['OBT-Nonce', result.nonce]);
+  // The door's ask, with every nonce (4.4-01): the names, separated by a comma with no space.
+  if (Array.isArray(result.needs)) fields.push([NEEDS_FIELD, result.needs.join(',')]);
+  fields.push(['Cache-Control', 'no-store']);
+  if (!result.ok) return { status, fields: [...fields, ['OBT-Problem', `${result.code};${result.word}`]], content: null };
   fields.push(['Content-Type', STEPS_CONTENT_TYPE]);
   if (result.gotProblems.length > 0) fields.push(['OBT-Got-Problem', result.gotProblems.map(gotProblemText).join(',')]);
   const permits = Array.isArray(result.permits) && result.permits.length > 0 ? { permits: result.permits } : {};

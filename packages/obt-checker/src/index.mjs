@@ -1319,7 +1319,7 @@ export async function keySealOf(compact, options = {}) {
 const KEY_STEPS_BUT_HOLDER = Object.freeze(KEY_STEP_IDS.filter((id) => id !== 'holder'));
 const isStepEntry = (s) => s !== null && typeof s === 'object' && !Array.isArray(s);
 /**
- * A caller's list of steps, read ONCE into plain entries (`id`, `ok`), by its indexes. The object a caller gives may
+ * A caller's list of steps, read ONCE into plain entries (`id`, `ok`, `code`), by its indexes. The object a caller gives may
  * answer differently at each read (a getter, a Proxy, a list with its own `filter`), and the rules below read a
  * list more than once: they read this copy. It answers the copy, or the text of what is wrong: no list, a value in
  * it that is no step (a hole too), or a list that cannot be read.
@@ -1332,7 +1332,7 @@ function stepEntriesOf(steps) {
     for (let i = 0; i < length; i += 1) {
       const s = steps[i];
       if (!isStepEntry(s)) return 'its list of steps holds a value that is no step';
-      copy.push({ id: s.id, ok: s.ok });
+      copy.push({ id: s.id, ok: s.ok, code: s.code });
     }
     return copy;
   } catch { return 'its list of steps cannot be read'; }
@@ -1349,6 +1349,17 @@ const notMadeIn = (list) => KEY_STEPS_BUT_HOLDER.filter((id) => { const of = lis
 export function keyStepsNotMade(steps) {
   const list = stepEntriesOf(steps);
   return notMadeIn(typeof list === 'string' ? [] : list);
+}
+
+/**
+ * For a reader of a check's result (row (2) of a call, present.mjs): whether its steps show a step whose id and code
+ * `codes` names (step id -> codes). The list is read once, as stepEntriesOf reads it; a list that cannot be read, and
+ * an entry whose id or code is no text, show nothing.
+ */
+export function stepsShow(steps, codes) {
+  const list = stepEntriesOf(steps);
+  if (typeof list === 'string') return false;
+  return list.some((s) => typeof s.id === 'string' && typeof s.code === 'string' && Object.hasOwn(codes, s.id) && codes[s.id].includes(s.code));
 }
 
 /**

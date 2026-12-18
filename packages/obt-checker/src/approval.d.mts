@@ -33,7 +33,10 @@ export function derToRaw(der: Uint8Array): Uint8Array | null;
 
 export function checkApproval(
   record: ApprovalRecord,
-  /** A deal step or a part note in compact form, or a mandate version as its bytes (Part 2 clause 11.2). */
+  /**
+   * A deal step or a part note in compact form or as its signing input (the header and the payload, no signature:
+   * Part 2 12-07, 12-08 and clause 11.4), or a mandate version as its bytes (Part 2 clause 11.2).
+   */
   step: string | { mandate: Uint8Array },
   options: { publicKey: JsonWebKey; origin: string; rpId?: string; subtle?: SubtleCrypto },
 ): Promise<{ ok: boolean; code: ApprovalCode; detail: string }>;

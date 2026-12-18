@@ -348,6 +348,8 @@ describe('🔴 DRAFT, Present on the REAL key check (the seam: checkCall, checkK
       checkKeyNotWhole: (key) => checkKey(key, notWhole),
       checkPermit: (permit, key) => checkPermit(permit, { ...permitOptions, key, fetchStatusList: lists(real.status_lists) }),
       checkPermitNoList: (permit, key) => checkPermit(permit, { ...permitOptions, key, fetchStatusList: lists({}) }),
+      checkPermitCancelled: (permit, key) => checkPermit(permit, { ...permitOptions, key, fetchStatusList: lists(real.status_lists), cancelledAt: () => real.now - 60 }),
+      checkPermitOtherKey: (permit, key) => checkPermit(permit, { ...permitOptions, key: { ...key, keyDigest: `sha256:${'A'.repeat(43)}` }, fetchStatusList: lists(real.status_lists) }),
     })).toEqual([]);
   });
   // [name, the call, a change of the key check's inputs, this receiver's side, the code, does the call reach the key check?]
@@ -389,6 +391,12 @@ describe('🔴 DRAFT, Present on the REAL key check (the seam: checkCall, checkK
     const spends = code === 'ok' || code === 'bad_nonce' || (code === 'bad_key' && over.trust_anchors === undefined);
     expect(taken, `${code}`).toEqual(spends ? [REAL.nonce] : []);
     expect(whole === KEY_OF_REAL).toBe(call === REAL.call);
+  });
+  // 6-02 on the real path: a key its issuer cancelled is never valid again (Part 1 OBT-KEY-9-01), so its word is
+  // `final`; a key whose status list cannot be read may pass later, so its word is `again`.
+  it('the real key check: a cancelled key gets the word final, a key whose list cannot be read the word again', async () => {
+    expect((await run(REAL.call, { status_list: 'key-status-cancelled.jwt' }, {})).got).toMatchObject({ code: 'bad_key', word: 'final' });
+    expect((await run(REAL.call, { status_list: null }, {})).got).toMatchObject({ code: 'bad_key', word: 'again' });
   });
   // A key is no secret: whoever got it once can send it again. It cannot sign for it. Such a call makes the receiver
   // read nothing from the network: no status list, no revocation list (OBT-PRS-6-01).
