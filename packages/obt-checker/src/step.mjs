@@ -84,7 +84,7 @@
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
 import { subtleOf } from './webCrypto.mjs';
 import { parseIJson } from './iJson.mjs';
-import { b64urlToBytes, bytesToB64url } from './index.mjs';
+import { b64urlToBytes, bytesToB64url, IAT_TOLERANCE } from './basics.mjs';
 import { checkStepClaims } from '../rules/step-rules.mjs';
 import { readClaims, readClaimsOfCompact, notAsSigned, failuresOfRules } from './obtClaim.mjs';
 
@@ -92,12 +92,9 @@ export const STEP_TYP = 'obt-step+jwt';
 /** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. A checker knows no other. */
 export const STEP_TYP_1 = 'obt-step-1+jwt';
 export const STEP_TYPS = Object.freeze({ [STEP_TYP]: 0, [STEP_TYP_1]: 1 });
-/**
- * DRAFT, version 1: the difference between two clocks that every check takes, in seconds: a step's `iat` against its
- * receive time (9-06), a got note's `at` against the sender's call (7-12), a door file's `iat` (Part 4 5.4-04), the
- * times of a deal file (Annex J). One fixed number, as Part 4 fixes the life of a nonce: no option sets it.
- */
-export const IAT_TOLERANCE = 300;
+// IAT_TOLERANCE lives in the leaf basics.mjs (the issuer list's reader reads it too, with no import of this module);
+// it is given on here, as before.
+export { IAT_TOLERANCE };
 
 /** Every code checkStep gives, with the requirement it belongs to. The vectors hold at least one step for each. */
 export const STEP_CODES = Object.freeze({

@@ -1,0 +1,151 @@
+{
+  "header": {
+    "typ": "dc+sd-jwt",
+    "alg": "ES256",
+    "x5c": [
+      "MIICcTCCAhagAwIBAgIQAb/IleYVEqn3zMuECC1tezAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMH4xCzAJBgNVBAYTAkRFMSswKQYDVQQKDCJFeGFtcGxlIEtleSBJc3N1ZXIgR21iSCAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRERS05ODc2NTQzMjExKDAmBgNVBAMMH09CVCBFeGFtcGxlIEtleSBTZWFsIChub3QgcmVhbCkwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASRXnD3oq/viCkjgDQQXm20ufcE0CgPCeCi+5tfaVEnu4EN44EoaT/bhr/FbP7V3RSE2PKNDS4lTFW3H+Oi/P07o4GSMIGPMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgDAMB8GA1UdEQQYMBaGFGh0dHBzOi8va2V5cy5leGFtcGxlMDwGA1UdHwQ1MDMwMaAvoC2GK2h0dHBzOi8vY2EuZXhhbXBsZS9jcmwvb2J0LWV4YW1wbGUtcm9vdC5jcmwwEAYDVR0gBAkwBzAFBgOINwEwCgYIKoZIzj0EAwIDSQAwRgIhAMMqMGgV2leHVw+zr1cCoPdJnuxe6nEg8LfDVqbozi8oAiEAs1BlJlgJWYwrgv1FdNsDumY1sVrSlyNPlLGdBjLa/p0="
+    ],
+    "iat": 1799571600
+  },
+  "payload": {
+    "iss": "https://keys.example",
+    "iss_reg_id": "VATDE-987654321",
+    "vct": "https://openbusinesstrust.eu/vct/key/v0",
+    "vct#integrity": "sha256-B0vaSoLj8DiRzR3lna4JvgtwBQ/oLNQbINs2D+odaNA=",
+    "iat": 1799571600,
+    "nbf": 1799571600,
+    "exp": 1831107600,
+    "cnf": {
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "1RCTXxystmLF_kMBmF73zTAR9iKQD0J5zdsqx1VY1M8",
+        "y": "nKVa-jqJjkgtTFNPuGAnW7AuWB19r8H21tMfzevaqH0"
+      }
+    },
+    "status": {
+      "status_list": {
+        "idx": 15,
+        "uri": "https://openbusinesstrust.eu/status/key-issuer-example/keys/1"
+      }
+    },
+    "obt": {
+      "rev_id": "16842025792272693014",
+      "business": {
+        "country": "DE",
+        "legal_form": "company",
+        "_sd": [
+          "2JUvUxXI6w94W1_g6WFs_iQkkxfg0THmiQQiTYjaVfY",
+          "BKbpzkQy4opFFbM-ZxICLmWc7Mc_NPxU_RlNDCfSuAY",
+          "SboEXCBavYVS8hfOtGj4onPhuoZtKtUKwCdmdoeq7Uw",
+          "effIZYUX3eVdH7yOopTxA7ItV2euU5LX7Oi_Qs1NM10",
+          "joC7eEuCrs2q77vXO9v-bTi-9gGGHS1AtizkTob1_rQ",
+          "nN4lSyaZdU4jC9XLbv8pIu7_1VISKxUEUJd1UCyWWno",
+          "wLKxzxkIU41iDJ5eTIz_R3xfkwHRi_4SkrKXf12rJeo"
+        ]
+      },
+      "facts": {
+        "vat_number_valid": true,
+        "holder_identity_assurance": "substantial",
+        "_sd": [
+          "GeB5SPtQ8YF_TyMmEIbwqpXNBn6ZWdbNMpRibs5J0WA",
+          "KcA8ecXXqEfM3VQyz8Yg4CgUm7pFNtie-UQx4wNWMGM",
+          "RTtE4hbQTcKb7u4vSC3GFj08UG5PgXNsHIa4IZ5Syms",
+          "ms4lfMGuXy7i4PGPHqfJP4kPGovdmy-Ri3o16znT0F0"
+        ]
+      },
+      "checked": {
+        "business.country": {
+          "as_of": "2027-01-10",
+          "source": "BRIS",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/business-register/v0",
+            "by": "VATDE-987654321",
+            "proof_digest": "blinded-sha256:uDdh8vW0jSq8dUXkeMSGX7jfZ_eiVSqV0tXieKPkL9Q"
+          }
+        },
+        "business.legal_form": {
+          "as_of": "2027-01-10",
+          "source": "BRIS",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/business-register/v0",
+            "by": "VATDE-987654321",
+            "proof_digest": "blinded-sha256:uDdh8vW0jSq8dUXkeMSGX7jfZ_eiVSqV0tXieKPkL9Q"
+          }
+        },
+        "facts.vat_number_valid": {
+          "as_of": "2027-01-10",
+          "source": "VIES",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+            "by": "VATDE-987654321",
+            "proof_digest": "blinded-sha256:OTY419YioIBmN0RyD67axwnZ6ZDujT1cWT1298wOiao"
+          }
+        },
+        "facts.holder_identity_assurance": {
+          "as_of": "2027-01-10",
+          "source": "issuer_kyc",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/kyc/v0",
+            "by": "VATDE-987654321",
+            "proof_digest": "blinded-sha256:TlLMRUvKJQUv3mn-Z3vgSuafg3iO3QD8Pq2jQbb8aTY"
+          }
+        },
+        "_sd": [
+          "2K_qRcLMRa_A_tEMAB5jhaZIgvi7JUiOKhOHGxScBAs",
+          "7V4YzejTmi1UuCt3mDEAwtNLyq_GzhQVzjwEjQaLqRY",
+          "7vmzxj86CLEWemLjTfFoAeq9Y5KZPkMbx6g6lkznh2Q",
+          "AVHga1nXHEEousRUyp5Qb6C6Ik_Nhc5GJqsfrBH0kGo",
+          "CXTyPAzlBC_nEtKOwhLTedrupKo3qEmb5mZkOCZzGxg",
+          "IVxIpJ6efVHwBplyOBFbdVHvY1lKTRbFV71f41K_dpQ",
+          "KWoJwNS3OZrvvp-kzgtzupNE7zc5VCmELPs7Y8xADFs",
+          "PThcI1Eysh4_5oflvC5Akvjkb0ccm3wIVK76354hh7Y",
+          "VAgfuBEEWg7XlxBJrBqEVEIVPqBH2jCtkOyAe_2XWj8"
+        ]
+      }
+    },
+    "_sd_alg": "sha-256"
+  },
+  "disclosures": [
+    {
+      "digest": "wLKxzxkIU41iDJ5eTIz_R3xfkwHRi_4SkrKXf12rJeo",
+      "salt": "EiSjxH2iB2g2A_96jSQMnA",
+      "name": "name",
+      "value": "Example Buyer GmbH (not real)"
+    },
+    {
+      "digest": "CXTyPAzlBC_nEtKOwhLTedrupKo3qEmb5mZkOCZzGxg",
+      "salt": "pvhbTDDScnnYtf4NG9DMmQ",
+      "name": "business.name",
+      "value": {
+        "as_of": "2027-01-10",
+        "source": "BRIS",
+        "evidence": {
+          "type": "https://openbusinesstrust.eu/evidence/business-register/v0",
+          "by": "VATDE-987654321",
+          "proof_digest": "blinded-sha256:uDdh8vW0jSq8dUXkeMSGX7jfZ_eiVSqV0tXieKPkL9Q"
+        }
+      }
+    },
+    {
+      "digest": "effIZYUX3eVdH7yOopTxA7ItV2euU5LX7Oi_Qs1NM10",
+      "salt": "4_HKuEe_Th9kI9Iiv3FcVQ",
+      "name": "vat_id",
+      "value": "DE123456789"
+    },
+    {
+      "digest": "VAgfuBEEWg7XlxBJrBqEVEIVPqBH2jCtkOyAe_2XWj8",
+      "salt": "3Oad7pxTZYiHP1ztapFX0g",
+      "name": "business.vat_id",
+      "value": {
+        "as_of": "2027-01-10",
+        "source": "VIES",
+        "evidence": {
+          "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+          "by": "VATDE-987654321",
+          "proof_digest": "blinded-sha256:OTY419YioIBmN0RyD67axwnZ6ZDujT1cWT1298wOiao"
+        }
+      }
+    }
+  ]
+}

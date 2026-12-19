@@ -9,7 +9,7 @@
 |---------|------------|------------|
 | 0.1 | 30-11-2026 | First draft, for OBT Part 3 v0 |
 | 0.1 | 02-12-2026 | The check is said to need no call to the issuer, with the lists it reads (was "offline") |
-| 0.1 | 11-12-2026 | The claims in two levels: OBT's own under the one claim `obt` (each attribute is a member of `obt`), and the ask to register `obt`; 150 claims |
+| 0.1 | 11-12-2026 | Two levels of claims: OBT's own under one claim `obt` (each attribute is a member of `obt`); the ask to register `obt`; 150 claims |
 | 0.1 | 13-12-2026 | Plainer words throughout; no rule changed |
 | 0.1 | 13-12-2026 | 2.1 names a check's provenance among the selectively disclosable claims, as section 3.2 does |
 

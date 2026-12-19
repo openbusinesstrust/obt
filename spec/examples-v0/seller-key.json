@@ -1,0 +1,181 @@
+{
+  "header": {
+    "typ": "dc+sd-jwt",
+    "alg": "ES256",
+    "x5c": [
+      "MIICazCCAhGgAwIBAgIQAeRgDW6HQThf/vxXqZyc+zAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABHFN1a3XlEC4DBdw/nNZl1pHDtcp4MDYFmVV7MpJVzMj9J6LfeqyQMqv6WbdVCRXxlJu1j0VkeDHB1PQ6BXXuhqjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0gAMEUCIQDNG0wJ72pETB4BSjlis9eyhiRfgzo1LZitJjackhSqHQIgDPAfwMeW/2761PRFmH8ySEmVqIPVFaaC48tGHVFvrfg="
+    ],
+    "iat": 1799571600
+  },
+  "payload": {
+    "iss": "https://issuer.example",
+    "iss_reg_id": "VATPT-000000000",
+    "vct": "https://openbusinesstrust.eu/vct/key/v0",
+    "vct#integrity": "sha256-B0vaSoLj8DiRzR3lna4JvgtwBQ/oLNQbINs2D+odaNA=",
+    "iat": 1799571600,
+    "nbf": 1799571600,
+    "exp": 1831107600,
+    "cnf": {
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "FZtC7du7pecv0_6d51EmN-5MPZg5NOPQXueLiP-U2RM",
+        "y": "_-28cVnP6eJzQTioj9KbpzCE59y4NUcGe0wUBGmb2mo"
+      }
+    },
+    "status": {
+      "status_list": {
+        "idx": 19,
+        "uri": "https://openbusinesstrust.eu/status/issuer-example/keys/1"
+      }
+    },
+    "obt": {
+      "rev_id": "14565593268347119700",
+      "business": {
+        "country": "PT",
+        "legal_form": "sole_trader",
+        "_sd": [
+          "-W5642jSVJ0u0Wt6uGpf3L3glnqS0MmuHJ0nERORsvc",
+          "4AuoSr3-m-VQjzSoamT5Ojos1q10jZSxZmgZp9URMhk",
+          "AsfwmxDrDFb66C1zXp8SJAA5Z0O4cYY94_qdMAQuqDQ",
+          "IQ6HNGESwYxYuvcXiQfc8Jia_JIANJTeLxaVk7K4NK4",
+          "OC3Ix1I0xkdAqt62ahduqszh5qHZl6FgkUzSW2qJyH8",
+          "hOakxKLLq78lc8wXH5ZyQjA24d5p_0kLAqMNuSfmKGo",
+          "ubxBdxPbOjurPzasfPcpfbKiWYMd3dBlBONQQQlW-U4"
+        ]
+      },
+      "facts": {
+        "vat_number_valid": true,
+        "activity_registered_at_least_years": 1,
+        "tax_portal_access_proven": true,
+        "_sd": [
+          "50yM4HmmkGtXjnNJNBgqUdFCaBD29qWyAI9U65Y9bDc",
+          "7A6wFkzV6UQo6k40t9wzTNdbGQvWqKiPkBnh09jQT9U",
+          "VT4RHKc1WeoQfEQxgA71ZXMXqSFdBv877AoCduS0Fow",
+          "h9b0jPpJKK5SKw5ExwlOh48pqG3a4fF1TY-qI6_ikLI"
+        ]
+      },
+      "checked": {
+        "business.country": {
+          "as_of": "2027-01-10",
+          "source": "PT-AT",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+            "by": "VATPT-000000000",
+            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+          }
+        },
+        "business.legal_form": {
+          "as_of": "2027-01-10",
+          "source": "PT-AT",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+            "by": "VATPT-000000000",
+            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+          }
+        },
+        "facts.vat_number_valid": {
+          "as_of": "2027-01-10",
+          "source": "VIES",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+            "by": "VATPT-000000000",
+            "proof_digest": "blinded-sha256:GW6U3GLMENxdu_A9UzeLBxNfqlorPwlkF45uXkuYQ_E"
+          }
+        },
+        "facts.activity_registered_at_least_years": {
+          "as_of": "2027-01-10",
+          "source": "PT-AT",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/tax-register/v0",
+            "by": "VATPT-000000000",
+            "proof_digest": "blinded-sha256:-qf50pLsIk9HmeEsqhaIFbxcE598W8qwJwMZ0eA98V8"
+          }
+        },
+        "facts.tax_portal_access_proven": {
+          "as_of": "2027-01-10",
+          "source": "PT-AT",
+          "evidence": {
+            "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+            "by": "VATPT-000000000",
+            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+          }
+        },
+        "_sd": [
+          "BgsKM-6kleXvfHN9QQaMNy6WXaSAnEXmvA1pYDtO1Es",
+          "Cz_amXA3LA0dKdbJCiB_SjK7gbNHfc9n1gj5pkVSWqQ",
+          "E0YpN9CJK-E6m1d4V95T37zkV89WkaYbvaivDsugEP8",
+          "GZ4bYW0nHKreag9XZCiTLO-bg1Wthpn9w0NznvJ9OA4",
+          "QgOIIT1x_o88f6lqWQYxvbDr210b8fGNLyMZp61KeMs",
+          "UssKbLOLmBuTdcJvi433t3sbW-bmt7lfuqmbPcUqZUU",
+          "gHdwxeVCU32RmPs9ldBdcd0h34DFfC753NSGKC16G-Y",
+          "k-6YeyzRAfZLRt-YRa3w1RnIyvBkRAnNghhyq1IoHvY",
+          "s43gF0LEySXMQxhhcKFk8-LCNs0tSA5rDndrUxUg-K8"
+        ]
+      }
+    },
+    "_sd_alg": "sha-256"
+  },
+  "disclosures": [
+    {
+      "digest": "OC3Ix1I0xkdAqt62ahduqszh5qHZl6FgkUzSW2qJyH8",
+      "salt": "VhrO8Uyvg_yguCrVP5QmQw",
+      "name": "name",
+      "value": "Marta Costa (not real)"
+    },
+    {
+      "digest": "Cz_amXA3LA0dKdbJCiB_SjK7gbNHfc9n1gj5pkVSWqQ",
+      "salt": "sflcZ_aCLJK1YC14y7c1Bw",
+      "name": "business.name",
+      "value": {
+        "as_of": "2027-01-10",
+        "source": "PT-AT",
+        "evidence": {
+          "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+          "by": "VATPT-000000000",
+          "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+        }
+      }
+    },
+    {
+      "digest": "ubxBdxPbOjurPzasfPcpfbKiWYMd3dBlBONQQQlW-U4",
+      "salt": "_0YX0J_c6SpcQ4VLn0EMTQ",
+      "name": "tax_id",
+      "value": "PT123456780"
+    },
+    {
+      "digest": "GZ4bYW0nHKreag9XZCiTLO-bg1Wthpn9w0NznvJ9OA4",
+      "salt": "OpybCHJ9FilA8enfRV4ijA",
+      "name": "business.tax_id",
+      "value": {
+        "as_of": "2027-01-10",
+        "source": "PT-AT",
+        "evidence": {
+          "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
+          "by": "VATPT-000000000",
+          "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+        }
+      }
+    },
+    {
+      "digest": "IQ6HNGESwYxYuvcXiQfc8Jia_JIANJTeLxaVk7K4NK4",
+      "salt": "PE5uXmTXgisoEkOxhnyG-w",
+      "name": "vat_id",
+      "value": "PT123456780"
+    },
+    {
+      "digest": "s43gF0LEySXMQxhhcKFk8-LCNs0tSA5rDndrUxUg-K8",
+      "salt": "lIyZQAjZTom6WwBqnP9LYA",
+      "name": "business.vat_id",
+      "value": {
+        "as_of": "2027-01-10",
+        "source": "VIES",
+        "evidence": {
+          "type": "https://openbusinesstrust.eu/evidence/vies/v0",
+          "by": "VATPT-000000000",
+          "proof_digest": "blinded-sha256:GW6U3GLMENxdu_A9UzeLBxNfqlorPwlkF45uXkuYQ_E"
+        }
+      }
+    }
+  ]
+}

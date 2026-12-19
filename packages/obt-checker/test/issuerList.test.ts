@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
-  readIssuerList, statusAt, trustAnchorsAt, ISSUER_LIST_ADDRESS, ISSUER_LIST_BAD_LIST_ROWS, ISSUER_LIST_CODES, ISSUER_LIST_FACTS, ISSUER_LIST_SERVICE_TYPES, ISSUER_LIST_TYPE,
+  readIssuerList, statusAt, trustAnchorsAt, standbyAt, withdrawnAt, ISSUER_LIST_ADDRESS, ISSUER_LIST_BAD_LIST_ROWS, ISSUER_LIST_CODES, ISSUER_LIST_FACTS, ISSUER_LIST_SERVICE_TYPES, ISSUER_LIST_TYPE,
 } from '../src/issuerList.mjs';
 import type { IssuerList, IssuerListService, ReadIssuerListResult } from '../src/issuerList.mjs';
 import { checkReceipt, checkKey } from '../src/index.mjs';
@@ -21,11 +21,14 @@ const text = (name: string) => fs.readFileSync(path.join(FIXTURES, name), 'utf8'
 const hex = (b: Uint8Array) => Buffer.from(b).toString('hex');
 
 interface AnchorsAt { at: string; kind: 'receipt' | 'key'; now?: string; expect: Array<{ certificate: string; issuers: string[]; policies: Record<string, string[]>; facts?: Record<string, string[]> }> }
-interface StatusAt { issuer: string; kind: 'receipt' | 'key'; at: string; expect: 'granted' | 'withdrawn' | null }
+interface StatusAt { issuer: string; kind: 'receipt' | 'key'; at: string; expect: 'granted' | 'stopped' | 'withdrawn' | null }
+interface StoppedAt { organization_identifier: string; at: string; from: string; trust_anchor: string; policies: string[]; facts?: string[]; withdrawn: string[] }
+interface StandbyRow { kind: 'receipt' | 'key'; now?: string; expect: { certificate: string | null; stopped: StoppedAt[] } }
+interface WithdrawnRow { kind: 'receipt' | 'key'; at: string; now?: string; expect: Array<{ organization_identifier: string; certificate: string; withdrawn: string[] }> }
 interface Expect {
   code: string; rule?: string; sequence?: number; issued?: string; next_update?: string;
   next_anchor?: null | { certificate: string; location: string; operator_name: Array<{ lang: string; value: string }> };
-  anchors?: AnchorsAt[]; statuses?: StatusAt[];
+  anchors?: AnchorsAt[]; statuses?: StatusAt[]; standby?: StandbyRow[]; withdrawn?: WithdrawnRow[];
 }
 interface Vector { name: string; list: string; anchor: string; now: string; last_sequence?: number; fetched_from?: string; expect: Expect }
 interface OwnError { name: string; list: string; anchor?: string | null; anchor_text?: string; now?: string; last_sequence?: unknown; fetched_from?: unknown }
@@ -55,6 +58,8 @@ describe('🔴 the issuer list vectors say what the reader does (OBT Part 5 clau
       named.add(v.list); named.add(v.anchor);
       if (v.expect.next_anchor) named.add(v.expect.next_anchor.certificate);
       for (const a of v.expect.anchors ?? []) for (const e of a.expect) named.add(e.certificate);
+      for (const b of v.expect.standby ?? []) { if (b.expect.certificate !== null) named.add(b.expect.certificate); for (const e of b.expect.stopped) named.add(e.trust_anchor); }
+      for (const w of v.expect.withdrawn ?? []) for (const e of w.expect) named.add(e.certificate);
     }
     expect([...named].filter((n) => !fs.existsSync(path.join(FIXTURES, n)))).toEqual([]);
     // Each code with its rows of Part 5, BY HAND here (not read from the module): the first is the code's own row; a
@@ -108,6 +113,39 @@ describe('🔴 the issuer list vectors say what the reader does (OBT Part 5 clau
       expect('trustAnchorFacts' in got).toBe(a.kind === 'key');
     }
     for (const s of v.expect.statuses ?? []) expect(statusAt(serviceOf(r.list, s.issuer, s.kind), new Date(s.at)), `${s.issuer} ${s.kind} at ${s.at}`).toBe(s.expect);
+    // Part 5 OBT-REG-5-07, Part 3 clause 9.6: the standby key and the issuers that have stopped. A list with no `standby`
+    // rows names no standby key and has no stopped issuer, for each kind.
+    const rows: StandbyRow[] = v.expect.standby ?? (['receipt', 'key'] as const).map((kind) => ({ kind, expect: { certificate: null, stopped: [] } }));
+    for (const b of rows) {
+      const got = standbyAt(r.list, b.kind, new Date(b.now ?? v.now));
+      const shown = { certificate: got.certificate === null ? null : hex(got.certificate), stopped: got.stopped.map((e) => ({
+        organization_identifier: e.organizationIdentifier, at: e.at.toISOString(), from: e.from.toISOString(), trust_anchor: hex(e.trustAnchor), policies: e.policies, ...(e.facts === undefined ? {} : { facts: e.facts }), withdrawn: (e.withdrawn ?? []).map((d) => d.toISOString()),
+      })) };
+      expect(shown, `standby, ${b.kind}${b.now ? ` asked at ${b.now}` : ''}`).toEqual({
+        certificate: b.expect.certificate === null ? null : hex(bytes(b.expect.certificate)),
+        stopped: b.expect.stopped.map((e) => ({ ...e, trust_anchor: hex(bytes(e.trust_anchor)) })),
+      });
+      // For receipts no facts are given; for keys the facts of each stopped issuer. The answer names its kind (a check
+      // of the other kind refuses it).
+      for (const e of got.stopped) expect(e.facts === undefined).toBe(b.kind === 'receipt');
+      expect(got.kind).toBe(b.kind);
+    }
+    // Part 5 OBT-REG-6-04: the services granted at a time, each with its withdrawals up to now. For each kind and each
+    // list, at the time of the read: only services that the list states granted now, each withdrawal at or before now.
+    for (const kind of ['receipt', 'key'] as const) {
+      const at = new Date(v.now);
+      const granted = trustAnchorsAt(r.list, at, kind as 'key', at);
+      for (const w of withdrawnAt(r.list, kind, at, at)) {
+        const place = granted.trustAnchors.findIndex((c) => hex(c) === hex(w.certificate));
+        expect(place >= 0 && granted.trustAnchorIssuers[place]!.includes(w.organizationIdentifier), `withdrawn, ${kind} at now: granted now`).toBe(true);
+        expect(w.withdrawn.length > 0 && w.withdrawn.every((d) => d <= at), `withdrawn, ${kind} at now: up to now`).toBe(true);
+      }
+    }
+    for (const w of v.expect.withdrawn ?? []) {
+      const got = withdrawnAt(r.list, w.kind, new Date(w.at), new Date(w.now ?? v.now));
+      expect(got.map((e) => ({ organization_identifier: e.organizationIdentifier, certificate: hex(e.certificate), withdrawn: e.withdrawn.map((d) => d.toISOString()) })), `withdrawn, ${w.kind} at ${w.at}`)
+        .toEqual(w.expect.map((e) => ({ ...e, certificate: hex(bytes(e.certificate)) })));
+    }
   });
 
   it.each(file.own_errors.map((e) => [e.name, e] as const))('a wrong call is a TypeError: %s', async (_name, e) => {

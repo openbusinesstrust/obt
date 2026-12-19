@@ -1,0 +1,29 @@
+{
+  "serial": "0145eaca9ae2c4261896644f00a83ceb",
+  "issuer": [
+    "C=PT",
+    "O=OBT Example List Operator (not real)",
+    "CN=OBT example issuer list (not real)"
+  ],
+  "subject": [
+    "C=PT",
+    "O=OBT Example List Operator (not real)",
+    "CN=OBT example issuer list (not real)"
+  ],
+  "not_before": "2026-12-01T00:00:00.000Z",
+  "not_after": "2028-01-01T00:00:00.000Z",
+  "key": {
+    "algorithm": "1.2.840.10045.2.1",
+    "curve": "1.2.840.10045.3.1.7"
+  },
+  "is_ca": false,
+  "path_length": null,
+  "key_usage": [
+    "digitalSignature"
+  ],
+  "policies": null,
+  "extended_key_usage": null,
+  "san_uris": [],
+  "crl_uris": [],
+  "signature_algorithm": "1.2.840.10045.4.3.2"
+}

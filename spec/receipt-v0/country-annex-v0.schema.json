@@ -336,7 +336,7 @@
       "minLength": 1
     },
     "national": {
-      "description": "Members that only this State has, each defined in its annex's text (for Portugal: the CIUS-PT category words of Annex C). A checker that does not know the State reads them as data only.",
+      "description": "Members that only this State has, each defined in its annex's text (for Portugal: `cius_pt_bt118` and `cius_pt_source`, the CIUS-PT category words of Annex C; for Spain: `regime_authorities`, `margin_scheme_mentions`, `general_rate_article`, `corporate_tax_nif_letters` and `rirpf_withholding_bases`, its Annex C). A checker that does not know the State reads them as data only.",
       "type": "object"
     }
   }

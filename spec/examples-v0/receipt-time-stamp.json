@@ -1,0 +1,16 @@
+{
+  "stamps": "receipt.sd-jwt",
+  "gen_time": "2027-01-14T11:00:05.000Z",
+  "tsa_name": "OBT Example Time-Stamp Authority (not real)",
+  "nonce": "4bfd06a453159651",
+  "chain_to_anchor": [
+    [
+      "O=OBT Example Time-Stamp Authority (not real)",
+      "CN=OBT Example Time-Stamp Authority (not real) TSU"
+    ],
+    [
+      "O=OBT Example Time-Stamp Authority (not real)",
+      "CN=OBT Example Time-Stamp Authority (not real) Root"
+    ]
+  ]
+}

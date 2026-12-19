@@ -171,6 +171,11 @@
       "import": "./src/issuerList.mjs",
       "default": "./src/issuerList.mjs"
     },
+    "./standby": {
+      "types": "./src/standby.d.mts",
+      "import": "./src/standby.mjs",
+      "default": "./src/standby.mjs"
+    },
     "./certificate": {
       "types": "./src/certificate.d.mts",
       "import": "./src/certificate.mjs",

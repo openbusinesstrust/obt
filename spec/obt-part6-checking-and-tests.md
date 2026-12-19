@@ -1,6 +1,6 @@
 # OBT Part 6: Checking and tests
 
-**Version:** v0 working draft, 17 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -159,7 +159,7 @@ check of a step (clause 6.8). The package's test `test/now.test.ts` holds this.
 
 | Verdict | It means | A relying party |
 | --- | --- | --- |
-| `valid` | Every step passed, the chain reaches the OBT issuer list, and the status read is valid. Only the time stamp and the binding may be not run (for a Business Key, only the holder step, 5.3-02), and then `complete` is false (5.1-04). | May rely on the receipt. When `complete` is false, the answer names the step not made: the time stamp (none at hand yet: the chain was checked at the time of the check) or the document (none in hand) (Part 3 clause 8.2). |
+| `valid` | Every step passed, the chain reaches the OBT issuer list, and the status read is valid (`as_of_last_list` too: the issuer has stopped, and the answer's `statusAsOf` holds the time of the stop, Part 3 OBT-RCP-9.6-02). Only the time stamp and the binding may be not run (for a Business Key, only the holder step, 5.3-02), and then `complete` is false (5.1-04). | May rely on the receipt. When `complete` is false, the answer names the step not made: the time stamp (none at hand yet: the chain was checked at the time of the check) or the document (none in hand) (Part 3 clause 8.2). |
 | `unknown_issuer` | Every step that ran passed, but the chain does not reach the OBT issuer list. | Is told "signed by an unknown issuer", never "valid" (Part 3 OBT-RCP-8-02). |
 | `do_not_rely` | The receipt is sound, but its status is not valid: invalid, suspended, withdrawn, replaced, corrected, or a value the checker does not know. For a receipt, also a seal whose certificate has expired with no trusted time stamp in hand (step `header`: `seal_expired`, Part 3 OBT-RCP-10-04), or a certificate of the seal's chain revoked from a time after the receipt's `iat`, with no trusted time stamp from before the revocation (step `revocation`: `revoked_time_unproven`, Part 3 OBT-RCP-10-07): whoever holds a revoked key writes any `iat`. Also a check that did not make a step other than the time stamp and the binding (for a Business Key, the holder step): no claim rules, no type metadata, no status read, a revocation not checked (5.1-04, 5.3-03). | Does not rely on it. A withdrawn receipt's document still stands until a note corrects it. A step not made: it relies once the step is made. |
 | `not_valid` | A step failed. | Does not rely on it. |
@@ -183,7 +183,7 @@ checker should use these codes for its steps, and may add its own words.
 | Step | Part 3 clause 8.2 | Passed | Failed, and the check stops | Failed, and the check goes on | Not run |
 | --- | --- | --- | --- | --- | --- |
 | `parse` | 1 | `ok` | `key_binding` (a receipt carries no key binding JWT), `malformed` (also a member name twice in one object, Part 3 OBT-RCP-5.1-09) | - | - |
-| `header` | 2 | `ok` | `bad_header` (`typ`, `alg`, `x5c`, the header's `iat` not the claims', or a member other than these four, `crit` among them: Part 3 OBT-RCP-6.1-02), `bad_certificate`, `bad_chain` | `unknown_issuer` (the chain does not reach the issuer list) | `seal_expired` (a certificate of the chain has expired and no trusted time stamp is in hand; the chain holds at the receipt's `iat`: not checked, never failed, Part 3 OBT-RCP-10-04; the verdict is then `do_not_rely`) |
+| `header` | 2 | `ok` | `bad_header` (`typ`, `alg`, `x5c`, the header's `iat` not the claims', or a member other than these four, `crit` among them: Part 3 OBT-RCP-6.1-02), `bad_certificate`, `bad_chain` | `unknown_issuer` (the chain does not reach the issuer list; also a chain whose certificate has expired, with no trusted time stamp in hand, that holds at the receipt's `iat` but reaches no authority of now, Part 3 OBT-RCP-10-04) | `seal_expired` (a certificate of the chain has expired and no trusted time stamp is in hand; the chain holds at the receipt's `iat` and reaches an authority of now: not checked, never failed, Part 3 OBT-RCP-10-04; the verdict is then `do_not_rely`) |
 | `signature` | 3 | `ok` | `bad_signature`, `iss_not_bound` (`iss` or `iss_reg_id` not the certificate's) | - | - |
 | `timestamp` | 4 | `ok` | `bad_timestamp` | - | `not_run` (none given), `unknown_tsa`, `unsupported_timestamp`, `stamp_expired` (the authority's chain held when it stamped and has ended by the current time, and no archive time stamp is read: Part 3 OBT-RCP-7-10), `stamp_revoked` (a certificate of the stamp's chain is revoked, and RFC 3161 does not keep the stamp: Part 3 OBT-RCP-7-11), `stamp_not_checked` (no CRL shows that the stamp's chain is not revoked now: OBT-RCP-7-11) (the chain is then checked at the current time) |
 | `revocation` | 4 (10-07) | `ok` | `seal_revoked` | - | `not_run` (an unknown issuer), `not_checked` (no CRL covers the time), `revoked_time_unproven` (a certificate revoked from a time after the receipt's `iat`, and no trusted time stamp from before it: the verdict is then `do_not_rely`) |
@@ -191,10 +191,10 @@ checker should use these codes for its steps, and may add its own words.
 | `claims` | 5 | `ok` | `bad_claims` (the first reasons of the receipt rules; with no rules given too, a receipt outside its two levels, Part 3 OBT-RCP-5.1-10) | - | `not_run` (no rules given, and the receipt is in its two levels) |
 | `type` | 6 | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 7 | `ok` | `out_of_time` (`nbf`, `exp`) | - | - |
-| `status` | 8 | `ok` | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09, and a header with a member other than `alg`, `typ` and `x5c`, read before `exp`: Part 3 OBT-RCP-9.3-01, 9.3-02) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_corrected`, `status_unknown` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked` (the list's signer was revoked: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read), `list_not_yet` (the list is dated more than 300 seconds after the check: its answer is not read, Part 3 OBT-RCP-9.3-02) |
+| `status` | 8 | `ok`, `as_of_last_list` (the issuer has stopped: the status was read from a list that the OBT standby key signed, or from the issuer's own list of before the stop, as of the time of the stop, Part 3 OBT-RCP-9.6-02, 9.6-03, 9.6-06) | `no_status`, `bad_status_list` (also a member name twice in one object of the token, Part 3 OBT-RCP-5.1-09, and a header with a member other than `alg`, `typ` and `x5c`, read before `exp`: Part 3 OBT-RCP-9.3-01, 9.3-02; a list that the standby key signed that Part 3 OBT-RCP-9.6-03 does not let a checker read; a list that the issuer's own seal signed after its stop, or with a seal certificate that begins after it, 9.6-06) | `status_invalid`, `status_suspended`, `status_withdrawn`, `status_replaced`, `status_corrected`, `status_unknown` (the verdict is then `do_not_rely`), `issuer_withdrawn` (the issuer list in hand states the service that vouches for the receipt withdrawn after the receipt's seal certificate began, and the chain reaches that service: at a trusted time stamp's time, now after a new grant, or through a stop, Part 3 OBT-RCP-10-04, Part 5 OBT-REG-6-04. No status of the receipt is read, its list is not fetched, and the verdict is `do_not_rely`. While the service is withdrawn, a receipt with no time stamp reaches no authority of now, and its `header` is `unknown_issuer`. A checker sees a withdrawal with the issuer list in hand, or with each stop's withdrawals, 5.5) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked` (the list's signer was revoked, or its seal certificate began before a withdrawal of the service that vouches for it, Part 5 OBT-REG-6-04: its answer is not used, Part 3 OBT-RCP-9.3-04), `list_seal_not_checked` ("valid", but whether the list's signer was revoked is not known), `list_expired` (the list's `exp` has passed: the issuer's list is out of date, and its answer is not read), `list_not_yet` (the list is dated more than 300 seconds after the check: its answer is not read, Part 3 OBT-RCP-9.3-02) |
 | `binding` | 9 | `ok` | `other_document`, `einvoice_mismatch`, `xml_unreadable` (also an envelope with more than one business document, Part 3 OBT-RCP-5.3-19), `gobl_rules_off` | - | `not_run` (no document given), `gobl_unconfirmed` (the envelope names the receipt; its body is not confirmed) |
 
-When the chain reaches the OBT issuer list, every code of the last column but those of `timestamp` and `binding` makes the verdict `do_not_rely` (5.1-04).
+When the chain reaches the OBT issuer list, every code of the last column, except those of `timestamp` and `binding`, makes the verdict `do_not_rely` (5.1-04).
 
 | Id | Requirement |
 | --- | --- |
@@ -220,16 +220,16 @@ steps and their codes:
 | `listed_facts` | 8-05, Part 1 OBT-KEY-10-01 | `ok` | - | `fact_not_listed` (a fact that the issuer's service on the signed list does not name: it is left out of the claims the check gives back and named in `factsNotListed`; the verdict does not move) | `not_run` (no facts given for the issuer: with `issuers.json` every fact counts) |
 | `type` | 8-01 (Part 3 step 6) | `ok` | `bad_type` | - | `not_run` (no type metadata given) |
 | `time` | 8-03, 8-07 | `ok` | `out_of_time` (`nbf`, `exp`, or `exp` after the end of the seal certificate) | - | - |
-| `status` | 8-02 | `ok` | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry, or whose header holds a member other than `alg`, `typ` and `x5c`) | `status_invalid` (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet` (the verdict is then `do_not_rely`, 5.3-03) |
+| `status` | 8-02 | `ok`, `as_of_last_list` (the issuer has stopped less than 7 days ago: Part 1 OBT-KEY-9-03) | `no_status`, `bad_status_list` (also a list that is not 1 bit per entry, or whose header holds a member other than `alg`, `typ` and `x5c`, and the lists of Part 3 OBT-RCP-9.6-03 and 9.6-06 that the receipt's row names) | `status_invalid`, `issuer_stopped` (the issuer stopped 7 days ago or more, or the key's `iat` is after the stop, or its seal certificate begins after the stop: Part 1 OBT-KEY-9-03), `issuer_withdrawn` (as the receipt's row: the key's seal certificate began before a withdrawal of the service that vouches for it, and its chain reaches that service, now after a new grant or through a stop, Part 1 OBT-KEY-8-02; while the service is withdrawn, the key is `unknown_issuer`) (the verdict is then `do_not_rely`) | `not_run` (no fetcher given, or an unknown issuer: its list is not fetched, 5.2-05), `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet` (the verdict is then `do_not_rely`, 5.3-03) |
 | `holder` | 8-04 | `ok` | `bad_key_binding` (the KB-JWT's header, Part 3 OBT-RCP-8.3-01; its signature by the `cnf` key, which holds exactly `kty`, `crv`, `x` and `y`; `aud`, `nonce` and `sd_hash` present; `sd_hash`, `iat`, `aud` or `nonce` wrong; an OpenID4VP presentation the checker gives no audience or nonce for), `no_key_binding` (no KB-JWT where one is required) | - | `not_run` (no KB-JWT: the key proves its facts, not who handed it; or a place where 8-04 is not read, 5.3-02), `not_compared` (signed and fresh, but the checker gave no audience or nonce to compare) |
 
-When the chain reaches the OBT issuer list, every code of the last column but those of `holder` makes the verdict `do_not_rely` (5.1-04, 5.3-03).
+When the chain reaches the OBT issuer list, every code of the last column, except those of `holder`, makes the verdict `do_not_rely` (5.1-04, 5.3-03).
 
 | Id | Requirement |
 | --- | --- |
 | OBT-CHK-5.3-01 | A checker shall take a key's steps in the order of the table, and check the chain at the time of the check, revocation included: a key carries no time stamp (Part 1 OBT-KEY-8-01). |
 | OBT-CHK-5.3-02 | A key's check is not complete when its `holder` step is not run or not compared: a key shown with no KB-JWT, or with one whose `aud` and `nonce` the checker did not compare (OBT-CHK-5.1-03, 5.1-04). The exception is a key in a place where Part 1 OBT-KEY-8-04 is not read, when the checker is told the place: beside a deal step, beside an Agent Permit, in a parts file, or beside a standing deal step (the reference checker's option `beside`: `step`, `permit`, `part`, `standing_step`). Its `holder` step shall be `not_run`, and that step does not make the check not complete. In the last three places, a key that carries a KB-JWT shall be refused at `parse` with `key_binding` (Part 1 OBT-KEY-6.1-01). Beside a deal step, a KB-JWT shall be read for its form only, and 8-04 shall not be applied to it (Part 11 OBT-TRM-9-03). The place asks nothing of the audience or the nonce: a checker given both a place and an audience, a nonce or a required key binding shall refuse the request. With no place, the first sentence holds. |
-| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`. A key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the one control left. A receipt is held to the same rule by 5.1-04. |
+| OBT-CHK-5.3-03 | A key whose chain reaches the OBT issuer list, and whose `status` step is `not_run`, `unreachable`, `list_seal_revoked`, `list_seal_not_checked`, `list_expired` or `list_not_yet`, or whose `revocation` step is `not_checked`, gets `do_not_rely`, never `valid`. A key is relied on for what an agent does now, so a status or a seal revocation the checker could not read is not shown as valid (Part 1 OBT-KEY-8-01, 8-02). Whoever holds a stolen seal key can sign both a key and its status list: the certification authority's revocation list is then the single control left. A receipt is held to the same rule by 5.1-04. |
 
 ### 5.4 A note and the document it corrects
 
@@ -245,9 +245,24 @@ caller's own errors.
 ### 5.5 Reading the signed issuer list
 
 The reference checker reads the signed OBT issuer list (Part 5 clause 5) with `readIssuerList`, and takes the trust
-anchors, the pins and the facts of each service from it with `trustAnchorsAt`. Its reader answers one code: `ok`, or
-the first refusal it finds, in the order of the table. Another reader may find another first code for a list that
-breaks two rows; it refuses the same lists.
+anchors, the pins and the facts of each service from it with `trustAnchorsAt`, and the standby key that the list names
+and the issuers that have stopped for one kind, each with the time of the stop, the start of the granted run that ends
+at it and the anchor of its last `granted` status, with `standbyAt` (the checker's option `standby`, for a check of that
+kind: Part 5 OBT-REG-5-07). With the option `issuerList` (the list that `readIssuerList` answered), the checker takes
+all of these itself, at one time: a trusted time stamp's time, or now, never a time that the receipt states (Part 5
+OBT-REG-5-05). It reads the receipt's chain against the anchors of the time stamp's time (of now, with no time stamp),
+the status list's chain against those of now (Part 3 OBT-RCP-9.3-03), the stops at now, and, with `withdrawnAt` and each
+stop's withdrawals, whether the service that vouches for the receipt or the key was withdrawn after its seal certificate
+began (Part 5 OBT-REG-6-04, Part 3 OBT-RCP-10-04, Part 1 OBT-KEY-8-02: `issuer_withdrawn`). It is the option to use. One
+set of anchors given (`trustAnchors`) is read at every time, and shows no withdrawal: with those of now, a receipt of
+an issuer that moved to another authority after its time stamp is "an unknown issuer", and after a withdrawal and a
+new grant a receipt, a key or a status list whose seal certificate began before the withdrawal is relied on, with a
+time stamp or with none; with those of a stamp's time, a withdrawal after it is not seen. A stop given (`standby`)
+with no withdrawals shows none either. So one set of anchors does not conform (Part 5 OBT-REG-5-05, 6-04): the
+reference checker keeps it for tests and for set-ups that hold no issuer list. The list's reader,
+`readIssuerList`, answers one code:
+`ok`, or the first refusal it finds, in the order of the table. Another reader may find another first code for a list
+that breaks two rows; it refuses the same lists.
 
 | Code | Part 5 row | The reader found |
 | --- | --- | --- |
@@ -958,9 +973,12 @@ One permit vector, as a person reads it and as software reads it:
 
 <!-- end example vector -->
 
+The examples page gives the reference checker's answer for each file of one made-up sale, with the options the checker reads them by: [Examples, the check](https://openbusinesstrust.eu/spec/examples#check).
+
 ### 6.10 Mandates and their replay
 
-Three vector files test the mandate of Part 2 clause 11, and a fourth, of version 1 (draft), its AuthZEN binding (11.4). The keys are test keys whose private keys were thrown away.
+Three vector files test the mandate of Part 2 clause 11. A fourth, of version 1 (draft), tests the mandate's AuthZEN
+binding (11.4). The keys are test keys whose private keys were thrown away.
 An approval record is made with a software passkey (a key that signs as WebAuthn says, with no device). The names, the
 business and the limits are made up.
 
@@ -1033,13 +1051,20 @@ They hold at least one export for each code:
 - a held step that lapsed and was never signed;
 - a `decline` signed on silence;
 - what the replay sets aside, while it judges the other steps (11.3-12), with each item named in `set_aside`:
-  `bad_entry` for a checked entry with no `because`, a fact after its check, a signed step that is not the business's,
-  a step from the old key under a renewed key, a signed step the export does not keep, and a signed step the export
-  lists in `not_sent`; `not_checked` for a checked `yes` of a step in no export and an entry with no step digest between
-  a check and its signing; `breach` for an `ask` whose approval object is not I-JSON (no record of it passes); a lapse
-  of a held step with another `then`, which makes the verdict `not_checked` and judges no step, set aside in February,
-  which a check in March does not read and a check in February does; kept steps and texts of `not_sent` that are no
-  step, and a step both kept and not sent, set aside while the other steps are judged;
+  - `bad_entry` for:
+    - a checked entry with no `because`;
+    - a fact after its check;
+    - a signed step that is not the business's;
+    - a step from the old key under a renewed key;
+    - a signed step the export does not keep;
+    - a signed step the export lists in `not_sent`;
+  - `not_checked` for a checked `yes` of a step in no export and an entry with no step digest between a check and its
+    signing;
+  - `breach` for an `ask` whose approval object is not I-JSON (no record of it passes);
+  - a lapse of a held step with another `then`, which makes the verdict `not_checked` and judges no step, set aside in
+    February, which a check in March does not read and a check in February does;
+  - kept steps and texts of `not_sent` that are no step, and a step both kept and not sent, set aside while the other
+    steps are judged;
 - records from a start (11.3-06), each with its `start`: a session in March judged from a start in February, from a
   start that puts the second version in force too; `not_checked` for a total whose window holds the start, for a step
   signed with its check before the start, and for a `yes` whose `iat` is at most 300 seconds after the start; `breach`
@@ -1048,9 +1073,10 @@ They hold at least one export for each code:
   checked after it and sent with no `signed` entry; a version in force named again, in the middle of a record; `not_checked` for
   a step under the version a start names while a later version was approved before the start, and `breach` for a
   `no` signed there; `version_not_approved` for a start before an earlier version was approved;
-- for an accept of a step the export lacks: `breach` for a `no` signed and for an `ask` signed with no approval,
-  `not_checked` for an `ask` approved by an approver it named, and `fact_mismatch` for a `quotes` fact that names a
-  step the export lacks;
+- for an accept of a step the export lacks:
+  - `breach` for a `no` signed and for an `ask` signed with no approval;
+  - `not_checked` for an `ask` approved by an approver it named;
+  - `fact_mismatch` for a `quotes` fact that names a step the export lacks;
 - `fact_mismatch` for a fact 301 seconds before the step's `iat`, and `ok` at 300 seconds (11.3-04).
 
 They also hold each refusal of an export:
@@ -1072,7 +1098,7 @@ They also hold each refusal of an export:
 - `bad_record`:
   - a broken chain, a `seq` out of order, an entry with a line feed;
   - an `at` that goes back, an `at` that is no NumericDate;
-  - a version out of the order of the chain, a version never put in force, a `mandate` entry with a member more;
+  - a version out of the order of the chain, a version never put in force, a `mandate` entry with an extra member;
   - a `mandate` entry that names again a version no longer in force, a record that starts at an entry that is not a
     `mandate` entry.
 
@@ -1110,23 +1136,29 @@ says so in no error. So the 18 answers of Part 2 Annex C.10, and every step vect
 and by the vectors, which an independent writer made from this text alone.
 
 Version 1 (draft): `packages/obt-checker/fixtures/authzen-vectors.json` tests the check as an AuthZEN decision point
-(Part 2 clause 11.4). A decision point has two parts that have no state: the one that reads a request, and the one
-that makes a decision from what the decision point found in its own record. Between them it checks and logs. The file
-tests the two parts. Its `assigner` is the business. Its `requests` are requests of the AuthZEN Authorization API,
-each with the code of each evaluation that `readAuthzenRequest` gives and, for an evaluation read whole, the step
-digest, the signer and the approval's `id`. Its `fresh` vectors say whether a step can still be checked at a time
-(11.4-04, `stepFreshAt`), and its `closing` vectors give a step's closing time (11.4-07, `closingTimeOf`). Its
-`decisions` are what a decision point found (the step's `checked` entry under the version in force, the time of the
-evaluation, `closes`: the closing time, or the end of the step's hold when that is earlier, whether the step lapsed,
-the approval), each with
-the decision that `authzenDecisionOf` gives. Its `throws` are findings that are not in the form of 11.4: they get no
-decision. The steps are not signed: a decision point reads a step before it is signed. Its `sequences` test the whole
-decision point (`decideAuthzen`) on a business's record, call after call: each starts from mandate versions, approval
-records and kept steps of the replay vectors, by name; each call gives a clock, the evaluations and what the software
-gathers, and expects the status, each decision or code, the entries added, how many steps are held and signed, and the
-`start` each answer gives; a call can also be made on the record from a start (11.4-12); between calls
-an approval arrives, a version waits or comes into force, or a step arrives; at the end, the replay of the record gives
-the expected verdict. The vectors hold:
+(Part 2 clause 11.4). A decision point has two parts that have no state. One reads a request. The other makes a
+decision from what the decision point found in its own record. Between them, the decision point checks and logs.
+
+The file tests the two parts, and its `assigner` is the business. The `requests` are requests of the AuthZEN
+Authorization API. Each comes with the code of each evaluation that `readAuthzenRequest` gives and, for an evaluation
+read whole, the step digest, the signer and the approval's `id`. The `fresh` vectors say whether a step can still be
+checked at a time (11.4-04, `stepFreshAt`). The `closing` vectors give a step's closing time (11.4-07,
+`closingTimeOf`).
+
+The `decisions` are what a decision point found, each with the decision that `authzenDecisionOf` gives. What it found
+is the step's `checked` entry under the version in force, the time of the evaluation, `closes`, whether the step
+lapsed, and the approval. Here `closes` is the closing time, or the end of the step's hold when that is earlier. The
+`throws` are findings that are not in the form of 11.4. They get no decision. The steps are not signed: a decision
+point reads a step before it is signed.
+
+The `sequences` test the whole decision point (`decideAuthzen`) on a business's record, call after call. Each sequence
+starts from mandate versions, approval records and kept steps of the replay vectors, by name. Each call gives a clock,
+the evaluations and what the software gathers. The call expects the status, each decision or code, the entries added, how
+many steps are held and signed, and the `start` each answer gives. A call can also be made on the record from a start
+(11.4-12). Between calls, an approval arrives, a version waits or comes into force, or a step arrives. At the end, the
+replay of the record gives the expected verdict.
+
+The vectors hold:
 
 - each refusal of a request and of an evaluation (11.4-02, 11.4-08), with steps that fail Part 11 9-01 or 9-02 and a
   step of the other side, and the defaults of a list of evaluations;
@@ -1135,62 +1167,95 @@ the expected verdict. The vectors hold:
 - a step checked 300 seconds from its `iat`, and 301 (11.4-04);
 - the closing time of a step of each kind except `offer`, and of an accept of an offer, from the step it answers, and
   a close that the record shows for a quote, an offer and a standing step (11.4-07);
-- each reason and each `next_action` of 11.4-04 to 11.4-07, with a step at the second it closes and one second before,
-  an evaluation answered from an earlier check, a step that lapsed, and a software with and without an access request
-  endpoint;
+- each reason and each `next_action` of 11.4-04 to 11.4-07, with:
+  - a step at the second it closes, and one second before;
+  - an evaluation answered from an earlier check;
+  - a step that lapsed;
+  - a software with and without an access request endpoint;
 - a signing input of 65 536 characters and of one more, and lists of 64 and 65 evaluations (11.4-08);
-- in `sequences`: an `ask` approved and signed; an evaluation sent again; a stale step; a `no`; held steps that lapse
-  when they close, a `yes` included; an accept of a quote that the business declined since (Part 11 8.2-02); a step
-  approved with a wider version, a held step checked again under it and one that no check can pass any more; a list
-  that ends at the first `false`; a step whose answered step is not kept; a clock that goes back; facts gathered once,
-  and facts that cannot be gathered or do not fit; approvals of the wrong approver and of the named one; no version in
-  force; orders over one standing step in one month (Part 11 8.2-04 and the month's total); requests refused whole (11.4-08,
-  11.4-13); a `decline` signed on silence after the quote closed (11-02); a held step that a halt turns to `no`; a
-  version that waits for a second approver; a check that another writer logged under a version before it was in
-  force; a request for more time and the seller's new quote, in a version 0 deal and in a version 1 deal (Part 11 8.4, 8.2-02,
-  8.2-03); a held step whose own entry breaks 11.3-03 (it lapses, gets no decision (`bad_entry`) and is never signed, and a check
-  that reads a total in its window gets `total_unknown` until the window ends); a check whose total can hold an accept
-  of a step that is not kept (`total_unknown`) beside one already decided; the version in force named again in the
-  first write of a month, the `start` each answer gives (before the first entry of a step still held), and a call on
-  the record from it; a record from a start inside the window of a total at the time of its last entry, or after the
-  check of a held step (500); a quote the business declined before the start of the record, which stays closed
-  (11.4-12); a hold that ends with the calendar month after its check, and an access request that ends with it
-  (11.4-07); a check that says `yes` for a step the software neither keeps nor lists in `not_sent`, which is set aside: the
-  step gets no decision (`bad_entry`) and is never checked again or signed; a version widened in one approval that
-  comes into force after its step is signed, and one that a check of another writer under an earlier version leaves
-  waiting (12-13).
+- in `sequences`:
+  - an `ask` approved and signed;
+  - an evaluation sent again;
+  - a stale step;
+  - a `no`;
+  - held steps that lapse when they close, a `yes` included;
+  - an accept of a quote that the business declined since (Part 11 8.2-02);
+  - a step approved with a wider version, a held step checked again under it and one that no check can pass any more;
+  - a list that ends at the first `false`;
+  - a step whose answered step is not kept;
+  - a clock that goes back;
+  - facts gathered once, and facts that cannot be gathered or do not fit;
+  - approvals of the wrong approver and of the named one;
+  - no version in force;
+  - orders over one standing step in one month (Part 11 8.2-04 and the month's total);
+  - requests refused whole (11.4-08, 11.4-13);
+  - a `decline` signed on silence after the quote closed (11-02);
+  - a held step that a halt turns to `no`;
+  - a version that waits for a second approver;
+  - a check that another writer logged under a version before it was in force;
+  - a request for more time and the seller's new quote, in a version 0 deal and in a version 1 deal (Part 11 8.4,
+    8.2-02, 8.2-03);
+  - a held step whose own entry breaks 11.3-03 (it lapses, gets no decision (`bad_entry`) and is never signed, and a
+    check that reads a total in its window gets `total_unknown` until the window ends);
+  - a check whose total can hold an accept of a step that is not kept (`total_unknown`) beside one already decided;
+  - the version in force named again in the first write of a month, the `start` each answer gives (before the first
+    entry of a step still held), and a call on the record from it;
+  - a record from a start inside the window of a total at the time of its last entry, or after the check of a held
+    step (500);
+  - a quote the business declined before the start of the record, which stays closed (11.4-12);
+  - a hold that ends with the calendar month after its check, and an access request that ends with it (11.4-07);
+  - a check that says `yes` for a step the software neither keeps nor lists in `not_sent`, which is set aside: the
+    step gets no decision (`bad_entry`) and is never checked again or signed;
+  - a version widened in one approval that comes into force after its step is signed, and one that a check of another
+    writer under an earlier version leaves waiting (12-13).
 
-The test also asks each step vector of the mandate over AuthZEN: it reads the request, runs the check, makes the
-decision, and gets the vector's answer. A seeded random test (`test/authzenRandom.test.ts`) runs the decision point on
-many orders of calls that no vector writes down, and finds after each call that no step is signed after it closed, or without a
-`true`, that each held step that closed or that no check can pass has lapsed, and at the end that the replay finds no
-breach. In longer runs over months it asks each call of the record from the last `start` too, and finds the same
-answer and the same writes, except for a step whose checks all lie before the start (`step_stale` or `step_closed`,
-never `true`); the record from the start holds only the kept steps that 11.4-12 asks for; the replay of the export
-from that start gives each step the whole record's code, or `not_checked`. It also finds that no held step outlives
-its hold.
+The test also asks each step vector of the mandate over AuthZEN. It reads the request, runs the check, makes the
+decision, and gets the vector's answer.
+
+A seeded random test (`test/authzenRandom.test.ts`) runs the decision point on many orders of calls that no vector
+writes down. After each call, the test finds that no step is signed after it closed, or without a `true`, and that each
+held step that closed or that no check can pass has lapsed. At the end, it finds that the replay finds no breach. The
+test also finds that no held step outlives its hold.
+
+In longer runs over months, the random test also asks each call of the record from the last `start`. It finds the
+same answer and the same writes, except for a step whose checks all lie before the start (`step_stale` or
+`step_closed`, never `true`). The record from the start holds only the kept steps that 11.4-12 asks for. The replay of
+the export from that start gives each step the whole record's code, or `not_checked`.
 
 A seeded property test (`test/oneTouchProperties.test.ts`) makes many small records of its own, each with a version
-approved in one touch (Part 2 12.5): its own keys, passkey records and steps, with the decision point writing the
-record as the reference software, which writes no entry of a step after its `signed` entry (Part 2 11.3-04). Some
-records also hold an approval of the step alone before the one touch, a PEP that asks again after the step is signed
-(with an approval, or with none: then no access request is offered), or a check of the step again under a plain later
-version. It checks properties, not single answers. A record whose version is the one that 12-12 makes replays `ok`
-whole (`not_checked` when an outside rule's logged answer decides a step), and `ok` or `not_checked` from each start;
-the decision point gives it no 500, also from a start that is not after the one it names. With an approval record
-whose object is not base64url (an approval of the step alone, a one-touch object, or an approval of the new version),
-it stops the decision point only where Part 2 11.4-08 says, never while the version waits, and else gets the same
-answers. A record whose version 12-12 does not make, in each way that the replay vectors list, or whose record logs no
+approved in one touch (Part 2 12.5): its own keys, passkey records and steps. The decision point writes each record as
+the reference software, which writes no entry of a step after its `signed` entry (Part 2 11.3-04). Some records also
+hold:
+
+- an approval of the step alone before the one touch;
+- a PEP that asks again after the step is signed (with an approval, or with none: then no access request is offered);
+- or a check of the step again under a plain later version.
+
+The test checks properties, not single answers. A record whose version is the one that 12-12 makes replays `ok` whole
+(`not_checked` when an outside rule's logged answer decides a step), and `ok` or `not_checked` from each start. The
+decision point gives it no 500, also from a start that is not after the one it names. With an approval record whose
+object is not base64url (an approval of the step alone, a one-touch object, or an approval of the new version), such a
+record stops the decision point only where Part 2 11.4-08 says, never while the version waits. Otherwise it gets the
+same answers.
+
+A record whose version 12-12 does not make, in each way that the replay vectors list, or whose record logs no
 `approved` entry for the object, or one only after the step lapsed, is `bad_mandate` whole, and stops the decision
 point. From a start, or with an entry left out (never a `mandate` entry), such a record is `bad_mandate` outside the
-gap that Part 2 11.3-08 (4) names, and may pass only in it; an export that meets the remedy of 11.3-08 (4) is
-`bad_mandate`. The test reads the gap as a predicate for each class of fault: a fault that needs the check (a start at
-most 300 seconds before the step's `iat`, or in the window of a total that the check reads), a fault that needs the
-first `approved` entry, a fault that needs the step's `lapsed` entry, and a fault of the members and the rules of
-12-12, which has no gap; an entry left out opens the gap of its own class only. On hand-made records, it checks that
-the predicate gives the gap and the remedy that the text gives for each class, and that the replay agrees. An honest
-record with an approval record that it needs left out, or with the step's check or its first `approved` entry set
-aside, is never `ok`.
+gap that Part 2 11.3-08 (4) names, and may pass only in it. An export that meets the remedy of 11.3-08 (4) is
+`bad_mandate`.
+
+The test reads the gap as a predicate for each class of fault:
+
+- a fault that needs the check (a start at most 300 seconds before the step's `iat`, or in the window of a total that
+  the check reads);
+- a fault that needs the first `approved` entry;
+- a fault that needs the step's `lapsed` entry;
+- a fault of the members and the rules of 12-12, which has no gap.
+
+An entry left out opens the gap of its own class only. On hand-made records, the test checks that the predicate gives
+the gap and the remedy that the text gives for each class, and that the replay agrees. An honest record with an
+approval record that it needs left out, or with the step's check or its first `approved` entry set aside, is never
+`ok`.
 
 | Id | Requirement |
 | --- | --- |
@@ -1363,6 +1428,8 @@ ran it, never a client of that company. A checker that runs in a browser sends t
 | Version 1 (draft): the vectors of version 1 | Made by the editors' makers, which are not part of this repository; each expectation written by hand | `test/dealRunners.mjs`, `test/presentRunners.mjs`, `test/receiveRunners.mjs` and `test/collectRunners.mjs`, which the tests above call |
 | The mandate and its replay (clause 6.10) | `packages/obt-checker/src/mandate.mjs` (`checkMandate`, `checkMandateStep`, `wideningFaultOf`), `src/mandateReplay.mjs` (`replayMandate`); the data rules in `packages/receipt-rules` (`src/mandateCheck.ts`), bundled as `packages/obt-checker/rules/mandate-rules.mjs` | `test/mandate.test.ts`, `test/mandateReplay.test.ts`, `test/oneTouchProperties.test.ts`; `agent-permit-v0/check-example-mandate.mjs` |
 | Version 1 (draft): the check as an AuthZEN decision point (Part 2 clause 11.4; clause 6.10) | `packages/obt-checker/src/authzen.mjs` (`decideAuthzen`, `authzenRequestOf`, `readAuthzenRequest`, `stepFreshAt`, `closingTimeOf`, `authzenDecisionOf`) | `test/authzen.test.ts`, which also runs each step vector of the mandate through it and each sequence on a record; `test/authzenRandom.test.ts` |
+| The OBT host's upload checks (Part 3 clauses 9.5 and 9.6; Part 2 OBT-PMT-9-02) | `packages/obt-checker/src/host.mjs` (`acceptStatusListUpload`, `acceptStandbyCertificateUpload`, `listsToKeep`, `standbyCopyOf`, `listBitsOf`); `listsToKeep` keeps, of the lists stored at an address, the newest (served) and each list that a copy can take, with `listIssueDateTimeOf` and `statedStopsOf` of `src/issuerList.mjs` (Part 3 OBT-RCP-9.6-05); with the option `issuerList`, the signer of an upload is read by `checkSignerNow` of `src/index.mjs` against the anchors of now, and refused when its certificate began before a withdrawal of a service of its issuer whose authority is on its chain (`servicesOf` of `src/issuerList.mjs`; `403 issuer_withdrawn`, Part 5 OBT-REG-6-04); the codes of its answers: `bad_certificate`, `bad_claims`, `bad_header`, `bad_last_list`, `bad_list`, `bad_signature`, `bad_uri`, `certificate_not_valid`, `exp_too_far`, `expired`, `iat_in_future`, `issuer_withdrawn`, `key_not_registered`, `key_revoked`, `malformed`, `no_folder_issuer`, `no_issuer_list`, `no_standby_certificate`, `no_standby_key`, `not_a_standby_certificate`, `not_listed`, `not_newer`, `not_stopped`, `other_issuer`, `other_standby_key`, `revocation_not_checked`, `too_large`, `unknown_folder`, `wrong_address`, `wrong_standby_key`, `wrong_sub` | `test/host.test.ts`, `test/standby.test.ts`, `test/hostIssuerList.test.ts`; `test/hostCodes.test.ts` holds the codes of the row to the host's source |
+| The issuer's standby certificate (Part 3 OBT-RCP-9.6-01, 9.6-08) | `packages/obt-checker/src/standby.mjs` (`makeStandbyCertificate`, with the issuer's own signer), and the one check of a standby certificate against its seal (9.6-01: an end entity, the seal's subject as its issuer, the seal's signature) that the maker, the host and the checker ask: `src/standbyCertificate.mjs` (`standbyCertificateFault`) | `test/standby.test.ts`: a certificate made, kept by the host, used for a copy that the checker reads; what it holds; each kind of signer; the edges of its times, names and serial; a renewal; each refusal |
 
 ## History
 
@@ -1447,12 +1514,18 @@ ran it, never a client of that company. A checker that runs in a browser sends t
 | v0 working draft | 13 December 2026 | OBT-CHK-5.2-04: the canonical form of an XML document is also at most 16 characters for each byte of the file. A real invoice grows two to three times; a small file made to grow (one long namespace name written on many elements) is refused before its form is one text. The reference checker: the rules' answer of a step, a mandate and a mandate export is held to its form; rules that throw are refused in fixed words; the file in hand is read once, at the top of a check. |
 | v0 working draft | 13 December 2026 | Editorial: 6.7 lists the four things the approval check does not read (it said three); clause 6.9 names Part 0 clause 9.1 for the depth every checker refuses; OBT-CHK-7.5-03 says that the sale states what it decides and that the sale's receipt states a check. No rule changed. |
 | v0 working draft | 14 December 2026 | 5.2-04: the reference checker also bounds, in the claims of one document, the entries of one list (1,024), the members of one object (1,024), the characters (UTF-16 code units) of all texts and member names together (1,048,576) and the depth (64, Part 0 clause 9.1); a larger input is refused before the schema runs. Before, a receipt inside the value bound could take over a minute in the schema's check. |
-| v0 working draft | 14 December 2026 | OBT-CHK-5.1-04: a receipt or a Business Key whose check did not make a step other than the time stamp and the binding (for a key, the holder step) is `do_not_rely`, never `valid`: no claim rules, no type metadata, no status read, or a revocation not checked, as an Agent Permit already was (clause 6.9). It said only that a `valid` for an incomplete check names the steps that did not run, so a receipt checked with no rules, no type metadata and no status read was `valid`. Part 3 clause 8.2 already said that a relying party relies only when every other step is made. 5.1's table, 5.3-03 and a line under each step table (5.2, 5.3) say the same; the reference checker answers so, and the vectors that leave out one of those steps expect `do_not_rely`. |
-| v0 working draft | 15 December 2026 | Editorial: the introduction says that only a receipt's archive time stamps are not applied by the reference checker yet. It said that the three rules of a receipt's or a key's status list (a `ttl`, an `exp` after the `iat`, two hours at most between them) were not applied either; clause 6.2 says each reader applies them. |
-| v0 working draft | 15 December 2026 | 7.1: a pack for Spain, `es` (Part 7-ES clause 1): the rates of the Ley del IVA and the conditions of its items, its exemptions, where a service is placed, and when the customer is liable. |
-| v0 working draft | 16 December 2026 | 6.10: a fourth vector file, of version 1 (draft), `authzen-vectors.json`, for the check as an AuthZEN decision point (Part 2 clause 11.4): requests, the times of a check and of a step's close, decisions and outcomes that get none; OBT-CHK-6.10-05 (new) says when a decision point conforms, and 6.10-04 asks a vector for a new rule of 11.4 too, and only for a rule that the reference code computes. Annex A names its reference code. |
-| v0 working draft | 16 December 2026 | 6.10: `authzen-vectors.json` gets `sequences`, the whole decision point on a record call after call, with the replay's verdict at the end, and the size limits of Part 2 11.4-08; a seeded random test of the decision point; 6.10-05 asks a decision point for the answers of each sequence. Annex A names `decideAuthzen` and `authzenRequestOf`. |
-| v0 working draft | 16 December 2026 | 6.10: `mandate-replay-vectors.json` gives what the replay set aside (`set_aside`, Part 2 11.3-12) in each vector that sets an item aside, and holds exports with an entry, a kept step, a step not sent or an approval record set aside, judged step by step (`bad_entry`, `not_checked`); the refusals of a whole record that remain. `authzen-vectors.json`: two sequences for `bad_entry` and `total_unknown` (Part 2 11.4-08). |
-| v0 working draft | 16 December 2026 | 6.10: replay vectors of records from a start (`start`, Part 2 11.3-06, 11.3-08), of a start under a version while a later one was approved, of an approval object that is no base64url, and of the 300 seconds before a step's `iat` (11.3-04); sequences of the monthly naming of the version in force, the `start` the decision point gives, a call on the record from it, and the starts that get 500 (11.4-12), of the end of a hold (11.4-07) and of a check set aside for a step not held; the random test compares the whole record and the record from a start, with only the kept steps 11.4-12 asks for. |
-| v0 working draft | 17 December 2026 | 6.10: replay vectors of versions widened in one touch (Part 2 12-12, 11.3-08 (4)): each way a version can differ from the one that 12-12 makes is `bad_mandate` (another rule changed, a member changed, a prohibition added, the `uid` kept, two permissions added, a permission that ended kept, the asking permission's limits dropped or passed, another kind, side, currency, signer or end, a duty kept, a check that did not ask that approver, a check under an earlier version, a permission that 12-12 does not pick); the version that 12-12 makes is read, with a permission that ended taken out, a total the approver chose, and a second record on the same object; a version whose check the export does not hold is not judged; an approval object that names the step with two versions is `bad_mandate` from any start; a one touch of a version whose step was checked under an earlier version is `bad_mandate`, also from a start before the version it replaces comes into force; a one touch whose step is checked again after its approval is `ok`, and `not_checked` from a start after the approval, also when the approval's `time` is after its `approved` entry; a one touch with no `approved` entry for its step is `bad_mandate`, also when the step lapsed, and from a start before a fact of the step; a version in force at the start whose step's `iat` is more than 300 seconds after the start is `bad_mandate`; a first version named with a step is `bad_mandate`, whole and from a start; an approval record that passes 12-07 for no version is no one touch; a second one-touch object over the same step and version, received after the version came into force, is `ok`, kept or with an `approved` entry after the step's `signed` entry (which the software does not log, 11.3-04), and an object that names the version with another step needs an `approved` entry of its own; a one touch whose first `approved` entry, or whose step's latest check before it, is set aside is `bad_mandate`; a version that answers `ask` for its step is `bad_mandate`, also from a start before the month of its check, and `not_checked` from a start in that month; a fact of the step after the version's `mandate` entry places every check and `approved` entry of the step in the export, so a one touch with no `approved` entry, or with its `approved` entry before every check, is `bad_mandate`, also from a start; the second approver's object over the same step and version, received after the version came into force, is `ok`, kept or with such an entry; an `approved` entry before the first one for the version that names an object the export lacks, or whose `approval` cannot be read, is `bad_mandate`; an `approved` entry logged after its step lapsed is `bad_mandate`, also from a start between the check and the lapse, and `ok` from a start after the lapse; a one touch from a check under a plain later version, its fact logged with its first check, is `not_checked`, also from a start at most 300 seconds before the step's `iat`; and a one touch after an approval of its step alone is `ok`, and `bad_mandate` when the export leaves that approval out; from the version's `mandate` entry, an `approved` entry after the step's `signed` entry, which the software does not log, is `breach` (11.3-08 (8)), and so is an `approved` entry of a plain approval after it, from a start between them (11.3-04). A seeded property test of one touch (`test/oneTouchProperties.test.ts`) checks the replay and the decision point on many small records against the text, the gap of 11.3-08 (4) and its remedy among them, and checks its own reading of that gap on hand-made records. `authzen-vectors.json` gets a sequence where such a version stops the decision point; one where the step of a one touch lapses after its `approved` entry, its version comes into force, and a record from a start after it is decided; one where the step lapses while its version waits, and a record from a start after it is decided, unless it gives the step; one where a held step that only a version that waits names, or only approval records that pass 12-07 for no version in force, gives 500 from a start after its check; one where a second one-touch object, received after the version came into force, by the owner or by the second approver, leaves the decision point deciding; one where an object that arrives after its step lapsed gets no `approved` entry, and its version, put in force anyway, stops the decision point; and one where a PEP asks again about a signed step, with an approval or with none, and the decision point writes nothing and offers no access request. The table of Annex A names `wideningFaultOf`. |
-| v0 working draft | 17 December 2026 | 6.10: replay vectors of an export of one deal that leaves out the step a version was widened with, of a second approval object that names the version with another step, and of a new permission named as a rule that it replaces (`bad_mandate`); of a signed step that the export does not keep or lists in `not_sent` (`bad_entry`); of an `ask` whose approval object is not I-JSON (`breach`); of an approval object or a version text that is no base64url (`bad_export`, whatever comes after it); of a step near a start, checked after it and sent with no `signed` entry, and of a `no` signed under the version a start names while a later one was approved before it (`breach`); and of an accept of a step the export lacks (`breach`, `not_checked`, `fact_mismatch`). Closing vectors of a standing step with a close shown before its `until`, and of an accept of an offer. The body names the one-touch vectors, `no_rules` and the mandate files the ODRL test reads; the `how` of the replay vectors and the `about` of the AuthZEN vectors describe `set_aside`, `start`, `closes` and the members of a call. 6.10-02 asks for `set_aside`, `start` and `first_approvers`; 6.10-04 names the editors; 8-05 names 6.10-05. |
+| v0 working draft | 14 December 2026 | OBT-CHK-5.1-04: a receipt or a Business Key is `do_not_rely`, never `valid`, if its check missed any step but the time stamp and the binding (for a key, the holder step). That is a check with no claim rules, no type metadata, no status read, or a revocation not checked. The same already held for an Agent Permit (clause 6.9). The rule said only that a `valid` for an incomplete check names the steps that did not run. So a receipt checked with no rules, no type metadata and no status read was `valid`. Part 3 clause 8.2 already said that a relying party relies only when every other step is made. 5.1's table, 5.3-03 and a line under each step table (5.2, 5.3) say the same. The reference checker answers so, and the vectors that leave out one of those steps expect `do_not_rely`. |
+| v0 working draft | 15 December 2026 | Editorial: the introduction says that only a receipt's archive time stamps are not applied by the reference checker yet. It said the same of the three rules of a receipt's or a key's status list (a `ttl`, an `exp` after the `iat`, two hours at most between them). Clause 6.2 says each reader applies them. |
+| v0 working draft | 15 December 2026 | 7.1: a pack for Spain, `es` (Part 7-ES clause 1). It holds the rates of the Ley del IVA and the conditions of its items, its exemptions, where a service is placed, and when the customer is liable. |
+| v0 working draft | 16 December 2026 | 6.10: a fourth vector file, `authzen-vectors.json` (version 1, draft), for the check as an AuthZEN decision point (Part 2 clause 11.4). It holds requests, the times of a check and of a step's close, decisions, and outcomes that get none. OBT-CHK-6.10-05 (new) says when a decision point conforms. 6.10-04 asks a vector for a new rule of 11.4 too, and only for a rule that the reference code computes. Annex A names its reference code. |
+| v0 working draft | 16 December 2026 | 6.10: `authzen-vectors.json` gets `sequences`, the whole decision point on a record call after call, with the replay's verdict at the end, and the size limits of Part 2 11.4-08. Also a seeded random test of the decision point. 6.10-05 asks a decision point for the answers of each sequence. Annex A names `decideAuthzen` and `authzenRequestOf`. |
+| v0 working draft | 16 December 2026 | 6.10: in each vector that sets an item aside, `mandate-replay-vectors.json` gives what the replay set aside (`set_aside`, Part 2 11.3-12). It holds exports with an entry, a kept step, a step not sent or an approval record set aside, judged step by step (`bad_entry`, `not_checked`). It also holds the refusals of a whole record that remain. `authzen-vectors.json` gets two sequences, for `bad_entry` and `total_unknown` (Part 2 11.4-08). |
+| v0 working draft | 16 December 2026 | 6.10: replay vectors of records from a start (`start`, Part 2 11.3-06, 11.3-08) and of a start under a version while a later one was approved. Others are of an approval object that is no base64url, and of the 300 seconds before a step's `iat` (11.3-04). Sequences of the monthly naming of the version in force, the `start` the decision point gives, a call on the record from it, and the starts that get 500 (11.4-12). Also sequences of the end of a hold (11.4-07) and of a check set aside for a step not held. The random test compares the whole record and the record from a start, with only the kept steps 11.4-12 asks for. |
+| v0 working draft | 17 December 2026 | 6.10: replay vectors of versions widened in one touch (Part 2 12-12, 11.3-08 (4)). Each way a version can differ from the one that 12-12 makes is `bad_mandate`. The ways are another rule or member changed, a prohibition added, the `uid` kept, two permissions added, a permission that ended kept, and the asking permission's limits dropped or passed. Other ways are another kind, side, currency, signer or end, a duty kept, and a permission that 12-12 does not pick. So are a check that did not ask that approver and a check under an earlier version. The version that 12-12 makes is read, with a permission that ended taken out, a total the approver chose, and a second record on the same object. A version whose check the export does not hold is not judged. An approval object that names the step with two versions is `bad_mandate` from any start. A one touch of a version whose step was checked under an earlier version is `bad_mandate`, also from a start before the version it replaces comes into force. A one touch whose step is checked again after its approval is `ok`, and `not_checked` from a start after the approval, also when the approval's `time` is after its `approved` entry. A one touch with no `approved` entry for its step is `bad_mandate`, also when the step lapsed, and from a start before a fact of the step. A version in force at the start whose step's `iat` is more than 300 seconds after the start is `bad_mandate`. A first version named with a step is `bad_mandate`, whole and from a start. An approval record that passes 12-07 for no version is no one touch. A second one-touch object over the same step and version, received after the version came into force, is `ok`. This holds whether it is kept or has an `approved` entry after the step's `signed` entry (which the software does not log, 11.3-04). An object that names the version with another step needs an `approved` entry of its own. A one touch whose first `approved` entry, or whose step's latest check before it, is set aside is `bad_mandate`. A version that answers `ask` for its step is `bad_mandate`, also from a start before the month of its check, and `not_checked` from a start in that month. A fact of the step after the version's `mandate` entry places every check and `approved` entry of the step in the export. So a one touch with no `approved` entry, or with its `approved` entry before every check, is `bad_mandate`, also from a start. The second approver's object over the same step and version, received after the version came into force, is `ok`, kept or with such an entry. An `approved` entry before the first one for the version that names an object the export lacks, or whose `approval` cannot be read, is `bad_mandate`. An `approved` entry logged after its step lapsed is `bad_mandate`, also from a start between the check and the lapse, and `ok` from a start after the lapse. A one touch from a check under a plain later version, its fact logged with its first check, is `not_checked`. The same holds from a start at most 300 seconds before the step's `iat`. A one touch after an approval of its step alone is `ok`, and `bad_mandate` when the export leaves that approval out. From the version's `mandate` entry, an `approved` entry after the step's `signed` entry, which the software does not log, is `breach` (11.3-08 (8)). So is an `approved` entry of a plain approval after it, from a start between them (11.3-04). A seeded property test of one touch (`test/oneTouchProperties.test.ts`) checks the replay and the decision point on many small records against the text. This covers the gap of 11.3-08 (4) and its remedy. The test also checks its own reading of that gap on hand-made records. `authzen-vectors.json` gets a sequence where such a version stops the decision point. In another, the step of a one touch lapses after its `approved` entry, its version comes into force, and a record from a start after it is decided. In another, the step lapses while its version waits, and a record from a start after it is decided, unless it gives the step. In another, a held step that only a waiting version names, or only approval records passing 12-07 for no version in force, gives 500 from a start after its check. In another, a second one-touch object, received after the version came into force, by the owner or by the second approver, leaves the decision point deciding. In another, an object that arrives after its step lapsed gets no `approved` entry, and its version, put in force anyway, stops the decision point. In the last, a PEP asks again about a signed step, with an approval or with none, and the decision point writes nothing and offers no access request. The table of Annex A names `wideningFaultOf`. |
+| v0 working draft | 17 December 2026 | 6.10: replay vectors with `bad_mandate` for an export of one deal without the step a version was widened with. The same for a second approval object naming the version with another step, and for a new permission named as a rule it replaces. `bad_entry` for a signed step that the export does not keep or lists in `not_sent`. `breach` for an `ask` whose approval object is not I-JSON. `bad_export` for an approval object or a version text that is no base64url, whatever comes after it. `breach` for a step near a start, checked after it and sent with no `signed` entry. The same for a `no` signed under the version a start names while a later one was approved before it. `breach`, `not_checked` and `fact_mismatch` for an accept of a step the export lacks. Closing vectors of a standing step with a close shown before its `until`, and of an accept of an offer. The body names the one-touch vectors, `no_rules` and the mandate files the ODRL test reads. The `how` of the replay vectors and the `about` of the AuthZEN vectors describe `set_aside`, `start`, `closes` and the members of a call. 6.10-02 asks for `set_aside`, `start` and `first_approvers`; 6.10-04 names the editors; 8-05 names 6.10-05. |
+| v0 working draft | 17 December 2026 | The OBT standby key (Part 3 clause 9.6). The status step's `as_of_last_list`: a receipt's or a key's status, valid as of the stop, with the answer's `statusAsOf`. That status is read from a list that the standby key signed, or from the issuer's own list of before the stop. A key's `issuer_stopped`: `do_not_rely` 7 days after the stop, or for a key issued or sealed after it. The lists that are `bad_status_list`: one that the standby key signed that Part 3 OBT-RCP-9.6-03 does not let a checker read. So is a list that the issuer signed after its stop, or with a seal certificate that begins after it. 5.5: `standbyAt` gives the checker's option `standby`, for one kind: the standby key and the issuers that have stopped (Part 5 OBT-REG-5-07). |
+| v0 working draft | 17 December 2026 | 5.5: the reference checker's option `issuerList` (the list that `readIssuerList` answered), the one to use: the checker takes every set of anchors from it at one time (a trusted time stamp's time, or now, never a time the receipt states), the stops, and the services withdrawn since that time (`withdrawnAt`). 5.2 `status`: `issuer_withdrawn` (new, for receipts and keys), the service that vouches for the receipt or the key was withdrawn after its seal certificate began, and the chain reaches that service, at a stamp's time, now after a new grant, or through a stop (Part 5 OBT-REG-6-04): no status is read, and the verdict is `do_not_rely`; while the service is withdrawn, a receipt with no stamp or a key is `unknown_issuer`. 5.2 `header`: a receipt whose seal has expired, with no trusted time stamp, whose chain reaches no authority of now is `unknown_issuer`, never `bad_chain`. 5.2 `status`: `list_seal_revoked` also for a list whose seal certificate began before a withdrawal of the service that vouches for it (Part 3 OBT-RCP-9.3-04). 5.5: one set of anchors, and a stop given with no withdrawals, show no withdrawal: one set does not conform. Receipt and key vectors that name an issuer list (`issuer_list`); issuer-list vectors for a withdrawal. Annex A: the OBT host's upload checks (a new row), with the codes of their answers, which a test holds to the host's source (`test/hostCodes.test.ts`). With the option `issuerList`, the host reads the chain of the signer of an upload as a checker does, against the anchors of now, and refuses a seal certificate that began before a withdrawal of a service of its issuer whose authority is on its chain, which is at least each that a checker refuses (`403 issuer_withdrawn`, Part 3 OBT-RCP-9.5-02), and a permit list under `permits/` is 1 bit per entry (`listBitsOf`; the host had refused each issuer's permit list). |
+| v0 working draft | 18 December 2026 | Annex A: the issuer's standby certificate (`makeStandbyCertificate`, `packages/obt-checker/src/standby.mjs`). Also the single check of a standby certificate against its seal, asked by the maker, the host and the checker (`standbyCertificateFault`, Part 3 OBT-RCP-9.6-01). |
+| v0 working draft | 18 December 2026 | 6.9: a line that points to the examples page (`obt-examples.md`), where the reference checker answers for each file of one made-up sale. |
+| v0 working draft | 18 December 2026 | Annex A: the OBT host's row names `listsToKeep` (the lists that the host keeps at an address). The host keeps them so that a copy takes the newest list dated at or before a stop (Part 3 OBT-RCP-9.6-05). The row also names `listIssueDateTimeOf` and `statedStopsOf` of `src/issuerList.mjs`. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

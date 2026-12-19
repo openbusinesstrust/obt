@@ -32,9 +32,11 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Part 12: Track Record (outline)](https://openbusinesstrust.eu/spec/part-12.md): counted facts about a business's sales, from its sealed receipts and signed deal steps; never a rating
 - [Glossary](https://openbusinesstrust.eu/spec/glossary.md): every term, with its source
 - [Open points](https://openbusinesstrust.eu/spec/open-points.md): every point that the text marks as open, by its kind, and the draft rules of version 1
+- [Examples](https://openbusinesstrust.eu/spec/examples.md): one made-up sale as files, one for each step, each signed and decoded as JSON, with the reference checker's answers
 - [EU rulebook: Compliance Receipt](https://openbusinesstrust.eu/spec/rulebook-receipt.md): the receipt in the EU attestation rulebook template
 
 ## Machine-readable
+- [The examples, in one zip](https://openbusinesstrust.eu/spec/examples-v0/obt-examples-v0.zip): every file of the made-up sale, and what a checker needs to check them offline (`check-options.json`)
 - [Compliance Receipt type metadata](https://openbusinesstrust.eu/vct/receipt/v0): the file at the address a receipt's `vct` names
 - [Compliance Receipt JSON Schema](https://openbusinesstrust.eu/spec/receipt-v0/receipt-v0.schema.json): Part 3, Annex A.1
 - [Claim test vectors](https://openbusinesstrust.eu/spec/receipt-v0/vectors.json): valid receipts and broken copies, each with the rule it breaks

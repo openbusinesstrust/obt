@@ -1,5 +1,5 @@
 {
- "$comment": "Vectors of the reader of the OBT issuer list (OBT Part 5; packages/obt-checker/src/issuerList.mjs). Each vector: `list` (a file: the compact JWS), `anchor` (a file: the list operator's certificate that the checker holds, DER), `now` (the time of the read), `last_sequence` (the sequence number that the checker read before; left out for a first read), `fetched_from` (the address that the checker read the list from; left out for the OBT host's address of version 0) and `expect`. For a list that is read, `expect` holds `code` \"ok\", `sequence`, `issued`, `next_update`, `next_anchor` (null, or the certificate file, the location and the operator name that the list hands over), and where given `anchors` (for a time and a kind: each certificate file with the organizationIdentifiers it vouches for, and for keys the facts of each) and `statuses` (for an issuer, a kind and a time: granted, withdrawn or null). For a list that is not read, `expect` holds the `code` and the requirement of Part 5 (`rule`). Another reader compares the `code`: the row of a `bad_list` is the row of the table that THIS reader finds broken first, and a reader that holds the list to the ETSI JSON schema first can name another. A row of `anchors` may give `now`: the current time of the question, when it is not the time of the read (a checker keeps a list until its NextUpdate). `own_errors`: calls that are a TypeError. The signed files are made with new keys at each run of the maker; the list operator and the issuers are examples. Every expectation is written by hand.",
+ "$comment": "Vectors of the reader of the OBT issuer list (OBT Part 5; packages/obt-checker/src/issuerList.mjs). Each vector: `list` (a file: the compact JWS), `anchor` (a file: the list operator's certificate that the checker holds, DER), `now` (the time of the read), `last_sequence` (the sequence number that the checker read before; left out for a first read), `fetched_from` (the address that the checker read the list from; left out for the OBT host's address of version 0) and `expect`. For a list that is read, `expect` holds `code` \"ok\", `sequence`, `issued`, `next_update`, `next_anchor` (null, or the certificate file, the location and the operator name that the list hands over), and where given `anchors` (for a time and a kind: each certificate file with the organizationIdentifiers it vouches for, and for keys the facts of each) `statuses` (for the first service of a kind of an issuer, at a time: granted, stopped, withdrawn or null) and `standby` (for a kind, and a `now` when it is not the time of the read: what standbyAt gives, the file of the standby key's certificate that the list names or null, and each issuer that has stopped with its organization_identifier, the time of the stop (`at`), when the granted run that ends at the stop began (`from`), the file of the authority of its last granted status, its policies, for keys its facts, and the start of each withdrawal of its service (`withdrawn`, oldest first); a list that is read with no `standby` gives no standby key and no stopped issuer, for each kind), and `withdrawn` (for a kind, a time `at` that picks the anchors, and a `now` when it is not the time of the read: what withdrawnAt gives, each service that was granted at `at` and withdrawn at one time or more up to `now`, with its organization_identifier, the file of its authority as granted at `at`, and the start of each withdrawal (`withdrawn`, oldest first, before `at` or after it)). For a list that is not read, `expect` holds the `code` and the requirement of Part 5 (`rule`). Another reader compares the `code`: the row of a `bad_list` is the row of the table that THIS reader finds broken first, and a reader that holds the list to the ETSI JSON schema first can name another. A row of `anchors` may give `now`: the current time of the question, when it is not the time of the read (a checker keeps a list until its NextUpdate). `own_errors`: calls that are a TypeError. The signed files are made with new keys at each run of the maker; the list operator and the issuers are examples. Every expectation is written by hand.",
  "format": 1,
  "vectors": [
   {
@@ -5082,6 +5082,2311 @@
    "expect": {
     "code": "signer_not_operator",
     "rule": "4-05"
+   }
+  },
+  {
+   "name": "a list that names the OBT standby key",
+   "list": "issuer-list-309.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     },
+     {
+      "kind": "key",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ],
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a standby key of P-384",
+   "list": "issuer-list-310.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a standby key that is no certificate",
+   "list": "issuer-list-311.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "a standby key in base64url",
+   "list": "issuer-list-312.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "two standby keys",
+   "list": "issuer-list-313.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "the standby key with another extension beside it",
+   "list": "issuer-list-314.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "SchemeExtensions that is no list",
+   "list": "issuer-list-315.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-02"
+   }
+  },
+  {
+   "name": "issuer A stopped for receipts, the standby key named: no anchor after the stop, its last granted anchor in standbyAt",
+   "list": "issuer-list-316.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-12T07:59:59.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-12T07:59:59.000Z",
+      "expect": "granted"
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     },
+     {
+      "kind": "key",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     },
+     {
+      "kind": "receipt",
+      "now": "2027-02-10T08:00:00.000Z",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     },
+     {
+      "kind": "receipt",
+      "now": "2027-02-10T08:00:00.001Z",
+      "expect": {
+       "certificate": null,
+       "stopped": []
+      }
+     },
+     {
+      "kind": "receipt",
+      "now": "2027-01-12T07:59:59.000Z",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped for keys, with no standby key named: standbyAt gives the stop and its facts, and no key",
+   "list": "issuer-list-317.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     }
+    ],
+    "standby": [
+     {
+      "kind": "key",
+      "expect": {
+       "certificate": null,
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "facts": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     },
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": null,
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped for receipts under one authority and granted under another: it has not stopped",
+   "list": "issuer-list-318.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped for receipts after a withdrawal: a withdrawn issuer gives no standby reading",
+   "list": "issuer-list-319.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-06T00:00:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-01T00:00:00.000Z",
+      "expect": "granted"
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A granted, withdrawn, granted again, then stopped: the stop's granted run begins at the second grant",
+   "list": "issuer-list-320.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-09T00:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-06T00:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-09T00:00:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-06T00:00:00.000Z",
+      "expect": "withdrawn"
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2027-01-08T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": [
+          "2027-01-05T10:00:00.000Z"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A granted twice in a row, then stopped: the stop's granted run begins at the first grant",
+   "list": "issuer-list-321.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-06T00:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       },
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A moved to another authority (the old service stopped at the move, the new one granted from it), and later stopped: one stop, under the new authority",
+   "list": "issuer-list-322.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-11T00:00:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2027-01-10T00:00:00.000Z",
+         "trust_anchor": "example-root-2.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped, was listed under another authority an hour later, and then stopped again: two stops, each under its own authority",
+   "list": "issuer-list-323.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-10T00:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "NTRPT-000000001"
+        ],
+        "policies": {
+         "NTRPT-000000001": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-10T00:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        },
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2027-01-10T01:00:00.000Z",
+         "trust_anchor": "example-root-2.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A moved to another authority, and the new service was withdrawn: a withdrawn service of the kind gives no standby reading",
+   "list": "issuer-list-324.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped, was listed under another authority an hour later, and that service was withdrawn: the stop stands, as a withdrawal is the service's (5-07, 6-04)",
+   "list": "issuer-list-325.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-10T00:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped, and was listed under another authority an hour later, where it is still granted: no stop, since A is listed for the kind now",
+   "list": "issuer-list-326.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A granted under one seal policy, then granted under another, then stopped: the stop's granted run begins at the change",
+   "list": "issuer-list-327.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2027-01-05T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A granted under two seal policies, then granted under the same two in another order, then stopped: the order changes nothing, and the stop's granted run begins at the first grant",
+   "list": "issuer-list-328.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-12T08:00:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1",
+          "2.999.2"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a stopped status dated after the list that states it",
+   "list": "issuer-list-329.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "bad_list",
+    "rule": "4-04"
+   }
+  },
+  {
+   "name": "issuer A withdrawn for receipts at 11:20, after its receipt's time stamp: listed at the time of the stamp, not now",
+   "list": "issuer-list-330.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": "granted"
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:20:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": []
+     },
+     {
+      "kind": "key",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A withdrawn for receipts at 11:15, then stopped at 11:20: its receipts of before the withdrawal stay not relied on",
+   "list": "issuer-list-331.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:16:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": "granted"
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:16:00.000Z",
+      "expect": []
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": []
+     },
+     {
+      "kind": "key",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A withdrawn for receipts at 11:15, then granted again at 11:20: its receipts of before the withdrawal stay not relied on",
+   "list": "issuer-list-332.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:16:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:16:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": "granted"
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:16:00.000Z",
+      "expect": []
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:25:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A moved for receipts to authority two at 11:10, its old service withdrawn at 11:20: a withdrawal of the old service only",
+   "list": "issuer-list-333.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-2.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "withdrawn"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:15:00.000Z",
+      "expect": "stopped"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": "granted"
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:00:05.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:20:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:12:00.000Z",
+      "expect": []
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A listed for keys with two facts",
+   "list": "issuer-list-334.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.name"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A stopped for receipts and keys at 11:20, granted from 1 December",
+   "list": "issuer-list-335.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "stopped"
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": null,
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-14T11:20:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     },
+     {
+      "kind": "key",
+      "expect": {
+       "certificate": null,
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-14T11:20:00.000Z",
+         "from": "2026-12-01T10:00:00.000Z",
+         "trust_anchor": "example-root.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "facts": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ],
+         "withdrawn": []
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A withdrawn for keys at 11:15, then granted again at 11:20: a key sealed by a certificate of before the withdrawal stays not relied on",
+   "list": "issuer-list-336.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:16:00.000Z",
+      "kind": "key",
+      "expect": []
+     }
+    ],
+    "statuses": [
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": "granted"
+     },
+     {
+      "issuer": "VATPT-000000000",
+      "kind": "key",
+      "at": "2027-01-14T11:16:00.000Z",
+      "expect": "withdrawn"
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A withdrawn for receipts and keys at 11:15 under another authority, then granted again at 11:20: its seal certificate renewed at 11:21 is relied on, the one of before is not",
+   "list": "issuer-list-337.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-renewal.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root-renewal.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root-renewal.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     },
+     {
+      "kind": "key",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root-renewal.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A withdrawn for receipts and keys at 11:15 under another authority, granted again at 11:20, then stopped at 11:25: each stop names the withdrawal, so a status list of its own that the seal certificate of before signed gives no status",
+   "list": "issuer-list-338.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:25:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": []
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": []
+     }
+    ],
+    "standby": [
+     {
+      "kind": "receipt",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-14T11:25:00.000Z",
+         "from": "2027-01-14T11:20:00.000Z",
+         "trust_anchor": "example-root-renewal.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "withdrawn": [
+          "2027-01-14T11:15:00.000Z"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "kind": "key",
+      "expect": {
+       "certificate": "issuer-list-standby.der",
+       "stopped": [
+        {
+         "organization_identifier": "VATPT-000000000",
+         "at": "2027-01-14T11:25:00.000Z",
+         "from": "2027-01-14T11:20:00.000Z",
+         "trust_anchor": "example-root-renewal.der",
+         "policies": [
+          "2.999.1"
+         ],
+         "facts": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ],
+         "withdrawn": [
+          "2027-01-14T11:15:00.000Z"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A granted for receipts first at 11:10, after the receipt vectors' time stamp: at the stamp's time no authority vouches for it",
+   "list": "issuer-list-339.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:10:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:00:05.000Z",
+      "kind": "receipt",
+      "expect": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A with one seal key under two authorities, the key lost: both receipt services withdrawn at 11:15 (6-03), the second granted again at 11:20",
+   "list": "issuer-list-340.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:20:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-kept-key.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": [
+       {
+        "organization_identifier": "VATPT-000000000",
+        "certificate": "example-root-kept-key.der",
+        "withdrawn": [
+         "2027-01-14T11:15:00.000Z"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "issuer A with one seal key under two authorities, the key lost, and only the first receipt service withdrawn at 11:15: the second is not (the checker reads a withdrawal per service)",
+   "list": "issuer-list-341.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-14T11:15:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root-kept-key.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "withdrawn": [
+     {
+      "kind": "receipt",
+      "at": "2027-01-14T11:30:00.000Z",
+      "expect": []
+     }
+    ]
    }
   }
  ],

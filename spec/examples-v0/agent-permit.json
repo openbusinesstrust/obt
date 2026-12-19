@@ -1,0 +1,73 @@
+{
+  "header": {
+    "typ": "dc+sd-jwt",
+    "alg": "ES256"
+  },
+  "payload": {
+    "vct": "https://openbusinesstrust.eu/vct/permit/v0",
+    "vct#integrity": "sha256-iIHkVBOqmi3S6IpjI4zF96JA+s03+1MEGCUH3wsVBHs=",
+    "iat": 1799573400,
+    "nbf": 1799573400,
+    "exp": 1807315200,
+    "adm_nbf": 1799573400,
+    "adm_exp": 1806537599,
+    "cnf": {
+      "jwk": {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "NE98z8KHxKPJFhBl0T8xbi4P9_qRCnPAf105neUser4",
+        "y": "1Uw60G6QJzk1wiNpbymYvWcMfDn__9F8192j4D2YmI8"
+      }
+    },
+    "status": {
+      "status_list": {
+        "idx": 3,
+        "uri": "https://seller.example/obt/permits/1"
+      }
+    },
+    "subAttrs": [
+      {
+        "sub_id": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+        "attrs": {
+          "country": "PT",
+          "legal_form": "sole_trader",
+          "_sd": [
+            "8Ue_t-qdRWwpasox-do-JaWmvsfFnB1s0vqxaQ5m7-I",
+            "9F2pIv0XSEsiyjVZWwvZSqhsxuUHgO_K5T-XnZsTg0w",
+            "Odu8kuEZ30DMILIc5PIMoo8HQl3T8cYfVsxxPkVWnig"
+          ]
+        }
+      }
+    ],
+    "_sd_alg": "sha-256",
+    "obt": {
+      "rev_id": "1683528957441962265",
+      "agent": {
+        "app": "app_example",
+        "client_id": "cl_ExampleAgent01"
+      },
+      "acts": [
+        "issue_invoice",
+        "send_invoice"
+      ],
+      "ts12": {
+        "start_date": "2027-01-10",
+        "end_date": "2027-03-31",
+        "reference_number": "obt-p-EXAMPLE1",
+        "purpose": "Issue and send the invoices of the business (an example, not real)"
+      },
+      "approval": {
+        "how": "holder_key",
+        "time": "2027-01-10T09:29:00Z"
+      }
+    }
+  },
+  "disclosures": [
+    {
+      "digest": "8Ue_t-qdRWwpasox-do-JaWmvsfFnB1s0vqxaQ5m7-I",
+      "salt": "8QSYMeLMEurXvau3BiRiJg",
+      "name": "tax_id",
+      "value": "PT123456780"
+    }
+  ]
+}

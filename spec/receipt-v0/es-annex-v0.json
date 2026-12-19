@@ -191,7 +191,10 @@
     "rirpf_101_2_author_advance": "7",
     "rirpf_95_1_professional_ceuta_melilla": "6",
     "rirpf_95_1_reduced_ceuta_melilla": "2.8",
-    "rirpf_100_urban_lease_ceuta_melilla": "7.6"
+    "rirpf_100_urban_lease_ceuta_melilla": "7.6",
+    "ris_66_a_urban_lease": "19",
+    "ris_66_a_other": "19",
+    "ris_66_b_image_rights": "24"
   },
   "withholding_waivers": {
     "rirpf_75_3_a_exempt_income": null,
@@ -199,7 +202,15 @@
     "rirpf_75_3_g_2_lease_max_900": null,
     "rirpf_75_3_g_3_lessor_without_zero_quota": null,
     "rirpf_95_6_3_direct_estimation": null,
-    "lirpf_99_2_diplomatic_mission": null
+    "lirpf_99_2_diplomatic_mission": null,
+    "ris_61_i_1_employee_housing": null,
+    "ris_61_i_2_lease_max_900": null,
+    "ris_61_i_3_lessor_without_zero_quota": null,
+    "ris_61_i_4_financial_lease": null,
+    "ris_61_j_aie_ute_members": null,
+    "ris_61_m_treaty_exempt_entity": null,
+    "ris_61_n_tax_group": null,
+    "ris_61_o_exempt_entity": null
   },
   "patterns": {
     "rectification": "^I$"
@@ -244,6 +255,31 @@
       "VATEX-EU-I": "régimen especial de los objetos de arte",
       "VATEX-EU-J": "régimen especial de las antigüedades y objetos de colección"
     },
-    "general_rate_article": "90.Uno"
+    "general_rate_article": "90.Uno",
+    "corporate_tax_nif_letters": [
+      "A",
+      "B"
+    ],
+    "rirpf_withholding_bases": [
+      "rirpf_95_1_professional",
+      "rirpf_95_1_professional_start",
+      "rirpf_95_1_a_municipal_collector",
+      "rirpf_95_1_b_insurance_intermediary",
+      "rirpf_95_1_c_lottery_delegate",
+      "rirpf_95_1_d_low_income_activity",
+      "rirpf_95_4_1_pig_poultry",
+      "rirpf_95_4_2_agriculture_livestock",
+      "rirpf_95_5_forestry",
+      "rirpf_95_6_objective_estimation",
+      "rirpf_100_urban_lease",
+      "rirpf_101_1_image_rights",
+      "rirpf_101_2_other",
+      "rirpf_101_2_intellectual_property",
+      "rirpf_101_2_intellectual_property_reduced",
+      "rirpf_101_2_author_advance",
+      "rirpf_95_1_professional_ceuta_melilla",
+      "rirpf_95_1_reduced_ceuta_melilla",
+      "rirpf_100_urban_lease_ceuta_melilla"
+    ]
   }
 }

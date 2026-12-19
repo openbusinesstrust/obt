@@ -191,9 +191,18 @@ export interface TestListOptions {
   sealPolicies: string[];
   territory: string; now: Date; subtle?: SubtleCrypto;
 }
-/** Makes the test issuer list of one run, signed with a key that is made for it and not kept: the list, and the certificate of that key. */
+/**
+ * Makes the test issuer list of one run, signed with a key that is made for it and not kept: the list, and the
+ * certificate of that key. It names the service as granted from the start of the authority's certificate, never after
+ * the run.
+ */
 export declare function makeTestIssuerList(options: TestListOptions): Promise<{ jws: string; anchor: Uint8Array }>;
-/** The trust anchors of one run, out of a test list that the reference checker's own reader read. It throws when that reader refuses the list. */
+/**
+ * The test issuer list of one run, as the reference checker's own reader read it: the option `issuerList` of
+ * `checkReceipt`. It throws when that reader refuses the list.
+ */
+export declare function testIssuerList(options: TestListOptions): Promise<import('@openbusinesstrust/checker/issuer-list').IssuerList>;
+/** The trust anchors of now of one run, out of the test issuer list. It throws when that reader refuses the list. */
 export declare function testTrustAnchors(options: TestListOptions): Promise<{ trustAnchors: Uint8Array[]; trustAnchorIssuers: string[][]; trustAnchorPolicies: Array<Record<string, string[]>> }>;
 
 // ---------------------------------------------------------------- the runner (OBT-CHK-7.5-04, 7.5-05)

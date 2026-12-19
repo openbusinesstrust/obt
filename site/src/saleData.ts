@@ -33,10 +33,14 @@ export interface SaleAct {
 /**
  * A step. With no `mode` it is in every situation; `agent` is every situation with agents; `not` leaves one out;
  * `out` is the outcome it belongs to. `state` is the part of the spec it shows, and whether that part is a v0 draft.
- * `sm` is the engine's own note: the seller's software holds its agent's mandate in this step.
+ * `sm` is the engine's own note: the seller's software holds its agent's mandate in this step. `file` is the anchor of
+ * this step's section on the examples page (/spec/examples, made from spec/examples-v0). The sale there is the sale of
+ * the two agents that bargain (`nego`, all goes well): only a step of that sale whose text a file there shows has one,
+ * in every situation the step is in. So no other situation's own steps have one, nor have the mandates (each stays
+ * with its business, so no file shows it).
  */
 export interface SaleStep {
-  nav: string; mode?: SaleMode | 'agent'; not?: SaleMode; out?: SaleOut; title: string; text: string; plus?: string;
+  nav: string; mode?: SaleMode | 'agent'; not?: SaleMode; out?: SaleOut; title: string; text: string; plus?: string; file?: string;
   state: [words: string, v0: boolean]; start: SaleHeld; also?: SaleNode[]; acts: SaleAct[]; sm?: boolean;
 }
 /** What a box, a part or a document is, with a made-up example. */
@@ -63,7 +67,7 @@ const CHECK: SaleScreen = { title: 'Checker', info: 'check', rows: [['Issuer', '
 
 /** Every step of every situation and outcome, in the order of the drawing. */
 export const ALL: SaleStep[] = [
-    { nav: 'Key', title: 'The issuer checks the seller, then gives it a key', text: "It reads the seller's registration and VAT number in the official registers. The key says who the seller is, with that proof.", plus: 'The buyer has a key too, from its own issuer.', state: ['Business Key, v0 draft', true],
+    { nav: 'Key', file: 'key', title: 'The issuer checks the seller, then gives it a key', text: "It reads the seller's registration and VAT number in the official registers. The key says who the seller is, with that proof.", plus: 'The buyer has a key too, from its own issuer.', state: ['Business Key, v0 draft', true],
       start: {},
       acts: [{ leg: 'registers>software', doc: { kind: 'paper', title: 'Register extract', sub: 'registration, VAT number', info: 'extract' }, parts: { issuer: 'lit', breg: 'lit', vies: 'lit' }, early: true },
              { at: 'software', screen: { title: 'Issuer', info: 'issuer', rows: [['Registration', 'found'], ['VAT number', 'valid']], result: 'Business Key' } },
@@ -76,28 +80,28 @@ export const ALL: SaleStep[] = [
       start: { seller: [K] },
       acts: [{ leg: 'seller>software', doc: { kind: 'paper', title: 'Mandate', sub: 'sell at the listed price', info: 'smandate' }, parts: { sagent: 'lit' }, arrive: { software: [['Private mandate', 'ok', 'smandate']] } },
              { leg: 'buyer>agent', doc: { kind: 'paper', title: 'Mandate', sub: 'a price and a cap to buy', info: 'mandate' }, parts: { aiagent: 'lit' }, arrive: { agent: [['Private mandate', 'ok', 'mandate']] } }] },
-    { nav: 'Ask', mode: 'nego', title: 'The procurer asks for a price', text: "The buyer's software signs the call with the buyer's key, for this one receiver. The mandate stays at home.", state: ['Signed Terms, v0 draft', true],
+    { nav: 'Ask', mode: 'nego', file: 'ask', title: 'The procurer asks for a price', text: "The buyer's software signs the call with the buyer's key, for this one receiver. The mandate stays at home.", state: ['Signed Terms, v0 draft', true],
       start: { seller: [K], agent: [M] },
       acts: [{ leg: 'agent>software', doc: { kind: 'note', title: 'Request, signed by the buyer', info: 'request' }, parts: { aiagent: 'lit' }, early: true, arrive: { software: [['Request', '', 'request']] } },
              { leg: 'lists>software', doc: KEYLISTS, parts: { aiagent: '', issuers: 'lit', status: 'lit' }, early: true },
              { at: 'software', parts: { aiagent: '', sagent: 'lit' }, screen: { title: "Seller's software", info: 'kcheck', rows: [['Business Key', 'valid'], ['The call', 'signed by the buyer, for us, now'], ['Its mandate', 'not shown']], result: 'A checked business asks' }, arrive: { software: [['Buyer: checked', 'ok', 'kcheck']] } }] },
-    { nav: 'Quote', mode: 'nego', title: 'The purveyor quotes, inside its own mandate', text: "The seller's software checks the quote against the private mandate, then signs it with the seller's key. The buyer's side checks who signed.", state: ['Signed Terms, v0 draft', true],
+    { nav: 'Quote', mode: 'nego', file: 'quote', title: 'The purveyor quotes, inside its own mandate', text: "The seller's software checks the quote against the private mandate, then signs it with the seller's key. The buyer's side checks who signed.", state: ['Signed Terms, v0 draft', true],
       start: { seller: [K], agent: [M], software: [['Buyer: checked', '', 'kcheck']] },
       acts: [{ at: 'software', parts: { sagent: 'lit' }, screen: { title: 'Purveyor', info: 'own', rows: [['Quote', '€1,200.00, pay in 14 days'], ['Price', 'not under €950: yes'], ['Payment', 'in 30 days at most: yes']], result: 'Signed by the seller' } },
              { leg: 'software>agent', doc: { kind: 'paper', title: 'Quote', sub: '€1,200.00, 14 days', info: 'quote' }, arrive: { agent: [M, ['Quote: €1,200', '', 'quote']] } },
              { leg: 'lists>agent', doc: KEYLISTS, parts: { sagent: '', issuers: 'lit', status: 'lit' }, early: true },
              { at: 'agent', parts: { sagent: '', checker: 'lit' }, screen: { title: "Buyer's software", info: 'kcheck', rows: [['Business Key', 'valid'], ['The quote', 'signed by the seller, for us, now'], ['Its mandate', 'not shown']], result: 'A checked business sells' }, arrive: { agent: [M, ['Seller: checked', 'ok', 'kcheck']] } }] },
-    { nav: 'Bargain', mode: 'nego', title: 'The agents bargain over the price and the terms', text: 'Each side checks each offer against its own mandate. No limit goes to the other side. Only signed offers do.', state: ['Signed Terms, v0 draft', true],
+    { nav: 'Bargain', mode: 'nego', file: 'bargain', title: 'The agents bargain over the price and the terms', text: 'Each side checks each offer against its own mandate. No limit goes to the other side. Only signed offers do.', state: ['Signed Terms, v0 draft', true],
       start: { seller: [K], agent: [M, ['Seller: checked', '', 'kcheck']], software: [['Buyer: checked', '', 'kcheck']] },
       acts: [{ leg: 'agent>software', doc: { kind: 'note', title: 'Offer: €900.00, 60 days', info: 'offer' }, parts: { aiagent: 'lit' }, early: true },
              { at: 'software', parts: { aiagent: '', sagent: 'lit' }, screen: { title: 'Purveyor', info: 'own', rows: [['Offer', '€900.00, pay in 60 days'], ['Price', 'not under €950: no'], ['Payment', 'in 30 days at most: no']], result: 'New quote: €1,000.00, 30 days' } },
              { leg: 'software>agent', doc: { kind: 'paper', title: 'Quote', sub: '€1,000.00, 30 days', info: 'quote' }, arrive: { agent: [M, ['Quote: €1,000', '', 'quote']] } },
              { at: 'agent', parts: { sagent: '', aiagent: 'lit' }, screen: { title: 'Procurer', info: 'own', rows: [['Quote', '€1,000.00, pay in 30 days'], ['Price', 'up to €1,100: yes'], ['Payment', 'in 14 days or more: yes']], result: 'Order, signed by the buyer' }, arrive: { agent: [M, ['Order: signed', 'ok', 'order']] } }] },
-    { nav: 'Order', mode: 'nego', title: 'The procurer orders', text: "The order carries the buyer's signature, and no limit. The seller can show who ordered.", state: ['Signed Terms, v0 draft', true],
+    { nav: 'Order', mode: 'nego', file: 'order', title: 'The procurer orders', text: "The order carries the buyer's signature, and no limit. The seller can show who ordered.", state: ['Signed Terms, v0 draft', true],
       start: { seller: [K], agent: [M, ['Order: signed', '', 'order']], software: [['Buyer: checked', '', 'kcheck']] },
       acts: [{ leg: 'agent>software', doc: { kind: 'note', title: 'Order: €1,000.00, 30 days', info: 'order' }, parts: { aiagent: 'lit' }, early: true, arrive: { agent: [M] } },
              { at: 'software', parts: { aiagent: '', sagent: 'lit' }, screen: { title: "Seller's software", info: 'kcheck', rows: [['The order', 'signed by the buyer, for us, now'], ['Terms', '€1,000.00, pay in 30 days'], ["The buyer's limits", 'not shown']], result: 'The buyer signed the order' }, arrive: { software: [['Order: signed', 'ok', 'order']] } }] },
-    { nav: 'Accept', mode: 'nego', title: 'The purveyor accepts the order', text: "The seller's software checks the order against the private mandate, then signs the answer with the seller's key. The acceptance makes the agreement.", state: ['Signed Terms, v0 draft', true],
+    { nav: 'Accept', mode: 'nego', file: 'accept', title: 'The purveyor accepts the order', text: "The seller's software checks the order against the private mandate, then signs the answer with the seller's key. The acceptance makes the agreement.", state: ['Signed Terms, v0 draft', true],
       start: { seller: [K], agent: [M], software: [['Order: signed', '', 'order']] },
       acts: [{ at: 'software', parts: { sagent: 'lit' }, screen: { title: 'Purveyor', info: 'own', rows: [['Order', '€1,000.00, pay in 30 days'], ['Price', 'not under €950: yes'], ['Payment', 'in 30 days at most: yes']], result: 'Accepted, signed by the seller' } },
              { leg: 'software>agent', doc: { kind: 'note', title: 'Order accepted', info: 'accept' } },
@@ -136,7 +140,7 @@ export const ALL: SaleStep[] = [
              { leg: 'software>agent', doc: { kind: 'note', title: 'Statement: 214 minutes, €21.40', info: 'statement' }, parts: { sagent: '', aiagent: 'lit' }, arrive: { agent: [M, ['Statement: read', '', 'statement']] } },
              { at: 'agent', parts: { aiagent: 'lit' }, screen: { title: 'Procurer', info: 'confirm', rows: [['Statement', 'signed by the seller, for us'], ['Minutes', '214, as we counted'], ['Total', '€21.40, under the cap']], result: 'Confirmation, signed by the buyer' } },
              { leg: 'agent>software', doc: { kind: 'note', title: 'Confirmation', info: 'confirm' }, parts: { aiagent: '', sagent: 'lit' }, arrive: { software: [['Statement: confirmed', '', 'confirm']], agent: [M] } }] },
-    { nav: 'Invoice', mode: 'agent', not: 'use', title: 'The purveyor issues the invoice', text: "The issuer checks that this agent may issue, and the buyer's VAT number in VIES, the EU register of VAT numbers.", state: ['', false],
+    { nav: 'Invoice', mode: 'agent', not: 'use', file: 'invoice', title: 'The purveyor issues the invoice', text: "The issuer checks that this agent may issue, and the buyer's VAT number in VIES, the EU register of VAT numbers.", state: ['', false],
       start: { seller: [K], agent: [M], software: [['Order: signed', '', 'order']] },
       acts: [{ at: 'software', parts: { sagent: 'lit' }, arrive: { software: [INV] }, wait: 1500 },
              { leg: 'registers>software', doc: VIES, parts: { sagent: '', issuer: 'lit', vies: 'lit' }, early: true, arrive: { software: [INV, ['Buyer: a business', 'ok', 'vies']] } }] },
@@ -148,11 +152,11 @@ export const ALL: SaleStep[] = [
       start: { seller: [K] },
       acts: [{ leg: 'seller>software', doc: INVOICE, arrive: { software: [INV] } },
              { leg: 'registers>software', doc: VIES, parts: { issuer: 'lit', vies: 'lit' }, early: true, arrive: { software: [INV, ['Buyer: a business', 'ok', 'vies']] } }] },
-    { nav: 'Receipt', title: 'The VAT engine decides, and the issuer seals it', text: 'The sealed decision, with the law behind it, is the receipt. The invoice carries its address.', state: ['Compliance Receipt, v0 draft', true],
+    { nav: 'Receipt', file: 'receipt', title: 'The VAT engine decides, and the issuer seals it', text: 'The sealed decision, with the law behind it, is the receipt. The invoice carries its address.', state: ['Compliance Receipt, v0 draft', true],
       start: { seller: [K], agent: [M], software: [INV] },
       acts: [{ at: 'software', parts: { engine: 'lit' }, screen: { title: 'VAT engine', info: 'decision', rows: [['The sale', 'a service, to a business'], ['Place of supply', 'Germany', 'Directive, Art. 44'], ['Who owes the VAT', 'the buyer', 'Directive, Art. 196']], result: 'Reverse charge: VAT €0.00' }, arrive: { software: [INV, ['VAT: reverse charge', '', 'decision']] } },
              { at: 'software', parts: { engine: '', issuer: 'lit' }, screen: { title: 'Issuer', info: 'receipt', rows: [['Made by', 'the agent, allowed', '', 'agent'], ['Tax authority', 'accepted'], ['Seal', 'signed'], ['Time stamp', '14 Jan 2027']], result: 'Receipt' }, arrive: { software: [INV, ['Receipt', 'ok', 'receipt']] } }] },
-    { nav: 'Check', mode: 'agent', not: 'use', out: 'ok', title: 'The procurer checks the receipt before it pays', text: 'The purveyor sends the invoice. The procurer reads the receipt and the OBT lists, and compares the receipt with the invoice.', state: ['The checker, built', true],
+    { nav: 'Check', mode: 'agent', not: 'use', out: 'ok', file: 'check', title: 'The procurer checks the receipt before it pays', text: 'The purveyor sends the invoice. The procurer reads the receipt and the OBT lists, and compares the receipt with the invoice.', state: ['The checker, built', true],
       start: { seller: [K], agent: [M], software: [INV, ['Receipt', '', 'receipt']] },
       acts: [{ leg: 'software>agent', doc: SEALED, parts: { sagent: 'lit' }, early: true, arrive: { agent: [M, ['Invoice + receipt', '', 'receipt']] } },
              { leg: 'lists>agent', doc: LISTS, parts: { sagent: '', issuers: 'lit', engines: 'lit', status: 'lit' }, early: true },
@@ -181,15 +185,15 @@ export const ALL: SaleStep[] = [
     { nav: 'Later', not: 'use', out: 'ok', title: 'Later, a correction: a credit note', text: 'Here the invoice is paid, so the seller corrects it with a credit note. The note gets its own receipt, which names the invoice. The invoice\'s receipt now says: corrected.', state: ['Compliance Receipt, v0 draft', true],
       start: { seller: [K], buyer: [VALID], agent: [M] }, also: ['buyer'],
       acts: [{ leg: 'seller>software', doc: { kind: 'note', title: 'Correct the invoice: €200.00 less', info: 'credit' }, parts: { issuer: 'lit' }, arrive: { software: [['Credit note', '', 'credit']] } },
-             { at: 'software', parts: { issuer: 'lit' }, screen: { title: 'Issuer', info: 'credit', rows: [['Credit note', '€200.00'], ['It corrects', 'invoice FT 2027/118'], ['VAT', '€0.00, as on the invoice']], result: 'Its own receipt' }, arrive: { software: [['Credit note + receipt', 'ok', 'credit']] } },
+             { at: 'software', parts: { issuer: 'lit' }, screen: { title: 'Issuer', info: 'credit', rows: [['Credit note', '€200.00'], ['It corrects', 'invoice FT 2027/7'], ['VAT', '€0.00, as on the invoice']], result: 'Its own receipt' }, arrive: { software: [['Credit note + receipt', 'ok', 'credit']] } },
              { leg: 'software>agent', doc: { kind: 'paper', title: 'Credit note', sub: '€200.00', seal: 'Receipt', info: 'credit' }, parts: { issuer: '' }, arrive: { software: [], agent: [M, ['Credit note + receipt', '', 'credit']] } },
-             { at: 'agent', parts: { checker: 'lit' }, screen: { title: 'Checker', info: 'check', rows: [['Receipt of the credit note', 'valid'], ['It names', 'invoice FT 2027/118'], ['Receipt of the invoice', 'corrected']], result: 'Book the credit note' }, arrive: { agent: [M, ['Credit note: valid', 'ok', 'credit']] } },
+             { at: 'agent', parts: { checker: 'lit' }, screen: { title: 'Checker', info: 'check', rows: [['Receipt of the credit note', 'valid'], ['It names', 'invoice FT 2027/7'], ['Receipt of the invoice', 'corrected']], result: 'Book the credit note' }, arrive: { agent: [M, ['Credit note: valid', 'ok', 'credit']] } },
              { leg: 'seller>buyer', doc: { kind: 'money', title: '€200.00 back', info: 'refund' }, parts: { checker: '' }, arrive: { buyer: [['Refund: €200.00', 'ok', 'refund']] } }] },
     { nav: 'Cancel', out: 'cancel', title: 'The seller cancels the invoice before it is paid', text: 'The invoice has an error. The seller cancels it. The issuer changes the status of its receipt on the OBT status list.', state: ['Compliance Receipt, v0 draft', true],
       start: { seller: [K], agent: [M], software: [INV, ['Receipt', '', 'receipt']] },
       acts: [{ leg: 'software>agent', doc: SEALED, parts: { sagent: 'lit' }, early: true, arrive: { agent: [M, ['Invoice + receipt', '', 'receipt']] } },
-             { leg: 'seller>software', doc: { kind: 'note', title: 'Cancel invoice FT 2027/118', info: 'cancel' }, parts: { sagent: '', issuer: 'lit' }, early: true },
-             { at: 'software', parts: { issuer: 'lit' }, screen: { title: 'Issuer', info: 'cancel', rows: [['Invoice', 'FT 2027/118: cancelled'], ['Its receipt', 'status: cancelled'], ['OBT status list', 'to change']], result: 'Every check now says: cancelled' }, arrive: { software: [['Invoice: cancelled', 'bad', 'cancel']] } },
+             { leg: 'seller>software', doc: { kind: 'note', title: 'Cancel invoice FT 2027/7', info: 'cancel' }, parts: { sagent: '', issuer: 'lit' }, early: true },
+             { at: 'software', parts: { issuer: 'lit' }, screen: { title: 'Issuer', info: 'cancel', rows: [['Invoice', 'FT 2027/7: cancelled'], ['Its receipt', 'status: cancelled'], ['OBT status list', 'to change']], result: 'Every check now says: cancelled' }, arrive: { software: [['Invoice: cancelled', 'bad', 'cancel']] } },
              { leg: 'software>lists', doc: { kind: 'note', title: 'Status: cancelled', bad: true, info: 'status' }, parts: { issuer: '', status: 'bad' } }] },
     { nav: 'Check', out: 'cancel', title: 'The check says: cancelled. Nothing is paid', text: "The buyer's software reads the OBT status list before it pays. The list says: cancelled. The seller issues a new invoice, and its receipt may name the old one.", state: ['The checker, built', true],
       start: { seller: [K], agent: [M, ['Invoice + receipt', '', 'receipt']], software: [['Invoice: cancelled', 'bad', 'cancel']] },
@@ -233,15 +237,15 @@ export const INFO: Record<string, SaleInfo> = {
     offer: { title: 'The offer', state: ['Signed Terms, v0 draft', true], what: "The procurer's answer to a quote: other terms, signed with the buyer's key for this one receiver. It shows no limit.", ex: [['First quote', '€1,200.00, pay in 14 days'], ['Offer', '€900.00, pay in 60 days'], ['Agreed', '€1,000.00, pay in 30 days']] },
     accept: { title: 'The acceptance', state: ['Signed Terms, v0 draft', true], what: "The purveyor's answer to an order, signed with the seller's key for this one receiver. So the buyer's side knows that a checked business sells. The acceptance makes the agreement.", ex: [['Order', '€1,000.00'], ['Answer', 'accepted'], ['Signed by', 'the seller']] },
     order: { title: 'The order', state: ['Signed Terms, v0 draft', true], what: "The procurer's order, signed with the buyer's key for this one receiver. It proposes the terms. The purveyor's acceptance makes the agreement. The seller's side sees those terms, never the buyer's limits.", ex: [['Terms', '€1,000.00, pay in 30 days'], ['Signed by', 'the buyer'], ["The buyer's limits", 'not shown']] },
-    invoice: { title: 'The invoice', what: "The seller's ordinary invoice. OBT does not change it. The invoice only carries the address of its receipt.", ex: [['Number', 'FT 2027/118'], ['Service supplied', '13 Jan 2027'], ['Net', '€1,000.00'], ['VAT', '€0.00, reverse charge'], ['Payment', 'due in 30 days']] },
+    invoice: { title: 'The invoice', what: "The seller's ordinary invoice. OBT does not change it. The invoice only carries the address of its receipt.", ex: [['Number', 'FT 2027/7'], ['Service supplied', '13 Jan 2027'], ['Net', '€1,000.00'], ['VAT', '€0.00, reverse charge'], ['Payment', 'due in 30 days']] },
     vies: { title: 'The VAT number check', what: "Before the VAT is decided, the issuer checks the buyer's VAT number in VIES, the EU register of VAT numbers. The receipt states the answer. The buyer needs no key.", ex: [['Asked', 'is DE123456789 valid? (not a real number)'], ['Answer', 'valid'], ['In the receipt', 'buyer: a business; proof: VIES']] },
     decision: { title: 'The VAT decision', state: ['Compliance Receipt, v0 draft', true], what: 'The VAT engine decides where the sale is taxed and who owes the tax. It names the article of the law for each answer.', ex: [['Place of supply', 'Germany: Directive 2006/112/EC, Art. 44'], ['Who owes the VAT', 'the buyer: Art. 196'], ['On the invoice', 'no VAT charged (category AE)'], ['In Portugal', 'not taxed: CIVA Art. 6.º n.º 6 a), a contrario']] },
-    receipt: { title: 'Compliance Receipt', state: ['v0 draft', true], what: 'The sealed VAT decision for one invoice, with the law behind it, the checks that were made and the report to the tax authority. Anyone can check it against the invoice.', ex: [['Document', 'FT 2027/118, €1,000.00'], ['Decision', 'reverse charge: the buyer owes the VAT'], ['Law', 'Art. 44, Art. 196'], ['Checks', "the buyer's VAT number is valid in VIES"], ['Sealed', '14 Jan 2027, with a time stamp']] },
+    receipt: { title: 'Compliance Receipt', state: ['v0 draft', true], what: 'The sealed VAT decision for one invoice, with the law behind it, the checks that were made and the report to the tax authority. Anyone can check it against the invoice.', ex: [['Document', 'FT 2027/7, €1,000.00'], ['Decision', 'reverse charge: the buyer owes the VAT'], ['Law', 'Art. 44, Art. 196'], ['Checks', "the buyer's VAT number is valid in VIES"], ['Sealed', '14 Jan 2027, with a time stamp']] },
     check: { title: 'The check', state: ['The checker, built', true], what: 'Five questions, answered from the receipt and the OBT lists. When a step could not be made, the answer says so: "Not fully checked", never "Valid".', ex: [['Issuer', 'is the seal from a listed issuer?'], ['Seal', 'is the receipt unchanged?'], ['Time stamp', 'when was it sealed?'], ['Status', 'is it still in force?'], ['Invoice', 'is it this document?']] },
     answer: { title: 'What the lists say', what: 'A checker reads the OBT lists, for a receipt and for a Business Key. It reads a whole list, so nobody learns which receipt or key it checks.', ex: [['Issuer', 'listed'], ['VAT engine', 'tested, for this version'], ['Status', 'in force']] },
     money: { title: 'The payment', what: 'OBT does not move money. The private mandate says how much the procurer may pay. The procurer checks the receipt before the money moves.', ex: [['Amount', '€1,000.00'], ['Private limit', 'up to €1,100'], ['Checked first', 'the receipt: valid']] },
     moneyp: { title: 'The payment', what: 'OBT does not move money. The buyer checks the receipt before the money moves.', ex: [['Amount', '€1,000.00'], ['Checked first', 'the receipt: valid']] },
-    credit: { title: 'The credit note', state: ['Compliance Receipt, v0 draft', true], what: 'Here the invoice is paid, so the seller corrects it with a credit note: a document of its own, with its own receipt. That receipt names the invoice it corrects. The receipt of the invoice now says: corrected. A debit note works the same way, when the amount goes up.', ex: [['Number', 'NC 2027/7'], ['It corrects', 'invoice FT 2027/118'], ['Amount', '€200.00'], ['VAT', '€0.00, reverse charge, as on the invoice'], ['Its own receipt', 'sealed; it names the invoice']] },
+    credit: { title: 'The credit note', state: ['Compliance Receipt, v0 draft', true], what: 'Here the invoice is paid, so the seller corrects it with a credit note: a document of its own, with its own receipt. That receipt names the invoice it corrects. The receipt of the invoice now says: corrected. A debit note works the same way, when the amount goes up.', ex: [['Number', 'NC 2027/7'], ['It corrects', 'invoice FT 2027/7'], ['Amount', '€200.00'], ['VAT', '€0.00, reverse charge, as on the invoice'], ['Its own receipt', 'sealed; it names the invoice']] },
     refund: { title: 'The refund', what: 'OBT does not move money. The credit note is the record behind the refund: it says how much goes back, and for which invoice.', ex: [['Amount', '€200.00'], ['For', 'credit note NC 2027/7'], ['Goes back to', 'the buyer']] },
     cancel: { title: 'A cancelled invoice', state: ['Compliance Receipt, v0 draft', true], what: 'When a seller cancels an invoice, the issuer changes the status of its receipt on the OBT status list. Every later check says: do not rely on it. A credit note is not a cancellation: it corrects an invoice, and the receipt of that invoice then says: corrected.', ex: [['Status', 'cancelled'], ['A checker shows', 'The document was cancelled. Do not rely on this receipt.'], ['Then', 'a new invoice; its receipt may name the old one']] },
     attack: { title: 'What an attacker cannot do', state: ['The checker, built', true], what: 'Each proof is sealed or signed, and anyone can check it. So a change shows.', ex: [['Change the invoice', 'This receipt is for another document.'], ['Change the receipt', 'The seal does not match.'], ['Make its own seal', 'its issuer is not on the OBT issuer list.'], ['Copy a signed order', 'it names one receiver and one deal, and it ends at its time limit'], ['Use a cancelled receipt', 'the OBT status list says: cancelled']] },
@@ -262,7 +266,7 @@ export const INTRO: Record<SaleMode, string> = {
 };
 
 /** The engine's own words. `{name}`, `{n}` and `{title}` are filled by the engine. */
-export const UI = { example: 'Example', show: 'Show: {name}', step: 'Step {n}: {title}' } as const;
+export const UI = { example: 'Example', show: 'Show: {name}', step: 'Step {n}: {title}', file: 'See this step\'s file →' } as const;
 
 export const SALE_MODES: readonly SaleMode[] = ['nego', 'fixed', 'use', 'plain'];
 export const SALE_OUTS: readonly SaleOut[] = ['ok', 'cancel', 'attack'];

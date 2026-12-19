@@ -107,15 +107,15 @@ engine-neutral.
 | --- | --- |
 | `seller` | `country`, `region`, `oss_registered`, `union_threshold_exceeded`, `small_enterprise_exempt`, `small_enterprise_exempt_in`, `union_turnover_within_limit`, `tbe_supplies_within_limit`, `ioss_registered` |
 | `buyer` | `country`, `postal_code`, `taxable_person`, `vat_number`, `vat_number_valid`, `business_proof`, `location_evidence`, `acquisitions_taxed`, `location_presumption`, `legal_form` |
-| `supply` | `rule`, the place words, `art59_point`, `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`, `transported_by`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words, `deemed_supplier` |
+| `supply` | `rule`, the place words, `underlying_supply_rule`, `underlying_supply_postal_code`, `art59_point`, `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`, `transported_by`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words, `deemed_supplier` |
 
 In `seller`:
 
 - `region`: a country annex's word, for Portugal `mainland`, `azores` or `madeira`.
 - `union_threshold_exceeded`: Art. 59c.
 - `small_enterprise_exempt_in`: the States where a seller established elsewhere holds the exemption (Art. 284(2)).
-- `union_turnover_within_limit`: Art. 284(2)(a), EUR 100 000.
-- `tbe_supplies_within_limit`: Reg. 282/2011 Art. 24b, EUR 100 000.
+- `union_turnover_within_limit`: Art. 284(2)(a), €100,000.
+- `tbe_supplies_within_limit`: Reg. 282/2011 Art. 24b, €100,000.
 - `ioss_registered`: the seller declares its distance sales of imported goods under the import scheme (Arts. 369l to
   369x).
 
@@ -138,7 +138,14 @@ In `supply`:
 - `rule`: OBT Part 3's place-of-supply rule.
 - The place words: `property_country`, `performed_country`, `departure_country`, `arrival_country`,
   `dispatch_country`, `installation_country`, `underlying_supply_country`, `handover_country`, `hire_days`, `vessel`,
-  `energy_to`, `consumption_country`, `route_countries`, `bought_in_outside_eu`.
+  `energy_to`, `consumption_country`, `route_countries`, `bought_in_outside_eu`. A place word names the Member State
+  as Art. 5(2) does, without its territories of Art. 6. A case in such a territory states that place's postal code
+  word.
+- `underlying_supply_rule`: for the rule `intermediary` only. The kind of the supply arranged, as one of OBT Part 3's
+  place-of-supply rule words. A hotel room is `immovable_property`.
+- `underlying_supply_postal_code`: for the rule `intermediary` only, beside `underlying_supply_country`. The postal
+  code of the place where the arranged supply takes place, for a State with territories outside the VAT area
+  (Arts. 5 to 7).
 - `national_item`: `PT:Lista I verba 2.27`, `PT:Lista I verba 2.11`, `PT:Lista I verba 2.14`,
   `PT:Lista II verba 3.1`, `PT:CIVA Art. 9.º n.º 1`, or `PT:CIVA Art. 9.º n.º 30` with `pt.transfer_subject_to_imt`.
   For Spain, `ES:LIVA <article>`, the article in the form of OBT Part 7-ES OBT-ES-3-08: `ES:LIVA 91.Uno.2.2.º`,
@@ -166,7 +173,7 @@ In `supply`:
 - The import words, for goods sent from outside the Community:
   - `imported_into`: the Member State of importation;
   - `importer`: `supplier` or `customer` (Art. 32 second paragraph);
-  - `consignment_intrinsic_value_eur`: a number, against the EUR 150 of Art. 369l;
+  - `consignment_intrinsic_value_eur`: a number, against the €150 of Art. 369l;
   - `excise_goods`: Art. 369l.
 - `deemed_supplier`: `{ limb, sale, underlying_seller_established_in_community }` (Art. 14a). `limb` is
   `imported_consignment` (Art. 14a(1)) or `supply_within_community` (Art. 14a(2)). `sale` is `platform_to_customer`

@@ -1,0 +1,286 @@
+{
+  "header": {
+    "alg": "ES256",
+    "iat": 1799913600,
+    "x5c": [
+      "MIIB8TCCAZagAwIBAgIQAUXqyprixCYYlmRPAKg86zAKBggqhkjOPQQDAjBpMQswCQYDVQQGEwJQVDEtMCsGA1UECgwkT0JUIEV4YW1wbGUgTGlzdCBPcGVyYXRvciAobm90IHJlYWwpMSswKQYDVQQDDCJPQlQgZXhhbXBsZSBpc3N1ZXIgbGlzdCAobm90IHJlYWwpMB4XDTI2MTIwMTAwMDAwMFoXDTI4MDEwMTAwMDAwMFowaTELMAkGA1UEBhMCUFQxLTArBgNVBAoMJE9CVCBFeGFtcGxlIExpc3QgT3BlcmF0b3IgKG5vdCByZWFsKTErMCkGA1UEAwwiT0JUIGV4YW1wbGUgaXNzdWVyIGxpc3QgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABBsj9/dN5Ee/PYtwFNLHfEd9Hc2b9Z1uJxj5mC8wjB/HZHH1NydPmwryfDTqSebvUDsk6LcLiqL/qnZ68W3lNeajIDAeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgCAMAoGCCqGSM49BAMCA0kAMEYCIQCKyWaDgVlc7eA28S0LR6aD0hCJ9gbmVJI6IU4fL7JB/AIhALZNEud2LYpWmY4pS7RA8YbubtbkMiRFjTopAe6scU/X"
+    ]
+  },
+  "payload": {
+    "LoTE": {
+      "ListAndSchemeInformation": {
+        "LoTEVersionIdentifier": 1,
+        "LoTESequenceNumber": 12,
+        "LoTEType": "https://openbusinesstrust.eu/ns/lote/v0/IssuersList",
+        "SchemeOperatorName": [
+          {
+            "lang": "en",
+            "value": "OBT Example List Operator (not real)"
+          }
+        ],
+        "SchemeOperatorAddress": {
+          "SchemeOperatorPostalAddress": [
+            {
+              "lang": "en",
+              "StreetAddress": "Rua do Exemplo 1",
+              "Locality": "Lisboa",
+              "PostalCode": "1000-001",
+              "Country": "PT"
+            }
+          ],
+          "SchemeOperatorElectronicAddress": [
+            {
+              "lang": "en",
+              "uriValue": "mailto:lists@operator.example"
+            },
+            {
+              "lang": "en",
+              "uriValue": "https://operator.example/"
+            }
+          ]
+        },
+        "SchemeName": [
+          {
+            "lang": "en",
+            "value": "PT:OBT issuer list"
+          }
+        ],
+        "SchemeInformationURI": [
+          {
+            "lang": "en",
+            "uriValue": "https://openbusinesstrust.eu/spec/part-5"
+          },
+          {
+            "lang": "en",
+            "uriValue": "https://openbusinesstrust.eu/lists/archive/"
+          }
+        ],
+        "StatusDeterminationApproach": "https://openbusinesstrust.eu/ns/lote/v0/IssuersList/StatusDetn",
+        "SchemeTypeCommunityRules": [
+          {
+            "lang": "en",
+            "uriValue": "https://openbusinesstrust.eu/ns/lote/v0/IssuersList/schemerules"
+          }
+        ],
+        "SchemeTerritory": "PT",
+        "PolicyOrLegalNotice": [
+          {
+            "LoTEPolicy": {
+              "lang": "en",
+              "uriValue": "https://openbusinesstrust.eu/spec/part-9#clause-12"
+            }
+          }
+        ],
+        "HistoricalInformationPeriod": 65535,
+        "ListIssueDateTime": "2027-01-14T08:00:00Z",
+        "NextUpdate": "2027-01-15T08:00:00Z",
+        "DistributionPoints": [
+          "https://openbusinesstrust.eu/lists/issuers.jws"
+        ]
+      },
+      "TrustedEntitiesList": [
+        {
+          "TrustedEntityInformation": {
+            "TEName": [
+              {
+                "lang": "en",
+                "value": "Example Issuer, Lda. (not real)"
+              }
+            ],
+            "TETradeName": [
+              {
+                "lang": "en",
+                "value": "VATPT-000000000"
+              }
+            ],
+            "TEAddress": {
+              "TEPostalAddress": [
+                {
+                  "lang": "en",
+                  "StreetAddress": "Rua do Exemplo 1",
+                  "Locality": "Lisboa",
+                  "PostalCode": "1000-001",
+                  "Country": "PT"
+                }
+              ],
+              "TEElectronicAddress": [
+                {
+                  "lang": "en",
+                  "uriValue": "mailto:credentials@issuer.example"
+                },
+                {
+                  "lang": "en",
+                  "uriValue": "https://issuer.example/"
+                }
+              ]
+            },
+            "TEInformationURI": [
+              {
+                "lang": "en",
+                "uriValue": "https://issuer.example/terms"
+              },
+              {
+                "lang": "en",
+                "uriValue": "https://issuer.example/obt-issuer-test-report.jws"
+              }
+            ]
+          },
+          "TrustedEntityServices": [
+            {
+              "ServiceInformation": {
+                "ServiceTypeIdentifier": "https://openbusinesstrust.eu/ns/lote/v0/SvcType/BusinessKey/Issuance",
+                "ServiceName": [
+                  {
+                    "lang": "en",
+                    "value": "Business Keys"
+                  }
+                ],
+                "ServiceDigitalIdentity": {
+                  "X509Certificates": [
+                    {
+                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                    }
+                  ]
+                },
+                "ServiceStatus": "https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/granted",
+                "StatusStartingTime": "2026-11-15T09:00:00Z",
+                "ServiceInformationExtensions": [
+                  {
+                    "OBTSealPolicies": [
+                      "2.999.1"
+                    ]
+                  },
+                  {
+                    "OBTFacts": [
+                      "business.country",
+                      "business.tax_id",
+                      "business.name",
+                      "business.legal_form",
+                      "business.vat_id",
+                      "facts.vat_number_valid",
+                      "facts.activity_registered_at_least_years",
+                      "facts.tax_portal_access_proven"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "ServiceInformation": {
+                "ServiceTypeIdentifier": "https://openbusinesstrust.eu/ns/lote/v0/SvcType/Receipt/Issuance",
+                "ServiceName": [
+                  {
+                    "lang": "en",
+                    "value": "Compliance Receipts"
+                  }
+                ],
+                "ServiceDigitalIdentity": {
+                  "X509Certificates": [
+                    {
+                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                    }
+                  ]
+                },
+                "ServiceStatus": "https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/granted",
+                "StatusStartingTime": "2026-11-15T09:00:00Z",
+                "ServiceInformationExtensions": [
+                  {
+                    "OBTSealPolicies": [
+                      "2.999.1"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "TrustedEntityInformation": {
+            "TEName": [
+              {
+                "lang": "en",
+                "value": "Example Key Issuer GmbH (not real)"
+              }
+            ],
+            "TETradeName": [
+              {
+                "lang": "en",
+                "value": "VATDE-987654321"
+              }
+            ],
+            "TEAddress": {
+              "TEPostalAddress": [
+                {
+                  "lang": "en",
+                  "StreetAddress": "Beispielweg 1",
+                  "Locality": "Berlin",
+                  "PostalCode": "10115",
+                  "Country": "DE"
+                }
+              ],
+              "TEElectronicAddress": [
+                {
+                  "lang": "en",
+                  "uriValue": "mailto:credentials@keys.example"
+                },
+                {
+                  "lang": "en",
+                  "uriValue": "https://keys.example/"
+                }
+              ]
+            },
+            "TEInformationURI": [
+              {
+                "lang": "en",
+                "uriValue": "https://keys.example/terms"
+              },
+              {
+                "lang": "en",
+                "uriValue": "https://keys.example/obt-issuer-test-report.jws"
+              }
+            ]
+          },
+          "TrustedEntityServices": [
+            {
+              "ServiceInformation": {
+                "ServiceTypeIdentifier": "https://openbusinesstrust.eu/ns/lote/v0/SvcType/BusinessKey/Issuance",
+                "ServiceName": [
+                  {
+                    "lang": "en",
+                    "value": "Business Keys"
+                  }
+                ],
+                "ServiceDigitalIdentity": {
+                  "X509Certificates": [
+                    {
+                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                    }
+                  ]
+                },
+                "ServiceStatus": "https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/granted",
+                "StatusStartingTime": "2026-11-15T09:00:00Z",
+                "ServiceInformationExtensions": [
+                  {
+                    "OBTSealPolicies": [
+                      "2.999.1"
+                    ]
+                  },
+                  {
+                    "OBTFacts": [
+                      "business.country",
+                      "business.name",
+                      "business.legal_form",
+                      "business.vat_id",
+                      "facts.vat_number_valid",
+                      "facts.holder_identity_assurance"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

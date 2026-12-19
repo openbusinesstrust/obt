@@ -1,0 +1,75 @@
+{
+  "checked": "seller-key.sd-jwt",
+  "at": "2027-01-14T11:30:00.000Z",
+  "verdict": "valid",
+  "complete": false,
+  "key_digest": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+  "steps": [
+    {
+      "id": "parse",
+      "ok": true,
+      "code": "ok",
+      "detail": "6 disclosure(s)"
+    },
+    {
+      "id": "header",
+      "ok": true,
+      "code": "ok",
+      "detail": "chain to the anchor \"OBT Example Root CA (not real)\""
+    },
+    {
+      "id": "signature",
+      "ok": true,
+      "code": "ok",
+      "detail": "signed by the certificate's key"
+    },
+    {
+      "id": "revocation",
+      "ok": true,
+      "code": "ok",
+      "detail": "not revoked at 2027-01-14T11:30:00.000Z (CRL: OBT Example Root CA (not real) 2027-01-14T10:10:00.000Z)"
+    },
+    {
+      "id": "disclosures",
+      "ok": true,
+      "code": "ok",
+      "detail": "6 disclosure(s) match their digests"
+    },
+    {
+      "id": "claims",
+      "ok": true,
+      "code": "ok",
+      "detail": "the claims follow Annex A.1, clause 5 and Annex A.3"
+    },
+    {
+      "id": "listed_facts",
+      "ok": true,
+      "code": "ok",
+      "detail": "the issuer's service on the list names each fact that the key states"
+    },
+    {
+      "id": "type",
+      "ok": true,
+      "code": "ok",
+      "detail": "type https://openbusinesstrust.eu/vct/key/v0"
+    },
+    {
+      "id": "time",
+      "ok": true,
+      "code": "ok",
+      "detail": "in force until 2028-01-10"
+    },
+    {
+      "id": "status",
+      "ok": true,
+      "code": "ok",
+      "detail": "valid, read at 2027-01-14T11:10:00.000Z"
+    },
+    {
+      "id": "holder",
+      "ok": null,
+      "code": "not_run",
+      "detail": "no KB-JWT: the key proves its facts, not who handed it (OBT Part 1 clause 8.1)"
+    }
+  ]
+}

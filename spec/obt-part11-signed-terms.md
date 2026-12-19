@@ -1,6 +1,6 @@
 # OBT Part 11: Signed Terms
 
-**Version:** v0 working draft, 17 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -546,7 +546,7 @@ for a third party).
 | OBT-TRM-7-16 | Version 1 (draft): A refusal note is the signed word of a business that it refused one step, with the code it refused it for, and when the step arrived. A receiver that serves a door file (Part 4 clause 5.4) shall give one in its answer for each step in its form (9-01, 9-02) that it refuses in a call of the step's signer and whose `to` is a key of the receiver, beside the code (Part 4 OBT-PRS-6-06); a note shall be from the key that the step names in `to`. It shall be a JWS in compact form, as a got note is (7-09): its header shall have exactly `alg` `ES256` and `typ` `obt-refused+jwt`. Its payload shall be I-JSON with exactly one member, `obt` (Part 0 clause 9.1), an object with exactly the members of the table below. Served by itself, its media type shall be `application/obt-refused+jwt` (**[open: waits]**: its registration, as 6.1-05 says for a step's). It is not a step, and it does not end the deal: a `decline` does (8.3-05). |
 | OBT-TRM-7-17 | Version 1 (draft): A refusal note shall be signed as a got note is (7-10): with the holder key of the Business Key that its `from` names, or with the key of an Agent Permit whose `sub_id` is `from` and whose `acts` hold `got` (Part 2 clause 5.5); a note signed with a permit's key shall carry `permit`. |
 | OBT-TRM-7-18 | Version 1 (draft): The business that sent the step shall check a refusal note as 7-12 says for a got note, with `refused` in the place of `got`. It shall also check that `code` is a code of the table of clause 9 (9-12) or `not_taken` (Part 4 OBT-PRS-6-09). |
-| OBT-TRM-7-19 | Version 1 (draft): Of a got note and a refusal note of one step by the same receiver, the one its sender got first decides whether the receiver took the step, by the sender's record (`notedAt`, `refusalNotedAt`, Annex J; with one time for both, the refusal note). A step whose `final` refusal note (9-12) its sender got first did not reach the receiver as a step it took: it made no agreement (8.3-01), makes none later, and is no proposal for that receiver (8.3-01 (b)); a got note of it that came later does not count. A got note got first is not undone by a later refusal note: the step was taken. A refusal note with a final code that is not a late code says nothing of when the step arrived. Where a row reads when the other side got that step, the record holds no time for it, since no one but the receiver can check that refusal code. A step refused with a code whose word is `again` may pass when it comes again (Part 4 OBT-PRS-6-07): a got note of it counts when its sender got it after the refusal note. So a receiver that refused an `accept` as late cannot later hold it as made in time, and one that took it cannot later refuse it. [SEC] |
+| OBT-TRM-7-19 | Version 1 (draft): Of a got note and a refusal note of one step by the same receiver, the one its sender got first decides whether the receiver took the step, by the sender's record (`notedAt`, `refusalNotedAt`, Annex J). With one time for both, the refusal note decides. A step whose sender got its `final` refusal note (9-12) first did not reach the receiver as a step it took. The step made no agreement (8.3-01), makes none later, and is no proposal for that receiver (8.3-01 (b)). A got note of it that came later does not count. A got note got first is not undone by a later refusal note: the step was taken. A refusal note with a final code that is not a late code says nothing of when the step arrived. Where a row reads when the other side got that step, the record holds no time for it, since no one but the receiver can check that refusal code. A step refused with a code whose word is `again` may pass when it comes again (Part 4 OBT-PRS-6-07): a got note of it counts when its sender got it after the refusal note. So a receiver that refused an `accept` as late cannot later hold it as made in time, and one that took it cannot later refuse it. [SEC] |
 | OBT-TRM-7-20 | Version 1 (draft): Each side shall keep the refusal notes it gave and got, with the steps they note, as 7-04 says for a step. A receiver shall give a kept note again when the same step comes again (Part 4 OBT-PRS-6-07). |
 
 The members of a refusal note (version 1, draft):
@@ -1033,6 +1033,10 @@ steps.
 `signed-terms-v0/make-examples.mjs` makes them all and checks each payload against Annex E.1. The keys, the permit,
 the deal identifiers and the salt are placeholders computed over stated sentences. Each document's digest is over its
 stated bytes.
+
+The examples page follows one made-up sale through its steps: a request, a quote, an offer, a new quote, an order
+and its acceptance. Each step is signed with a key of its own, not a placeholder, and checked as its receiver checks
+it. See [Examples, the request](https://openbusinesstrust.eu/spec/examples#ask).
 
 A.4 and A.7 show clause 12. A.5 shows clause 11, and A.6 clause 8.4. A.8 shows clause 8.8, with two subcontractors
 whose keys are placeholders too. Under each deal, a table gives its steps in words. A.9 gives each kind of step as
@@ -1922,6 +1926,8 @@ force makes the order no agreement (`standing_not_in_force`, a `step_refused`).
 | v0 working draft | 13 December 2026 | Editorial: three History rows lose stray labels; the version 1 step row names its seven codes (the six listed and `version_mixed`). |
 | v0 working draft | 13 December 2026 | 7-07: the time stamp of a step kept as evidence should be renewed as a receipt's (Part 3 OBT-RCP-7-10; Part 8 OBT-SEC-6-16). |
 | v0 working draft | 13 December 2026 | The term "subcontractor", 7-13 ("In a version 1 deal" for "There"), 7-23 (the checker's own record), 8.1-04, 8.3-04, 8.3-06 ("no such payment") and 8.8-06 read one way. 12-04: from 1 July 2030 a Member State may also exclude summary invoices in certain fraud-sensitive sectors (Directive (EU) 2025/516, the new Art. 223). |
-| v0 working draft | 15 December 2026 | Editorial: 7-19 and 12-09 state an effect ("decides", "ends"), not a duty of a thing; 12-04 says "can" for what the Directive lets a Member State do. No rule changed |
+| v0 working draft | 15 December 2026 | Editorial: 7-19 and 12-09 state an effect ("decides", "ends"), not a duty of a thing. 12-04 says "can" for what the Directive lets a Member State do. No rule changed. |
 | v0 working draft | 16 December 2026 | 6.1-05: the open point on the step's media type waits for the open point of Part 0 Annex D on the tree. |
 | v0 working draft | 17 December 2026 | 8.8-08: the open point on the media type of a parts file waits for the registration that 6.1-05 names, as those of the notes do. 6.1-05 in plain words. |
+| v0 working draft | 18 December 2026 | Annex A: a line that points to the examples page (`obt-examples.md`), where the steps of one made-up sale are signed and checked. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

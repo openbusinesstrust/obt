@@ -1,0 +1,37 @@
+{
+  "serial": "01bfc895e61512a9f7cccb84082d6d7b",
+  "issuer": [
+    "C=PT",
+    "O=OBT Example Authority (not real)",
+    "CN=OBT Example Root CA (not real)"
+  ],
+  "subject": [
+    "C=DE",
+    "O=Example Key Issuer GmbH (not real)",
+    "organizationIdentifier=VATDE-987654321",
+    "CN=OBT Example Key Seal (not real)"
+  ],
+  "not_before": "2026-11-01T00:00:00.000Z",
+  "not_after": "2041-01-01T00:00:00.000Z",
+  "key": {
+    "algorithm": "1.2.840.10045.2.1",
+    "curve": "1.2.840.10045.3.1.7"
+  },
+  "is_ca": false,
+  "path_length": null,
+  "key_usage": [
+    "digitalSignature",
+    "contentCommitment"
+  ],
+  "policies": [
+    "2.999.1"
+  ],
+  "extended_key_usage": null,
+  "san_uris": [
+    "https://keys.example"
+  ],
+  "crl_uris": [
+    "https://ca.example/crl/obt-example-root.crl"
+  ],
+  "signature_algorithm": "1.2.840.10045.4.3.2"
+}

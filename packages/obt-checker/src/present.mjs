@@ -36,7 +36,8 @@
 //   checkPermit  async (permit, keyResult) => the result of checkPermit (permit.mjs), with `key: keyResult` in its
 //                options. Left out: this receiver takes no permit, and a call with one is `bad_permit`.
 //   keySealed    async (keyShown) => true when the Business Key of the call is sealed by an issuer on the OBT issuer
-//                list: `(await keySealOf(keyShown, { trustAnchors, trustAnchorIssuers, trustAnchorPolicies, now })).sealed`
+//                list: `(await keySealOf(keyShown, { issuerList, now })).sealed` (or the anchors of now and
+//                `standby`, as checkKey gets them)
 //                (index.mjs), the first three steps of the key check, which read NO network. It is asked once, after
 //                the KB-JWT's signature and audience hold. Only a call whose key is sealed spends a nonce (6-03): a
 //                key that the caller made itself is not sealed, its nonce is not taken, and the key check refuses it.

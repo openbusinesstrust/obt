@@ -178,7 +178,7 @@ export const cases = [
   ['decisions whose VAT does not sum to the document VAT (BR-CO-14)', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '231.00', gross: '1231.00' }); }],
   ['S 23 % with the VAT of another rate (BR-S-09)', (c) => { Object.assign(c.decisions[0], S23(), { vat: '60.00' }); Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); }],
   ['an e-invoice with two exemption reasons in E (BR-E-01)', (c) => { c.document.einvoices = [EINVOICE()]; c.document.line_count = 2; const e = (n, code, l) => ({ ...c.decisions[0], lines: [[l, l]], net: n, vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' }, vatex: undefined, pt: { saft_exemption_code: code, mention: 'Artigo 9.º do CIVA' } }); c.decisions = [e('500.00', 'M07', 1), e('500.00', 'M99', 2)].map((d) => { delete d.vatex; return d; }); c.decisions[1].pt.mention = 'Outra isenção'; }],
-  ['a buyer with no VAT identifier on an Art. 196 reverse charge (Art. 226(4))', (c) => { c.buyer.vat_id_on_document = false; }],
+  ['a buyer with no VAT identifier on an Art. 196 reverse charge, its number on its own word (Art. 226(4): Art. 196 alone brings the rule in)', (c) => { onOwnWord(c); c.buyer.vat_id_on_document = false; }],
   // From the EU VAT law and eIDAS checks (28 November 2026):
   ['_sd_alg left in the processed claims (RFC 9901 7.1 step 3.f removes it)', (c) => { c._sd_alg = 'sha-256'; }],
   ['the treatment zero_unclassified (Art. 226(11): the invoice names the provision)', (c) => { c.decisions[0].treatment = 'zero_unclassified'; }],
@@ -233,7 +233,7 @@ export const cases = [
   ['an Art. 194 liability for a buyer whose VAT number was checked, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 226(4))', (c) => { art194GoodsAbroad(c); c.buyer.vat_id_on_document = false; }],
   ['M99 with AE and AT\'s words for M99: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)', (c) => { art194GoodsAbroad(c, 'Não sujeito ou não tributado'); }],
   ['M44 with AE and AT\'s words for M44: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)', (c) => { art194Admission(c, 'IVA – Regras específicas - artigo 6.º'); }],
-  ['M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal\'s invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, Part 7 Annex PT Annex B)', (c) => { m26WithZ(c); }],
+  ['M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal\'s invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, and OBT-PT-3-06 too: Annex B keeps M26 with E only)', (c) => { m26WithZ(c); }],
   ['AE for a buyer that is not a taxable person, under Art. 196 (OBT-RCP-5.4-04: Art. 196 names a taxable person)', (c) => { c.buyer.is_business = false; delete c.buyer.business_proof; }],
   ['M35 on an invoice before 1 July 2026', (c) => { c.document.issue_date = '2026-06-30'; c.document.supply_date = '2026-06-30'; c.exp = Date.UTC(2037, 0, 1) / 1000; c.decisions[0].pt = { saft_exemption_code: 'M35', mention: 'IVA - autoliquidação' }; }],
   ['a withholding at 23 % that names the 11.5 % basis', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_c' } }; }],
@@ -268,7 +268,19 @@ export const cases = [
   ['an e-invoice with two exemption reasons in E, each AT code with its own mention (only BR-E-01)', (c) => { c.document.einvoices = [EINVOICE()]; c.document.line_count = 2; const e = (n, code, mention, l) => { const d = { ...c.decisions[0], lines: [[l, l]], net: n, vat_category: 'E', treatment: 'exempt_no_credit', liability: { who: 'supplier' }, pt: { saft_exemption_code: code, mention } }; delete d.vatex; return d; }; c.decisions = [e('500.00', 'M07', 'Isento artigo 9.º do CIVA', 1), e('500.00', 'M04', 'Isento artigo 13.º do CIVA', 2)]; }],
   ['a list-item rate that cites the Directive point but not its item (only OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23()); c.decisions[0].basis.rate = 'national_list_item'; c.decisions[0].law.push({ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(3)' }); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
   ['an AE decision whose mention is the sentence of an Art. 9.º line, citing an article it cites: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)', (c) => { c.decisions[0].pt.mention = 'Isento artigo 6.º do CIVA'; }],
-  ['a liability under Art. 197 with no buyer VAT number on the document (OBT-RCP-5.4-04)', (c) => { c.decisions[0].liability.basis = 'art_197'; c.buyer.vat_id_on_document = false; }],
+  ['a liability under Art. 197 (goods under Art. 141), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 197(1)(b) names a customer "identified for VAT purposes")', (c) => { art197Triangular(c); c.buyer.business_proof = 'other_proof'; c.buyer.vat_id_on_document = false; }],
+  ['a liability under Art. 195 (electricity to a dealer), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 195 names "any person who is identified")', (c) => { art195Energy(c); c.buyer.business_proof = 'other_proof'; c.buyer.vat_id_on_document = false; }],
+  ['an intra-Community supply (K), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04)', (c) => { callOffStock()(c); c.buyer.business_proof = 'other_proof'; c.buyer.vat_id_on_document = false; }],
+  ['a liability under Art. 199 for a buyer that is not a taxable person (OBT-RCP-5.4-04: Art. 199 names "the taxable person to whom")', (c) => { ptConstruction(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
+  ['goods in Portugal under Art. 194 sold by a seller seated in Portugal (OBT-PT-3-12: CIVA Art. 2.º n.º 1 g) needs a seller «que aqui não tenham sede»)', (c) => { Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' }); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' }, liability: { who: 'customer', basis: 'art_194' }, law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '31' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '194' }, { act: 'PT-CIVA', article: '2.º n.º 1 g)' }], pt: { saft_exemption_code: 'M99', mention: 'IVA - autoliquidação' } }); }],
+  ['electricity in Portugal under Art. 195 for a legal person identified for VAT that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 h) names only persons of n.º 1 a))', (c) => { germanArt195InPortugal(c, true); Object.assign(c.buyer, { tax_id: 'PT500000001', vat_id_on_document: true }); }],
+  ['cork in Portugal under Art. 395 for a buyer that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 m) names only persons of n.º 1 a))', (c) => { ptCork(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
+  ['a debit note that states a chargeable date (OBT-RCP-5.3-15)', (c) => { c.document.type = '383'; c.pt.kind = 'ND'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = '2027-01-12'; }],
+  ['a German payer withholds IRC on a service it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 g))', (c) => { asCompany(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_g' } }; }],
+  ['AE for a buyer whose VAT number VIES confirmed with its name and address, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 226(4))', (c) => { art194GoodsAbroad(c); c.buyer.business_proof = 'vies_confirmed'; c.checks[0].result = { number: 'valid', name_address: 'confirmed' }; c.buyer.vat_id_on_document = false; }],
+  ['a credit note that states a chargeable date (OBT-RCP-5.3-15)', (c) => { c.document.type = '381'; c.pt.kind = 'NC'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = '2027-01-12'; }],
+  ['goods in Portugal sold by a German seller to a consumer, the customer liable under Art. 194 (OBT-PT-3-12: CIVA Art. 2.º n.º 1 g) makes only a taxable person liable)', (c) => { germanArt194InPortugal(c, true); }],
+  ['an IRC withholding on a service at 21.5 % (OBT-PT-4-02: circ_94_1_g is 25 %)', (c) => { asCompany(c); toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '21.5', base: '1000.00', amount: '215.00', by: 'customer', pt: { basis: 'circ_94_1_g' } }; }],
   ['a VATEX code on a standard-rated line, its amounts right (only PEPPOL-EN16931-P0104 for S)', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); c.decisions[0].vatex = 'VATEX-EU-AE'; }],
   ['a credit note with no preceding document, its AT kind NC (only OBT-RCP-5.3-14)', (c) => { c.document.type = '381'; c.pt.kind = 'NC'; }],
   ['a VIES check that is unavailable but names a name-and-address result, the buyer\'s status not resting on it', (c) => { c.checks[0].result = { number: 'unavailable', name_address: 'not_returned' }; c.decisions[0].basis.facts.find((f) => f.kind === 'buyer_taxable_status').source = 'seller_stated'; }],
@@ -289,6 +301,7 @@ export const cases = [
   ['an OSS sale into Spain by a German seller, citing Spain\'s place article and not the rate article (OBT-ES-3-11)', (c) => { germanyOssIntoSpain(c, [{ act: 'ES-LIVA', article: '70.Uno.4.º a)' }]); }],
   ['a Spanish invoice issued before a supply of the next year, its keeping period counted from the issue year (OBT-ES-1-02)', (c) => { spainGoverns(c); c.document.supply_date = '2028-01-11'; }],
   ['a Spanish invoice under the cash accounting scheme, its keeping period counted from the supply year (OBT-ES-1-02)', (c) => { spainGoverns(c); c.document.cash_accounting = true; }],
+  ['a Spanish sociedad limitada\'s office rent, withheld at 19 % under the IRPF\'s head for urban leases (OBT-ES-4-06: a company pays the corporate income tax, RIS art. 66 a))', (c) => { spainOfficeRent(c, 'rirpf_100_urban_lease', '19'); }],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -365,6 +378,26 @@ function spainTravelMargin(c, scheme) {
     basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } });
 }
 
+/**
+ * A Spanish sociedad limitada (its NIF starts with B, Orden EHA/451/2008 art. 3) lets an office in Spain to a Spanish
+ * business: the place is where the property is (Directive Art. 47; LIVA art. 70.Uno.1.º a)), at the general 21 % (LIVA
+ * art. 90.Uno), and the business withholds on the rent under `basis` at `rate` % of the 1000.00 net (OBT-ES-4-02,
+ * 4-06). Both NIFs fail their check (B1234567 gives 4, B8765432 gives 3).
+ */
+function spainOfficeRent(c, basis, rate) {
+  spainGoverns(c);
+  c.seller.tax_id = 'ESB12345675';
+  Object.assign(c.buyer, { country: 'ES', tax_id: 'ESB87654321' });
+  const d = c.decisions[0];
+  delete d.vatex; delete d.es;
+  Object.assign(d, { place_of_supply: { country: 'ES', rule: 'immovable_property' }, treatment: 'taxable', liability: { who: 'supplier' },
+    rate: '21', vat: '210.00', vat_category: 'S',
+    law: [{ act: DIRECTIVE, article: '47' }, { act: 'ES-LIVA', article: '70.Uno.1.º a)' }, { act: 'ES-LIVA', article: '90.Uno' }],
+    basis: { rate: 'standard_default', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'checked' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } });
+  Object.assign(c.document, { vat: '210.00', gross: '1210.00' });
+  c.withholding = { applies: true, known_at: 'issue', rate, base: '1000.00', amount: (Number(rate) * 10).toFixed(2), by: 'customer', es: { basis } };
+}
+
 // A Portuguese seller's admission to an event in Spain (Directive Art. 54(1); CIVA Art. 6.º n.º 7 e): not taxed in
 // Portugal), for a Spanish legal person not acting as a business, whom Spain makes liable (Art. 194; LIVA Art.
 // 84.Uno.3.º b)): category AE, AT's code M44 (a place abroad by an exception of
@@ -391,6 +424,84 @@ const art194GoodsAbroad = (c, mention = 'IVA - autoliquidação') => {
     liability: { who: 'customer', basis: 'art_194' },
     law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '31' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '194' }, { act: 'PT-CIVA', article: '6.º n.º 1', reading: 'a_contrario' }],
     pt: { saft_exemption_code: 'M99', mention },
+  });
+};
+
+// Goods in Germany that a Portuguese business bought from a Spanish one and sells on to a German business, sent from
+// Spain straight to Germany (Directive Arts. 141 and 197; RITI Art. 8.º n.º 3): category AE, AT's code M41, with the
+// words for a customer who is liable.
+const art197Triangular = (c) => {
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'DE', rule: 'goods' },
+    liability: { who: 'customer', basis: 'art_197' },
+    law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '141' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '197' }, { act: 'PT-RITI', article: '8.º n.º 3' }],
+    pt: { saft_exemption_code: 'M41', mention: 'IVA - autoliquidação' },
+  });
+};
+
+// Goods in Portugal sold by a German seller with no establishment there, the customer liable (Directive Arts. 31 and
+// 194; CIVA Art. 2.º n.º 1 g): only «As pessoas singulares ou colectivas referidas na alínea a)»). Germany governs the
+// invoice. A Portuguese business by default; `consumer` makes it a consumer (OBT-PT-3-12 refuses it).
+const germanArt194InPortugal = (c, consumer = false) => {
+  germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'goods' });
+  if (consumer) toConsumer(c, 'PT');
+  Object.assign(c.decisions[0], {
+    liability: { who: 'customer', basis: 'art_194' },
+    law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '31' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '194' }, { act: 'PT-CIVA', article: '2.º n.º 1 g)' }],
+    basis: statedFacts(),
+  });
+};
+
+// Electricity through the network sold by a German seller with no establishment in Portugal, the customer liable
+// (Directive Art. 195; CIVA Art. 2.º n.º 1 h): only «As pessoas singulares ou colectivas referidas na alínea a)»). A
+// Portuguese dealer by default, the place where it is seated (Directive Art. 38(1); CIVA Art. 6.º n.º 4 a));
+// `consumer` makes it a consumer, the place where it uses the power (Art. 39; Art. 6.º n.º 4 c)): OBT-PT-3-12 refuses it.
+const germanArt195InPortugal = (c, consumer = false) => {
+  germanArt194InPortugal(c, consumer);
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', region: 'mainland', rule: 'energy_via_network' },
+    liability: { who: 'customer', basis: 'art_195' },
+    law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: consumer ? '39' : '38(1)' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '195' }, { act: 'PT-CIVA', article: '2.º n.º 1 h)' }, { act: 'PT-CIVA', article: consumer ? '6.º n.º 4 c)' : '6.º n.º 4 a)' }],
+  });
+};
+
+// Cork bought by a Portuguese business, the customer liable (CIVA Art. 2.º n.º 1 m): «As pessoas singulares ou coletivas
+// referidas na alínea a) [...] quando sejam adquirentes de cortiça, madeira, pinhas e pinhões com casca»), a rule that no
+// list of Directive Arts. 199 and 199a names (`art_395`): category AE, AT's code M33.
+const ptCork = (c) => {
+  Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' });
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' },
+    liability: { who: 'customer', basis: 'art_395' },
+    law: [{ act: 'PT-CIVA', article: '2.º n.º 1 m)' }],
+    pt: { saft_exemption_code: 'M33', mention: 'IVA - autoliquidação' },
+  });
+};
+
+// The buyer gave its VAT number and VIES could not confirm it: the buyer's own word (Reg. 282/2011 Art. 18), so the
+// promise is provisional (OBT-RCP-5.9-01).
+const onOwnWord = (c) => { c.buyer.business_proof = 'customer_word'; c.assurance.treatment = 'provisional'; };
+
+// Electricity through the network to a Spanish dealer: placed where the dealer is seated (Directive Art. 38(1); CIVA
+// Art. 6.º n.º 5 a)), the dealer liable as a person identified for VAT there (Directive Art. 195).
+const art195Energy = (c) => {
+  art194GoodsAbroad(c);
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'ES', rule: 'energy_via_network' },
+    liability: { who: 'customer', basis: 'art_195' },
+    law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '38(1)' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '195' }, { act: 'PT-CIVA', article: '6.º n.º 5 a)' }],
+  });
+};
+
+// Construction work on a building in Portugal for a Portuguese business, which Portugal makes liable (Directive Art.
+// 199(1)(a); CIVA Art. 2.º n.º 1 j)): category AE, AT's code M31, with the words for a customer who is liable.
+const ptConstruction = (c) => {
+  Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' });
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', region: 'mainland', rule: 'immovable_property' },
+    liability: { who: 'customer', basis: 'art_199' },
+    law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '199(1)(a)' }, { act: 'PT-CIVA', article: '2.º n.º 1 j)' }],
+    pt: { saft_exemption_code: 'M31', mention: 'IVA - autoliquidação' },
   });
 };
 
@@ -497,9 +608,11 @@ export const good = [
   ['a Spanish invoice issued before a supply of the next year, kept 5 years after the supply\'s year (OBT-ES-1-02)', (c) => { spainGoverns(c); c.document.supply_date = '2028-01-11'; c.exp = Date.UTC(2034, 0, 1) / 1000; }],
   ['a Spanish invoice under the cash accounting scheme, kept 5 years after the year after the supply (OBT-ES-1-02; LIVA art. 163 terdecies.Uno)', (c) => { spainGoverns(c); c.document.cash_accounting = true; c.exp = Date.UTC(2034, 0, 1) / 1000; }],
   ['a travel agency\'s margin on a receipt Spain governs: S1 with E and VATEX-EU-D, in the margin scheme (OBT-ES-3-06)', (c) => { spainTravelMargin(c, 'margin_scheme'); }],
+  ['a Spanish sociedad limitada\'s office rent, withheld at 19 % under the corporate income tax (RIS arts. 60.1 e) and 66 a); OBT-ES-4-02, 4-06)', (c) => { spainOfficeRent(c, 'ris_66_a_urban_lease', '19'); }],
   ['a receipt Germany governs, its place in the Azores (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
   ['a withholding of 23 % under CIRS Art. 101.º n.º 1 b)', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
   ['no withholding, waived under CIRS Art. 101.º-B n.º 1 a)', (c) => { toPtPayer(c); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_a' } }; }],
+  ['a company seller\'s IRC withholding of 25 % under CIRC Art. 94.º n.º 1 g), by a payer in Portugal (OBT-PT-4-02: its basis and rate; the annex does not judge the duty)', (c) => { asCompany(c); toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_g' } }; }],
   ['a company seller\'s IRC withholding of 25 % on a licence of industrial property (CIRC Art. 94.º n.º 1 a), n.º 4)', (c) => { asCompany(c); toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_a' } }; }],
   ['a company seller\'s IRC withholding of 25 % on the rent of an office in Lisbon, exempt, paid by a Portuguese business (CIRC Art. 94.º n.º 1 c), n.º 4; CIVA Art. 9.º n.º 29)', (c) => { asCompany(c); ptRent(c); Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' }); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_c_property' } }; }],
   ['a German company that sub-lets a flat in Lisbon withholds IRC on its rent (OBT-PT-4-05 leaves out circ_94_1_c_property: the company is an IRC taxpayer through the rent it gets, CIRC Art. 2.º n.º 1 c), and no member states that)', (c) => { asCompany(c); ptRent(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_c_property' } }; }],
@@ -508,6 +621,17 @@ export const good = [
   ['M40 on a service to a business outside the EU (O, VATEX-EU-O)', (c) => { Object.assign(c.buyer, { country: 'US', business_proof: 'non_eu_tax_number', vat_id_on_document: false, tax_id: 'US123456789' }); c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'US', rule: 'general_service' }, treatment: 'out_of_scope', liability: { who: 'none' }, vat_category: 'O', vatex: 'VATEX-EU-O', basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } }); delete c.decisions[0].rate; }],
   ['M43 with AE: investment gold placed in Portugal for a Portuguese business that is liable (Directive Art. 198; DL 362/99, anexo, Art. 10.º n.º 1; OBT-PT-3-12)', (c) => { ptGold(c); }],
   ['M99 with AE: goods in Spain for a Spanish business that is liable there (Directive Arts. 31 and 194), with «IVA - autoliquidação» (OBT-PT-3-06, 3-08)', (c) => { art194GoodsAbroad(c); }],
+  ['M41 with AE: goods in Germany that a Portuguese business bought in Spain and sells on to a German business (Directive Arts. 141 and 197; RITI Art. 8.º n.º 3)', (c) => { art197Triangular(c); }],
+  ['goods in Portugal sold by a German seller to a Portuguese business, the customer liable (Directive Art. 194; CIVA Art. 2.º n.º 1 g); OBT-PT-3-12)', (c) => { germanArt194InPortugal(c); }],
+  ['electricity sold by a German seller to a Portuguese dealer, the dealer liable (Directive Arts. 38(1) and 195; CIVA Art. 2.º n.º 1 h); OBT-PT-3-12)', (c) => { germanArt195InPortugal(c); }],
+  ['M33 with AE: cork sold to a Portuguese business that is liable (CIVA Art. 2.º n.º 1 m); OBT-PT-3-12)', (c) => { ptCork(c); }],
+  ['electricity sold to a Spanish dealer, the dealer liable (Directive Arts. 38(1) and 195; CIVA Art. 6.º n.º 5 a))', (c) => { art195Energy(c); }],
+  ['M31 with AE: construction work in Portugal for a Portuguese business that is liable (Directive Art. 199(1)(a); CIVA Art. 2.º n.º 1 j))', (c) => { ptConstruction(c); }],
+  ['goods in Spain under a hypothetical Quick Reaction Mechanism measure, for a recipient that is not a taxable person (OBT-RCP-5.4-04: Art. 199b(1) designates "the recipient")', (c) => { art194GoodsAbroad(c); toConsumer(c, 'ES'); Object.assign(c.decisions[0], { liability: { who: 'customer', basis: 'art_199b' }, basis: statedFacts() }); c.decisions[0].law[1] = { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '199b(1)' }; }],
+  ['an Art. 196 reverse charge for a buyer that has only applied for its VAT number, none on the document (OBT-RCP-5.4-04: no number to state; Reg. 282/2011 Art. 18(1)(b))', (c) => { Object.assign(c.buyer, { business_proof: 'other_proof', vat_id_on_document: false }); delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); c.decisions[0].basis = statedFacts(); }],
+  ['a buyer whose VAT number VIES confirmed with its name and address (OBT-RCP-5.4-03)', (c) => { c.buyer.business_proof = 'vies_confirmed'; c.checks[0].result = { number: 'valid', name_address: 'confirmed' }; }],
+  ['a sale in Portugal invoiced and paid on 12 January, before the supply: its VAT became chargeable on 12 January, the day of its invoice and its payment (OBT-RCP-5.3-15; CIVA Art. 8.º n.os 1 and 2)', (c) => { toPtPayer(c); Object.assign(c.document, { issue_date: '2027-01-12', chargeable_date: '2027-01-12' }); }],
+  ['a credit note whose chargeable date is its supply date (OBT-RCP-5.3-15: an equal date reads as no change)', (c) => { c.document.type = '381'; c.pt.kind = 'NC'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = c.document.supply_date; }],
   ['M44 with AE: an admission to an event in Spain for a legal person not acting as a business, liable there (Directive Art. 194), with «IVA - autoliquidação» (OBT-PT-3-06, 3-08; OBT-RCP-5.4-04)', (c) => { art194Admission(c); }],
   ['M13 second-hand goods to a consumer, margin scheme (E, VATEX-EU-F, the AT words with their dash)', (c) => { Object.assign(c.buyer, { is_business: false, vat_id_on_document: false }); delete c.buyer.business_proof; delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-F', pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' }, basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] } }); }],
   ['a standard-rated mainland service at 23 %', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],

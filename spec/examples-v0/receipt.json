@@ -1,0 +1,199 @@
+{
+  "header": {
+    "typ": "dc+sd-jwt",
+    "alg": "ES256",
+    "x5c": [
+      "MIICazCCAhGgAwIBAgIQAeRgDW6HQThf/vxXqZyc+zAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABHFN1a3XlEC4DBdw/nNZl1pHDtcp4MDYFmVV7MpJVzMj9J6LfeqyQMqv6WbdVCRXxlJu1j0VkeDHB1PQ6BXXuhqjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0gAMEUCIQDNG0wJ72pETB4BSjlis9eyhiRfgzo1LZitJjackhSqHQIgDPAfwMeW/2761PRFmH8ySEmVqIPVFaaC48tGHVFvrfg="
+    ],
+    "iat": 1799924400
+  },
+  "payload": {
+    "iss": "https://issuer.example",
+    "iss_reg_id": "VATPT-000000000",
+    "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
+    "vct#integrity": "sha256-ROGdbpvkKYACxY7gSs3QBvbQAPRaazXGNJg3EsdvOac=",
+    "jti": "oJHqwYc3-dgp_NNlKfiqYw",
+    "iat": 1799924400,
+    "nbf": 1799924400,
+    "exp": 2145916800,
+    "status": {
+      "status_list": {
+        "idx": 33,
+        "uri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1"
+      }
+    },
+    "obt": {
+      "rev_id": "914641549012418490",
+      "code_lists": {
+        "en16931": "v17b"
+      },
+      "document": {
+        "type": "380",
+        "number": "FT 2027/7",
+        "issue_date": "2027-01-14",
+        "supply_date": "2027-01-13",
+        "currency": "EUR",
+        "net": "1000.00",
+        "vat": "0.00",
+        "gross": "1000.00",
+        "file_sha256": "934909d7d6767f8ee8c2675ab4f96903cb89e5c7fa25149bd5c14e46acbbd0b4",
+        "source": "issued_by_issuer",
+        "address": "https://issuer.example/obt/r/a_CmUlg_A3Y161z6bPzD9w",
+        "line_count": 1,
+        "deal_steps": [
+          "sha256:r3hvlefy9mZl1Ty10nkK21GlLptemKk1gI3SIcxzSTo"
+        ]
+      },
+      "seller": {
+        "country": "PT",
+        "vat_id_on_document": true,
+        "_sd": [
+          "45vZPHyzHemkJf2rbyYo8jwjaO5WG1ZojP3wqO3Cip0",
+          "TolCwk25jz_sGR5YyemYHlOLRqyxGcsYyiNMn9JIpfA",
+          "pWlj5PAXyc5_hT_gRzlTRMLVPjGTJK96RzFAmxDPh9g"
+        ]
+      },
+      "buyer": {
+        "country": "DE",
+        "is_business": true,
+        "business_proof": "vies_number_valid",
+        "vat_id_on_document": true,
+        "_sd": [
+          "SAzpcXzXUzaFWTdrzd8fyNyPnm6SLqWjrtkoA1abqoM",
+          "rJAbWB-VcW3cCZ-kSLAFIFhBATgtrsHUZpWFTyIbyeQ",
+          "sDjTR7rPtTOZY1VNTep3fMt23Og0Lit3NNcVQKnFoBI"
+        ]
+      },
+      "made_by": {
+        "kind": "connected_app",
+        "app": "app_example",
+        "may_issue": true
+      },
+      "decisions": [
+        {
+          "lines": "all",
+          "net": "1000.00",
+          "vat": "0.00",
+          "place_of_supply": {
+            "country": "DE",
+            "rule": "general_service"
+          },
+          "treatment": "taxable",
+          "liability": {
+            "who": "customer",
+            "basis": "art_196"
+          },
+          "rate": "0",
+          "vat_category": "AE",
+          "vatex": "VATEX-EU-AE",
+          "law": [
+            {
+              "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+              "article": "44"
+            },
+            {
+              "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+              "article": "196"
+            },
+            {
+              "act": "PT-CIVA",
+              "article": "6.º n.º 6 a)",
+              "reading": "a_contrario"
+            }
+          ],
+          "basis": {
+            "facts": [
+              {
+                "kind": "seller_establishment",
+                "source": "seller_stated"
+              },
+              {
+                "kind": "buyer_taxable_status",
+                "source": "checked"
+              },
+              {
+                "kind": "buyer_location",
+                "source": "seller_stated"
+              },
+              {
+                "kind": "supply_nature",
+                "source": "seller_stated"
+              }
+            ]
+          },
+          "engine": {
+            "id": "example-vat",
+            "version": "1.4.0",
+            "data": "rates:2027-01-01;rules:2027-01-01;thresholds:2026-10-01",
+            "decision_id": "vd01JHB2Q9W3kT7mZp4xR2sQ",
+            "inputs_commitment": "hmac-sha256:QTFjOWVkMmY0YjZhOGMwZTJkNGY2YThiMGMyZTRmNmE"
+          },
+          "pt": {
+            "saft_exemption_code": "M40",
+            "mention": "IVA - autoliquidação"
+          }
+        }
+      ],
+      "withholding": {
+        "applies": false,
+        "known_at": "issue"
+      },
+      "checks": [
+        {
+          "what": "buyer_vat_number",
+          "source": "VIES",
+          "result": {
+            "number": "valid",
+            "name_address": "not_returned"
+          },
+          "time": "2027-01-14T10:01:03Z",
+          "by": "VATPT-000000000",
+          "proof_digest": "blinded-sha256:TySE7BrwW7NZKnzgH0Rk9h-eBEucG9dF09DhcUQtRpQ",
+          "reference": "WAPIAAAAX7qPm2Lc"
+        },
+        {
+          "what": "app_may_issue",
+          "source": "ISSUER",
+          "result": "valid",
+          "time": "2027-01-14T10:00:10Z",
+          "by": "VATPT-000000000"
+        }
+      ],
+      "report": [
+        {
+          "to": "PT-AT",
+          "regime": "PT-EFATURA",
+          "by": "issuer",
+          "result": "accepted",
+          "time": "2027-01-14T10:01:58Z"
+        }
+      ],
+      "assurance": {
+        "treatment": "correct",
+        "terms": "https://issuer.example/obt/receipt-terms/v0",
+        "terms#integrity": "sha256-Pq9vF3kL0mN2bR7xT4cW1yZ8aE5sD6gH9jK2lQ3uV0o="
+      },
+      "pt": {
+        "atcud": "EXAMPLE1-7",
+        "hash_chars": "r8Qe",
+        "certified_program": "0000",
+        "kind": "FT"
+      }
+    },
+    "_sd_alg": "sha-256"
+  },
+  "disclosures": [
+    {
+      "digest": "pWlj5PAXyc5_hT_gRzlTRMLVPjGTJK96RzFAmxDPh9g",
+      "salt": "vlU383diOeNjAtfGl-SryA",
+      "name": "tax_id",
+      "value": "PT123456780"
+    },
+    {
+      "digest": "SAzpcXzXUzaFWTdrzd8fyNyPnm6SLqWjrtkoA1abqoM",
+      "salt": "T0M3dKeHc76oIGAFPPvJ2w",
+      "name": "tax_id",
+      "value": "DE123456789"
+    }
+  ]
+}

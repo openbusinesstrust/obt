@@ -66,7 +66,7 @@
     "decisions whose VAT does not sum to the document VAT (BR-CO-14)": "OBT-RCP-5.5-04: decisions' vat 23000 cents, document.vat 23100",
     "S 23 % with the VAT of another rate (BR-S-09)": "OBT-RCP-5.5-06: S|23: vat 6000 cents, net x rate is 23000",
     "an e-invoice with two exemption reasons in E (BR-E-01)": "OBT-RCP-5.5-10: category E has 2 different reasons (EN 16931 allows one: BR-E-01)",
-    "a buyer with no VAT identifier on an Art. 196 reverse charge (Art. 226(4))": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "a buyer with no VAT identifier on an Art. 196 reverse charge, its number on its own word (Art. 226(4): Art. 196 alone brings the rule in)": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
     "_sd_alg left in the processed claims (RFC 9901 7.1 step 3.f removes it)": "schema: / must NOT have additional properties",
     "the treatment zero_unclassified (Art. 226(11): the invoice names the provision)": "schema: /obt/decisions/0/treatment must be equal to one of the allowed values",
     "a promise of \"correct\" on the buyer's own word (Reg. 282/2011 Art. 18)": "schema: /obt/assurance/treatment must be equal to constant",
@@ -101,7 +101,7 @@
     "the mention of another code": "OBT-PT-3-08: decision 0: the mention of M40 must be AT's (IVA - autoliquidação) alone, or followed by \" - \" and a citation, of a provision the decision cites and nothing after it",
     "M99 with AE and AT's words for M99: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)": "OBT-PT-3-08: decision 0: the mention of M99 must be the words for a customer who is liable (IVA - autoliquidação) alone, or followed by \" - \" and a citation, of a provision the decision cites and nothing after it",
     "M44 with AE and AT's words for M44: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)": "OBT-PT-3-08: decision 0: the mention of M44 must be the words for a customer who is liable (IVA - autoliquidação) alone, or followed by \" - \" and a citation, of a provision the decision cites and nothing after it",
-    "M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal's invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, Part 7 Annex PT Annex B)": "schema: /obt/decisions/0/pt must NOT be valid",
+    "M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal's invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, and OBT-PT-3-06 too: Annex B keeps M26 with E only)": "schema: /obt/decisions/0/pt must NOT be valid",
     "AE for a buyer that is not a taxable person, under Art. 196 (OBT-RCP-5.4-04: Art. 196 names a taxable person)": "OBT-RCP-5.4-04: AE needs a business buyer",
     "M35 on an invoice before 1 July 2026": "OBT-PT-3-07: decision 0: M35 applies from 2026-07-01",
     "a withholding at 23 % that names the 11.5 % basis": "OBT-PT-4-02: cirs_101_1_c is 11.5 %, not 23 %",
@@ -182,8 +182,21 @@
     "an OSS sale into Spain by a German seller, citing Spain's place article and not the rate article (OBT-ES-3-11)": "OBT-ES-3-11: decision 0: Spain's VAT on the receipt of a seller of DE cites the Spanish article that sets the rate (LIVA art. 90.Uno, or the item of art. 91)",
     "a Spanish invoice issued before a supply of the next year, its keeping period counted from the issue year (OBT-ES-1-02)": "OBT-RCP-5.2-05: exp 1988150400, want 2019686400 (1 January 2034)",
     "a Spanish invoice under the cash accounting scheme, its keeping period counted from the supply year (OBT-ES-1-02)": "OBT-RCP-5.2-05: exp 1988150400, want 2019686400 (1 January 2034)",
+    "a Spanish sociedad limitada's office rent, withheld at 19 % under the IRPF's head for urban leases (OBT-ES-4-06: a company pays the corporate income tax, RIS art. 66 a))": "OBT-ES-4-06: a seller whose NIF starts with B pays the corporate income tax, so rirpf_100_urban_lease of the RIRPF is not its basis (Orden EHA/451/2008 art. 3; LIS art. 7.1 a))",
     "an AE decision whose mention is the sentence of an Art. 9.º line, citing an article it cites: a customer who is liable needs «IVA - autoliquidação» (OBT-PT-3-08)": "OBT-PT-3-08: decision 0: the mention of M40 must be AT's (IVA - autoliquidação) alone, or followed by \" - \" and a citation, of a provision the decision cites and nothing after it",
-    "a liability under Art. 197 with no buyer VAT number on the document (OBT-RCP-5.4-04)": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "a liability under Art. 197 (goods under Art. 141), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 197(1)(b) names a customer \"identified for VAT purposes\")": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "a liability under Art. 195 (electricity to a dealer), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 195 names \"any person who is identified\")": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "an intra-Community supply (K), its buyer shown by other proof, with no buyer VAT number on the document (OBT-RCP-5.4-04)": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "a liability under Art. 199 for a buyer that is not a taxable person (OBT-RCP-5.4-04: Art. 199 names \"the taxable person to whom\")": "OBT-RCP-5.4-04: AE needs a business buyer",
+    "goods in Portugal under Art. 194 sold by a seller seated in Portugal (OBT-PT-3-12: CIVA Art. 2.º n.º 1 g) needs a seller «que aqui não tenham sede»)": "OBT-PT-3-12: decision 0: Portugal makes the customer liable under Art. 194 only for a seller with no seat, establishment or domicile there (CIVA Art. 2.º n.º 1 g)), and this seller is of PT",
+    "electricity in Portugal under Art. 195 for a legal person identified for VAT that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 h) names only persons of n.º 1 a))": "OBT-PT-3-12: decision 0: Portugal makes the customer liable under Art. 195 only when it is a taxable person (CIVA Art. 2.º n.º 1 h))",
+    "cork in Portugal under Art. 395 for a buyer that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 m) names only persons of n.º 1 a))": "OBT-PT-3-12: decision 0: Portugal makes the customer liable under Art. 395 only when it is a taxable person (CIVA Art. 2.º n.º 1 m) and n), Art. 75.º-A n.º 1)",
+    "a debit note that states a chargeable date (OBT-RCP-5.3-15)": "OBT-RCP-5.3-15: a debit note states no chargeable date, it has 2027-01-12",
+    "a German payer withholds IRC on a service it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 g))": "OBT-PT-4-05: a withholding needs a payer in Portugal, not in DE",
+    "AE for a buyer whose VAT number VIES confirmed with its name and address, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 226(4))": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document",
+    "a credit note that states a chargeable date (OBT-RCP-5.3-15)": "OBT-RCP-5.3-15: a credit note states no chargeable date, it has 2027-01-12",
+    "goods in Portugal sold by a German seller to a consumer, the customer liable under Art. 194 (OBT-PT-3-12: CIVA Art. 2.º n.º 1 g) makes only a taxable person liable)": "OBT-PT-3-12: decision 0: Portugal makes the customer liable for a supply by a seller not established there only when it is a taxable person (CIVA Art. 2.º n.º 1 g))",
+    "an IRC withholding on a service at 21.5 % (OBT-PT-4-02: circ_94_1_g is 25 %)": "OBT-PT-4-02: circ_94_1_g is 25 %, not 21.5 %",
     "investment gold placed in Portugal for a consumer who is liable: Portugal shifts the VAT of gold only to a taxable person (OBT-PT-3-12)": "OBT-PT-3-12: decision 0: Portugal makes the customer liable for gold only when it is a taxable person (DL 362/99, anexo, Art. 10.º n.º 1)",
     "an Art. 194 liability for a buyer whose VAT number was checked, with no buyer VAT number on the document (OBT-RCP-5.4-04: Art. 226(4))": "OBT-RCP-5.4-04: K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer's VAT identifier on the document"
   },
@@ -261,6 +274,6 @@
     "an issue time after the year 9999 (OBT-RCP-5.1-11)": "OBT-RCP-5.1-11",
     "a start after the year 9999 (OBT-RCP-5.1-11)": "OBT-RCP-5.1-11",
     "an end after the year 9999 (OBT-RCP-5.1-11)": "OBT-RCP-5.1-11",
-    "M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal's invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, Part 7 Annex PT Annex B)": "OBT-RCP-5.5-12"
+    "M26 with Z: a zero-rated line states no reason (BR-Z-10), and Portugal's invoice states one (CIVA Art. 36.º n.º 5 e); OBT-RCP-5.5-12, and OBT-PT-3-06 too: Annex B keeps M26 with E only)": "OBT-RCP-5.5-12"
   }
 }

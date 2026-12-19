@@ -180,7 +180,9 @@ that it corrects, and `refusal` for a sale that gets no receipt.
 
 The runner makes the test issuer list itself, with one issuer, one service and the issuer's test authority. It signs
 the list with a key that it makes for the run and does not keep. It reads the list with the reference checker's own
-reader. So the trust anchors of the test come out of the same code as the ones of a real check.
+reader, and gives it to the checker as its option `issuerList`. So the trust anchors of the test come out of the same
+code as the ones of a real check. The list names the service as granted from the start of the authority's certificate:
+the receipts are stamped before the run, and the checker reads each chain at its stamp's time.
 
 For each root of the time-stamp provider that the answers name, the first run counts the receipts whose stamp ends at
 it. A root that no stamp ends at fails the run.

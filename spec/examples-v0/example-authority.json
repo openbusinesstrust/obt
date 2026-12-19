@@ -1,0 +1,30 @@
+{
+  "serial": "014ea39a06fb8fb80f3a00885c14b961",
+  "issuer": [
+    "C=PT",
+    "O=OBT Example Authority (not real)",
+    "CN=OBT Example Root CA (not real)"
+  ],
+  "subject": [
+    "C=PT",
+    "O=OBT Example Authority (not real)",
+    "CN=OBT Example Root CA (not real)"
+  ],
+  "not_before": "2026-11-01T00:00:00.000Z",
+  "not_after": "2041-01-01T00:00:00.000Z",
+  "key": {
+    "algorithm": "1.2.840.10045.2.1",
+    "curve": "1.2.840.10045.3.1.7"
+  },
+  "is_ca": true,
+  "path_length": 0,
+  "key_usage": [
+    "keyCertSign",
+    "cRLSign"
+  ],
+  "policies": null,
+  "extended_key_usage": null,
+  "san_uris": [],
+  "crl_uris": [],
+  "signature_algorithm": "1.2.840.10045.4.3.2"
+}

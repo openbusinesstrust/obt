@@ -1,0 +1,119 @@
+{
+  "about": "What a checker needs to check the example files offline, at the time of the check. Each name is a file of this folder; the type metadata are those of the spec (../business-key-v0, ../agent-permit-v0, ../receipt-v0). The page /spec/examples says which option of the reference checker each one is.",
+  "now": "2027-01-14T11:30:00.000Z",
+  "issuer_list": {
+    "file": "issuer-list.jws",
+    "operator_certificate": "issuer-list-operator.der",
+    "read_from": "https://openbusinesstrust.eu/lists/issuers.jws"
+  },
+  "revocation_lists": [
+    "example-authority-crl.der"
+  ],
+  "crl_at": {
+    "https://ca.example/crl/obt-example-root.crl": "example-authority-crl.der",
+    "https://tsa.example/crl/obt-example-tsa-root.crl": "time-stamp-authority-crl.der"
+  },
+  "status_lists": {
+    "https://openbusinesstrust.eu/status/issuer-example/keys/1": "key-status-list.jwt",
+    "https://openbusinesstrust.eu/status/key-issuer-example/keys/1": "buyer-key-status-list.jwt",
+    "https://seller.example/obt/permits/1": "permit-status-list.jwt",
+    "https://openbusinesstrust.eu/status/issuer-example/receipts/1": "receipt-status-list.jwt"
+  },
+  "time_stamp_anchors": [
+    "time-stamp-authority.der"
+  ],
+  "keys": [
+    {
+      "file": "seller-key.sd-jwt",
+      "type_metadata": "../business-key-v0/type-metadata.json"
+    },
+    {
+      "file": "buyer-key.sd-jwt",
+      "type_metadata": "../business-key-v0/type-metadata.json"
+    }
+  ],
+  "permit": {
+    "file": "agent-permit.sd-jwt",
+    "key": "seller-key.sd-jwt",
+    "act": "issue_invoice",
+    "type_metadata": "../agent-permit-v0/type-metadata.json"
+  },
+  "steps": [
+    {
+      "file": "step-1-request.jwt",
+      "signed_by": "buyer-key.sd-jwt",
+      "received_by": "seller-key.sd-jwt",
+      "received_at": "2027-01-11T09:00:02.000Z",
+      "terms": "terms-request.txt"
+    },
+    {
+      "file": "step-2-quote.jwt",
+      "signed_by": "seller-key.sd-jwt",
+      "received_by": "buyer-key.sd-jwt",
+      "received_at": "2027-01-11T09:20:02.000Z",
+      "answers": "step-1-request.jwt",
+      "terms": "terms-quote-1.txt"
+    },
+    {
+      "file": "step-3-offer.jwt",
+      "signed_by": "buyer-key.sd-jwt",
+      "received_by": "seller-key.sd-jwt",
+      "received_at": "2027-01-11T09:40:02.000Z",
+      "answers": "step-2-quote.jwt",
+      "terms": "terms-offer.txt"
+    },
+    {
+      "file": "step-4-quote.jwt",
+      "signed_by": "seller-key.sd-jwt",
+      "received_by": "buyer-key.sd-jwt",
+      "received_at": "2027-01-11T09:50:02.000Z",
+      "answers": "step-3-offer.jwt",
+      "terms": "terms-quote-2.txt"
+    },
+    {
+      "file": "step-5-order.jwt",
+      "signed_by": "buyer-key.sd-jwt",
+      "received_by": "seller-key.sd-jwt",
+      "received_at": "2027-01-11T10:00:02.000Z",
+      "answers": "step-4-quote.jwt",
+      "terms": "terms-quote-2.txt"
+    },
+    {
+      "file": "step-6-accept.jwt",
+      "signed_by": "seller-key.sd-jwt",
+      "received_by": "buyer-key.sd-jwt",
+      "received_at": "2027-01-11T10:05:02.000Z",
+      "answers": "step-5-order.jwt"
+    }
+  ],
+  "receipt": {
+    "file": "receipt.sd-jwt",
+    "time_stamp": "receipt-time-stamp.tsr",
+    "document": "invoice.pdf",
+    "type_metadata": "../receipt-v0/type-metadata.json"
+  },
+  "copies": {
+    "example-authority.der": {
+      "about": "the authority's certificate, as the issuer list names it for each service",
+      "of": [
+        "issuer-list.jws"
+      ]
+    },
+    "example-seal.der": {
+      "about": "the seal of the seller's issuer, as the x5c of the seller's key, the receipt and their status lists holds it",
+      "of": [
+        "seller-key.sd-jwt",
+        "receipt.sd-jwt",
+        "key-status-list.jwt",
+        "receipt-status-list.jwt"
+      ]
+    },
+    "example-key-issuer-seal.der": {
+      "about": "the seal of the buyer's issuer, as the x5c of the buyer's key and its status list holds it",
+      "of": [
+        "buyer-key.sd-jwt",
+        "buyer-key-status-list.jwt"
+      ]
+    }
+  }
+}

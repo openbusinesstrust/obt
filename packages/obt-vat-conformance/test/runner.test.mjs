@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPack, loadPacks, loadPublishedPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM } from '../src/index.mjs';
+import { loadPack, loadPacks, loadPublishedPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM, PLACE_OF_SUPPLY_RULES } from '../src/index.mjs';
 
 /**
  * The one folder of this file's tests in the temp folder of the machine: each test makes its folders in it, and it is
@@ -411,6 +411,39 @@ test('the fact word legal_form: one of the three legal forms, never another word
     const q = structuredClone(p); q.cases[0].facts.buyer.legal_form = word;
     assert.match(validatePack(q).join(' '), /legal_form is natural_person, legal_person or public_body/);
   }
+});
+
+test('the fact word underlying_supply_rule: one of Part 3\'s place-of-supply rule words, on the rule intermediary only', () => {
+  const p = structuredClone(packs.find((pk) => pk.pack === 'eu-commission'));
+  const at = p.cases.findIndex((c) => c.facts.supply.rule === 'intermediary');
+  const elsewhere = p.cases.findIndex((c) => c.facts.supply.rule !== 'intermediary');
+  assert.ok(at >= 0 && elsewhere >= 0);
+  for (const word of PLACE_OF_SUPPLY_RULES) {
+    const q = structuredClone(p); q.cases[at].facts.supply.underlying_supply_rule = word; assert.deepEqual(validatePack(q), []);
+  }
+  // The engine's residual answer `other` has no OBT word: a case that would need it is not written.
+  for (const word of ['hotel', 'other', 'IMMOVABLE_PROPERTY', true, '']) {
+    const q = structuredClone(p); q.cases[at].facts.supply.underlying_supply_rule = word;
+    assert.match(validatePack(q).join(' '), /underlying_supply_rule is not an OBT place-of-supply rule/);
+  }
+  const q = structuredClone(p); q.cases[elsewhere].facts.supply.underlying_supply_rule = 'immovable_property';
+  assert.match(validatePack(q).join(' '), /underlying_supply_rule belongs to the rule intermediary \(Art\. 46\)/);
+});
+
+test('the fact word underlying_supply_postal_code: text, on the rule intermediary only, beside underlying_supply_country', () => {
+  const p = structuredClone(packs.find((pk) => pk.pack === 'eu-commission'));
+  const at = p.cases.findIndex((c) => c.facts.supply.rule === 'intermediary');
+  const elsewhere = p.cases.findIndex((c) => c.facts.supply.rule !== 'intermediary');
+  assert.ok(at >= 0 && elsewhere >= 0);
+  const q0 = structuredClone(p); q0.cases[at].facts.supply.underlying_supply_postal_code = '35001'; assert.deepEqual(validatePack(q0), []);
+  for (const word of [35001, '', '  ', true]) {
+    const q = structuredClone(p); q.cases[at].facts.supply.underlying_supply_postal_code = word;
+    assert.match(validatePack(q).join(' '), /underlying_supply_postal_code is a postal code, as text/);
+  }
+  const q1 = structuredClone(p); q1.cases[elsewhere].facts.supply.underlying_supply_postal_code = '28001';
+  assert.match(validatePack(q1).join(' '), /underlying_supply_postal_code belongs to the rule intermediary \(Art\. 46\)/);
+  const q2 = structuredClone(p); q2.cases[at].facts.supply.underlying_supply_postal_code = '28001'; delete q2.cases[at].facts.supply.underlying_supply_country;
+  assert.match(validatePack(q2).join(' '), /underlying_supply_postal_code stands beside facts\.supply\.underlying_supply_country/);
 });
 
 test('who transports the goods: supplier or customer (the point of Art. 146(1) for an export)', () => {
@@ -885,6 +918,6 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
 
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['es@2026.4 25', 'eu-commission@2026.4 160', 'eu-core@2026.4 45', 'honesty@2026.3 11', 'pt@2026.4 33']);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['es@2026.4 25', 'eu-commission@2026.5 160', 'eu-core@2026.5 45', 'honesty@2026.3 11', 'pt@2026.4 33']);
   assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 274);
 });

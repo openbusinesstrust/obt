@@ -152,14 +152,14 @@ holds their answer to its form, then gives the flat object.
 
 ```js
 import { checkReceipt } from '@openbusinesstrust/checker';
+import { readIssuerList } from '@openbusinesstrust/checker/issuer-list';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 
+// The signed OBT issuer list (Part 5), with its operator's certificate. Read it again by its NextUpdate (5-06).
+const read = await readIssuerList(issuerListJws, { anchor: listOperatorCertificateDer });
+if (!read.ok) throw new Error(read.detail);
 const result = await checkReceipt(compactSdJwt, {
-  trustAnchors: [rootCertificateDer],          // the OBT issuer list (Part 3 clause 10); none: "an unknown issuer"
-  trustAnchorIssuers: [listedIssuers],        // for each anchor, the organizationIdentifiers the list names (10-06); required:
-                                              // an anchor with no names admits no seal, and without the option every chain is "an unknown issuer"
-  trustAnchorPolicies: [sealPolicies],        // for each anchor, { <organizationIdentifier>: [the certificate policy OIDs of that issuer's seals] }
-                                              // (10-08); required: with no policies for the issuer, no certificate is a seal
+  issuerList: read.list,                       // every anchor from the list: of a trusted stamp's time, or of now
   checkClaims: checkReceiptClaims,             // Annex A.1, clause 5 and the country annex
   typeMetadata: typeMetadataBytes,             // the file the receipt's vct names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
@@ -188,6 +188,49 @@ const result = await checkReceipt(compactSdJwt, {
 | 7. `nbf`, `exp` | `time` |
 | 8. The status list: signature, `sub`, `iat`, `exp`, the value | `status` |
 | 9. The binding to the document in hand | `binding` |
+
+`issuerList` is the option to use. The checker reads every set of anchors from the list that `readIssuerList`
+answered, at one time: a trusted time stamp's time, or now (Part 5 OBT-REG-5-05). A time that the receipt states (its
+`iat`) never picks the anchors: whoever holds the seal key writes it. So it reads (5-05, 5-07, 6-04):
+
+- the receipt's chain against the authorities that the list states `granted` at the trusted time stamp's time (at the
+  current time, with no such stamp);
+- the status list's chain against those of now (Part 3 OBT-RCP-9.3-03): so an issuer that moved to another authority
+  after its time stamp keeps its receipts, and the time-stamping authority's CRL may be fetched for it (7-11);
+- the issuers that have stopped, as `standby` gives them (below);
+- the withdrawals of the service that vouches for the receipt (`withdrawnAt`, and a stop's `withdrawn`): when the
+  list states that service withdrawn after the receipt's seal certificate began, the receipt is not relied on and its
+  list is not fetched (6-04), with a time stamp or with none, while the withdrawal is the service's status, after a
+  stop that follows it, and after a new grant. When the chain reaches the service (at the stamp's time, now after a
+  new grant, or through a stop), the receipt is `do_not_rely` and the status step's code `issuer_withdrawn`; with no
+  stamp while the service is withdrawn, the anchors of now reach none, and the receipt is `unknown_issuer`. The rule
+  reads the seal certificate, not the time stamp: a stamp neither saves a receipt from it nor brings it on. A seal
+  certificate that began after the withdrawal is relied on, even when it holds the key of before (a renewal with the
+  same key), and so is a certificate of another service that holds a lost key, unless the list withdraws that service
+  too or its authority has revoked it: the checker cannot see a key. Part 3 OBT-RCP-9.6-01 and 9.5-03 forbid the
+  first. For the second, Part 5 OBT-REG-6-03 withdraws that service, and Part 3 OBT-RCP-9.6-01 has the certificate
+  revoked at once, which the checker reads (10-07). The rule is the service's withdrawal only: an issuer listed now
+  under another authority keeps what it sealed there. A status list whose seal certificate began before such a
+  withdrawal gives no status (`list_seal_revoked`, its answer not used, Part 3 OBT-RCP-9.3-04), for a receipt and for
+  a key. A set of anchors of one time cannot show a withdrawal.
+
+A receipt whose seal has expired, with no trusted time stamp, whose chain holds at the time it states and reaches an
+anchor of now, is `do_not_rely` (`seal_expired`, Part 3 OBT-RCP-10-04). One whose chain reaches no anchor of now is
+`unknown_issuer`, as with a seal that has not expired.
+
+Past the list's NextUpdate it gives no anchors, stops or withdrawals: every receipt is `unknown_issuer` until the list
+is read again (Part 5 OBT-REG-5-06). `issuerList: null` is the option left out.
+
+Without it, give one set of anchors, read at every time: `trustAnchors` (the authorities; none: "an unknown issuer"),
+`trustAnchorIssuers` (for each, the organizationIdentifiers that the list names under it, 10-06) and
+`trustAnchorPolicies` (for each, `{ <organizationIdentifier>: [the certificate policy OIDs of its seals] }`, 10-08), all
+three required, as `trustAnchorsAt(list, now, 'receipt', now)` gives them, and `standby`. Give those of now: a receipt
+of an issuer that moved after its time stamp is then `unknown_issuer`. One set has these costs, as Part 6 clause 5.5
+says (it does not conform; it is kept for tests and set-ups with no list): it shows no withdrawal, so after a
+withdrawal and a new grant a receipt, a key or a status list whose seal certificate began before the withdrawal is
+relied on, with a stamp or with none; and it reads a receipt stamped before its issuer's first grant against the
+anchors of now (`valid`, where the list in hand gives `unknown_issuer`, 5-05). `issuerList` beside any of them is a
+TypeError.
 
 Step 2 (`header`) takes a header of exactly `typ`, `alg`, `x5c` and the header's `iat`, equal to the claims' `iat`
 (6.1-02, 6.1-04). Any other member, `crit` among them, is refused. An unanchored chain answers `unknown_issuer`, never
@@ -361,8 +404,7 @@ A renewed seal counts. The same key under another identity, a seal bound to othe
 listed authority, is `bad_status_list`. When the list's certificate is revoked, the list's answer is not used
 (`list_seal_revoked`). When its revocation is not known, a "valid" is `list_seal_not_checked`, never a passed step.
 
-A reserved value is "do not rely" (9.2). The OBT standby key (9.6) is not accepted yet, so such a list fails closed.
-These lists are `bad_status_list` (9.3-01, 9.3-02; OBT Part 6 clause 6.2):
+A reserved value is "do not rely" (9.2). These lists are `bad_status_list` (9.3-01, 9.3-02; OBT Part 6 clause 6.2):
 
 - no `ttl`, or a `ttl` that is no positive whole number;
 - an `exp` not after the `iat`, or more than two hours after it;
@@ -370,6 +412,39 @@ These lists are `bad_status_list` (9.3-01, 9.3-02; OBT Part 6 clause 6.2):
 
 For an unknown issuer, the list is not fetched (`not_run`). The address is that issuer's own word, and a checker reads
 no address that an unknown issuer names. A status list inflates to at most 1 MiB.
+
+#### An issuer that has stopped (9.6)
+
+Give the option `standby`: what `standbyAt(list, 'receipt', now)` of `./issuer-list` answers. It names its kind, the
+OBT standby key and each issuer that has stopped, with the time of the stop (`at`), the start of the granted run that
+ends at it (`from`), and the authority and the policies of its last granted status (Part 5 OBT-REG-5-07). A `standby` of
+the other kind is a TypeError, and so is one built by hand with a receipt stop that names facts, a key stop that names
+none, no `from`, a `from` after the stop, or a stop more than 300 seconds after now. Then:
+
+- A list whose first `x5c` certificate holds the standby key is read for a stopped issuer only, and only when it is
+  dated at or after the stop (9.6-03). The first
+  certificate is the standby certificate: signed by the issuer's seal, which follows it in `x5c`; no authority; a
+  `keyUsage` of `digitalSignature` alone, when it has one; valid at the time of the stop. The seal's chain reaches
+  the issuer's last authority at the time of the stop, and its revocation is not read.
+- The issuer's own list is read with its chain to that authority now, and only when it is dated at or before the
+  stop and its seal certificate begins at or before it (9.6-06).
+- Either way the step's pass code is `as_of_last_list`, and `result.statusAsOf` gives the time of the stop (an ISO
+  text; else null).
+- A receipt of a stopped issuer reaches its last authority only through a trusted time stamp in the granted run that
+  ends at the stop (`from` <= the stamp's time < `at`), and only under the policies of its last granted status. With no
+  such stamp, it is `unknown_issuer`, its seal expired since or not; its list is not fetched.
+- For a stopped issuer, the stop is the only reading (Part 5 OBT-REG-5-07 replaces 5-05 and narrows 6-04): trust anchors
+  in hand that still name it (read before the stop, or those of the stamp's time) are not read for it. A receipt that
+  only they chain to is `unknown_issuer`, also when a stamp is from before `from` or its seal has expired since, as for
+  a checker that holds no such anchors.
+- A stop names the withdrawals of its service (`withdrawn`, as `standbyAt` gives them): a receipt whose seal
+  certificate began before one is `issuer_withdrawn`, `do_not_rely` (6-04). A `standby` given with no `withdrawn` on a
+  stop reads as none: such a stop shows no withdrawal, as one set of anchors (Part 6 clause 5.5).
+- With two stops of one issuer (it stopped, was later listed under another authority, then stopped again), the stop is
+  the one whose anchor the chain reaches, and the latest when it reaches more than one.
+
+With no `standby` (`issuers.json` names no standby key), a list that the standby key signs is `bad_status_list`: the
+check fails closed. A permit's list is never read from a standby list (Part 2 OBT-PMT-9-04).
 
 ### Step 9: the binding
 
@@ -392,9 +467,7 @@ import { checkKey } from '@openbusinesstrust/checker';
 import { checkKeyClaims } from '@openbusinesstrust/checker/key-rules';
 
 const result = await checkKey(presentation, {     // the compact form, with the business's KB-JWT
-  trustAnchors: [rootCertificateDer],              // the authorities the OBT issuer list names for keys
-  trustAnchorIssuers: [listedIssuers],             // per anchor: the issuers the list names under it (OBT-RCP-10-06); required, as for a receipt
-  trustAnchorPolicies: [sealPolicies],             // per anchor: the certificate policies of each issuer's seals (Part 3 OBT-RCP-10-08); required
+  issuerList: read.list,                           // as for a receipt: the anchors and the facts of now
   checkClaims: checkKeyClaims,                     // Part 1 Annex A.1, clause 5 and Annex A.3
   typeMetadata: keyTypeMetadataBytes,              // the file the key's vct names
   fetchStatusList: (uri) => fetch(uri).then((r) => r.text()),
@@ -411,10 +484,10 @@ const result = await checkKey(presentation, {     // the compact form, with the 
 //                     let hold it; what it signs is the business's act, OBT Part 1 clause 8.1); false when there is none or it fails; null when not compared, or
 //                     when the check stopped before the holder step
 // result.steps: parse, header, signature, revocation, disclosures, claims, listed_facts, type, time, status, holder
-// result.factsNotListed: with the option trustAnchorFacts (the facts that the signed issuer list names for each
-//                 issuer: trustAnchorsAt(list, now, 'key') of ./issuer-list), the members of `business` and `facts`
-//                 that the issuer's service does not name: not relied on, and not in result.claims (8-05, 10-01).
-//                 Empty when it names each one, and when the option is left out (issuers.json names no facts)
+// result.factsNotListed: with issuerList, or the option trustAnchorFacts (the facts that the signed issuer list names
+//                 for each issuer: trustAnchorsAt(list, now, 'key') of ./issuer-list), the members of `business` and
+//                 `facts` that the issuer's service does not name: not relied on, and not in result.claims (8-05,
+//                 10-01). Empty when it names each one, and when neither is given (issuers.json names no facts)
 ```
 
 | Part 1 clause 8.2 | Step |
@@ -445,6 +518,24 @@ every fact of Annex A.3 is covered. The step is not run for an issuer that is no
 `status` reads a list of 1 bit per entry, signed by the key's issuer, with `sub` the key's list. A 1 is "do not
 rely". A list not read is "do not rely" too: no fetcher, unreachable, past its `exp` (`list_expired`), or dated more
 than 300 seconds after the check (`list_not_yet`).
+
+A key of an issuer that has stopped (Part 1 OBT-KEY-9-03) needs the option `standby` (`standbyAt(list, 'key', now)`).
+Its chain then reaches the issuer's last authority, now, under the policies of its last granted status. For 7 days
+after the stop that its chain reaches (`KEY_STOPPED_WINDOW_S`), its status is read as a receipt's is (above):
+`as_of_last_list`, with `result.statusAsOf`. From the end of those 7 days, or when the key is dated after the stop, or
+its seal certificate begins after it, `status` is `issuer_stopped` and the verdict `do_not_rely`, and no list is
+fetched. Each stop of keys names the facts of its last granted status: a fact that they do not name is not relied on
+(`fact_not_listed`). Trust anchors in hand that still name the issuer are not read for it (Part 5 OBT-REG-5-07): the
+key is held to the stop, its anchor, its policies and its facts, or is `unknown_issuer`. `keySealOf` takes `standby`
+too (give it the same as `checkKey`): it answers the first three steps alone, with no time rule, and
+`issuer_withdrawn` (below).
+
+A key whose seal certificate began before a withdrawal of the service that vouches for it (the issuer list in hand,
+or a stop's `withdrawn`) is not relied on (Part 5 OBT-REG-6-04), also after a new grant or a stop: `status` is
+`issuer_withdrawn`, the verdict `do_not_rely`, and no list is fetched. `keySealOf` answers `sealed: false` with the
+code `issuer_withdrawn`, so a receiver spends no nonce on a call under such a key (Part 4 OBT-PRS-6-03). While the
+service is withdrawn, with no new grant, the anchors of now reach none: the key is `unknown_issuer` (`keySealOf`:
+`sealed: false`, `unknown_issuer`).
 
 `holder` checks the KB-JWT:
 
@@ -594,6 +685,35 @@ The draft modules, each with its vectors in `fixtures/` (made by its maker with 
     take, and none once the list's `NextUpdate` has passed. It takes the very object that `readIssuerList` answered.
     A copy (structuredClone, JSON) or a list read by another installed copy of the package is a TypeError. So only a
     list whose signature was verified gives anchors.
+  - `withdrawnAt(list, kind, at, now)` gives the services of a kind that were `granted` at `at` and that the list
+    states `withdrawn` one time or more (Part 5 OBT-REG-6-04), each with its issuer, its authority's certificate and
+    the start of each withdrawal (`withdrawn`, oldest first, before `at` or after it, also one dated after `now`: a
+    list is read up to 300 seconds before its `ListIssueDateTime`). A credential they vouch for whose seal
+    certificate began before one of those times is not relied on, and no status of it is read. `now` is required: a
+    call without it is a TypeError.
+  - `servicesOf(list, organizationIdentifier, now)` gives each service of one issuer, of either kind, whatever its
+    status at `now` (also while it is `withdrawn`): its kind, its authority's certificate and the start of each of its
+    withdrawals that the list states. The OBT host reads an upload's signer with it (Part 3 OBT-RCP-9.5-02). `now` is
+    required.
+  - `nextUpdateOf(list)` gives the list's `NextUpdate`, after which the list gives nothing (Part 5 OBT-REG-5-02).
+  - `listIssueDateTimeOf(list)` gives the list's `ListIssueDateTime`. A status that the list does not state starts at
+    the `ListIssueDateTime` of a later list (Part 5 Table 3, OBT-REG-6-03), never before this one (5-03): the OBT host
+    reads with it which status lists it keeps (`listsToKeep`).
+  - `statedStopsOf(list, organizationIdentifier, kind)` gives the start of each `stopped` status of the issuer's
+    services of `kind` that the list states, in their current statuses and their `ServiceHistory`, oldest first,
+    whatever the time and the issuer's other services (`standbyAt` answers only for an issuer stopped now). The OBT
+    host keeps the last list of each (Part 3 OBT-RCP-9.6-05).
+  - With the option `issuerList` of `checkReceipt`, `checkKey` and `keySealOf`, the checker asks `trustAnchorsAt`,
+    `standbyAt` and `withdrawnAt` itself, at the one time that picks the anchors (a trusted stamp's time, or now).
+  - `standbyAt` gives the OBT standby key that the list names, and the issuers that have stopped for a kind now
+    (Part 5 OBT-REG-5-07), in the form of the option `standby` of `checkReceipt` and `checkKey`. An issuer has stopped
+    when a service of the kind is `stopped`, its status just before was `granted`, no service of the kind was
+    `granted` at the time of that stop, and none is `granted` now (one that moves to another authority has not
+    stopped; another service of the issuer withdrawn does not take the stop away, as a withdrawal is the service's).
+    Each stop names `from`, the start of the granted run that ends at it (the granted statuses just before the stop
+    that name the same policies as the last), for keys its facts, and `withdrawn`: the start of each withdrawal of its
+    service that the list states, oldest first.
+    It takes the same object as `trustAnchorsAt`.
 - `./certificate` is for a caller that checks a signature made with the key of a certificate (the sealed report of
   the OBT issuer test, Part 6 7.5-07). `certificateSpki` gives the SubjectPublicKeyInfo of a certificate.
   `certificateEs256Key` gives its public key for an ES256 signature: a P-256 key or a RangeError. Nothing more of the
@@ -709,7 +829,8 @@ these:
 - its Business Key is sealed by an issuer on the OBT issuer list.
 
 The receiver says whether the key is sealed with the option `keySealed`:
-`async (key) => (await keySealOf(key, { trustAnchors, trustAnchorIssuers, trustAnchorPolicies, now })).sealed`.
+`async (key) => (await keySealOf(key, { issuerList, now })).sealed` (or the anchors of now and `standby`, as `checkKey`
+gets them).
 `keySealOf`, from the main module, makes the first three steps of the key check and reads no network.
 
 So a caller with no key, or with a key that it made itself, cannot fill the store of used nonces. Such a call gets the
@@ -736,7 +857,8 @@ refuses (`undefined`). It never drops a nonce that it keeps, so a used nonce nev
 
 An Agent Permit says that one outside agent may act for one business, for these acts, until this date (OBT Part 2).
 Version 0 checks a permit that the business signed with its holder key (Part 2 clause 7.2). A permit that an issuer
-issued reads `unknown_issuer`, because the OBT issuer list names no issuer for permits yet.
+issued reads `unknown_issuer`, because the OBT issuer list names no issuer for permits: Part 5 allows no service type
+for them (Part 2 OBT-PMT-10-01, an open point of design).
 
 The permit's only anchor is the Business Key that its `sub_id` names. Check that key first, and give its result to
 the permit check.
@@ -1090,13 +1212,37 @@ issuer's folder, with no password, when all of these hold:
 - The token is signed by a key registered for that folder.
 - The key's certificate names the folder's issuer (the registry's `issuer`, its organizationIdentifier).
 - The key's chain reaches the OBT issuer list under that issuer's pin.
+- The key's certificate did not begin before a withdrawal of the service that vouches for it now (with `issuerList`).
 - The key's certificate is not revoked now.
 - The token's `sub` equals the URI it is uploaded to.
 - The token's `iat` is newer than the copy it replaces.
 - The token's `exp` is in the future.
 
 The host never changes a token. The host operator takes a revoked key off the folder's registry (9.5-03), and this
-check refuses a revoked key whether or not it is still there.
+check refuses a revoked key whether or not it is still there. The operator also takes off a key that a seal
+certificate of a withdrawn service of the issuer held, and never registers it again (9.5-03, Part 5 OBT-REG-6-04).
+Give the check the issuer list in hand (`issuerList`, the `list` that `readIssuerList` answered): the signer's chain
+then reaches the anchors of now of a kind of service of the address (`checkSignerNow`; the chain is read with the code a
+checker uses), and a seal certificate that began before a withdrawal of a service of its issuer, of such a kind, whose
+authority is on its chain is refused (`403 issuer_withdrawn`), whatever that service's status now (withdrawn still, or
+granted again), and whether or not its key is still registered. The answer names that service's authority and the
+withdrawal time. The authorities on the chain are each certificate of it, the anchor it reaches, and, upward, the
+authority of each service of the issuer whose key signed one of these (`servicesOf`). It reads the withdrawal before any
+CRL. A list in hand past its NextUpdate gives no anchor: the host's own fault, `500 no_issuer_list`. Without
+`issuerList` (the three anchor options instead), the check takes one set of anchors of now and reads no withdrawal: a
+key of before that is still registered after a withdrawal and a new grant passes it.
+
+The host reads only what the uploader's `x5c` and the issuer list show. An authority that no service of the issuer
+names, left out of `x5c`, hides the authorities above it; an authority certified by two shows the path that `x5c` gives.
+So another `x5c` may show more. A checker reads only the service of the anchor that its chain reaches, from the same
+`x5c` (the host stores the token as it came), so the host refuses at least each upload that a checker of the stored list
+would not rely on at the time of the upload, and sometimes more: a seal under an authority whose own service is granted,
+below an authority whose service of the issuer was withdrawn (Part 5 OBT-REG-6-04).
+
+The kinds of service of an address: the Business Key service for a list under the folder's `keys/`, the receipt
+service for any other list. The issuer list has no service of permits, so for a permit list (under `permits/`, Part 2
+OBT-PMT-9-02) it is both: a withdrawal of either refuses the seal when that service's authority is on its chain. A
+service of the issuer under another authority does not.
 
 ```js
 import { acceptStatusListUpload, spkiSha256 } from '@openbusinesstrust/checker/host';
@@ -1107,14 +1253,17 @@ const answer = await acceptStatusListUpload({
   registry: [{ folder: '<folder>', issuer: '<its organizationIdentifier>', keys: [await spkiSha256(sealCertificateDer)] }],
   current: stored ? { token: stored.token, iat: stored.iat } : null,
   now: new Date(),
-  trustAnchors, trustAnchorIssuers, trustAnchorPolicies,            // the OBT issuer list, as a checker takes it (all three required)
+  issuerList: list,                                                 // the `list` readIssuerList answered (or the anchor options)
   fetchCrl: (uri) => fetch(uri).then(async (r) => new Uint8Array(await r.arrayBuffer())), // the signer's revocation
 });
 // { ok: true, outcome: 'stored', token, iat, exp, replaces }: store `token` as it is (it is the body), and only while
 //   `replaces` is still the stored copy (null: while none is); else check the upload again against the copy now there
 // { ok: true, outcome: 'unchanged', token, iat, exp }: the stored copy again, nothing to write
 // { ok: false, status: 400 | 403 | 409 | 413 | 422 | 500 | 503, code, detail }: answer `status` (503: the signer's
-//   revocation could not be read, try again; 500: the host was given no issuer list, or the folder no issuer)
+//   revocation could not be read, try again; 500: the host was given no issuer list, one past its NextUpdate, or the
+//   folder no issuer;
+//   403 issuer_withdrawn: the seal certificate began before a withdrawal of the service that vouches for it)
+// A TypeError: the host's own fault (issuerList beside an anchor option, or a value readIssuerList did not answer).
 ```
 
 An upload is checked at the current time. So only the authority's CRL fetched now shows that the upload's signer is
@@ -1130,12 +1279,17 @@ Beyond 9.5-02, it refuses a list that Part 3 clause 9.3 forbids, as the referenc
 
 - not `statuslist+jwt` with `x5c` and ES256;
 - no `ttl`;
-- not the list's bits per entry: 1 for a Business Key list (under the folder's `keys/`), 4 for any other
-  (`listBitsOf`);
+- not the list's bits per entry: 1 for a Business Key list (under the folder's `keys/`) and for a permit list (under
+  its `permits/`, Part 2 OBT-PMT-9-02), 4 for any other (`listBitsOf`);
 - `exp` not after `iat`, or more than two hours after it;
 - a `ttl` of more than `exp` minus `iat`;
 - a list that does not inflate;
 - a signing certificate not valid now.
+
+An address whose segment after the folder is not `keys`, `permits` or `standby` but becomes one of them when its case is
+folded or the dots at its end are dropped (`Keys/1`, `STANDBY/x`, `permits./1`) is refused (`bad_uri`, `folderOf`
+answers null): a store that folds case, or drops those dots, would keep the list under `keys/`, `permits/` or
+`standby/`. So is an address that ends at one of them (`<folder>/keys`): lists live under `keys/` and `permits/`.
 
 A body that is not exactly one compact JWS (a line end included) is refused, never trimmed. So is a part that is not
 the single canonical base64url text of its bytes. Other trailing bits verify too, so anyone holding the token first
@@ -1144,3 +1298,140 @@ could block the issuer's own copy.
 An upload of the stored copy again is `unchanged`. Another copy that is not newer is 409, so a stale list never
 replaces a fresh one. The write is conditional on `replaces`, so two uploads at once never let the older one land
 last.
+
+### The OBT standby key (Part 3 clause 9.6)
+
+An issuer signs a standby certificate with each seal certificate: the certificate of the standby key that the issuer
+list names (9.6-01). It uploads it before its first list of that seal, to `<folder>/standby/<k>`, where `<k>` is the
+seal key as the registry holds it (`spkiSha256`). The body is the JSON array `[standby certificate, seal, its chain]`
+in base64 DER; any JSON text of it is taken (white space too), and the host keeps it in one form, with no white space
+(9.6-08). No list is stored under `<folder>/standby/`.
+
+The issuer makes its standby certificate with `makeStandbyCertificate` of `@openbusinesstrust/checker/standby`. It
+gives its own signer: the seal's private key as a `CryptoKey`, or a function that signs the bytes it is given (a cloud
+KMS key or an HSM). The package never holds the key. The answer is the certificate, the address and the body to
+upload:
+
+```js
+import { readIssuerList } from '@openbusinesstrust/checker/issuer-list';
+import { makeStandbyCertificate } from '@openbusinesstrust/checker/standby';
+
+const read = await readIssuerList(issuerListJws, { anchor: listOperatorCertificateDer });
+if (!read.ok) throw new Error(`the issuer list: ${read.code} ${read.detail}`);
+const made = await makeStandbyCertificate({
+  issuerList: read.list,     // the standby key is the one that the list names now
+  x5c: sealX5c,              // the seal certificate and its chain, as the x5c of your lists holds them
+  sign: async (bytes) => kms.signEcdsaSha256(sealKeyId, bytes),  // DER, as a KMS gives it; or r and s; or a CryptoKey
+  folder: '<folder>',
+});
+// { ok: true, certificate, key, uri, body }: PUT `body` to `uri`
+// { ok: false, code, detail }: no_issuer_list (read a fresh list), no_standby_key, wrong_signer (not the seal's key)
+```
+
+The certificate holds the standby key that the list names. Its issuer is the seal's subject, byte for byte, and its
+subject is the subject of the standby key's own certificate. It is no certification authority, and its keyUsage is
+`digitalSignature` alone, critical. It is valid from the seal's start to the seal's end. Its serial number is 16 bytes,
+positive, with 126 random bits. The seal's key signs it (`ecdsa-with-SHA256`).
+
+Before it answers, the maker reads what it made as the host and a checker read it. The check of a standby certificate
+against its seal (9.6-01: an end entity, the seal's subject as its issuer, the seal's signature) is one function,
+`standbyCertificateFault`, which the host and the checker ask too, and which `./standby` exports. Each reads the key
+and the times itself, against its own key and its own time.
+
+The signer function gets a copy of the bytes to sign. Its answer is taken as a `Uint8Array` (a Node `Buffer` too) or
+an `ArrayBuffer`, in DER or as r and s, whichever verifies with the seal's key. An error that it throws comes back as
+it is.
+
+A wrong input is a TypeError:
+
+- a list that `readIssuerList` did not read, or a `now` that is no `Date`;
+- an `x5c` entry that is no certificate in the one base64 text of its bytes;
+- a seal key that is no P-256 key, or a seal certificate that has ended or ends before it begins;
+- a `sign` that is neither a key nor a function, or a signer that answers no ECDSA P-256 signature;
+- a folder that the host does not take (lower-case letters, digits and hyphens).
+
+The host checks the seal itself when it takes the upload: its registration, its chain, a withdrawal, a revocation. A
+seal that has not begun yet is taken once it begins. One certificate is kept for each seal key:
+
+- another one for the same seal and the same standby key is refused (`409 not_newer`), and is not needed;
+- one for another standby key replaces it (9.6-07);
+- one that ends later replaces it: a seal renewed with the same key gets a new one. When that renewal has another
+  subject, the lists that the old seal certificate signed get no copy until the new one has signed a list at each
+  address (9.6-01).
+
+```js
+import { acceptStandbyCertificateUpload, listsToKeep, standbyCopyOf } from '@openbusinesstrust/checker/host';
+import { readIssuerList, standbyAt } from '@openbusinesstrust/checker/issuer-list';
+
+const kept = await acceptStandbyCertificateUpload({
+  uri: 'https://openbusinesstrust.eu/status/<folder>/standby/<k>', body, registry, current: storedBody ?? null,
+  issuerList: list,  // the standby key that the list names, and the anchors of now of both kinds, withdrawals included
+  now: new Date(), fetchCrl,
+});
+// { ok: true, outcome: 'stored' | 'unchanged', body, key, replaces }: keep `body`, only while `replaces` is still kept
+// { ok: false, status, code, detail }: 409 no_standby_key, 409 not_newer, 422 other_standby_key, not_a_standby_certificate, ...
+
+// At each address, after each list stored and each issuer list read: the lists to keep (drop the others).
+const keep = listsToKeep({ uri, lists: storedLists, issuerList: list, registry, now: new Date() });
+
+// Once the issuer list states the issuer stopped: a fresh copy of its last list at each address, with the standby key.
+const copy = await standbyCopyOf({
+  uri, last: keep, certificates: keptBodies, standbyKey, list, registry, now: new Date(),
+});
+// { ok: true, token, iat, exp, listIat }: serve `token` at `uri`; keep the issuer's own lists beside it
+```
+
+The seal of an upload is checked as a list's signer is (9.5-02). With `issuerList`, against the anchors of now of the
+receipt and the Business Key services, and a withdrawal of either of them whose authority is on its chain refuses it
+(`issuer_withdrawn`): a seal signs the lists of both kinds. The standby key is the one the list names (`standbyAt`), and
+`standbyCertificate` beside it is a TypeError. Without it, against the anchors given and `standbyCertificate` (the
+standby key the list names, or null): give the anchors of the kind whose lists the seal signs (`trustAnchorsAt`), since
+a seal listed for keys alone is `not_listed` against the receipt anchors. The standby certificate is checked as a
+checker checks it, holds the key that the issuer list names, and is valid now and until the seal certificate ends. A
+kept certificate is replaced only by one for another standby key, by one that ends later, or when the one kept cannot be
+read (else `409 not_newer`): anyone may upload, so an older one never comes back.
+
+`listsToKeep` says which lists to keep at an address, so that whenever the issuer list states the issuer stopped, the
+newest list dated at or before the stop is kept, also when the host learns of the stop late (a list dated up to 300
+seconds ahead is stored, 9.3-02). A stop starts at the `ListIssueDateTime` of the first issuer list that states it
+(Part 5 Table 3, OBT-REG-6-03), and the list operator dates no list before the list before it (5-03), so a stop that
+the issuer list in hand does not state starts at or after its `ListIssueDateTime`. It keeps:
+
+- the newest list (the one the host serves);
+- each list dated after the issuer list's `ListIssueDateTime` less 300 seconds (5-02's allowance for clocks: an
+  operator's clock that steps back within it costs no copy), and the newest dated at or before that time;
+- for each stop of the folder's issuer for the kind of the address that the issuer list states (`statedStopsOf`:
+  whatever the time, also one hidden now by another service of the issuer that is granted), the newest list dated at
+  or before it.
+
+A copy holds the values of its list (`sub`, `ttl`, `status_list`, its life and its `x5c`) and no time of it: a checker
+reads its status as of the stop. So of a run of lists one after the other whose values are the same text, it keeps only
+the first (and the newest): a copy of the first is the copy of each of them dated at or before the stop, byte for byte,
+but its `listIat`. It keeps every list when the issuer list is past its `NextUpdate` or the registry names no issuer for
+the folder, and only the newest at an address under `permits/`. An address that is not a list's, `lists` that are not an
+array of text, a token that is no JWS for the address with an `iat` and an `exp` in whole seconds, two with the same
+`iat`, an issuer list that `readIssuerList` did not read, or a `now` that is no `Date` holding a time: a TypeError (the
+host stored each list through `acceptStatusListUpload`, which refuses each of them).
+
+`standbyCopyOf` takes the lists kept at the address (or one), in any order. Its list is the newest dated at or before
+the issuer's latest stop for the kind, never an older one: a newer list can change a status (a receipt revoked after
+an older list would read valid again). When that list fails a check below, there is no copy. No list dated at or before
+the stop, a kept list that cannot be read, or two with the same `iat`: `bad_last_list`. It signs nothing unless all of
+these hold:
+
+- the issuer list names a standby key and states the folder's issuer stopped for the kind of the address (`keys/`
+  for keys, any other address for receipts); an address under `permits/` is never copied (`bad_uri`, Part 2
+  OBT-PMT-9-04);
+- its list is one that a checker reads as the issuer's own: its seal chains to the anchor of a stop at the time of
+  that stop (`stoppedSealOf`; with two stops, the latest that it reaches), it is dated at or before that stop (9.6-06),
+  its `status_list` has the bits of the address and inflates, and it lives no longer than 9.3-02 allows;
+- a standby certificate of that seal, for the named key, is kept, and was valid at the stop.
+
+The copy keeps its list's `sub`, `ttl`, `status_list` and life (`exp` minus `iat`), with a new `iat`. Its `x5c` is the
+standby certificate, then its list's `x5c` (9.6-05). `listIat` is the `iat` of that list. The host checks the copy with
+the standby certificate before it answers. Nothing it is given makes it throw, but a `list` that `readIssuerList` did
+not read, or a `now` that is no `Date` holding a time (a TypeError each: the host's own fault).
+
+`stoppedSealOf(x5c, { standby, issuer, now })`, from the main module, says whether a seal's chain reaches the anchor of
+one of the issuer's stops, at the time of that stop, the latest first, with no revocation read: `{ ok: true, at, from }`
+or `{ ok: false, code: 'not_stopped' | 'bad_chain' | 'not_listed' }`.

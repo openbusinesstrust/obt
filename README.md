@@ -30,8 +30,9 @@ the issuer is never asked about the credential being checked.
 Three of these are published to npm from a version tag: `@openbusinesstrust/checker`, `@openbusinesstrust/spec-data`
 and `@openbusinesstrust/test-kit`. The others are used from this repository.
 
-`spec/` holds Part 0 (overview and principles) to Part 12 (track record, an outline), the glossary and the receipt's
-rulebook. Part 4 is a working minimum. Its data folders:
+`spec/` holds Part 0 (overview and principles) to Part 12 (track record, an outline), the glossary, the receipt's
+rulebook, the open points (`obt-open-points.md`) and the examples page (`obt-examples.md`). Part 4 is a working
+minimum. Its data folders:
 
 - `receipt-v0/` (the receipt): the JSON Schema, the type metadata, the Portugal and Spain annexes, the EN 16931 code
   lists and the claim vectors.
@@ -41,6 +42,8 @@ rulebook. Part 4 is a working minimum. Its data folders:
 - `signed-terms-v0/` (the deal steps): the JSON Schemas of a deal step, a part note and a parts file, the eight example
   deals and the script that makes and checks them.
 - `present-v0/` (Present): one example call over HTTP, MCP and A2A, and the script that makes it.
+- `examples-v0/` (the examples page): one made-up sale with a signed file for each step, its decoded twin and the
+  reference checker's answer.
 
 `packages/obt-checker` holds the checker of receipts (Part 3 clause 8.2) and of Business Keys (Part 1), for browsers
 and Node, with their signed test vectors. It also holds these checks, each with its signed vectors:
@@ -93,6 +96,7 @@ node spec/agent-permit-v0/mandate-profile.mjs --check                      # the
 node spec/agent-permit-v0/type-metadata.mjs --check                        # the permit's type metadata is today's
 node spec/present-v0/make-example.mjs --check                              # the Present example is today's
 node site/build/make-open-points.mjs --check                               # the open points page is today's
+node site/build/make-examples-page.mjs --check                             # the examples page and its decoded files are what the signed files give
 (cd packages/receipt-rules && npx tsx ../../site/build/pages.ts --out /tmp/obt-site)   # the whole site builds
 ```
 

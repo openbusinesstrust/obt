@@ -213,6 +213,12 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
       caption: 'Facts with their period and source, never a rating.',
     },
   },
+  'examples': {
+    short: [
+      'One made-up sale, from start to end, as files: the two Business Keys, the Agent Permit, the deal steps, the invoice, its Compliance Receipt and what a checker reads to trust them.',
+      'Each file is shown signed and decoded as JSON, with the reference checker\'s answer. The page and the decoded files are made from the signed files.',
+    ],
+  },
   'glossary': {
     short: [
       'Every term the parts define, in one place, with the part that defines it. Where a part defines a term, that part\'s text governs.',

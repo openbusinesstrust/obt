@@ -239,6 +239,7 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
     return ['/document/vat_national/currency', '/document/currency'];
   },
   'OBT-RCP-5.3-10': ['/document/deliver_to_country', '/decisions'],
+  'OBT-RCP-5.3-15': ['/document/type', '/document/chargeable_date', '/document/supply_date'],
   'OBT-RCP-5.3-18': ['/document/einvoices'],
   'OBT-RCP-5.4-04': ['/decisions', '/seller/vat_id_on_document', '/buyer/vat_id_on_document', '/buyer/is_business', '/buyer/business_proof'],
   // Clause 5.5: the rules that need every decision, then the rules about one decision.
@@ -290,16 +291,17 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-3-08': [ANNEX],
   'OBT-PT-3-10': [ANNEX],
   'OBT-PT-3-11': [ANNEX],
-  'OBT-PT-3-12': ['/decisions', '/buyer/is_business'],
+  'OBT-PT-3-12': ['/decisions', '/buyer/is_business', '/seller/country'],
   'OBT-PT-4-01': (line) => [ANNEX, `/withholding/pt/${/ withholding\.pt\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
   'OBT-PT-4-02': [ANNEX, '/withholding/applies', '/withholding/pt/basis', '/withholding/rate'],
   'OBT-PT-4-03': [ANNEX, '/withholding/applies', '/withholding/pt/waiver'],
   'OBT-PT-4-05': [ANNEX, '/withholding/applies', '/withholding/pt/basis', '/buyer/country', '/buyer/establishment_country'],
   // Part 7-ES: the rules a vector fails. 3-06 holds where Spain governs; 3-08 and 3-11 on every receipt (OBT-RCP-4-04),
-  // 3-11 for a seller of another State.
+  // 3-11 for a seller of another State; 4-06 reads the seller's NIF beside the withholding's basis.
   'OBT-ES-3-06': [ANNEX],
   'OBT-ES-3-08': [],
   'OBT-ES-3-11': ['/seller/country'],
+  'OBT-ES-4-06': [ANNEX, '/withholding/applies', '/withholding/es/basis', '/seller/tax_id'],
 };
 const ENTRY: Readonly<Record<string, string>> = { decision: 'decisions', report: 'report', check: 'checks' };
 /** The members whose form the rule of a failure line needs. */

@@ -10,9 +10,9 @@ import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { checkKey, keyDigestOf, keySealOf, KEY_STEP_IDS } from '../src/index.mjs';
 import { checkKeyClaims } from '../rules/key-rules.mjs';
-import { readKeyVectors, keyOptionsOf, keyOf, FIXTURES } from './vectorOptions.mjs';
+import { readKeyVectors, keyOptionsOf, keyOf, FIXTURES, standbyFiles } from './vectorOptions.mjs';
 
-interface Vector { name: string; key: string; trust_anchor_facts?: Array<Record<string, string[]>>; expect: { verdict: string; complete: boolean; steps: Record<string, string>; facts_not_listed?: string[] | null } }
+interface Vector { name: string; key: string; trust_anchor_facts?: Array<Record<string, string[]>>; standby?: { stopped: unknown[] }; issuer_list?: unknown; expect: { verdict: string; complete: boolean; steps: Record<string, string>; facts_not_listed?: string[] | null } }
 const file = readKeyVectors() as { format: string; defaults: Record<string, unknown>; vectors: Vector[]; key_digests: Record<string, string> };
 const text = (name: string) => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
 
@@ -23,8 +23,9 @@ describe('🔴 the Business Key vectors say what the checker does', () => {
     expect(new Set(names).size).toBe(names.length);
     const named = new Set<string>();
     const add = (x: unknown) => { if (typeof x === 'string') named.add(x); else if (Array.isArray(x)) x.forEach(add); };
-    const skip = new Set(['name', 'now', 'expect', 'trust_anchor_issuers', 'trust_anchor_policies', 'trust_anchor_facts', 'audience', 'nonce', 'require_holder_binding', 'beside']);
+    const skip = new Set(['name', 'now', 'expect', 'trust_anchor_issuers', 'trust_anchor_policies', 'trust_anchor_facts', 'audience', 'nonce', 'require_holder_binding', 'beside', 'standby']);
     for (const v of [file.defaults, ...file.vectors]) for (const [k, x] of Object.entries(v)) if (!skip.has(k)) add(x);
+    for (const v of file.vectors) add(standbyFiles((v as { standby?: unknown }).standby));
     expect([...named].filter((n) => !fs.existsSync(path.join(FIXTURES, n))).sort()).toEqual([]);
   });
 
@@ -38,14 +39,19 @@ describe('🔴 the Business Key vectors say what the checker does', () => {
   it.each(file.vectors.map((v) => [v.name, v] as const))('%s', async (_name, v) => {
     const r = await checkKey(keyOf(v), keyOptionsOf(v, file.defaults, checkKeyClaims));
     expect(r.steps.map((s) => s.id)).toEqual(KEY_STEP_IDS.slice(0, r.steps.length));
-    const { facts_not_listed: notListed, ...expected } = v.expect;
+    const { facts_not_listed: notListed, status_as_of: asOf, ...expected } = v.expect as typeof v.expect & { status_as_of?: string | null };
     expect({ verdict: r.verdict, complete: r.complete, steps: Object.fromEntries(r.steps.filter((s) => s.ok !== true).map((s) => [s.id, s.code])) })
       .toEqual(expected);
-    // OBT-KEY-10-01. A vector that gives the facts of the list says which members are not relied on. With no facts
-    // given (issuers.json), none is taken out when the step ran; before the step, and for an unknown issuer, null.
+    // Part 1 OBT-KEY-9-03: a vector of a stopped issuer says the time of the stop that the answer states (or null).
+    expect(r.statusAsOf).toBe(asOf ?? null);
+    const status = r.steps.find((s) => s.id === 'status');
+    if (status?.ok === true) expect(status.code).toBe(asOf ? 'as_of_last_list' : 'ok');
+    // OBT-KEY-10-01. A vector that gives the facts of the list (trust_anchor_facts, a stop's facts: Part 5
+    // OBT-REG-5-07, or the issuer list in hand) says which members are not relied on. With no facts given
+    // (issuers.json), none is taken out when the step ran; before the step, and for an unknown issuer, null.
     const listed = r.steps.find((s) => s.id === 'listed_facts');
-    if (v.trust_anchor_facts !== undefined) {
-      expect(notListed, 'a vector with trust_anchor_facts says expect.facts_not_listed').not.toBeUndefined();
+    if (v.trust_anchor_facts !== undefined || (v.standby?.stopped.length ?? 0) > 0 || v.issuer_list !== undefined) {
+      expect(notListed, 'a vector with trust_anchor_facts, a stop or an issuer list says expect.facts_not_listed').not.toBeUndefined();
       // As sets: the order is the one of the key's own claims, and a new run of the fixtures maker moves it.
       const want = notListed ?? null;
       expect(r.factsNotListed === null ? null : [...r.factsNotListed].sort()).toEqual(want === null ? null : [...want].sort());
@@ -69,13 +75,16 @@ describe('🔒 keySealOf: is the key sealed by a listed issuer? The first three 
     // The key check refuses a key that carries a KB-JWT where it may carry none (beside a permit, in a parts file, beside a
     // standing step), at its first step. That is no question of the seal: keySealOf reads the issuer's seal, and it holds.
     if (step('parse')?.code === 'key_binding') { expect(sealed.sealed).toBe(true); return; }
-    // Sealed exactly when the header step (the chain to the list) and the signature step of the key check hold.
-    expect(sealed.sealed).toBe(step('header')?.ok === true && step('signature')?.ok === true);
+    // Sealed exactly when the header step (the chain to the list) and the signature step of the key check hold, and the
+    // service that vouches for the key was not withdrawn after its seal certificate began (Part 5 OBT-REG-6-04: such a
+    // key is never relied on, so no nonce is spent on it).
+    const withdrawn = step('status')?.code === 'issuer_withdrawn';
+    expect(sealed.sealed).toBe(step('header')?.ok === true && step('signature')?.ok === true && !withdrawn);
     if (sealed.sealed) expect(sealed.keyDigest).toBe(r.keyDigest);
     else {
-      // The code is the code of the first of the three steps that did not hold.
+      // The code is the code of the first of the three steps that did not hold, else the withdrawal.
       const first = ['parse', 'header', 'signature'].map(step).find((s) => s !== undefined && s.ok !== true);
-      expect((sealed as { code: string }).code).toBe(first?.code);
+      expect((sealed as { code: string }).code).toBe(first?.code ?? 'issuer_withdrawn');
     }
   });
   it('a text from outside never makes it throw; an option of another form does', async () => {

@@ -237,6 +237,9 @@ export function startSaleFlow(word) {
     caption.querySelector('h3').textContent = word(st.title);
     caption.querySelector('p').textContent = word(st.text) + (agentMode && st.plus ? ' ' + word(st.plus) : '');
     var tag = caption.querySelector('.state'); tag.textContent = word(st.state[0]); tag.className = 'state' + (st.state[1] ? ' v0' : '');
+    /* A step whose own file the examples page holds links to its section there; any other step shows no link. */
+    var file = caption.querySelector('.stepfile');
+    if (file) { if (st.file && mode !== 'use') { file.hidden = false; file.textContent = word(UI.file); file.setAttribute('href', '/spec/examples#' + st.file); } else { file.hidden = true; file.textContent = ''; file.removeAttribute('href'); } }
     caption.classList.remove('swap'); if (animate) { void caption.offsetWidth; caption.classList.add('swap'); }
     var role = {};
     st.acts.forEach(function (a) { if (a.leg) { var ab = a.leg.split('>'); role[ab[0]] = role[ab[0]] || 'from'; role[ab[1]] = role[ab[1]] || 'to'; } else role[a.at] = role[a.at] || 'to'; });

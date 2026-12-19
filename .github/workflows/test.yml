@@ -63,6 +63,8 @@ jobs:
         run: node spec/present-v0/make-example.mjs --check
       - name: The open points page is today's
         run: node site/build/make-open-points.mjs --check
+      - name: The examples page and its decoded files are what the signed files give
+        run: node site/build/make-examples-page.mjs --check
       - name: The whole site builds
         working-directory: packages/receipt-rules
         run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"

@@ -1,0 +1,38 @@
+[
+  {
+    "checked": "step-1-request.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:JkNdjj21l29B075mt7SjHX11TleoIHxUtP8oQfhrppY"
+  },
+  {
+    "checked": "step-2-quote.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:VCFVDn1jyu-vdupQPTM3c0WkmiP_BUlVYlvfXJhDsxM"
+  },
+  {
+    "checked": "step-3-offer.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:EXxDUdTpv254oBp3eG5G8ldxQndqBNWTv38IFpVSPTc"
+  },
+  {
+    "checked": "step-4-quote.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:W0Ey1XWrM0pVYW2UwNI3A1LznPya00Ed3ZQgYp2JYck"
+  },
+  {
+    "checked": "step-5-order.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:jFENe6lJV0RpVIc6TMESUn6xLRSgytwiwnOICkm59b0"
+  },
+  {
+    "checked": "step-6-accept.jwt",
+    "ok": true,
+    "code": "ok",
+    "step_digest": "sha256:r3hvlefy9mZl1Ty10nkK21GlLptemKk1gI3SIcxzSTo"
+  }
+]

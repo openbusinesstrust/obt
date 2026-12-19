@@ -13,7 +13,7 @@ import * as api from '../src/index.mjs';
 import { int, selfSignedCertificate, time, tlv } from '../src/der.mjs';
 
 const { loadTestSet, loadAnswers, validateAnswers, runFirst, runSecond, validateFirstRun, validateSecondRun, claimDifferences, engineProblem, domainProblem, reportOf, validateReport, sealReport, checkSealedReport,
-  makeTestIssuerList, testTrustAnchors,
+  makeTestIssuerList, testIssuerList, testTrustAnchors,
   ANSWERS_FORMAT, ANSWERS_FILE, REPORT_FORMAT, REPORT_JWS_TYPE, RUNNER, REVOKED_STATUSES, RECEIPT_MEDIA_TYPE, TIME_STAMP_MEDIA_TYPE, TEST_LIST_OPERATOR, MAX_SEAL_CHAIN, MAX_TIME_STAMP_AUTHORITIES } = api;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXAMPLE = join(HERE, '../example');
@@ -623,16 +623,26 @@ test('the test issuer list: the reference checker reads it, and it names the iss
   assert.deepEqual(trustAnchorsAt(read.list, RUN_1, 'receipt', RUN_1), { trustAnchors: [a.authority], trustAnchorIssuers: [['VATPT-000000000']], trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'] }] });
   assert.deepEqual(trustAnchorsAt(read.list, RUN_1, 'key', RUN_1).trustAnchors, []);
   assert.deepEqual(await testTrustAnchors(options), { trustAnchors: [a.authority], trustAnchorIssuers: [['VATPT-000000000']], trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'] }] });
+  // The list itself, for the checker's option issuerList: the same anchors of now come out of it.
+  assert.deepEqual(trustAnchorsAt(await testIssuerList(options), RUN_1, 'receipt', RUN_1), { trustAnchors: [a.authority], trustAnchorIssuers: [['VATPT-000000000']], trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'] }] });
   // A key for each list: two lists have two anchors, and the key of one does not read the other.
   const again = await makeTestIssuerList(options);
   assert.notDeepEqual(again.anchor, anchor);
   assert.deepEqual([(await readIssuerList(again.jws, { anchor, fetchedFrom: ISSUER_LIST_ADDRESS, now: RUN_1 })).code], ['wrong_signer']);
-  // A time with milliseconds: the list is of the second before it. The service is granted from that second.
+  // A time with milliseconds: the list is of the second before it.
   const later = await makeTestIssuerList({ ...options, now: new Date('2027-01-14T11:30:00.999Z') });
   const laterRead = await readIssuerList(later.jws, { anchor: later.anchor, fetchedFrom: ISSUER_LIST_ADDRESS, now: new Date('2027-01-14T11:30:00.999Z') });
   assert.deepEqual([laterRead.ok, laterRead.list.ListAndSchemeInformation.ListIssueDateTime], [true, '2027-01-14T11:30:00Z']);
   const service = read.list.TrustedEntitiesList[0].TrustedEntityServices[0].ServiceInformation;
-  assert.deepEqual([service.StatusStartingTime, read.list.TrustedEntitiesList[0].TrustedEntityInformation.TEName], ['2027-01-14T11:30:00Z', [{ lang: 'en', value: a.issuer.name }]]);
+  // The service is granted from the start of the authority's certificate: the receipts are stamped before the run,
+  // and a checker given the list (issuerList) reads each chain against the authorities granted at its stamp's time.
+  assert.deepEqual([service.StatusStartingTime, read.list.TrustedEntitiesList[0].TrustedEntityInformation.TEName], ['2026-11-01T00:00:00Z', [{ lang: 'en', value: a.issuer.name }]]);
+  assert.deepEqual(trustAnchorsAt(read.list, new Date(example.sealed_at), 'receipt', RUN_1).trustAnchors, [a.authority]);
+  assert.deepEqual(trustAnchorsAt(read.list, new Date('2026-10-31T23:59:59Z'), 'receipt', RUN_1).trustAnchors, []);
+  // A run before the authority's certificate starts: the service is granted from the list's own time, never later.
+  const early = await makeTestIssuerList({ ...options, now: new Date('2026-10-01T08:00:00.500Z') });
+  const earlyRead = await readIssuerList(early.jws, { anchor: early.anchor, fetchedFrom: ISSUER_LIST_ADDRESS, now: new Date('2026-10-01T08:00:00.500Z') });
+  assert.deepEqual([earlyRead.ok, earlyRead.list.TrustedEntitiesList[0].TrustedEntityServices[0].ServiceInformation.StatusStartingTime], [true, '2026-10-01T08:00:00Z']);
   // The certificate of the throwaway key: self-signed, no authority, valid for the days around the run only, and it may sign and no more.
   for (let n = 0; n < 12; n += 1) {
     const certificate = new X509Certificate(Buffer.from((await makeTestIssuerList(options)).anchor));

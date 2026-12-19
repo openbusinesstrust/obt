@@ -190,6 +190,77 @@ describe('🔴 what the host refuses', () => {
   });
 });
 
+describe('🔴 OBT-RCP-9.5-02: a second segment that is not keys, permits or standby but becomes one of them when its case is folded or the dots at its end are dropped is no address of the host', () => {
+  const at = (rest: string) => `${OBT_STATUS_BASE}issuer-example/${rest}`;
+  it('folderOf: no folder for Keys, KEYS, Permits, Standby, keys., permits.., Keys.; the folder for the exact segments and for names that only look like them', () => {
+    for (const rest of ['Keys/1', 'KEYS/1', 'kEYS', 'Permits/1', 'PERMITS/1', `Standby/${'A'.repeat(43)}`, 'STANDBY/x', 'keys./1', 'permits../1', 'Keys./1', 'standby.']) {
+      expect(folderOf(at(rest)), rest).toBeNull();
+    }
+    for (const rest of ['keys/1', 'permits/1', 'standby/x', 'receipts/1', 'Receipts/1', 'keysx/1', 'keys.1/2', 'keys-/1', 'receipts/Keys/1', 'receipts/keys./1', '1']) {
+      expect(folderOf(at(rest)), rest).toBe('issuer-example');
+    }
+  });
+  it('an upload to Keys/1 or Permits/1: 400 bad_uri, before the signer is read', async () => {
+    for (const rest of ['Keys/1', 'Permits/1', 'keys./1', 'Standby/x']) {
+      expect(await upload(text('status-valid.jwt'), { uri: at(rest) }), rest).toMatchObject({ ok: false, status: 400, code: 'bad_uri' });
+    }
+  });
+});
+
+describe('🔴 OBT-RCP-9.5-02: a token whose times break 9.3-02 is refused before the signer is read (422, no CRL fetched)', () => {
+  const counting = () => {
+    const asked: string[] = [];
+    return { asked, fetchCrl: async (u: string) => { asked.push(u); return authoritysCrl(); } };
+  };
+  it('expired, dated ahead, living more than two hours: 422 with its code, and no CRL fetched', async () => {
+    for (const [name, code] of [['status-expired.jwt', 'expired'], ['status-iat-ahead.jwt', 'iat_in_future'], ['status-life-two-hours-and-a-second.jwt', 'exp_too_far']] as const) {
+      const { asked, fetchCrl } = counting();
+      expect([await upload(text(name), { fetchCrl }), asked], name).toMatchObject([{ ok: false, status: 422, code }, []]);
+    }
+  });
+  it('an expired token signed by a key not registered for the folder: 422 expired, not 403 key_not_registered', async () => {
+    const other = [{ ...registry[0]!, keys: ['A'.repeat(43)] }];
+    expect(await upload(text('status-expired.jwt'), { registry: other })).toMatchObject({ ok: false, status: 422, code: 'expired' });
+    expect(await upload(text('status-valid.jwt'), { registry: other })).toMatchObject({ ok: false, status: 403, code: 'key_not_registered' });
+  });
+  it('the check itself: a token whose times are right reads the signer, and fetches its CRL', async () => {
+    const { asked, fetchCrl } = counting();
+    expect(await upload(text('status-valid.jwt'), { fetchCrl })).toMatchObject({ ok: true });
+    expect(asked.length).toBeGreaterThan(0);
+  });
+});
+
+describe('🔴 x5c is read as a checker reads it: a certificate that is not the base64 text of its bytes is 422 bad_header, before the signer is read', () => {
+  /** The token with its x5c changed by `edit`; the payload and signature as they were (it is refused before them). */
+  const withX5c = (edit: (x5c: string[]) => string[]) => {
+    const [h, p, sig] = text('status-valid.jwt').split('.');
+    const header = JSON.parse(Buffer.from(h!, 'base64url').toString('utf8'));
+    return `${Buffer.from(JSON.stringify({ ...header, x5c: edit(header.x5c) })).toString('base64url')}.${p}.${sig}`;
+  };
+  it('a line end inside it, its padding left out, a space after it: bad_header (atob would read each of them)', async () => {
+    for (const [why, edit] of [
+      ['a line end', (x: string[]) => [`${x[0]!.slice(0, 64)}\n${x[0]!.slice(64)}`, ...x.slice(1)]],
+      ['no padding', (x: string[]) => [x[0]!.replace(/=+$/, ''), ...x.slice(1)]],
+      ['a space at the end', (x: string[]) => [`${x[0]!} `, ...x.slice(1)]],
+      ['a second certificate with no padding', (x: string[]) => [...x, x[0]!.replace(/=+$/, '')]],
+    ] as const) {
+      expect(await upload(withX5c(edit)), why).toMatchObject({ ok: false, status: 422, code: 'bad_header' });
+    }
+  });
+  it('the check itself: x5c as it was reads the signer (the token is taken)', async () => {
+    expect(await upload(withX5c((x) => x))).toMatchObject({ ok: true });
+  });
+});
+
+describe('🔴 lists live under keys/ and permits/ (Part 1 OBT-KEY-9-02, Part 2 OBT-PMT-9-02): an address that ends at one of them is no address of the host', () => {
+  const at = (rest: string) => `${OBT_STATUS_BASE}issuer-example/${rest}`;
+  it('folderOf: none for <folder>/keys, /permits, /standby; the folder for /keys/1, /keysx, /permits/1', async () => {
+    for (const rest of ['keys', 'permits', 'standby']) expect(folderOf(at(rest)), rest).toBeNull();
+    for (const rest of ['keys/1', 'keysx', 'permits/1', 'receipts']) expect(folderOf(at(rest)), rest).toBe('issuer-example');
+    expect(await upload(text('status-valid.jwt'), { uri: at('keys') })).toMatchObject({ ok: false, status: 400, code: 'bad_uri' });
+  });
+});
+
 describe('🔒 the folder of an address', () => {
   it('the issuer segment, then at least one safe segment; anything else is no folder', () => {
     expect(folderOf(`${OBT_STATUS_BASE}issuer-example/receipts/1`)).toBe('issuer-example');

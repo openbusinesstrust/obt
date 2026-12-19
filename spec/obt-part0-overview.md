@@ -1,6 +1,6 @@
 # OBT Part 0: Overview and principles
 
-**Version:** v0 working draft, 17 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 **The mark of an open point.** A point of this specification that is still open is marked **[open: kind]**, in the
 Part that holds it. The kind is one of four:
@@ -60,7 +60,7 @@ standards, so an EU wallet and an EU checker read them without new code.
 
 The present document describes the OBT family: what an agent sale needs under EU law (clause 4), the parts and how
 their credentials chain (clause 5), the principles that bind every part (clause 6) and the versions (clause 9). Annex A
-follows one sale from end to end; Annex B gives the roles, Annex C related work, and Annex D the names that OBT asks
+follows one sale from end to end. Annex B gives the roles, Annex C related work, and Annex D the names that OBT asks
 registries for.
 
 It does not specify a credential: Parts 1 to 4 do.
@@ -272,6 +272,9 @@ A Portuguese freelancer sells a €1,000.00 consulting service to a German compa
 The facts are those of the example receipt of Part 3 (`receipt-v0/example-claims.json`). All names, numbers and keys
 are examples.
 
+The examples page (`obt-examples.md`) shows a similar sale as files. Each step is signed, decoded as JSON and checked.
+In that sale, the seller is a Portuguese sole trader and the buyer a German company. Each holds a Business Key.
+
 | Step | What happens | Part | In v0 |
 | --- | --- | --- | --- |
 | 1 | The issuer checked the freelancer's registration and VAT number. The freelancer holds a Business Key | 1 | Working draft |
@@ -345,9 +348,10 @@ attestation. This includes a European Business Wallet, proposed and not yet law 
 
 ## Annex D (informative): registrations
 
-This annex lists the names that OBT defines and that a public registry can hold: the registry of each, its registration
-procedure, and the state of each request. A name that needs no registry is a URI on the domain `openbusinesstrust.eu`, a key on
-it, or a `type` value inside an OBT document (such as `obt-approval-1` or `obt-mandate-export-1`).
+This annex lists the names that OBT defines and that a public registry can hold. For each name it gives the registry
+and its registration procedure, and the state of the request. Some names need no registry. Each is a URI or a key on
+the domain `openbusinesstrust.eu`, or a `type` value inside an OBT document (such as `obt-approval-1` or
+`obt-mandate-export-1`).
 
 | Name | Kind | Defined in | Registry, and its registration procedure | State |
 | --- | --- | --- | --- | --- |
@@ -399,5 +403,7 @@ it, or a `type` value inside an OBT document (such as `obt-approval-1` or `obt-m
 | v0 working draft | 13 December 2026 | Editorial: plainer words throughout; no rule changed. |
 | v0 working draft | 13 December 2026 | The roles (clause 7) and related work (clause 8, with 8.1 on how a wallet carries each credential) move, with their words lightly edited, to the informative Annexes B and C (C.1); clauses 7 and 8 point to them, so the front of the document is a short overview. |
 | v0 working draft | 13 December 2026 | 9.1 names the open point of Part 2 OBT-PMT-5.4-01 (whether `subAttrs` takes ETSI's own form). |
-| v0 working draft | 16 December 2026 | Annex D (new, informative): the names that OBT asks registries for (the HTTP fields, the `OBT` authentication scheme, the well-known URI, the four URI schemes, the claim `obt`, the media types of every OBT `typ`), the registry and the procedure of each, and the names that need none. An open point on the media types: the standards tree needs an IETF document or a recognized standards body, the vendor tree new names. The introduction names Annex D; references [i.10] to [i.14]. |
-| v0 working draft | 17 December 2026 | Annex D: a `type` value inside an OBT document needs no registry; the https row names Part 5's LoTE profile; `obt-door` cites RFC 8615 clauses 3.1 and 5.1; the MCP row names where `needs` is defined; the opening sentence in plain words. |
+| v0 working draft | 16 December 2026 | Annex D (new, informative): the names that OBT asks registries for (the HTTP fields, the `OBT` authentication scheme, the well-known URI, the four URI schemes, the claim `obt`, the media types of every OBT `typ`), the registry and the procedure of each, and the names that need none. An open point on the media types: the standards tree needs an IETF document or a recognized standards body, the vendor tree new names. Clause 1 names Annex D; references [i.10] to [i.14]. |
+| v0 working draft | 17 December 2026 | Annex D: a `type` value inside an OBT document needs no registry. The https row names Part 5's LoTE profile, `obt-door` cites RFC 8615 clauses 3.1 and 5.1, and the MCP row names where `needs` is defined. The opening sentence is in plain words. |
+| v0 working draft | 18 December 2026 | Annex A points to the examples page (`obt-examples.md`): one made-up sale with a file for each step. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

@@ -1,0 +1,10 @@
+{
+  "issuer": [
+    "O=OBT Example Time-Stamp Authority (not real)",
+    "CN=OBT Example Time-Stamp Authority (not real) Root"
+  ],
+  "this_update": "2027-01-14T10:10:00.000Z",
+  "next_update": "2027-01-21T11:10:00.000Z",
+  "revoked": [],
+  "signature_algorithm": "1.2.840.10045.4.3.2"
+}

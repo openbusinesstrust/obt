@@ -96,6 +96,8 @@ const CODE_LISTS: Readonly<Record<string, CodeLists>> = codeListsJson;
 
 interface Party {
   country?: string;
+  /** Its tax number with the country's prefix (`ESB12345678`): Spain's OBT-ES-4-06 reads the seller's. */
+  tax_id?: string;
   establishment_country?: string;
   vat_id_on_document?: boolean;
   is_business?: boolean;
@@ -216,12 +218,20 @@ const NEEDS_REASON = new Set(['E', 'AE', 'K', 'G', 'O']);
  * The liability bases of AE whose customer need not be a taxable person (OBT-RCP-5.4-04), in the Directive's own words:
  * Art. 194 "the person to whom the goods or services are supplied"; Art. 195 "any person who is identified for VAT
  * purposes"; Art. 197(1)(b) "another taxable person, or a non-taxable legal person, identified for VAT purposes";
- * Art. 198(2) "Member States may designate the customer"; Art. 395, a derogation of its own terms. Arts. 196 (Art. 43(2)
- * treats an identified non-taxable legal person as a taxable person), 199, 199a and 199b name a taxable person.
+ * Art. 198(2) "Member States may designate the customer"; Art. 199b(1) lets a Member State "designate the recipient as
+ * the person liable"; Art. 395, a derogation of its own terms. Arts. 196 (Art. 43(2) treats an identified non-taxable
+ * legal person as a taxable person), 199 and 199a name "the taxable person to whom" the supply is made.
  * Exported so that an issuer can refuse before it signs, by the same list as the check.
  */
-export const ANY_CUSTOMER_BASES: ReadonlySet<string> = new Set(['art_194', 'art_195', 'art_197', 'art_198', 'art_395']);
-/** The liability bases whose customer is identified for VAT, so the document states its number (Art. 226(4)). */
+export const ANY_CUSTOMER_BASES: ReadonlySet<string> = new Set(['art_194', 'art_195', 'art_197', 'art_198', 'art_199b', 'art_395']);
+/**
+ * The liability bases whose customer is identified for VAT, so the document states its number (Art. 226(4)): Arts. 195
+ * and 197 name "any person who is identified" and a person "identified for VAT purposes"; Art. 214(1)(d) identifies
+ * "every taxable person who within their respective territory receives services for which he is liable to pay VAT
+ * pursuant to Article 196", and Art. 196 names the "non-taxable legal person identified". Not Arts. 199 and 199a: their
+ * customer is a taxable person, and Art. 214(1)(a) identifies only one that "carries out supplies of goods or services
+ * in respect of which VAT is deductible", never an Art. 9(2) person. Under them, a checked VAT number brings the rule in.
+ */
 const IDENTIFIED_CUSTOMER_BASES: ReadonlySet<string> = new Set(['art_195', 'art_196', 'art_197']);
 const signOf = (d: Decision): bigint => (d.allowance !== undefined ? -1n : 1n);
 const blockOf = (d: Decision, block: string): { mention?: unknown } | undefined =>
@@ -381,15 +391,28 @@ function crossMemberRules(claims: Claims, inForm: InForm, refuse: (pointer: stri
   if ((cats.has('G') || cats.has('K') || cats.has('AE')) && ok('/seller/vat_id_on_document') && claims.seller?.vat_id_on_document !== true) {
     fail('OBT-RCP-5.4-04', 'G, K and AE need the seller\'s VAT identifier on the document');
   }
-  // Art. 226(4): the number under which the customer received a supply it is liable for. Arts. 195, 196 and 197 name an
-  // identified customer; under another basis, a buyer whose VAT number the issuer checked received it under that number.
-  const checkedVatNumber = ok('/buyer/business_proof') && claims.buyer?.business_proof === 'vies_number_valid';
-  if ((cats.has('K') || formed.some((d) => IDENTIFIED_CUSTOMER_BASES.has(d.liability?.basis as string) || (d.vat_category === 'AE' && checkedVatNumber))) && ok('/buyer/vat_id_on_document') && claims.buyer?.vat_id_on_document !== true) {
+  // Art. 226(4): the number under which the customer received a supply it is liable for. Under Arts. 195, 196 and 197
+  // the customer is identified. Under Art. 196 alone, one that has only applied for its number (`other_proof`, Reg.
+  // 282/2011 Art. 18(1)(b), a rule on the place of supply of services, Directive Arts. 43 to 59) has none to state; Arts.
+  // 195 and 197 are supplies of goods, and their customer is "identified for VAT purposes". Under another basis, a buyer
+  // whose VAT number the issuer checked (VIES confirmed it, with or without its name and address) received it under
+  // that number.
+  const checkedVatNumber = ok('/buyer/business_proof') && (claims.buyer?.business_proof === 'vies_confirmed' || claims.buyer?.business_proof === 'vies_number_valid');
+  // Read only when `business_proof` is in its form (5.1-12): out of it, whether a number exists is not known.
+  const buyerHasANumber = ok('/buyer/business_proof') && claims.buyer?.business_proof !== 'other_proof';
+  const statesTheBuyerNumber = (d: Decision): boolean => IDENTIFIED_CUSTOMER_BASES.has(d.liability?.basis as string) && (d.liability?.basis !== 'art_196' || buyerHasANumber);
+  if ((cats.has('K') || formed.some((d) => statesTheBuyerNumber(d) || (d.vat_category === 'AE' && checkedVatNumber))) && ok('/buyer/vat_id_on_document') && claims.buyer?.vat_id_on_document !== true) {
     fail('OBT-RCP-5.4-04', 'K, a liability under Art. 195, 196 or 197, and AE for a buyer whose VAT number was checked need the buyer\'s VAT identifier on the document');
   }
-  // A customer liable under one of ANY_CUSTOMER_BASES need not be a taxable person; Arts. 196, 199, 199a and 199b name one.
+  // A customer liable under one of ANY_CUSTOMER_BASES need not be a taxable person; Arts. 196, 199 and 199a name one.
   if (formed.some((d) => d.vat_category === 'AE' && !ANY_CUSTOMER_BASES.has(d.liability?.basis as string)) && ok('/buyer/is_business') && claims.buyer?.is_business !== true) {
     fail('OBT-RCP-5.4-04', 'AE needs a business buyer');
+  }
+  // 5.3-15: a credit or debit note states no chargeable date; its VAT corrects the document it names (5.3-14). A date
+  // equal to the supply date reads as no change, so as none.
+  if (ok('/document/type') && (doc.type === '381' || doc.type === '383') && ok('/document/chargeable_date', '/document/supply_date')
+    && doc.chargeable_date !== undefined && doc.chargeable_date !== doc.supply_date) {
+    fail('OBT-RCP-5.3-15', say`a ${doc.type === '381' ? 'credit' : 'debit'} note states no chargeable date, it has ${doc.chargeable_date}`);
   }
   // 5.5-02: each line is covered by exactly one decision.
   const lineEntries = everyDecision ? decisions.filter((d) => d.lines !== undefined) : [];
@@ -644,8 +667,8 @@ function basisRules(claims: Claims, decisions: Decision[], inForm: InForm, fail:
 /**
  * The Portuguese annex's rules that hold on every receipt (OBT-RCP-4-04): a decision placed in Portugal names its
  * region (OBT-PT-3-02), and a Portuguese act is one of the annex's codes (3-03), its article in the annex's form (3-10);
- * a rate read from one of CIVA's lists cites its item (3-11); Portugal makes the customer liable for gold only when it is
- * a taxable person (3-12).
+ * a rate read from one of CIVA's lists cites its item (3-11); Portugal makes the customer liable for gold, or for a
+ * supply by a seller not established in Portugal, only when it is a taxable person (3-12).
  */
 function ptRulesOnEveryReceipt(claims: Claims, annex: ReceiptAnnex, decisions: Decision[], inForm: InForm, fail: (id: string, text: string) => void): void {
   const articleForm = new RegExp(annex.national_article_pattern, 'u');
@@ -669,6 +692,25 @@ function ptRulesOnEveryReceipt(claims: Claims, annex: ReceiptAnnex, decisions: D
     // dedução total ou parcial do imposto").
     if (d.place_of_supply?.country === 'PT' && d.liability?.basis === 'art_198' && inForm('/buyer/is_business') && claims.buyer?.is_business !== true) {
       fail('OBT-PT-3-12', say`decision ${i}: Portugal makes the customer liable for gold only when it is a taxable person (DL 362/99, anexo, Art. 10.º n.º 1)`);
+    }
+    // 3-12: a supply placed in Portugal by a seller not established there (Directive Art. 194) makes the customer liable
+    // only when it is a taxable person (CIVA Art. 2.º n.º 1 g): «As pessoas singulares ou colectivas referidas na alínea
+    // a), que sejam adquirentes [...]»), and only for a seller «que aqui não tenham sede, estabelecimento estável ou
+    // domicílio»: a seller of `PT` has its seat there.
+    if (d.place_of_supply?.country === 'PT' && d.liability?.basis === 'art_194' && inForm('/buyer/is_business') && claims.buyer?.is_business !== true) {
+      fail('OBT-PT-3-12', say`decision ${i}: Portugal makes the customer liable for a supply by a seller not established there only when it is a taxable person (CIVA Art. 2.º n.º 1 g))`);
+    }
+    if (d.place_of_supply?.country === 'PT' && d.liability?.basis === 'art_194' && inForm('/seller/country') && claims.seller?.country === 'PT') {
+      fail('OBT-PT-3-12', say`decision ${i}: Portugal makes the customer liable under Art. 194 only for a seller with no seat, establishment or domicile there (CIVA Art. 2.º n.º 1 g)), and this seller is of PT`);
+    }
+    // 3-12: gas or electricity through a network (Directive Art. 195) and the goods of Portugal's own rules (Art. 395)
+    // make the customer liable only when it is a taxable person: CIVA Art. 2.º n.º 1 h), m) and Art. 75.º-A n.º 1 name
+    // the persons of Art. 2.º n.º 1 a), and Art. 2.º n.º 1 n) a dealer of Art. 1.º n.º 2 i)
+    // («Sujeito passivo revendedor de gás, de electricidade, de calor ou de frio»). Art. 2.º n.º 5 widens only e) and g).
+    const ptTaxableCustomerRule: Partial<Record<string, readonly [string, string]>> = { art_195: ['Art. 195', 'CIVA Art. 2.º n.º 1 h)'], art_395: ['Art. 395', 'CIVA Art. 2.º n.º 1 m) and n), Art. 75.º-A n.º 1'] };
+    const ptRule = ptTaxableCustomerRule[d.liability?.basis as string];
+    if (d.place_of_supply?.country === 'PT' && ptRule !== undefined && inForm('/buyer/is_business') && claims.buyer?.is_business !== true) {
+      fail('OBT-PT-3-12', say`decision ${i}: Portugal makes the customer liable under ${ptRule[0]} only when it is a taxable person (${ptRule[1]})`);
     }
   }
 }
@@ -762,7 +804,7 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
     const wp = w.pt ?? {};
     for (const k of Object.keys(wp)) if (!annex.block_members.withholding.includes(k) && inForm(`/withholding/pt/${pointerPart(k)}`)) fail('OBT-PT-4-01', say`withholding.pt.${k} is not a member`);
     if (!inForm('/withholding/applies')) { /* 5.1-12: whether it applies is not known */ } else if (w.applies === true) {
-      if (!inForm('/withholding/pt/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, wp.basis)) fail('OBT-PT-4-02', 'a withholding that applies names its basis (CIRS Art. 101.º n.º 1 a) to d), or CIRC Art. 94.º n.º 1 a) to d))');
+      if (!inForm('/withholding/pt/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, wp.basis)) fail('OBT-PT-4-02', 'a withholding that applies names its basis (CIRS Art. 101.º n.º 1 a) to d), or CIRC Art. 94.º n.º 1 a) to d) or g))');
       else if (inForm('/withholding/rate') && annex.withholding_bases[wp.basis as string] !== w.rate) fail('OBT-PT-4-02', say`${wp.basis} is ${annex.withholding_bases[wp.basis as string]} %, not ${w.rate} %`);
       if (wp.waiver && inForm('/withholding/pt/waiver')) fail('OBT-PT-4-03', 'a withholding that applies has no waiver');
     } else if (wp.waiver !== undefined && inForm('/withholding/pt/waiver') && !has(annex.withholding_waivers, wp.waiver)) fail('OBT-PT-4-03', say`${wp.waiver} is not a waiver of CIRS Art. 101.º-B n.º 1 or CIRC Art. 97.º`);
@@ -911,16 +953,27 @@ function esAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
       for (const words of fixed) if (!fold(de.mention).includes(fold(words))) fail('OBT-ES-3-07', say`decision ${i}: the mention holds "${words}"`);
     }
   }
-  // Clause 4: the block of `withholding` (an individual seller's IRPF, RIRPF arts. 95, 100 and 101).
+  // Clause 4: the block of `withholding` (an individual seller's IRPF, RIRPF arts. 95, 100 and 101; a seller that pays
+  // the corporate income tax, RIS art. 66).
   const w = claims.withholding;
   if (w) {
     const we = w.es ?? {};
     for (const k of Object.keys(we)) if (!annex.block_members.withholding.includes(k) && inForm(`/withholding/es/${pointerPart(k)}`)) fail('OBT-ES-4-01', say`withholding.es.${k} is not a member`);
     if (!inForm('/withholding/applies')) { /* 5.1-12: whether it applies is not known */ } else if (w.applies === true) {
-      if (!inForm('/withholding/es/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, we.basis)) fail('OBT-ES-4-02', 'a withholding that applies names its basis (RIRPF arts. 95, 100 and 101)');
+      if (!inForm('/withholding/es/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, we.basis)) fail('OBT-ES-4-02', 'a withholding that applies names its basis (RIRPF arts. 95, 100 and 101; RIS art. 66)');
       else if (inForm('/withholding/rate') && annex.withholding_bases[we.basis as string] !== w.rate) fail('OBT-ES-4-02', say`${we.basis} is ${annex.withholding_bases[we.basis as string]} %, not ${w.rate} %`);
       if (we.waiver && inForm('/withholding/es/waiver')) fail('OBT-ES-4-04', 'a withholding that applies has no exception');
-    } else if (we.waiver !== undefined && inForm('/withholding/es/waiver') && !has(annex.withholding_waivers, we.waiver)) fail('OBT-ES-4-04', say`${we.waiver} is not an exception of the annex (RIRPF art. 75.3, art. 95.6.3.º; LIRPF art. 99.2)`);
+      // 4-06: a seller whose Spanish NIF starts with a letter of a company that pays the corporate income tax (A, B:
+      // Orden EHA/451/2008 art. 3; LIS art. 7.1 a)) names no head of the RIRPF (Annex C). No number, another country's,
+      // another letter: no rule.
+      const taxId = inForm('/seller/tax_id') ? claims.seller?.tax_id : undefined;
+      const letters = annex.national?.corporate_tax_nif_letters;
+      const rirpf = annex.national?.rirpf_withholding_bases;
+      if (typeof taxId === 'string' && taxId.slice(0, 2) === 'ES' && Array.isArray(letters) && letters.includes(taxId.charAt(2))
+        && inForm('/withholding/es/basis') && Array.isArray(rirpf) && rirpf.includes(we.basis)) {
+        fail('OBT-ES-4-06', say`a seller whose NIF starts with ${taxId.charAt(2)} pays the corporate income tax, so ${we.basis} of the RIRPF is not its basis (Orden EHA/451/2008 art. 3; LIS art. 7.1 a))`);
+      }
+    } else if (we.waiver !== undefined && inForm('/withholding/es/waiver') && !has(annex.withholding_waivers, we.waiver)) fail('OBT-ES-4-04', say`${we.waiver} is not an exception of the annex (RIRPF art. 75.3, art. 95.6.3.º; LIRPF art. 99.2; RIS art. 61)`);
     if (inForm('/withholding/applies') && w.applies === false && we.basis && inForm('/withholding/es/basis')) fail('OBT-ES-4-02', 'no withholding, no basis');
   }
 }

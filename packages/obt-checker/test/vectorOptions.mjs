@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readIssuerList } from '../src/issuerList.mjs';
 
 export const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '../fixtures');
 const bytes = (name) => new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)));
@@ -29,14 +30,61 @@ const fetchCrlOf = (v) => {
   } };
 };
 
+// standby (Part 3 clause 9.6, Part 5 OBT-REG-5-07): what `standbyAt` of the issuer list gives, by file names. Its
+// `kind` is the kind asked; its `certificate` a file (the standby key's certificate that the list names) or null; each
+// entry of `stopped` names an issuer that has stopped: its organization_identifier, the time of the stop (`at`), when
+// the granted run that ends at it began (`from`), the file of the authority of its last granted status
+// (`trust_anchor`), that status's seal `policies` and, for a key, its `facts`. Absent: none given.
+const standbyOf = (s) => (s === undefined ? {} : {
+  standby: {
+    kind: s.kind,
+    certificate: s.certificate === null ? null : bytes(s.certificate),
+    stopped: s.stopped.map((e) => ({
+      organizationIdentifier: e.organization_identifier, at: new Date(e.at), from: new Date(e.from), trustAnchor: bytes(e.trust_anchor), policies: e.policies,
+      ...(e.facts === undefined ? {} : { facts: e.facts }),
+    })),
+  },
+});
+// issuer_list: the OBT issuer list in hand, by file names: `list` (the signed list) and `anchor` (its operator's
+// certificate). The checker reads it itself (its option `issuerList`), and takes from it every set of anchors and the
+// stops (Part 5 OBT-REG-5-05, 5-07, 6-04): the vector's trust anchors, their issuers, policies and facts, and its
+// `standby`, are then not given, the file's defaults included. Each list is read here once, at the vector's `now`, by
+// the reference reader; a list that the reader refuses stops the vectors.
+const issuerListKey = (l, now) => `${l.list} ${l.anchor} ${now}`;
+const ISSUER_LISTS = new Map();
+for (const name of ['vectors.json', 'key-vectors.json']) {
+  const file = JSON.parse(text(name));
+  for (const vector of file.vectors) {
+    if (vector.issuer_list === undefined) continue;
+    const now = vector.now ?? file.defaults.now;
+    const key = issuerListKey(vector.issuer_list, now);
+    if (ISSUER_LISTS.has(key)) continue;
+    const read = await readIssuerList(text(vector.issuer_list.list).trim(), { anchor: bytes(vector.issuer_list.anchor), now: new Date(now) });
+    if (!read.ok) throw new Error(`the issuer list of the vector "${vector.name}" (${vector.issuer_list.list}): ${read.code} ${read.detail}`);
+    ISSUER_LISTS.set(key, read.list);
+  }
+}
+/** A vector's anchors: the issuer list in hand (issuer_list), or the trust anchors, their pins and `standby` given. */
+const anchorOptionsOf = (v, key) => (v.issuer_list !== undefined ? { issuerList: ISSUER_LISTS.get(issuerListKey(v.issuer_list, v.now)) } : {
+  trustAnchors: v.trust_anchors.map(bytes),
+  ...(v.trust_anchor_issuers ? { trustAnchorIssuers: v.trust_anchor_issuers } : {}),
+  // Part 3 OBT-RCP-10-08: for each authority, the certificate policies of the seals of each issuer that the list names
+  // under it.
+  ...(v.trust_anchor_policies ? { trustAnchorPolicies: v.trust_anchor_policies } : {}),
+  // trust_anchor_facts: for each trust anchor, by its place, the facts that the list names for each issuer (10-01).
+  ...(key && v.trust_anchor_facts !== undefined ? { trustAnchorFacts: v.trust_anchor_facts } : {}),
+  ...standbyOf(v.standby),
+});
+/** The files that a vector's `issuer_list` names. */
+export const issuerListFiles = (l) => (l === undefined ? [] : [l.list, l.anchor]);
+/** The files that a vector's `standby` names (its certificate, and each stopped issuer's authority). */
+export const standbyFiles = (s) => (s === undefined ? [] : [...(s.certificate === null ? [] : [s.certificate]), ...s.stopped.map((e) => e.trust_anchor)]);
+
 /** The options of one vector: its own members over the file's defaults. `checkClaims` is the caller's claim rules. */
 export function optionsOf(vector, defaults, checkClaims) {
   const v = { ...defaults, ...vector };
   return {
-    trustAnchors: v.trust_anchors.map(bytes),
-    ...(v.trust_anchor_issuers ? { trustAnchorIssuers: v.trust_anchor_issuers } : {}),
-    // Part 3 OBT-RCP-10-08: for each authority, the certificate policies of the seals of each issuer that the list names under it.
-    ...(v.trust_anchor_policies ? { trustAnchorPolicies: v.trust_anchor_policies } : {}),
+    ...anchorOptionsOf(v, false),
     revocationLists: v.revocation_lists.map(bytes),
     // A checker that fetches gets this file at the certificates' distribution points (fetchCrlOf).
     ...fetchCrlOf(v),
@@ -62,10 +110,7 @@ export const readKeyVectors = () => JSON.parse(text('key-vectors.json'));
 export function keyOptionsOf(vector, defaults, checkClaims) {
   const v = { ...defaults, ...vector };
   return {
-    trustAnchors: v.trust_anchors.map(bytes),
-    ...(v.trust_anchor_issuers ? { trustAnchorIssuers: v.trust_anchor_issuers } : {}),
-    // Part 3 OBT-RCP-10-08: for each authority, the certificate policies of the seals of each issuer that the list names under it.
-    ...(v.trust_anchor_policies ? { trustAnchorPolicies: v.trust_anchor_policies } : {}),
+    ...anchorOptionsOf(v, true),
     revocationLists: v.revocation_lists.map(bytes),
     // A checker that fetches gets this file at the certificates' distribution points (fetchCrlOf).
     ...fetchCrlOf(v),
@@ -76,8 +121,6 @@ export function keyOptionsOf(vector, defaults, checkClaims) {
     ...(v.audience === null ? {} : { audience: v.audience }),
     ...(v.nonce === null ? {} : { nonce: v.nonce }),
     ...(v.require_holder_binding ? { requireHolderBinding: true } : {}),
-    // trust_anchor_facts: for each trust anchor, by its place, the facts that the list names for each issuer (10-01).
-    ...(v.trust_anchor_facts === undefined ? {} : { trustAnchorFacts: v.trust_anchor_facts }),
     // beside: a place where the check does not read OBT-KEY-8-04. Its audience and nonce are null.
     ...(v.beside === undefined ? {} : { beside: v.beside }),
   };

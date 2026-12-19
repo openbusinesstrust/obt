@@ -895,7 +895,7 @@ test('the type file declares every export, and these members; the README has the
   const declared = readFileSync(join(HERE, '../src/index.d.mts'), 'utf8');
   assert.deepEqual(Object.keys(api).sort(), ['ANSWERS_FILE', 'ANSWERS_FORMAT', 'EXPECTED_STATUSES', 'INSTANCE_FORMS', 'MAX_ANSWER_FILE_BYTES', 'MAX_DECISIONS', 'MAX_LINES', 'MAX_LINE_RANGES', 'MAX_SEAL_CHAIN',
     'MAX_TIME_STAMP_AUTHORITIES', 'RECEIPT_DOCUMENT_TYPES', 'RECEIPT_MEDIA_TYPE', 'REPORT_FORMAT', 'REPORT_JWS_TYPE', 'REVOKED_STATUSES', 'RUNNER', 'TEST_LIST_OPERATOR', 'TEST_SET_FILE', 'TEST_SET_FORMAT',
-    'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem', 'loadAnswers', 'loadTestSet', 'makeTestIssuerList', 'reportOf', 'runFirst', 'runSecond', 'sealReport', 'testTrustAnchors',
+    'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem', 'loadAnswers', 'loadTestSet', 'makeTestIssuerList', 'reportOf', 'runFirst', 'runSecond', 'sealReport', 'testIssuerList', 'testTrustAnchors',
     'validateAnswers', 'validateFirstRun', 'validateReport', 'validateSecondRun', 'validateTestSet']);
   for (const name of Object.keys(api)) assert.match(declared, new RegExp(`^export (?:declare )?(?:function|const) ${name}\\b`, 'm'), `${name} has no declaration in src/index.d.mts`);
   for (const [member, times] of [["expects: 'receipt';", 1], ["expects: 'no_receipt';", 1], ["status: 'valid' | 'corrected';", 1], ['corrects?: string;', 1],

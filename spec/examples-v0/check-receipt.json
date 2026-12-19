@@ -1,0 +1,79 @@
+{
+  "checked": "receipt.sd-jwt",
+  "at": "2027-01-14T11:30:00.000Z",
+  "verdict": "valid",
+  "complete": true,
+  "time_stamp": {
+    "at": "2027-01-14T11:00:05.000Z",
+    "tsa": "OBT Example Time-Stamp Authority (not real)"
+  },
+  "status_as_of": null,
+  "steps": [
+    {
+      "id": "parse",
+      "ok": true,
+      "code": "ok",
+      "detail": "2 disclosure(s)"
+    },
+    {
+      "id": "header",
+      "ok": true,
+      "code": "ok",
+      "detail": "chain to the anchor \"OBT Example Root CA (not real)\""
+    },
+    {
+      "id": "signature",
+      "ok": true,
+      "code": "ok",
+      "detail": "signed by the certificate's key"
+    },
+    {
+      "id": "timestamp",
+      "ok": true,
+      "code": "ok",
+      "detail": "stamped 2027-01-14T11:00:05.000Z by \"OBT Example Time-Stamp Authority (not real)\": the chain is checked at that time"
+    },
+    {
+      "id": "revocation",
+      "ok": true,
+      "code": "ok",
+      "detail": "not revoked at 2027-01-14T11:00:05.000Z (CRL: OBT Example Root CA (not real) 2027-01-14T10:10:00.000Z)"
+    },
+    {
+      "id": "disclosures",
+      "ok": true,
+      "code": "ok",
+      "detail": "2 disclosure(s) match their digests"
+    },
+    {
+      "id": "claims",
+      "ok": true,
+      "code": "ok",
+      "detail": "the claims follow Annex A.1, clause 5 and the country annex"
+    },
+    {
+      "id": "type",
+      "ok": true,
+      "code": "ok",
+      "detail": "type https://openbusinesstrust.eu/vct/receipt/v0"
+    },
+    {
+      "id": "time",
+      "ok": true,
+      "code": "ok",
+      "detail": "in force until 2038-01-01"
+    },
+    {
+      "id": "status",
+      "ok": true,
+      "code": "ok",
+      "detail": "valid, read at 2027-01-14T11:10:00.000Z"
+    },
+    {
+      "id": "binding",
+      "ok": true,
+      "code": "ok",
+      "detail": "the file in hand is the document the receipt names (file_sha256)"
+    }
+  ]
+}

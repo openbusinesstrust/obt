@@ -1,0 +1,11 @@
+{
+  "issuer": [
+    "C=PT",
+    "O=OBT Example Authority (not real)",
+    "CN=OBT Example Root CA (not real)"
+  ],
+  "this_update": "2027-01-14T10:10:00.000Z",
+  "next_update": "2027-01-21T11:10:00.000Z",
+  "revoked": [],
+  "signature_algorithm": "1.2.840.10045.4.3.2"
+}

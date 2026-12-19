@@ -1,6 +1,6 @@
 # OBT Part 7: Country annexes
 
-**Version:** v0 working draft, 15 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -109,10 +109,10 @@ does), the rule that reads it, and where Portugal's and Spain's annexes fill it.
 | The events of a document that its receipt's status follows | text | Part 3 clause 9.7 | Clause 5 | Clause 5 |
 | The tax point, as the State reads it | text | Part 3 clause 3.1 (tax point) | OBT-PT-1-05 (the «exigibilidade», CIVA Arts. 7.º and 8.º) | OBT-ES-1-06 (the «devengo», LIVA art. 75) |
 | The receipt's name in the State's language | text | Part 3 clause 6.4 (the type metadata's `display`) | Rule OBT-PT-1-04 | Rule OBT-ES-1-05 |
-| Members only this State has | `national` | The annex's own rules (4-03) | Annex C (`cius_pt_bt118`, `cius_pt_source`) | Annex C |
+| Members only this State has | `national` | The annex's own rules (4-03) | Annex C (`cius_pt_bt118`, `cius_pt_source`) | Annex C (`regime_authorities`, `margin_scheme_mentions`, `general_rate_article`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`) |
 | The national source of a Business Key's facts | text | Part 1 OBT-KEY-5.5-04, Annex A.2 | Rule OBT-PT-6-01 | Rule OBT-ES-6-01 |
 | Whether a company's register number is its tax number, and its EUID | text | Part 1 OBT-KEY-5.5-04 (`BRIS` for `tax_id`) | Rule OBT-PT-6-02 | Rule OBT-ES-6-02 |
-| The State's own rules for a key's facts | text | Part 1 Annex A.1 (a country annex's rules for keys) | OBT-PT-6-03, OBT-PT-6-04 | OBT-ES-6-03, OBT-ES-6-04 |
+| The State's own rules for a key's facts | text | Part 1 Annex A.1 (a country annex's rules for keys) | OBT-PT-6-03, OBT-PT-6-04 | OBT-ES-6-03 to OBT-ES-6-05 |
 | The register of its acts for a legal reference | text | Part 10 OBT-REF-7-03 | Annex D | Annex D |
 | The invoices of a session under its rules (informative) | text | Part 11 OBT-TRM-12-04 | Clause 7 | Clause 7 |
 | Its VAT pack | a pack of Part 6 clause 7.1 | Part 6 OBT-CHK-7.4-03 | The Portugal pack | The pack `es`: 25 cases of the Ley del IVA |
@@ -128,7 +128,8 @@ State's tax authority. The annex's text names the Directive provisions for each 
 what a checker reads). A VAT engine is checked against the category, never the other way round.
 
 **[open: build]** The Business Key's slots are text only: the key's rules read the national source code from Part 1 Annex
-A.2. Spain is the second State to fill them (OBT-ES-6-01 to 6-04); their members of the twin come next.
+A.2. Spain is the second State to fill them (OBT-ES-6-01 to 6-05). Spain's rules apply once Part 1 admits Spain: in
+version 0, Part 1 names a source for keys for Portugal only (Part 1 OBT-KEY-5.3-04). Their members of the twin come next.
 
 ## 6 A State with no annex
 
@@ -158,10 +159,12 @@ A.2. Spain is the second State to fill them (OBT-ES-6-01 to 6-04); their members
 | v0 working draft | 13 December 2026 | OBT-ANX-4-02: a value of the twin that a receipt carries has the receipt's form. The schema took wider forms: a report target of 16 characters, an act code in lower case or of 32, a rate with any number of decimals, the category `B`, which no receipt holds. `block_members.top` is the block as a member of `obt`. |
 | v0 working draft | 13 December 2026 | Clause 5: `approving_acts` says why it is a slot and not Portugal's `national` member (OBT-ANX-4-03): Spain's VAT Regulation is approved by Real Decreto 1624/1992, a second case. |
 | v0 working draft | 13 December 2026 | Clause 5: the slot `customer_liable_mention`, the words a document carries when the customer is liable. Every State has them (Directive Art. 226 point (11a)), so they are a slot and not Portugal's `national` member (4-03). |
-| v0 working draft | 14 December 2026 | Twin: an exemption code's `category_source` is `authority_text` when its EU category rests on the words of the State's tax authority (the authority of `report_authority`), in place of `at_text`, which named Portugal's. Spain's annex uses the same value. |
-| v0 working draft | 14 December 2026 | Clause 5: a column for Spain, where its annex fills each slot or marks it open. Clause 7: Spain's annex and its twin. The Business Key's slots: Spain is the second State to fill them, so their members of the twin are now **[open: build]**. Editorial: a cell of clause 5 that names one rule of an annex reads «Rule …», so no column of the table is read as rules that Part 7 defines (the site linked Portugal's rules to Part 7, not to its annex). |
-| v0 working draft | 14 December 2026 | Twin: an exemption code's `category_source` may also be `law`, when the provisions of the VAT Directive that the code's national provision applies give its EU category, or `convention`, when EN 16931 has no category for what the law does (the tax collected another way, a margin scheme, a supply whose tax comes later) and the annex chooses one, saying why. The annex's text names the Directive provisions for each code. `engine` (the category a VAT engine renders) is left for Spain until its annex moves: a category rests on the law, and an engine is checked against it (a country's 3-06 rule), never the other way round. Clause 5 says so under its table, and its exemption codes row names what a category rests on. Clause 5's tax point cell for Portugal is OBT-PT-1-05. |
-| v0 working draft | 14 December 2026 | Clause 5: `convention` also covers a supply that cannot meet the rule of the category the law gives (an intra-Community supply to a buyer with no VAT number, BR-IC-02) and a national provision with no Directive provision found, as Portugal's Annex B uses it; a code with a `law` and a `convention` category is `convention`. |
+| v0 working draft | 14 December 2026 | Twin: an exemption code's `category_source` is `authority_text` when its EU category rests on the words of the State's tax authority (the authority of `report_authority`). This value replaces `at_text`, which named Portugal's. Spain's annex uses the same value. |
+| v0 working draft | 14 December 2026 | Clause 5: a column for Spain, where its annex fills each slot or marks it open. Clause 7: Spain's annex and its twin. The Business Key's slots: Spain is the second State to fill them, so their members of the twin are now **[open: build]**. Editorial: a cell of clause 5 that names one rule of an annex reads «Rule …», so no column of the table is read as rules that Part 7 defines. Before, the site linked Portugal's rules to Part 7, not to its annex. |
+| v0 working draft | 14 December 2026 | Twin: an exemption code's `category_source` may also be `law`, when the provisions of the VAT Directive that the code's national provision applies give its EU category. It may also be `convention`, when EN 16931 has no category for what the law does (the tax collected another way, a margin scheme, a supply whose tax comes later) and the annex chooses one, saying why. The annex's text names the Directive provisions for each code. `engine` (the category a VAT engine renders) is left for Spain until its annex moves. A category rests on the law, and an engine is checked against it (a country's 3-06 rule), never the other way round. Clause 5 says so under its table, and its exemption codes row names what a category rests on. Clause 5's tax point cell for Portugal is OBT-PT-1-05. |
+| v0 working draft | 14 December 2026 | Clause 5: `convention` also covers a supply that cannot meet the rule of the category the law gives (an intra-Community supply to a buyer with no VAT number, BR-IC-02) and a national provision with no Directive provision found, as Portugal's Annex B uses it. A code with a `law` and a `convention` category is `convention`. |
 | v0 working draft | 14 December 2026 | Clause 5: Spain's Annex B rests on the law (each code's `category_source` is `law` or `convention`), so the [open: country] on Spain's categories is closed. |
 | v0 working draft | 14 December 2026 | Twin: `category_source` no longer takes `engine` (the category a VAT engine renders): no annex rests a category on one. |
 | v0 working draft | 15 December 2026 | Clause 5: Spain's VAT pack is `es`, 25 cases of the Ley del IVA in force on 4 December 2026, so the [open: build] on Spain's pack is closed. |
+| v0 working draft | 17 December 2026 | Clause 5: the row of `national` names Spain's members, as it names Portugal's. Spain's new ones are `corporate_tax_nif_letters` and `rirpf_withholding_bases` (Part 7 ES OBT-ES-4-06: a sociedad anónima or limitada pays the corporate income tax, so it names no head of the IRPF regulation). The row of a State's own rules for a key's facts names Spain's OBT-ES-6-05 (when a Spanish VAT number exists). Clause 5: Spain's key rules (OBT-ES-6-01 to 6-05) apply once Part 1 admits Spain. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

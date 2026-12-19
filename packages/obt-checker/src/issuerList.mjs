@@ -27,17 +27,34 @@
 // `nextAnchor` is null, or { certificate, location, operatorName } when the list hands over the next anchor (8-02):
 // the caller stores it, and reads the next list with it.
 //
-// statusAt(service, t): 'granted', 'withdrawn' or null: the status of one service of a list at the time t (5-04).
+// statusAt(service, t): 'granted', 'stopped', 'withdrawn' or null: the status of one service of a list at the time t
+// (5-04).
 // trustAnchorsAt(list, t, kind, now): for kind 'receipt' or 'key', the certificates of the services of that kind that
 // are granted at t, each with the organizationIdentifiers that it vouches for (5-05); for 'key' also, for each
 // certificate, the facts that each issuer's service names (Part 1 OBT-KEY-10-01). `now` is the current time (the clock
 // when it is left out): a checker may keep a list until its NextUpdate (5-06), and after it the list gives no anchor,
 // for any t (5-02: "no issuer is listed for it").
-// Both take only what readIssuerList gave: a list that was not checked gives no anchor.
+// standbyAt(list, kind, now): what a checker needs to read a status list that the OBT standby key signed (Part 3
+// clause 9.6, Part 5 OBT-REG-5-07), in the form of the option `standby` of checkReceipt and checkKey: { certificate,
+// stopped }. `certificate` is the standby key's certificate that the list names (Table 1, SchemeExtensions), or null.
+// `stopped` holds, for each issuer that has no service of `kind` granted at `now` and a service of `kind` stopped at
+// `now` whose status before the stop was granted: its organizationIdentifier, the time of the stop (`at`, a Date),
+// and the certificate of the authority (`trustAnchor`), the seal policies (`policies`) and, for a key, the facts
+// (`facts`) of that last granted status. After the list's NextUpdate it gives no certificate and no issuer (5-02).
+// servicesOf(list, organizationIdentifier, now): each service of the issuer, of either kind, whatever its status at
+// `now`: its kind, its authority and the start of each `withdrawn` status that the list states (the OBT host's reading
+// of an upload's signer, Part 3 OBT-RCP-9.5-02, Part 5 OBT-REG-6-04).
+// nextUpdateOf(list): the list's NextUpdate, after which it gives nothing (5-02, 5-06).
+// listIssueDateTimeOf(list): the list's ListIssueDateTime. A status that the list does not state starts at the
+// ListIssueDateTime of a later list (6-03, Table 3), never before this one (5-03), so the OBT host reads with it which
+// lists it keeps.
+// statedStopsOf(list, organizationIdentifier, kind): the start of each `stopped` status of the issuer's services of
+// `kind` that the list states (its current status and its ServiceHistory), whatever the time and whatever its other
+// services: the stops whose last list the OBT host keeps (Part 3 OBT-RCP-9.6-05).
+// All of them take only what readIssuerList gave: a list that was not checked gives no anchor.
 import { parseCertificate, issuedBy, sameBytes, noCertificate, base64Bytes, toBase64 } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
-import { IAT_TOLERANCE } from './step.mjs';
-import { nowOf, b64urlToBytes } from './index.mjs';
+import { nowOf, b64urlToBytes, IAT_TOLERANCE } from './basics.mjs';
 import { subtleOf } from './webCrypto.mjs';
 
 const NS = 'https://openbusinesstrust.eu/ns/lote/v0/';
@@ -45,7 +62,8 @@ const NS = 'https://openbusinesstrust.eu/ns/lote/v0/';
 export const ISSUER_LIST_TYPE = `${NS}IssuersList`;
 /** Table 3: the two kinds of service, by the name that trustAnchorsAt takes. */
 export const ISSUER_LIST_SERVICE_TYPES = Object.freeze({ receipt: `${NS}SvcType/Receipt/Issuance`, key: `${NS}SvcType/BusinessKey/Issuance` });
-const STATUS_WORDS = Object.freeze({ [`${NS}SvcStatus/granted`]: 'granted', [`${NS}SvcStatus/withdrawn`]: 'withdrawn' });
+/** Table 3: `stopped` is the end of a service in order (6-03: its last statuses stand, Part 3 clause 9.6); `withdrawn` the end at once. */
+const STATUS_WORDS = Object.freeze({ [`${NS}SvcStatus/granted`]: 'granted', [`${NS}SvcStatus/stopped`]: 'stopped', [`${NS}SvcStatus/withdrawn`]: 'withdrawn' });
 const STATUS_DETERMINATION = `${ISSUER_LIST_TYPE}/StatusDetn`;
 const SCHEME_RULES = `${ISSUER_LIST_TYPE}/schemerules`;
 /** Table 1: where the list is read in version 0: the OBT host. */
@@ -209,7 +227,7 @@ const INFO_ALWAYS = Object.freeze(['LoTEVersionIdentifier', 'LoTESequenceNumber'
   'ListIssueDateTime', 'NextUpdate', 'DistributionPoints']);
 /** What breaks Table 1 (4-02), as a text; or null. `out` gets the times and, when the list has one, the pointer of 8-02. */
 function schemeFault(info, out, fetchedFrom) {
-  if (!hasOnly(info, [...INFO_ALWAYS, 'PointersToOtherLoTE'], INFO_ALWAYS)) return 'the scheme information has exactly the components of Table 1 (PointersToOtherLoTE only at a change of the operator or of its certificate; no SchemeExtensions)';
+  if (!hasOnly(info, [...INFO_ALWAYS, 'PointersToOtherLoTE', 'SchemeExtensions'], INFO_ALWAYS)) return 'the scheme information has exactly the components of Table 1 (PointersToOtherLoTE only at a change of the operator or of its certificate; SchemeExtensions only to name the OBT standby key)';
   if (info.LoTEVersionIdentifier !== 1) return 'LoTEVersionIdentifier is 1';
   if (!Number.isSafeInteger(info.LoTESequenceNumber) || info.LoTESequenceNumber < 1) return 'LoTESequenceNumber is a whole number from 1';
   if (!isNames(info.SchemeOperatorName)) return 'SchemeOperatorName is a list of names, each with its language';
@@ -227,6 +245,15 @@ function schemeFault(info, out, fetchedFrom) {
   if (out.issued === null || out.nextUpdate === null) return 'ListIssueDateTime and NextUpdate are times in UTC to the second, with "Z" (ETSI TS 119 602 clause 6.1.3)';
   if (!(out.nextUpdate > out.issued) || out.nextUpdate - out.issued > NEXT_UPDATE_DAYS * 86400) return `NextUpdate is after ListIssueDateTime, and at most ${NEXT_UPDATE_DAYS} days after it`;
   if (!Array.isArray(info.DistributionPoints) || info.DistributionPoints.length !== 1 || info.DistributionPoints[0] !== fetchedFrom) return `DistributionPoints is the one address that the checker read the list from (${fetchedFrom})`;
+  // Table 1: SchemeExtensions, when the list has it, is one extension that names the OBT standby key (Part 3 clause
+  // 9.6) by a certificate of it. Only its key is read: a P-256 key, in a certificate that can be read.
+  if (Object.hasOwn(info, 'SchemeExtensions')) {
+    const e = info.SchemeExtensions;
+    const der = Array.isArray(e) && e.length === 1 && hasOnly(e[0], ['OBTStandbyKey']) ? base64Bytes(e[0].OBTStandbyKey) : null;
+    const cert = der === null ? null : certificateIn(der);
+    if (cert === null || !isP256(cert)) return 'SchemeExtensions is one extension, OBTStandbyKey: the base64 of the DER of a certificate of a P-256 key, the OBT standby key (Table 1)';
+    out.standby = der;
+  }
   return null;
 }
 /** What breaks the one pointer of 8-02, as a text; or null. `out.nextAnchor` gets what it hands over. */
@@ -256,7 +283,7 @@ function instanceOf(x, kind, authority, type) {
   if (type !== null && Object.hasOwn(x, 'ServiceTypeIdentifier') && x.ServiceTypeIdentifier !== type) return 'an instance of ServiceHistory has the type of its service';
   if (!isNames(x.ServiceName)) return 'ServiceName holds a name in English';
   // A text first: a list or an object would be read as the text that it turns into.
-  if (typeof x.ServiceStatus !== 'string' || !Object.hasOwn(STATUS_WORDS, x.ServiceStatus)) return 'ServiceStatus is granted or withdrawn (Table 3)';
+  if (typeof x.ServiceStatus !== 'string' || !Object.hasOwn(STATUS_WORDS, x.ServiceStatus)) return 'ServiceStatus is granted, stopped or withdrawn (Table 3)';
   const at = secondsOf(x.StatusStartingTime);
   if (at === null) return 'StatusStartingTime is a time in UTC to the second, with "Z"';
   // Table 3: every service names the certificate policies of the seal certificates that its authority issues to
@@ -423,7 +450,7 @@ export async function readIssuerList(jws, options = {}) {
   if (info === null || !hasOnly(payload, ['LoTE']) || !hasOnly(lote, ['ListAndSchemeInformation', 'TrustedEntitiesList'], ['ListAndSchemeInformation'])) {
     return fail('bad_list', 'the payload is one object with the one member LoTE: ListAndSchemeInformation, and TrustedEntitiesList when an issuer is listed');
   }
-  const read = { issued: null, nextUpdate: null, nextAnchor: null };
+  const read = { issued: null, nextUpdate: null, nextAnchor: null, standby: null };
   const scheme = schemeFault(info, read, fetchedFrom);
   if (scheme !== null) return fail('bad_list', scheme, '4-02');
   if (Object.hasOwn(info, 'PointersToOtherLoTE')) {
@@ -451,7 +478,7 @@ export async function readIssuerList(jws, options = {}) {
   if (now.getTime() / 1000 > read.nextUpdate) return fail('expired', `the list's NextUpdate (${info.NextUpdate}) has passed`);
 
   deepFreeze(lote);
-  READ_LISTS.set(lote, Object.freeze({ entries: Object.freeze(index), nextUpdate: read.nextUpdate }));
+  READ_LISTS.set(lote, Object.freeze({ entries: Object.freeze(index), issued: read.issued, nextUpdate: read.nextUpdate, standby: read.standby }));
   for (const [service, what] of services) READ_SERVICES.set(service, what);
   return {
     ok: true, code: 'ok', list: lote, sequence: info.LoTESequenceNumber,
@@ -469,6 +496,13 @@ function timeOf(t) {
 }
 /** 5-04: the status whose StatusStartingTime is the latest one not after t; null when the service has none from before t. */
 const instanceAt = (service, seconds) => service.instances.find((i) => i.at <= seconds) ?? null;
+/** The list that readIssuerList read, and the kind asked for; a TypeError for any other. */
+function readListOf(list, kind) {
+  const read = isObject(list) ? READ_LISTS.get(list) : undefined;
+  if (read === undefined) throw new TypeError('list is the list that readIssuerList read');
+  if (typeof kind !== 'string' || !Object.hasOwn(ISSUER_LIST_SERVICE_TYPES, kind)) throw new TypeError(`kind is one of ${Object.keys(ISSUER_LIST_SERVICE_TYPES).join(', ')}`);
+  return read;
+}
 
 /**
  * 5-04: what the list says of one service at the time t. It reads the list as it was signed: whether the list may
@@ -482,9 +516,7 @@ export function statusAt(service, t) {
 }
 
 export function trustAnchorsAt(list, t, kind, now) {
-  const read = isObject(list) ? READ_LISTS.get(list) : undefined;
-  if (read === undefined) throw new TypeError('list is the list that readIssuerList read');
-  if (typeof kind !== 'string' || !Object.hasOwn(ISSUER_LIST_SERVICE_TYPES, kind)) throw new TypeError(`kind is one of ${Object.keys(ISSUER_LIST_SERVICE_TYPES).join(', ')}`);
+  const read = readListOf(list, kind);
   const seconds = timeOf(t);
   const current = nowOf({ now }).getTime() / 1000;
   const trustAnchors = [];
@@ -507,4 +539,144 @@ export function trustAnchorsAt(list, t, kind, now) {
     }
   }
   return kind === 'key' ? { trustAnchors, trustAnchorIssuers, trustAnchorPolicies, trustAnchorFacts } : { trustAnchors, trustAnchorIssuers, trustAnchorPolicies };
+}
+
+/**
+ * Part 5 OBT-REG-6-04: the services of `kind` that the list states `granted` at the time `at` and `withdrawn` at one
+ * time or more: [{ organizationIdentifier, certificate, withdrawn }], the issuer and the authority of the service as it
+ * was granted at `at`, and the start of each `withdrawn` status of it that the list states, oldest first (a withdrawal
+ * before `at`, followed by a new grant, included; one dated after `now` too: a list is read up to 300 seconds before
+ * its ListIssueDateTime, 5-02, and no status it states starts after that, Table 3). A withdrawal says that the seal key
+ * may have been lost, and maybe before it was found: a checker relies on no credential whose seal certificate began
+ * before a withdrawal of the service that vouches for it, with a time stamp or with none (6-04). So a withdrawal counts
+ * while it is the current status, after a stop that follows it (5-07: a service stopped just after a withdrawal gives
+ * no reading), and after a new grant. It is a service's, never the whole entry's: an issuer that the list states listed
+ * now under another authority (6-03) keeps the credentials sealed there. `at` is the time that picks the anchors (5-05:
+ * a trusted time stamp's time, or the current time); `now` is the current time, and is never left out. After the list's
+ * NextUpdate it gives none (5-02, 5-06).
+ */
+export function withdrawnAt(list, kind, at, now) {
+  const read = readListOf(list, kind);
+  if (Object.prototype.toString.call(at) !== '[object Date]' || Number.isNaN(at.getTime())) throw new TypeError('at is the time that picks the anchors: a Date that holds a time');
+  if (now === undefined) throw new TypeError('now is the current time: withdrawnAt answers nothing after the list\'s NextUpdate, and is never asked without it');
+  const seconds = at.getTime() / 1000;
+  const current = nowOf({ now }).getTime() / 1000;
+  if (current > read.nextUpdate) return [];
+  const out = [];
+  for (const entry of read.entries) {
+    for (const service of entry.services) {
+      if (service.kind !== kind) continue;
+      const then = instanceAt(service, seconds);
+      if (then === null || then.status !== 'granted') continue;
+      const times = service.instances.filter((i) => i.status === 'withdrawn').map((i) => i.at).sort((a, b) => a - b);
+      if (times.length > 0) out.push({ organizationIdentifier: entry.organizationIdentifier, certificate: then.certificate.slice(), withdrawn: times.map((t) => new Date(t * 1000)) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Part 5 OBT-REG-6-04, for a signer read at `now` (the OBT host's upload check, Part 3 OBT-RCP-9.5-02): each service
+ * of the issuer `organizationIdentifier` that the list names, of either kind, whatever its status at `now`, also while
+ * it is `withdrawn`: [{ kind, certificate, withdrawn }], its kind ('receipt' or 'key'), its authority (DER; one
+ * service has one authority, 4-04) and the start of each `withdrawn` status of it that the list states, oldest first
+ * (one dated after `now` too, as withdrawnAt gives it). [] when
+ * the list names no service of the issuer, and after the list's NextUpdate (5-02, 5-06). withdrawnAt answers for the
+ * services granted at a time, as a checker reads them; this answers for every service of one issuer, granted now or not.
+ */
+export function servicesOf(list, organizationIdentifier, now) {
+  const read = isObject(list) ? READ_LISTS.get(list) : undefined;
+  if (read === undefined) throw new TypeError('list is the list that readIssuerList read');
+  if (typeof organizationIdentifier !== 'string') throw new TypeError('organizationIdentifier is the issuer\'s organizationIdentifier');
+  if (now === undefined) throw new TypeError('now is the current time: servicesOf answers nothing after the list\'s NextUpdate, and is never asked without it');
+  const current = nowOf({ now }).getTime() / 1000;
+  if (current > read.nextUpdate) return [];
+  return read.entries.filter((e) => e.organizationIdentifier === organizationIdentifier).flatMap((e) => e.services).map((s) => ({
+    kind: s.kind,
+    certificate: s.authority.der.slice(),
+    withdrawn: s.instances.filter((i) => i.status === 'withdrawn').map((i) => i.at).sort((a, b) => a - b).map((t) => new Date(t * 1000)),
+  }));
+}
+/**
+ * Part 3 OBT-RCP-9.6-05: the start of each `stopped` status of the issuer's services of `kind` that a list that
+ * readIssuerList read states, in its current statuses and its ServiceHistory, oldest first, whatever the time and
+ * whatever the issuer's other services (standbyAt answers only for an issuer stopped now, and a stop hidden by another
+ * service granted now can come back when that one ends). The OBT host keeps the last list of each (listsToKeep).
+ */
+export function statedStopsOf(list, organizationIdentifier, kind) {
+  const read = readListOf(list, kind);
+  if (typeof organizationIdentifier !== 'string' || organizationIdentifier === '') throw new TypeError('organizationIdentifier is the issuer\'s organizationIdentifier');
+  const at = new Set();
+  for (const entry of read.entries) {
+    if (entry.organizationIdentifier !== organizationIdentifier) continue;
+    for (const service of entry.services) {
+      if (service.kind !== kind) continue;
+      for (const instance of service.instances) if (instance.status === 'stopped') at.add(instance.at);
+    }
+  }
+  return [...at].sort((a, b) => a - b).map((t) => new Date(t * 1000));
+}
+/**
+ * 6-03, 5-03: the ListIssueDateTime of a list that readIssuerList read. A status that the list does not state starts
+ * at the ListIssueDateTime of a later list (Table 3, StatusStartingTime), never before this one.
+ */
+export function listIssueDateTimeOf(list) {
+  const read = isObject(list) ? READ_LISTS.get(list) : undefined;
+  if (read === undefined) throw new TypeError('list is the list that readIssuerList read');
+  return new Date(read.issued * 1000);
+}
+/** 5-02, 5-06: the NextUpdate of a list that readIssuerList read, after which the list gives nothing. */
+export function nextUpdateOf(list) {
+  const read = isObject(list) ? READ_LISTS.get(list) : undefined;
+  if (read === undefined) throw new TypeError('list is the list that readIssuerList read');
+  return new Date(read.nextUpdate * 1000);
+}
+
+/**
+ * Part 5 OBT-REG-5-07, Part 3 clause 9.6: the standby key that the list names, and each issuer that has stopped for
+ * `kind` at `now`. A service of that kind gives a stop when it is stopped at `now`, the status just before the stop
+ * was granted, and no service of that kind of the entry was granted at the time of the stop (a move to another
+ * authority is no stop) nor is at `now`. It is the service's: a service withdrawn, or stopped just after a withdrawal,
+ * gives none, and another service of the entry withdrawn does not take the stop away (6-04: the withdrawal is the
+ * service's, 6-03). The stop's anchor is that last granted status's authority, policies and facts,
+ * as the list stated them while the issuer was listed; `from` is when the granted run that ends at the stop began
+ * (the earliest of the granted statuses just before it, with none other between, that name the same policies as the
+ * last; one service has one authority, 4-04): a time stamp chains to the stop's anchor only from then (5-07, which
+ * replaces 5-05 after a stop: a stamp in an earlier run is read under no anchor). After the list's NextUpdate the list
+ * gives nothing (5-02, 5-06). Each stop also gives the start of each `withdrawn` status of its service that the list
+ * states (`withdrawn`, oldest first, one dated after `now` too): 6-04 relies on no credential sealed by a certificate
+ * that began before one. The answer
+ * names its `kind`: a reader of the other kind refuses it.
+ */
+export function standbyAt(list, kind, now) {
+  const read = readListOf(list, kind);
+  const current = nowOf({ now }).getTime() / 1000;
+  if (current > read.nextUpdate) return { kind, certificate: null, stopped: [] };
+  const stopped = [];
+  for (const entry of read.entries) {
+    const ofKind = entry.services.filter((service) => service.kind === kind);
+    if (ofKind.some((service) => instanceAt(service, current)?.status === 'granted')) continue;
+    for (const service of ofKind) {
+      const k = service.instances.findIndex((i) => i.at <= current);
+      const before = k < 0 ? undefined : service.instances[k + 1];
+      if (k < 0 || service.instances[k].status !== 'stopped' || before === undefined || before.status !== 'granted') continue;
+      const stopAt = service.instances[k].at;
+      if (ofKind.some((other) => instanceAt(other, stopAt)?.status === 'granted')) continue;
+      // The granted run that ends at the stop, under the policies of its last granted status (one service has one
+      // authority, 4-04): a receipt stamped before it (under other policies, before a withdrawal or an earlier stop)
+      // is read under none of them (5-07).
+      const same = (i) => i?.status === 'granted' && [...i.policies].sort().join(' ') === [...before.policies].sort().join(' ');
+      let first = k + 1;
+      while (same(service.instances[first + 1])) first += 1;
+      stopped.push({
+        organizationIdentifier: entry.organizationIdentifier, at: new Date(stopAt * 1000), from: new Date(service.instances[first].at * 1000),
+        trustAnchor: before.certificate.slice(), policies: [...before.policies], ...(kind === 'key' ? { facts: [...before.facts] } : {}),
+        // Each withdrawal of the service that the list states, oldest first: one before the granted run that ends at
+        // the stop, followed by a new grant (6-04: a credential sealed by a certificate that began before it is not
+        // relied on), and one dated after `now`, which a list read before its ListIssueDateTime can state.
+        withdrawn: service.instances.filter((i) => i.status === 'withdrawn').map((i) => i.at).sort((x, y) => x - y).map((t) => new Date(t * 1000)),
+      });
+    }
+  }
+  return { kind, certificate: read.standby === null ? null : read.standby.slice(), stopped };
 }

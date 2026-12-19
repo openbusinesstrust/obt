@@ -1,0 +1,16 @@
+{
+  "header": {
+    "alg": "ES256",
+    "typ": "obt-step+jwt"
+  },
+  "payload": {
+    "iat": 1799661900,
+    "obt": {
+      "kind": "accept",
+      "deal": "2DJQIS9wwWP_nq_8em-5nw",
+      "from": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+      "to": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
+      "answers": "sha256:jFENe6lJV0RpVIc6TMESUn6xLRSgytwiwnOICkm59b0"
+    }
+  }
+}

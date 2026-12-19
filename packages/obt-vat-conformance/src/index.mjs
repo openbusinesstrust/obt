@@ -61,6 +61,14 @@ const FACT_KEYS = {
     'consumption_country', 'route_countries', 'bought_in_outside_eu', 'art59_point', 'national_item', 'conditions',
     // Art. 59a: where the service is effectively used and enjoyed.
     'effective_use_country',
+    // underlying_supply_rule: for the rule intermediary, the kind of the supply arranged, as one of Part 3's place-of-supply
+    // rule words (Art. 46 places the service where that supply is; a State's exemption of an intermediary may reach some
+    // kinds only, such as Germany's of a cross-border passenger transport by air or sea, § 4 Nr. 5 Buchst. b UStG).
+    'underlying_supply_rule',
+    // underlying_supply_postal_code: for the rule intermediary, the postal code of the place where the arranged supply takes
+    // place, beside underlying_supply_country. A State may hold territories outside the VAT area (Arts. 5 to 7), and an
+    // operation there is outside it (Art. 153 exempts an intermediary's service on an operation outside the Community).
+    'underlying_supply_postal_code',
     // call_off_stock { event }: the event of a call-off stock arrangement (Art. 17a): the transfer out (17a(1), not a
     // supply), the call-off (17a(3)), twelve months passed (17a(4)), a return (17a(5)), a substituted customer (17a(6)),
     // a condition that ended (17a(7)). voucher { kind, event, in_name_of_other }: a single-purpose or multi-purpose
@@ -313,6 +321,15 @@ export function validatePack(pack) {
       for (const k of ['chain', 'triangular', 'call_off_stock']) if (sup[k] !== undefined) bad.push(`${at}: facts.supply.deemed_supplier stands with no ${k} beside it (Art. 36a(4); Art. 36b ascribes the transport)`);
     }
     if (!RULES.has(sup.rule)) bad.push(`${at}: facts.supply.rule is not an OBT place-of-supply rule`);
+    if (sup.underlying_supply_rule !== undefined) {
+      if (!RULES.has(sup.underlying_supply_rule)) bad.push(`${at}: facts.supply.underlying_supply_rule is not an OBT place-of-supply rule`);
+      if (sup.rule !== 'intermediary') bad.push(`${at}: facts.supply.underlying_supply_rule belongs to the rule intermediary (Art. 46)`);
+    }
+    if (sup.underlying_supply_postal_code !== undefined) {
+      if (typeof sup.underlying_supply_postal_code !== 'string' || sup.underlying_supply_postal_code.trim() === '') bad.push(`${at}: facts.supply.underlying_supply_postal_code is a postal code, as text`);
+      if (sup.rule !== 'intermediary') bad.push(`${at}: facts.supply.underlying_supply_postal_code belongs to the rule intermediary (Art. 46)`);
+      if (sup.underlying_supply_country === undefined) bad.push(`${at}: facts.supply.underlying_supply_postal_code stands beside facts.supply.underlying_supply_country`);
+    }
     if (sup.art59_point !== undefined && !ART59_POINTS.has(sup.art59_point)) bad.push(`${at}: facts.supply.art59_point is a letter of Art. 59 or 'none'`);
     if (sup.energy_to !== undefined && sup.energy_to !== 'taxable_dealer' && sup.energy_to !== 'end_user') bad.push(`${at}: facts.supply.energy_to is taxable_dealer or end_user`);
     if (sup.hire_days !== undefined && !(Number.isInteger(sup.hire_days) && sup.hire_days > 0)) bad.push(`${at}: facts.supply.hire_days is a whole number of days`);
@@ -473,9 +490,11 @@ export const EARLIER_VERSIONS = Object.freeze({
   'eu-commission@2026.1': '632ea1e0c035560f244ecd48e807b7c39bddae997cec40387cd4066ec10a4984',
   'eu-commission@2026.2': '8dd795b86c587488a3e4cc15a8add4d537fc010c0bab4b7ce51e9c5d9146d1b6',
   'eu-commission@2026.3': '6bc2b506c6fbef5c5df7c7f192e1259926bc686f47b4007b1f999b69aa686930',
+  'eu-commission@2026.4': '36e8a4e758e2112b7d322111e0d642518e11de644a5ae0078158463db61b3729',
   'eu-core@2026.1': '3097982a30184a071acd441365d20df4281966a019b57c7dafa4aa4850912125',
   'eu-core@2026.2': '51de79fd6d0d265c6c133c89621118a9da5c94abef4fd5600a42e09a73e3ae81',
   'eu-core@2026.3': 'c58c9f819b8416f569abe938986982ba666a8e138926f3d01663849c6fdbe1d0',
+  'eu-core@2026.4': '87169b3030dd5f1b33ab7b4fc00092a62dfba891e3e64b027c69dc189b6191aa',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
   'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',

@@ -16,7 +16,7 @@ import { checkReceipt } from '@openbusinesstrust/checker';
 import { checkPreceding } from '@openbusinesstrust/checker/preceding';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
 import { compareAnswer } from '@openbusinesstrust/vat-conformance';
-import { testTrustAnchors } from './testList.mjs';
+import { testIssuerList } from './testList.mjs';
 
 /** OBT-CHK-7.5-05: the statuses that read as revoked. */
 export const REVOKED_STATUSES = Object.freeze(['invalid', 'withdrawn']);
@@ -155,7 +155,7 @@ function argumentsOf(name, { set, answers, now, typeMetadata }) {
   if (!(typeMetadata instanceof Uint8Array)) throw new TypeError(`${name}: typeMetadata is the bytes of the receipt's type metadata file`);
 }
 
-/** The reference checker on one answer, with the anchors of the test list and the issuer's own document in hand. A throw of the checker is an answer too. */
+/** The reference checker on one answer, with the test issuer list (`issuerList`) and the issuer's own document in hand. A throw of the checker is an answer too. */
 async function read(answer, { anchors, roots, now, typeMetadata, fetchStatusList, fetchCrl }) {
   try {
     return await checkReceipt(answer.receipt, {
@@ -171,7 +171,7 @@ const notOk = (result) => result.steps.filter((s) => s.ok !== true).map((s) => `
 const said = (result) => `${result.verdict}, ${result.complete ? 'complete' : 'not complete'}${result.status === null ? '' : `, status ${result.status}`}${notOk(result).length > 0 ? ` (${notOk(result).join('; ')})` : ''}`;
 /** `do_not_rely` for the status alone: every step ran, and only the status step is not ok. */
 const onlyTheStatus = (result) => result.verdict === 'do_not_rely' && result.complete === true && result.steps.every((s) => s.ok === true || s.id === 'status');
-const anchorsOf = (answers, set, now, subtle) => testTrustAnchors({ issuer: { name: answers.issuer.name, organizationIdentifier: answers.issuer.organization_identifier }, authority: answers.authority, sealPolicies: answers.seal_policies, territory: set.governing_state, now, subtle });
+const anchorsOf = async (answers, set, now, subtle) => ({ issuerList: await testIssuerList({ issuer: { name: answers.issuer.name, organizationIdentifier: answers.issuer.organization_identifier }, authority: answers.authority, sealPolicies: answers.seal_policies, territory: set.governing_state, now, subtle }) });
 
 /**
  * OBT-CHK-7.5-05: "the runner names two receipts of the test". Two of the plain receipts of the first run (a valid

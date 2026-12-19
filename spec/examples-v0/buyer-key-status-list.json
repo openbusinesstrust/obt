@@ -1,0 +1,19 @@
+{
+  "header": {
+    "typ": "statuslist+jwt",
+    "alg": "ES256",
+    "x5c": [
+      "MIICcTCCAhagAwIBAgIQAb/IleYVEqn3zMuECC1tezAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMH4xCzAJBgNVBAYTAkRFMSswKQYDVQQKDCJFeGFtcGxlIEtleSBJc3N1ZXIgR21iSCAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRERS05ODc2NTQzMjExKDAmBgNVBAMMH09CVCBFeGFtcGxlIEtleSBTZWFsIChub3QgcmVhbCkwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASRXnD3oq/viCkjgDQQXm20ufcE0CgPCeCi+5tfaVEnu4EN44EoaT/bhr/FbP7V3RSE2PKNDS4lTFW3H+Oi/P07o4GSMIGPMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgDAMB8GA1UdEQQYMBaGFGh0dHBzOi8va2V5cy5leGFtcGxlMDwGA1UdHwQ1MDMwMaAvoC2GK2h0dHBzOi8vY2EuZXhhbXBsZS9jcmwvb2J0LWV4YW1wbGUtcm9vdC5jcmwwEAYDVR0gBAkwBzAFBgOINwEwCgYIKoZIzj0EAwIDSQAwRgIhAMMqMGgV2leHVw+zr1cCoPdJnuxe6nEg8LfDVqbozi8oAiEAs1BlJlgJWYwrgv1FdNsDumY1sVrSlyNPlLGdBjLa/p0="
+    ]
+  },
+  "payload": {
+    "sub": "https://openbusinesstrust.eu/status/key-issuer-example/keys/1",
+    "iat": 1799925000,
+    "exp": 1799932200,
+    "ttl": 3600,
+    "status_list": {
+      "bits": 1,
+      "lst": "eNpjYIAAAAAIAAE"
+    }
+  }
+}

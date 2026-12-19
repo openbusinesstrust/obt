@@ -17,6 +17,8 @@ in the page. It is served at https://openbusinesstrust.eu, built by the public r
 | `build/obtSite.ts`, `build/build.ts` | The build |
 | `obt.md`, `llms.txt`, `robots.txt` | The Markdown twin, the index for agents, and the crawlers' file |
 | `build/specSite.ts`, `build/specMarkdown.ts`, `build/pages.ts` | The whole site |
+| `build/make-open-points.mjs` | The open points page (`spec/obt-open-points.md`), made from the Parts |
+| `build/make-examples-page.mjs`, `build/zipFiles.ts` | The examples page (`spec/obt-examples.md`), its decoded files and the zip of its folder |
 
 Notes on the files:
 

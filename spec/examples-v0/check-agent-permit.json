@@ -1,0 +1,82 @@
+{
+  "checked": "agent-permit.sd-jwt",
+  "at": "2027-01-14T11:30:00.000Z",
+  "act": "issue_invoice",
+  "verdict": "valid",
+  "complete": false,
+  "permit_digest": "obt-permit:sha256:5Z55mYhNRlgk4EvryHohJ9zlkZX8pxfPi-_l2133xT8",
+  "steps": [
+    {
+      "id": "parse",
+      "ok": true,
+      "code": "ok",
+      "detail": "1 disclosure(s)"
+    },
+    {
+      "id": "header",
+      "ok": true,
+      "code": "ok",
+      "detail": "a permit the business signed"
+    },
+    {
+      "id": "anchor",
+      "ok": true,
+      "code": "ok",
+      "detail": "the Business Key obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo is valid"
+    },
+    {
+      "id": "signature",
+      "ok": true,
+      "code": "ok",
+      "detail": "signed by the business's holder key"
+    },
+    {
+      "id": "disclosures",
+      "ok": true,
+      "code": "ok",
+      "detail": "the tax id is shown and matches its digest"
+    },
+    {
+      "id": "claims",
+      "ok": true,
+      "code": "ok",
+      "detail": "the claims follow Annex A.1 and clause 5"
+    },
+    {
+      "id": "business",
+      "ok": true,
+      "code": "ok",
+      "detail": "the permit names the business of its key"
+    },
+    {
+      "id": "type",
+      "ok": true,
+      "code": "ok",
+      "detail": "type https://openbusinesstrust.eu/vct/permit/v0"
+    },
+    {
+      "id": "time",
+      "ok": true,
+      "code": "ok",
+      "detail": "the agent may act until 2027-03-31T23:59:59.000Z"
+    },
+    {
+      "id": "status",
+      "ok": true,
+      "code": "ok",
+      "detail": "valid, read at 2027-01-14T11:28:00.000Z"
+    },
+    {
+      "id": "act",
+      "ok": true,
+      "code": "ok",
+      "detail": "the agent may issue_invoice"
+    },
+    {
+      "id": "holder",
+      "ok": null,
+      "code": "not_run",
+      "detail": "no KB-JWT: the permit states its facts, not who handed it"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "header": {
+    "typ": "statuslist+jwt",
+    "alg": "ES256"
+  },
+  "payload": {
+    "sub": "https://seller.example/obt/permits/1",
+    "iat": 1799926080,
+    "exp": 1799926680,
+    "ttl": 60,
+    "status_list": {
+      "bits": 1,
+      "lst": "eNpjYIAAAAAIAAE"
+    }
+  }
+}

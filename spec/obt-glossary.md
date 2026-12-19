@@ -1,6 +1,6 @@
 # OBT Glossary
 
-**Version:** v0 working draft, 13 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -88,7 +88,8 @@ each. Where two parts use a term in different scopes, the entry says how each pa
 | sealed round | A request whose answers come first as digests and are opened after a close, so no answer is changed after another is seen. | Part 11 |
 | session | An order with a unit price, a unit, a cap and how it is paid (each unit as used, before the units, or after them): many payments on one order, a statement and an invoice for each period. | Part 11 |
 | sole trader | A business that is a natural person. | Part 1 |
-| standby key | A key of the OBT host that an issuer authorises in advance to sign fresh copies of its lists if it stops. | Part 3 clause 9.6 |
+| standby certificate | The X.509 certificate of the standby key that an issuer's seal key signs: how the issuer authorises that key in advance. | Part 3 OBT-RCP-9.6-01 |
+| standby key | A key of the OBT host, named in the issuer list, that an issuer authorises in advance to sign fresh copies of its receipt and key lists if it stops. A checker reads such a copy as "valid as of the last list". It signs no permit list. | Part 3 clause 9.6, Part 5 Table 1 |
 | standing step | A seller's terms for any business, published at its own address. An order over it is the agreement. | Part 11 |
 | statement | A session's `deliver`, signed by the seller: the units used in one period, their price and the total so far. Its invoice agrees with it. | Part 11 |
 | status list | A Token Status List published by the issuer. | Part 3 |
@@ -147,3 +148,5 @@ each. Where two parts use a term in different scopes, the entry says how each pa
 | v0 working draft | 8 December 2026 | Six terms of the version 1 drafts: account digest, deal file, door and door file, got note, payment note, refusal note. |
 | v0 working draft | 13 December 2026 | Editorial: plainer words throughout; no rule changed. |
 | v0 working draft | 13 December 2026 | agent, relying party, VAT engine: defined in Part 0 Annex B (Part 0's roles moved there from its clause 7). |
+| v0 working draft | 17 December 2026 | "standby certificate" (new) and "standby key" (Part 3 clause 9.6, built). The issuer list names the key, and a checker reads a copy it signs as "valid as of the last list". The key signs no permit list. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

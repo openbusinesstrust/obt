@@ -318,4 +318,4 @@ export function loadTestSet(file = TEST_SET_FILE, options = {}) {
 export { ANSWERS_FILE, ANSWERS_FORMAT, MAX_ANSWER_FILE_BYTES, MAX_TIME_STAMP_AUTHORITIES, loadAnswers, validateAnswers } from './answers.mjs';
 export { RECEIPT_MEDIA_TYPE, REVOKED_STATUSES, TIME_STAMP_MEDIA_TYPE, claimDifferences, domainProblem, engineProblem, runFirst, runSecond, validateFirstRun, validateSecondRun } from './run.mjs';
 export { MAX_SEAL_CHAIN, REPORT_FORMAT, REPORT_JWS_TYPE, RUNNER, checkSealedReport, reportOf, sealReport, validateReport } from './report.mjs';
-export { TEST_LIST_OPERATOR, makeTestIssuerList, testTrustAnchors } from './testList.mjs';
+export { TEST_LIST_OPERATOR, makeTestIssuerList, testIssuerList, testTrustAnchors } from './testList.mjs';

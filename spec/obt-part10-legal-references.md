@@ -1,6 +1,6 @@
 # OBT Part 10: Legal references (LexPin profile)
 
-**Version:** v0 working draft, 14 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -91,6 +91,7 @@ A `law` entry of a decision (Part 3 OBT-RCP-5.5-32) keeps its frozen shape: `act
 | v0 working draft | 13 December 2026 | Editorial: requirements written as plain statements now use "shall"; no rule changed. |
 | v0 working draft | 13 December 2026 | Editorial: the executive summary and the scope say that a quoted source of a conformance pack gives a reference, as 8-01 and Part 6 clause 7.1 require. |
 | v0 working draft | 13 December 2026 | Editorial: OBT-REF-7-04 says "shall equal", as 7-03 and 7-06 do; no rule changed. |
-| v0 working draft | 13 December 2026 | OBT-REF-8-02: it names the packs it is for, those whose quoted sources were written before `ref` was asked (it read as every pack that adds `ref`). |
-| v0 working draft | 14 December 2026 | OBT-REF-7-03 names Spain's act keys (Part 7 Annex ES, Annex A). OBT-REF-7-04: where a country annex's form prints one level in more than one way, the annex reads `article` into a path, and that path shall equal the path of `ref` (Spain, Part 7 OBT-ES-3-10); a Spanish example. A path that renders into `article` still renders, as before. |
+| v0 working draft | 13 December 2026 | OBT-REF-8-02 names the packs it is for: those whose quoted sources were written before `ref` was asked (it read as every pack that adds `ref`). |
+| v0 working draft | 14 December 2026 | OBT-REF-7-03 names Spain's act keys (Part 7 Annex ES, Annex A). OBT-REF-7-04: where a country annex's form prints one level in more than one way (Spain, Part 7 OBT-ES-3-10), the annex reads `article` into a path. That path shall equal the path of `ref`. A Spanish example is added. A path that renders into `article` still renders, as before. |
 | v0 working draft | 14 December 2026 | Editorial: OBT-REF-7-04's Spanish example names the Ley del IVA's edition 2026-11-25, the day the BOE's consolidated text states (it said 2026-02-28, the day of an older copy). No rule changed. |
+| v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |

@@ -133,15 +133,28 @@ describe('the canonical form of an e-invoice is bound by the file', () => {
   it('the attributes of an element are in order by the place of their namespace name: long names cost no more work', () => {
     // 499 namespaces whose names of 2,048 characters differ in their last 8 only, and 60 elements that each use all.
     const K = 499;
-    const names = Array.from({ length: K }, (_, k) => `urn:${'u'.repeat(MAX_NAMESPACE_NAME_CHARS - 12)}${String((k * 7919 + 13) % K).padStart(8, '0')}`);
+    const digits = (k: number) => String((k * 7919 + 13) % K).padStart(8, '0');
     const used = Array.from({ length: K }, (_, k) => ` p${k}:a=""`).join('');
-    const file = enc.encode(`<Invoice xmlns="${UBL}"${names.map((name, k) => ` xmlns:p${k}="${name}"`).join('')}${used}>${`<a${used}/>`.repeat(60)}</Invoice>`);
-    const start = performance.now();
+    const fileOf = (names: string[]) => enc.encode(`<Invoice xmlns="${UBL}"${names.map((name, k) => ` xmlns:p${k}="${name}"`).join('')}${used}>${`<a${used}/>`.repeat(60)}</Invoice>`);
+    const names = Array.from({ length: K }, (_, k) => `urn:${'u'.repeat(MAX_NAMESPACE_NAME_CHARS - 12)}${digits(k)}`);
+    const file = fileOf(names);
+    // The same file with names that differ in their first 8 characters: a whole compare of two of them stops there.
+    const early = fileOf(Array.from({ length: K }, (_, k) => `urn:${digits(k)}${'u'.repeat(MAX_NAMESPACE_NAME_CHARS - 12)}`));
+    /** The least time of three reads of a file: the clock of a loaded machine only adds to a read. */
+    const leastMs = (bytes: Uint8Array) => Math.min(...[0, 1, 2].map(() => {
+      const start = performance.now();
+      readEinvoice(bytes);
+      return performance.now() - start;
+    }));
     const answer = readEinvoice(file);
-    const ms = performance.now() - start;
     if (!answer.ok) throw new Error(answer.why);
-    // With each pair of names compared whole, this file of 1.3 MB took 1.6 s.
-    expect(ms).toBeLessThan(800);
+    // With each pair of names compared whole, this file of 1.3 MB took 1.4 to 2 s, about 27 times the file whose names
+    // differ early. Ordered by the place of the name (the names put in order once), it takes about twice that file's
+    // time. The two are read on one machine at one time, so a slow or loaded machine slows both: the ratio is asserted,
+    // not the clock, with room for twice the time of today's order.
+    const ms = leastMs(file);
+    const msEarly = leastMs(early);
+    expect(ms, `${Math.round(ms)} ms, and ${Math.round(msEarly)} ms with the names that differ early`).toBeLessThan(4 * msEarly + 50);
     // The order is the order of the names: the prefix of the first attribute of a child names the least name.
     const form = new TextDecoder().decode(answer.canonical);
     const least = names.indexOf([...names].sort()[0]!);

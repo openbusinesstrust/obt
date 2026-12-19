@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { checkReceipt } from '../src/index.mjs';
 import { checkReceiptClaims } from '../rules/receipt-rules.mjs';
-import { readVectors, optionsOf, receiptOf, FIXTURES } from './vectorOptions.mjs';
+import { readVectors, optionsOf, receiptOf, FIXTURES, standbyFiles } from './vectorOptions.mjs';
 
 interface Vector { name: string; receipt: string; expect: { verdict: string; complete: boolean; steps: Record<string, string> } }
 const file = readVectors() as { format: string; defaults: Record<string, unknown>; vectors: Vector[] };
@@ -22,7 +22,8 @@ describe('🔴 the signed-receipt vectors say what the checker does', () => {
     const named = new Set<string>();
     // A list of files, or a map from an address to the file served there (crl_at_distribution_points).
     const add = (x: unknown) => { if (typeof x === 'string') named.add(x); else if (Array.isArray(x)) x.forEach(add); else if (x && typeof x === 'object') Object.values(x).forEach(add); };
-    for (const v of [file.defaults, ...file.vectors]) for (const [k, x] of Object.entries(v)) if (k !== 'name' && k !== 'now' && k !== 'expect' && k !== 'trust_anchor_issuers' && k !== 'trust_anchor_policies') add(x);
+    for (const v of [file.defaults, ...file.vectors]) for (const [k, x] of Object.entries(v)) if (k !== 'name' && k !== 'now' && k !== 'expect' && k !== 'trust_anchor_issuers' && k !== 'trust_anchor_policies' && k !== 'standby') add(x);
+    for (const v of file.vectors) add(standbyFiles((v as { standby?: unknown }).standby));
     expect([...named].filter((n) => !fs.existsSync(path.join(FIXTURES, n)))).toEqual([]);
   });
   it('the type metadata beside the vectors is the file the receipts\' vct#integrity names', () => {
@@ -33,8 +34,13 @@ describe('🔴 the signed-receipt vectors say what the checker does', () => {
   });
   it.each(file.vectors.map((v) => [v.name, v] as const))('%s', async (_name, v) => {
     const r = await checkReceipt(receiptOf(v), optionsOf(v, file.defaults, checkReceiptClaims));
+    // Part 3 OBT-RCP-9.6-02: a vector of a stopped issuer says the time of the stop that the answer states (or null).
+    const { status_as_of: asOf, ...expected } = v.expect as typeof v.expect & { status_as_of?: string | null };
     expect({ verdict: r.verdict, complete: r.complete, steps: Object.fromEntries(r.steps.filter((s) => s.ok !== true).map((s) => [s.id, s.code])) })
-      .toEqual(v.expect);
+      .toEqual(expected);
+    expect(r.statusAsOf).toBe(asOf ?? null);
+    const status = r.steps.find((s) => s.id === 'status');
+    if (status?.ok === true) expect(status.code).toBe(asOf ? 'as_of_last_list' : 'ok');
   });
   it('🔴 no vector makes the checker read the network for a receipt whose chain reaches no listed issuer', async () => {
     const read: string[] = [];

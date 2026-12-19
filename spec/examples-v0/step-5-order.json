@@ -1,0 +1,34 @@
+{
+  "header": {
+    "alg": "ES256",
+    "typ": "obt-step+jwt"
+  },
+  "payload": {
+    "iat": 1799661600,
+    "obt": {
+      "kind": "order",
+      "deal": "2DJQIS9wwWP_nq_8em-5nw",
+      "from": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
+      "to": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+      "answers": "sha256:W0Ey1XWrM0pVYW2UwNI3A1LznPya00Ed3ZQgYp2JYck",
+      "terms": {
+        "digest": "sha256:tZZDRFNnQj3R38Od-FSMKnFgZc1OR1Q5GLk20C_PVLY",
+        "media_type": "text/plain"
+      },
+      "terms_form": "obt-text-1",
+      "unit_price": "100.000000",
+      "unit": "HUR",
+      "quantity": "10.000000",
+      "amount": "1000.00",
+      "currency": "EUR",
+      "payment_days": 30,
+      "payment_methods": [
+        {
+          "means": "bank_transfer"
+        }
+      ],
+      "governing_law": "PT",
+      "until": 1799834400
+    }
+  }
+}

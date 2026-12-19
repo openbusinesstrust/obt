@@ -23,7 +23,7 @@ export interface CaseFacts {
   };
   supply: {
     rule: PlaceOfSupplyRule; property_country?: string; performed_country?: string; departure_country?: string; arrival_country?: string;
-    dispatch_country?: string; installation_country?: string; underlying_supply_country?: string; handover_country?: string;
+    dispatch_country?: string; installation_country?: string; underlying_supply_country?: string; underlying_supply_rule?: string; underlying_supply_postal_code?: string; handover_country?: string;
     hire_days?: number; vessel?: boolean; energy_to?: 'taxable_dealer' | 'end_user'; consumption_country?: string;
     route_countries?: string[]; bought_in_outside_eu?: 'none' | 'all' | 'partly';
     art59_point?: 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'none';

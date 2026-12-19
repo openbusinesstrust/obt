@@ -16,6 +16,7 @@ import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type
 import { PACKS_DIR, testPackPages, testsIndexMd, type TestedEngine } from './testsSite.js';
 import type { LegalRefHref } from './legalRefLinks.js';
 import { flowSvg, READING_PATHS, shortHtml, SPEC_GUIDE } from './specGuide.js';
+import { zipOf, type ZipEntry } from './zipFiles.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
 export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
@@ -40,10 +41,36 @@ export const SPEC_PAGES = [
   { slug: 'part-10', file: 'spec/obt-part10-legal-references.md', menu: 'Part 10 · Legal references' },
   { slug: 'part-11', file: 'spec/obt-part11-signed-terms.md', menu: 'Part 11 · Signed Terms' },
   { slug: 'part-12', file: 'spec/obt-part12-track-record-outline.md', menu: 'Part 12 · Track Record (outline)' },
+  { slug: 'examples', file: 'spec/obt-examples.md', menu: 'Examples · one file for each step' },
   { slug: 'glossary', file: 'spec/obt-glossary.md', menu: 'Glossary' },
   { slug: 'open-points', file: 'spec/obt-open-points.md', menu: 'Open points' },
   { slug: 'rulebook-receipt', file: 'spec/rulebooks/obt-receipt-rulebook-v0.md', menu: 'EU rulebook · Compliance Receipt' },
 ] as const;
+
+/** The examples' folder (the page `examples`), and the zip of it that the site serves in it (no zip is in the tree). */
+export const EXAMPLES_DIR = 'spec/examples-v0';
+export const EXAMPLES_ZIP = `${EXAMPLES_DIR}/obt-examples-v0.zip`;
+
+/**
+ * The entries of the examples' zip: every file of the folder, and each file outside it that its `check-options.json`
+ * names (a `type_metadata`: the type metadata of the spec), each at its path under /spec/, so the options' paths hold
+ * once it is unpacked. The same files give the same zip (zipFiles.ts).
+ */
+export function examplesZipEntries(root: string): ZipEntry[] {
+  const dir = path.join(root, EXAMPLES_DIR);
+  const inFolder = fs.readdirSync(dir).filter((n) => fs.statSync(path.join(dir, n)).isFile()).sort();
+  const options: unknown = JSON.parse(fs.readFileSync(path.join(dir, 'check-options.json'), 'utf8'));
+  const named = new Set<string>();
+  const visit = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(visit);
+    else if (v !== null && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'type_metadata' && typeof x === 'string') named.add(x); else visit(x); }
+  };
+  visit(options);
+  const spec = path.join(root, 'spec');
+  const outside = [...named].map((rel) => path.posix.normalize(`examples-v0/${rel}`)).filter((rel) => !rel.startsWith('examples-v0/'));
+  for (const rel of outside) if (rel.startsWith('..') || !fs.existsSync(path.join(spec, rel))) throw new Error(`${EXAMPLES_DIR}/check-options.json names a file that is not in spec/: ${rel}`);
+  return [...inFolder.map((n) => `examples-v0/${n}`), ...outside].map((name) => ({ name, bytes: fs.readFileSync(path.join(spec, name)) }));
+}
 
 /** The landing page's own files (its Portuguese and Spanish pages in their folders), served as they are. */
 const SITE_ROOT_FILES = ['index.html', 'pt/index.html', 'es/index.html', 'obt.md', 'llms.txt', 'robots.txt', 'issuers.json', 'implementations.json', 'time-stamp-authorities.json'];
@@ -362,6 +389,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const pageFiles = new Set<string>(SPEC_PAGES.map((p) => p.file));
   const strayMd = specFiles.filter((f) => f.endsWith('.md') && !pageFiles.has(f));
   if (strayMd.length) throw new Error(`a Markdown file of the spec has no page: ${strayMd.join(', ')}. Add it to SPEC_PAGES.`);
+  if (specFiles.includes(EXAMPLES_ZIP)) throw new Error(`${EXAMPLES_ZIP} is in the tree: the site makes it, and no zip is kept in git`);
   const missing = [...pageFiles].filter((f) => !specFiles.includes(f));
   if (missing.length) throw new Error(`a page's file is not in the tree: ${missing.join(', ')}`);
   for (const f of SPEC_PAGES) {
@@ -371,6 +399,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const served = new Set<string>();
   for (const f of specFiles) if (!f.endsWith('.md')) served.add(`/${f}`);
   for (const f of SITE_ROOT_FILES) served.add(`/${f}`);
+  served.add(`/${EXAMPLES_ZIP}`);
   for (const v of Object.keys(VCT_FILES)) {
     served.add(`/${v}`);
     // The host answers a folder by its index.html (`/a` and `/a/`) and a page without its ending (`/a/b` for b.html).
@@ -472,6 +501,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     `- [The Business Key's type metadata](${ORIGIN}/vct/key/v0), at the address its \`vct\` names`,
     `- [The Agent Permit's type metadata](${ORIGIN}/vct/permit/v0), at the address its \`vct\` names`,
     ...dataFiles.map((f) => `- [\`${f}\`](${ORIGIN}/${f})`),
+    `- [\`${EXAMPLES_ZIP}\`](${ORIGIN}/${EXAMPLES_ZIP}): every file of \`${EXAMPLES_DIR}\` in one zip, with the type metadata its options name (the page [Examples](${ORIGIN}/spec/examples))`,
     '',
     '## For agents',
     '',
@@ -513,6 +543,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
 
   // The spec's machine-readable files, and the receipt's type at its address.
   for (const f of dataFiles) add(f, fs.readFileSync(path.join(root, f)));
+  add(EXAMPLES_ZIP, zipOf(examplesZipEntries(root)));
   for (const [to, from] of Object.entries(VCT_FILES)) add(to, fs.readFileSync(path.join(root, from)));
 
   // The landing page's files, as they are.
