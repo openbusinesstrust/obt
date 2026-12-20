@@ -36,6 +36,8 @@ export const SPEC_PAGES = [
   { slug: 'part-7', file: 'spec/obt-part7-country-annexes.md', menu: 'Part 7 · Country annexes' },
   { slug: 'part-7-pt', file: 'spec/obt-part7-pt-annex.md', menu: 'Part 7 · Portugal annex' },
   { slug: 'part-7-es', file: 'spec/obt-part7-es-annex.md', menu: 'Part 7 · Spain annex' },
+  { slug: 'part-7-de', file: 'spec/obt-part7-de-annex.md', menu: 'Part 7 · Germany annex' },
+  { slug: 'part-7-fr', file: 'spec/obt-part7-fr-annex.md', menu: 'Part 7 · France annex' },
   { slug: 'part-8', file: 'spec/obt-part8-privacy-and-security.md', menu: 'Part 8 · Privacy and security' },
   { slug: 'part-9', file: 'spec/obt-part9-governance.md', menu: 'Part 9 · Governance' },
   { slug: 'part-10', file: 'spec/obt-part10-legal-references.md', menu: 'Part 10 · Legal references' },

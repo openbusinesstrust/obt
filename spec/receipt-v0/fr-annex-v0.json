@@ -1,0 +1,209 @@
+{
+  "$comment": "OBT Part 7, France annex v0 (obt-part7-fr-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). The receipt rules read it for a receipt whose governing_state is FR (Part 3 OBT-RCP-4-02).",
+  "country": "FR",
+  "version": "v0",
+  "national_currency": "EUR",
+  "keeping_period": {
+    "calendar_years": 10,
+    "source": "Livre des procédures fiscales, art. L. 102 B, I, in the version in force from 1 January 2027 (LOI n° 2026-534 du 25 juin 2026, art. 36, I): ten years from the date the documents were made. Art. 36, II applies it to every document whose period ends after 1 January 2027 (OBT-FR-1-02)"
+  },
+  "report_authority": "FR-DGFIP",
+  "report_regimes": {
+    "FR-EINVOICING": "The e-invoice: between two taxable persons established in France, the invoice is issued, sent and received in electronic form through a plateforme agréée (CGI art. 289 bis, I); for the invoices issued from 1 September 2026, and from 1 September 2027 for the micro, small and medium enterprises that are not members of an assujetti unique (LOI n° 2022-1157 du 16 août 2022, art. 26, III, A)",
+    "FR-EREPORTING": "The e-reporting: the data of the operations that the e-invoice does not cover (CGI art. 290, I) and of the payments where the tax is due when the price is received (art. 290 A, I), sent to the administration in electronic form; from the same dates"
+  },
+  "document_kinds": {
+    "380": [
+      "380"
+    ],
+    "381": [
+      "381"
+    ],
+    "386": [
+      "386"
+    ]
+  },
+  "simplified_kinds": [
+    "380",
+    "381",
+    "386"
+  ],
+  "regions": [
+    "mainland",
+    "corsica"
+  ],
+  "national_acts": {
+    "FR-CGI": "Code général des impôts",
+    "FR-CIBS": "Code des impositions sur les biens et services"
+  },
+  "exemption_codes": {},
+  "customer_liable_mention": "Autoliquidation",
+  "margin_scheme_mentions": {
+    "VATEX-EU-D": "Régime particulier-Agences de voyages",
+    "VATEX-EU-F": "Régime particulier-Biens d'occasion",
+    "VATEX-EU-I": "Régime particulier-Objets d'art",
+    "VATEX-EU-J": "Régime particulier-Objets de collection et d'antiquité"
+  },
+  "general_rate_article": "278",
+  "tax_representative": {
+    "required_for": "non_union_sellers",
+    "except": [],
+    "on_document": true,
+    "source": "CGI art. 289 A, I: «Lorsqu'une personne non établie dans l'Union européenne est redevable de la taxe sur la valeur ajoutée ou doit accomplir des obligations déclaratives, elle est tenue de faire accréditer auprès du service des impôts un représentant assujetti établi en France»; from 1 January 2027 CIBS art. L. 215-28 and L. 152-2; the invoice names it: CGI annexe II art. 242 nonies A, I, 5°. The States that art. 289 A, I, 1° leaves out (arrêté du 15 mai 2013) are not read yet (OBT-FR-1-07)"
+  },
+  "withholding_bases": {},
+  "withholding_waivers": {},
+  "patterns": {},
+  "block_members": {
+    "top": [],
+    "decision": [
+      "mention"
+    ],
+    "withholding": []
+  },
+  "national_article_pattern": "^(?:[1-9][0-9]{0,3}(?:-0{1,2}|-[1-9][0-9]?)?(?:(?: (?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quindecies|sexdecies|septdecies|octodecies|novodecies|vicies)| [A-Z]{1,2})(?:-0{1,2})?)*|[LRDA]\\. [1-9][0-9]{2}-[1-9][0-9]{0,2}(?:-[1-9][0-9]{0,2})?)(?:, (?:(?:[IVXLC]+|[A-Z]{1,2}|[0-9]{1,3}|[a-z]{1,4})(?: (?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quindecies|sexdecies|septdecies|octodecies|novodecies|vicies|[a-z]{1,2}|[A-Z]{1,2}))*|[0-9]{1,3}°(?:-0{1,2})?(?: (?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quindecies|sexdecies|septdecies|octodecies|novodecies|vicies|[a-z]{1,2}|[A-Z]{1,2}))*))*$",
+  "list_item_act": "FR-CGI",
+  "list_item_pattern": "^(?:278-0 bis(?: A)?|278 (?:bis|quater)|278 sexies(?:-0 A| A)?|279(?:-0 bis(?: A)?)?|281 (?:quater|sexies|octies)|297|298 (?:septies|octies))(?:, (?:(?:[IVXLC]+|[A-Z]{1,2}|[0-9]{1,3}|[a-z]{1,4})(?: (?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quindecies|sexdecies|septdecies|octodecies|novodecies|vicies|[a-z]{1,2}|[A-Z]{1,2}))*|[0-9]{1,3}°(?:-0{1,2})?(?: (?:bis|ter|quater|quinquies|sexies|septies|octies|nonies|decies|undecies|duodecies|terdecies|quaterdecies|quindecies|sexdecies|septdecies|octodecies|novodecies|vicies|[a-z]{1,2}|[A-Z]{1,2}))*))*$",
+  "national": {
+    "recodification": {
+      "from": "2027-01-01",
+      "act": "FR-CIBS",
+      "general_rate_article": "L. 213-151",
+      "source": "Ordonnance n° 2025-1247 du 17 décembre 2025, art. 9, repeals the CGI's VAT articles: CGI art. 278 and 279 are in force to 31 December 2026. From 1 January 2027 the VAT law is the CIBS, whose art. L. 213-151 gives the level of each rate, the general rate in the row «Taux normal», «20 %», «8,5 %» (OBT-FR-3-09, 3-11)"
+    },
+    "term_letter_articles": {
+      "FR-CGI": [
+        "296 ter"
+      ]
+    },
+    "places_without_path": {
+      "FR-CGI": [
+        "266, 1 ter",
+        "269, 1",
+        "279, i",
+        "298, 4, 1°, e"
+      ]
+    },
+    "franchise_mentions": {
+      "mentions": [
+        "TVA non applicable, article 293 B du CGI",
+        "TVA non applicable, article 293 B bis du CGI"
+      ],
+      "source": "BOI-TVA-DECLA-40-10-20, § 50, version of 1 July 2026; a third way, a reference to Art. 284 of Directive 2006/112/EC, has no fixed words"
+    },
+    "vatex_fr_codes": {
+      "source": {
+        "table": "Annexe 7 - Règles de gestion - V1.9, sheet \"EN16931 Codelists\", column \"CEF VATEX - VAT exemption reason code / *codes awaiting validation\" (the file 2- Annexes_v3.2/20260430_Annexe 7 - Règles de gestion - V1.9.xlsx of the archive) - Direction générale des finances publiques, spécifications externes de la facturation électronique v3.2",
+        "version": "V1.9 (2026-04-30)",
+        "sha256": "cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862",
+        "url": "https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip"
+      },
+      "codes": {
+        "VATEX-FR-298SEXDECIESA": {
+          "provision": "298 sexdecies A",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-AE": {
+          "provision": "283, 2",
+          "awaiting_validation": false
+        },
+        "VATEX-FR-CGI261-1": {
+          "provision": "261, 1",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-2": {
+          "provision": "261, 2",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-3": {
+          "provision": "261, 3",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-4": {
+          "provision": "261, 4",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-5": {
+          "provision": "261, 5",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-7": {
+          "provision": "261, 7",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261-8": {
+          "provision": "261, 8",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261A": {
+          "provision": "261 A",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261B": {
+          "provision": "261 B",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261C-1": {
+          "provision": "261 C, 1°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261C-2": {
+          "provision": "261 C, 2°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261C-3": {
+          "provision": "261 C, 3°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261D-1": {
+          "provision": "261 D, 1°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261D-1BIS": {
+          "provision": "261 D, 1° bis",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261D-2": {
+          "provision": "261 D, 2°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261D-3": {
+          "provision": "261 D, 3°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261D-4": {
+          "provision": "261 D, 4°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261E-1": {
+          "provision": "261 E, 1°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI261E-2": {
+          "provision": "261 E, 2°",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI275": {
+          "provision": "275",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI277A": {
+          "provision": "277 A",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CGI295": {
+          "provision": "295",
+          "awaiting_validation": true
+        },
+        "VATEX-FR-CNWVAT": {
+          "provision": null,
+          "awaiting_validation": false
+        },
+        "VATEX-FR-FRANCHISE": {
+          "provision": "293 B",
+          "awaiting_validation": false
+        }
+      }
+    }
+  }
+}

@@ -48,6 +48,7 @@ full checker (`@openbusinesstrust/checker`, Part 3 clause 8.2). The module is pu
 | `./law-entry-ref` | the check of a law entry's legal reference |
 | `./law-entry-ref-pt` | Portugal's side of it |
 | `./law-entry-ref-es` | Spain's side of it |
+| `./law-entry-ref-fr` | France's side of it |
 | `./schema-validator` | the schema, compiled once with ajv |
 | `./view` | the receipt in words, as HTML (`renderReceiptBody`, `RECEIPT_VIEW_STYLE`) |
 | `./view-format` | how a host writes an amount and a date (`ReceiptViewFormat`), and the reference one |
@@ -64,6 +65,7 @@ Notes on some entries:
 - `./i-json` is the single reader of a member name twice in one object.
 - `./law-entry-ref-pt` holds Portugal's act keys and the written form of a place.
 - `./law-entry-ref-es` holds Spain's act keys and the reading of a place from its written form.
+- `./law-entry-ref-fr` holds France's act keys and the reading of a place from its written form.
 - `./view` is what a receipt page shows.
 
 ## The view

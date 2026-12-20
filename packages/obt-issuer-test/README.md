@@ -7,15 +7,18 @@ The package holds:
 
 - the test set (OBT-CHK-7.5-03);
 - the reader of an issuer's answers;
-- the runner of the two runs (7.5-04, 7.5-05);
+- the runner of the two runs (7.5-04, 7.5-05), with the standby check (7.5-09);
 - the report (7.5-07);
 - an example of an issuer that passes.
 
 ## The test set
 
 The set is `set/obt-issuer-test-set-0.1.json` (format `obt-issuer-test-set/v0`), with its instances in `set/sales/`.
-Portugal is the governing State. Every sale is an example, with no real business and no real person. Each VAT number
-fails its State's check digit, so it can be nobody's.
+While OBT is a version 0 draft, the set of version 0.1 may change in place. The answers and the report name the set by
+its SHA-256, so a run never reads answers made for other bytes.
+
+Portugal is the governing State of every sale (`governing_state`). Every sale is an example, with no real business and
+no real person. Each VAT number fails its State's check digit, so it can be nobody's.
 
 The set is a set of sales. Each item has an EN 16931 instance (UBL 2.1) that carries the facts of the sale. An
 instance has the id of its sale as its number (BT-1). The instance is not the document that a receipt binds.
@@ -28,8 +31,8 @@ Each item says what the sale decides.
 
 For **a receipt** (`expects: "receipt"`), the item says what the receipt holds:
 
-- the document (`document`): type, supply date, day of a payment on account (`chargeable_date`), currency, amounts,
-  number of lines, country of delivery of goods;
+- the document (`document`): type, whether the buyer drew it up (`self_billed`), supply date, day of a payment on
+  account (`chargeable_date`), currency, amounts, number of lines, country of delivery of goods;
 - the seller and the buyer (`seller`, `buyer`): the country of each, and whether its VAT number is on the document;
 - each decision (`decisions`).
 
@@ -53,8 +56,8 @@ that rule.
 | `pt-corrected-invoice` | The same sale as the first one; the next sale is a credit note that corrects it | `pt-001` | a receipt, with the status corrected |
 | `pt-credit-note` | A credit note (381) for the whole of the sale before it: its receipt names that sale's receipt | `pt-001` | a receipt |
 | `pt-prepayment` | A prepayment invoice (386): a Lisbon consumer pays on account for a service that comes later; the mainland standard rate | `pt-001` | a receipt |
-| `refused-self-billed` | The first sale as a self-billed invoice (389) | `pt-001` | no receipt (Part 3 clause 1) |
-| `refused-vat-of-another-state` | Goods sent from China to a Berlin consumer and imported into Germany by the seller, under no scheme: the seller owes the VAT of Germany | `eu-core-035` | no receipt (OBT-RCP-4-02) |
+| `pt-self-billed` | A service to a Lisbon business, invoiced by the business itself (self-billing): the mainland standard rate | `pt-038` | a receipt |
+| `refused-type-384` | The first sale as a document of type 384 (corrected invoice) | `pt-001` | no receipt (Part 3 clause 1) |
 
 **The expected decisions.** Each one is the `expect` of one case of the OBT VAT test packs
 (`@openbusinesstrust/vat-conformance`). It is copied with the case's id, its pack, and the pack's version and SHA-256.
@@ -104,6 +107,7 @@ code list of EN 16931. The mention that the law asks is on the issuer's own docu
 - the one stop shops (the Union scheme, the import scheme): the VAT packs give its values; this version of the set has no sale of it
 - the margin scheme: the VAT packs give its values; this version of the set has no sale of it
 - a debit note (383): this version of the set has no sale of it
+- a sale governed by a State other than the set's: the VAT packs give no article of that State's law, which its receipt names (OBT Part 3 OBT-RCP-5.5-17)
 - an instance in the CII syntax: the instances of this version are UBL 2.1
 - a sale of two lines or more, and a document-level charge or allowance: each sale of this version has one line
 - a currency other than the euro: each sale of this version is in euro
@@ -121,6 +125,7 @@ The issuer hands the runner an answers folder (`obt-issuer-test-answers/v0`):
 answers.json
 authority.der                  the certificate of the issuer's own TEST certification authority (7.5-02)
 time-stamp-authority.der       the root certificate of the time-stamp provider that it will use
+standby.json                   the standby certificate of the seal that signs its status lists (7.5-09)
 documents/<sale>.pdf           its own document for the sale (any name, any form that a receipt binds)
 receipts/<sale>.sd-jwt         the receipt of that document
 receipts/<sale>.tsr            the receipt's time stamp
@@ -134,9 +139,11 @@ receipts/<sale>.tsr            the receipt's time stamp
 - the certificate files (one test authority, and one to eight roots of the time-stamp provider);
 - the certificate policy OIDs of the seal certificates that the test authority issues to the issuer (`seal_policies`,
   one to eight, in dotted decimal);
+- one to eight standby files (`standby`): for each seal that signs the issuer's status lists, the body that the issuer
+  would upload to the OBT host for it (the standby check, below);
 - the test set that the answers are for, by its version and SHA-256;
 - one answer for each sale by its id: the files `document`, `receipt` and `time_stamp`, or
-  `{ "refused": { "rule": "OBT-RCP-4-02" } }`.
+  `{ "refused": { "rule": "Part 3 clause 1" } }`.
 
 The test issuer list names the `seal_policies` for the issuer's service. A receipt under a certificate with none of
 them is under no seal (Part 3 OBT-RCP-10-08). A refusal passes when it names the rule that the set gives, letter for
@@ -187,6 +194,48 @@ the receipts are stamped before the run, and the checker reads each chain at its
 For each root of the time-stamp provider that the answers name, the first run counts the receipts whose stamp ends at
 it. A root that no stamp ends at fails the run.
 
+**The standby check** (7.5-09). Each seal certificate that signs an issuer's status lists has a standby certificate
+on the OBT host (Part 3 OBT-RCP-9.6-01). The first run takes the seal of each status list that it reads: the first
+certificate of the list's `x5c`.
+
+The first run reads each standby file as the OBT host reads an upload of it (Part 3 OBT-RCP-9.6-08):
+
+- at the address of the file's seal key in the folder `issuer-test`;
+- with a registry that holds that key for the issuer of the answers;
+- with the run's test issuer list.
+
+| Check | It passes when |
+| --- | --- |
+| `key` | the test standby key has not ended |
+| `upload` | the OBT host would keep the file (one check for each file) |
+| `seals` | each seal that signs a status list that the run read has a file that the host would keep |
+
+The first run passes only when the standby check passes. A file of a seal that signs no list that the run read does
+no harm. The second run does not read the files again.
+
+The test issuer list names the package's test standby key (`TEST_STANDBY_KEY`) as the OBT standby key. Nobody holds
+its private key, and no real list names it. **Its certificate ends on 31 December 2036 at 23:59:59 UTC**
+(`TEST_STANDBY_KEY_ENDS`).
+
+No reader reads that end: a checker reads only the key (Part 5 Table 1). But the runner does not use the key after it.
+A first run after that last second fails the `key` check with that reason and reads no standby file. A new version of
+the package names another key before that time.
+
+The issuer makes each file with the checker's own maker, as it makes the real one, but with the test issuer list:
+
+```js
+import { makeStandbyCertificate } from '@openbusinesstrust/checker/standby';
+import { testIssuerList } from '@openbusinesstrust/issuer-test';
+
+const issuerList = await testIssuerList({
+  issuer: { name, organizationIdentifier }, authority, sealPolicies, territory: set.governing_state, now: new Date(),
+});
+const made = await makeStandbyCertificate({ issuerList, x5c, sign, folder: 'issuer-test', now: new Date() });
+// made.body is the file: a JSON array of the standby certificate, then the seal and its chain, in base64 DER.
+```
+
+`x5c` is the seal and its chain, and `sign` the seal's private key (or a function that signs with it).
+
 The first run names two plain receipts (valid ones that are no part of the correction). It picks them from the time
 of the run and the receipts themselves, so nobody knows them before the run. The issuer revokes them (the status
 invalid or withdrawn) and signs its status list again.
@@ -212,7 +261,7 @@ The runner reads the network only through the functions that its caller gives:
 - the test set, with its version and SHA-256;
 - the SHA-256 of the type metadata;
 - each root certificate of the time-stamp provider, by its SHA-256, with the number of its stamps;
-- each sale's result in both runs, each receipt by its SHA-256;
+- each sale's result in both runs, each receipt by its SHA-256, and the standby check of the first run;
 - the runner and its version, and the time.
 
 `pass` is true only when both runs pass.
@@ -238,13 +287,20 @@ for whoever lists the issuer.
 | --- | --- |
 | `run-1/` | the issuer's answers |
 | `served.json` | what the issuer and its authorities serve |
-| `status-lists.json` | its status list for each run, and three faulty ones |
+| `status-lists.json` | its status list for each run, three faulty ones, and the first run's signed by a second seal |
 | `report.jws` | its sealed report |
 | `example.json` | the times of the runs |
 
 `served.json` is a map from an address to what is there, and the three faulty lists are of an issuer that does it
-wrong. The example also holds two files that the issuer's seal signed and that a reader refuses. Its keys were thrown
-away when it was made.
+wrong. The example also holds two files that the issuer's seal signed and that a reader refuses. It holds three standby
+files that are no answers:
+
+- one of a second seal of the issuer (which signs only the list of the first run that the tests read beside the right
+  one);
+- one of a seal of another issuer;
+- one for another standby key than the test list names.
+
+The example's keys were thrown away when it was made.
 
 The example issuer issues its own document for each sale. Each is a file with its own number, its own day of issue
 and the address of its receipt. Its credit note has minus amounts. The package's tests run the runner on the example,

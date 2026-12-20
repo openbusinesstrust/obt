@@ -49,6 +49,11 @@ export interface ReadIssuerListOptions {
   /** The LoTESequenceNumber of the newest list that this checker read before (5-03); left out for a first read. */
   lastSequence?: number;
   /**
+   * The ListIssueDateTime of the newest list that this checker read before: the `issued` that readIssuerList answered
+   * for it. A list dated before it is not read (5-03, `rolled_back`). Left out, the date is not checked.
+   */
+  lastIssued?: Date;
+  /**
    * The address that the checker read the list from; the OBT host's address of version 0 (ISSUER_LIST_ADDRESS) when
    * it is left out. The list's DistributionPoints is that address (Table 1). After a change of operator it is the
    * location that the old operator's last list named (8-02).
@@ -68,8 +73,8 @@ export type ReadIssuerListResult =
   | { ok: false; code: Exclude<IssuerListCode, 'ok'>; rule: string; detail: string };
 /**
  * Reads one signed OBT issuer list (5-01 to 5-03). A wrong call (no anchor, an anchor that is no certificate, a
- * `lastSequence` that is no whole number from 0, a `fetchedFrom` that is no https address, a `now` that holds no
- * time) is a TypeError, never an answer.
+ * `lastSequence` that is no whole number from 0, a `lastIssued` or a `now` that holds no time, a `fetchedFrom` that is
+ * no https address) is a TypeError, never an answer.
  */
 export function readIssuerList(jws: unknown, options: ReadIssuerListOptions): Promise<ReadIssuerListResult>;
 

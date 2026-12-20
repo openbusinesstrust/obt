@@ -1,0 +1,1562 @@
+{
+  "pack": "es",
+  "version": "2026.6",
+  "title": "Spain: the general rate and the 10 % and 4 % items of LIVA art. 91 with their conditions, exemptions of LIVA art. 20 (health, education, insurance, credit, letting of dwellings), where a service is (arts. 69, 70), the €10 000 limit (art. 73), intra-Community supplies and exports (arts. 25, 21), and when the customer is liable (art. 84.Uno.2.º a), b), c), f))",
+  "law_read_on": "2026-12-20",
+  "cases": [
+    {
+      "id": "es-001",
+      "title": "A service to a Madrid consumer: the general rate",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "21",
+        "basis_rate": "standard_default",
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "90.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 90.Uno (21 %); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente.",
+          "ref": "es:l.1992.37@2026-11-25/art_90/par_uno"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-002",
+      "title": "A meal served at a Madrid restaurant: the reduced rate of 10 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "restaurant_catering",
+          "performed_country": "ES",
+          "national_item": "ES:LIVA 91.Uno.2.2.º"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "restaurant_catering"
+        },
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "10",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "55",
+          "Annex III(12a)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "91.Uno.2.2.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 91.Uno.2.2.º (restaurants and, in general, food and drink served for consumption on the spot, drinks not excluded); Directive Art. 55 and Annex III point (12a); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Se aplicará el tipo del 10 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno"
+        },
+        {
+          "quote": "Los servicios de hostelería, acampamento y balneario, los de restaurantes y, en general, el suministro de comidas y bebidas para consumir en el acto",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno/pnt_2/pnt_2"
+        },
+        {
+          "quote": "The place of supply of restaurant and catering services other than those physically carried out on board ships, aircraft or trains during the section of a passenger transport operation effected within the Community, shall be the place where the services are physically carried out.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_55"
+        },
+        {
+          "quote": "restaurant and catering services, it being possible to exclude the supply of (alcoholic and/or non-alcoholic) beverages",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_12a"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-003",
+      "title": "A taxi ride within Madrid for a Madrid consumer: the reduced rate of 10 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "passenger_transport",
+          "route_countries": [
+            "ES"
+          ],
+          "national_item": "ES:LIVA 91.Uno.2.1.º"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "10",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "Annex III(5)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "91.Uno.2.1.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 91.Uno.2.1.º (transport of passengers and their luggage); Directive Annex III point (5); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Se aplicará el tipo del 10 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno"
+        },
+        {
+          "quote": "Los transportes de viajeros y sus equipajes.",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno/pnt_2/pnt_1"
+        },
+        {
+          "quote": "transport of passengers and the transport of goods accompanying them",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_5"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-004",
+      "title": "A printed book sold in a Madrid shop, not mainly advertising nor video or music: the reduced rate of 4 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "national_item": "ES:LIVA 91.Dos.1.2.º",
+          "conditions": {
+            "es.mainly_advertising": false,
+            "es.mainly_video_or_audible_music": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "4",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "Annex III(6)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "91.Dos.1.2.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 91.Dos.1.2.º (books, newspapers and magazines); Directive Annex III point (6); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Se aplicará el tipo del 4 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos"
+        },
+        {
+          "quote": "Los libros, periódicos y revistas, incluso cuando tengan la consideración de servicios prestados por vía electrónica, que no contengan única o fundamentalmente publicidad y no consistan íntegra o predominantemente en contenidos de vídeo o música audible",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos/pnt_1/pnt_2"
+        },
+        {
+          "quote": "Se entenderá que los libros, periódicos y revistas contienen fundamentalmente publicidad cuando más del 90 por ciento de los ingresos que proporcionen a su editor se obtengan por este concepto.",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos/pnt_1/pnt_2"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-005",
+      "title": "Common bread, not frozen, sold in a Madrid bakery: the reduced rate of 4 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "national_item": "ES:LIVA 91.Dos.1.1.º a)",
+          "conditions": {
+            "es.bread_form": "common_bread"
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "4",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "Annex III(1)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "91.Dos.1.1.º a)"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 91.Dos.1.1.º a) (common bread); Directive Annex III point (1), foodstuffs; LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Se aplicará el tipo del 4 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos"
+        },
+        {
+          "quote": "El pan común, así como la masa de pan común congelada y el pan común congelado destinados exclusivamente a la elaboración del pan común.",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos/pnt_1/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-006",
+      "title": "A digital magazine that is mainly video, for a Madrid consumer: not the 4 % item, the general rate",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service",
+          "national_item": "ES:LIVA 91.Dos.1.2.º",
+          "conditions": {
+            "es.mainly_video_or_audible_music": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "21",
+        "basis_rate": "standard_default",
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "90.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 91.Dos.1.2.º excludes a publication that consists wholly or mainly of video or audible music; so LIVA art. 90.Uno (21 %); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "que no contengan única o fundamentalmente publicidad y no consistan íntegra o predominantemente en contenidos de vídeo o música audible",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_dos/pnt_1/pnt_2"
+        },
+        {
+          "quote": "El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente.",
+          "ref": "es:l.1992.37@2026-11-25/art_90/par_uno"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-007",
+      "title": "A doctor's treatment of a patient in Madrid: exempt, with no right to deduct",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "ES:LIVA 20.Uno.3.º",
+          "conditions": {
+            "es.health_professional": true,
+            "es.diagnosis_prevention_or_treatment": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "132(1)(c)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "20.Uno.3.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 20.Uno.3.º (care of natural persons by medical or health professionals, for diagnosis, prevention and treatment of illness); Directive Art. 132(1)(c); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "La asistencia a personas físicas por profesionales médicos o sanitarios, cualquiera que sea la persona destinataria de dichos servicios.",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_3"
+        },
+        {
+          "quote": "La exención comprende las prestaciones de asistencia médica, quirúrgica y sanitaria, relativas al diagnóstico, prevención y tratamiento de enfermedades",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_3"
+        },
+        {
+          "quote": "(c) the provision of medical care in the exercise of the medical and paramedical professions as defined by the Member State concerned;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_132"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-008",
+      "title": "Language lessons by an authorised private school in Madrid: exempt, with no right to deduct",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "ES:LIVA 20.Uno.9.º",
+          "conditions": {
+            "es.authorised_entity": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "132(1)(i)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "20.Uno.9.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 20.Uno.9.º (language teaching by public bodies or authorised private entities); Directive Art. 132(1)(i); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "la enseñanza de idiomas y la formación y reciclaje profesional, realizadas por Entidades de derecho público o entidades privadas autorizadas para el ejercicio de dichas actividades",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_9"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-009",
+      "title": "An insurance policy for a Madrid consumer: exempt, with no right to deduct",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "ES:LIVA 20.Uno.16.º"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "135(1)(a)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "20.Uno.16.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 20.Uno.16.º (insurance, reinsurance and capitalisation); Directive Art. 135(1)(a); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Las operaciones de seguro, reaseguro y capitalización.",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_16"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-010",
+      "title": "A loan of money to a Madrid consumer: exempt, with no right to deduct",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "national_item": "ES:LIVA 20.Uno.18.º c)"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "135(1)(b)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "20.Uno.18.º c)"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 20.Uno.18.º c) (granting of credit and loans in money); Directive Art. 135(1)(b); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "La concesión de créditos y préstamos en dinero, cualquiera que sea la forma en que se instrumente, incluso mediante efectos financieros o títulos de otra naturaleza.",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_18/pnt_c"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-011",
+      "title": "An unfurnished flat let as a home in Madrid: exempt, with no right to deduct",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "ES",
+          "national_item": "ES:LIVA 20.Uno.23.º b)",
+          "conditions": {
+            "es.used_only_as_a_dwelling": true,
+            "es.furnished": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "immovable_property"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "eu_articles": [
+          "135(1)(l)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "70.Uno.1.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "20.Uno.23.º b)"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 70.Uno.1.º (a service connected with immovable property in Spain) and art. 20.Uno.23.º b) (letting of buildings used only as dwellings); Directive Arts. 47 and 135(1)(l); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Los relacionados con bienes inmuebles que radiquen en el citado territorio.",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_1"
+        },
+        {
+          "quote": "Los edificios o partes de los mismos destinados exclusivamente a viviendas",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_23/pnt_b"
+        },
+        {
+          "quote": "The place of supply of services connected with immovable property, including the services of experts and estate agents, the provision of accommodation in the hotel sector or in sectors with a similar function",
+          "ref": "eu:dir.2006.112@2025-04-14/art_47"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-012",
+      "title": "A furnished flat let for 7 nights in Madrid: not the exemption for dwellings, the reduced rate of 10 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "ES",
+          "national_item": "ES:LIVA 91.Uno.2.2.º",
+          "conditions": {
+            "es.used_only_as_a_dwelling": true,
+            "es.furnished": true,
+            "es.nights_to_one_tenant": 7,
+            "es.landlord_lives_there": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "10",
+        "basis_rate": "national_list_item",
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "70.Uno.1.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "91.Uno.2.2.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 20.Uno.23.º does not exempt a furnished flat let for 30 nights or fewer to one tenant (its exclusion e´), which follows its letras a) and b)); art. 91.Uno.2.2.º puts such lettings at 10 % and names them itself, so the exemption article is not expected; LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Su duración a favor de un mismo arrendatario no supere las 30 noches",
+          "ref": "es:l.1992.37@2026-11-25/art_20/par_uno/pnt_23/pnt_e-prime"
+        },
+        {
+          "quote": "Se incluyen en este número los arrendamientos de apartamentos o viviendas amueblados",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno/pnt_2/pnt_2"
+        },
+        {
+          "quote": "Se aplicará el tipo del 10 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-013",
+      "title": "Building works under a contract between the developer and the contractor: the developer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "ES",
+          "national_item": "ES:LIVA 84.Uno.2.º f)",
+          "conditions": {
+            "es.contract_between_developer_and_contractor": true,
+            "es.build_or_renovate_buildings": true
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_199"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "199(1)(a)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.2.º f)"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 84.Uno.2.º f) (works under contracts made directly between the developer and the contractor to build or renovate buildings); Directive Art. 199(1)(a)",
+      "sources": [
+        {
+          "quote": "Cuando se trate de ejecuciones de obra, con o sin aportación de materiales, así como las cesiones de personal para su realización, consecuencia de contratos directamente formalizados entre el promotor y el contratista",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_f"
+        }
+      ]
+    },
+    {
+      "id": "es-014",
+      "title": "A Portuguese contractor repairs an office in Madrid for a Spanish business (no letting, no letting agency): the customer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "ES",
+          "national_item": "ES:LIVA 84.Uno.2.º a)",
+          "conditions": {
+            "es.letting_of_immovable_property": false,
+            "es.letting_intermediation": false
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_194"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "47",
+          "194"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.2.º a)"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 70.Uno.1.º (immovable property in Spain) and art. 84.Uno.2.º a) (a supplier not established in Spain: the business customer is liable; none of its exceptions a´) to e´) applies: a repair is neither a letting of immovable property, d´), nor an intermediation in one, e´)); Spain's place article, art. 70.Uno.1.º, may be cited and is not expected: the seller is Portuguese, so Portugal's law governs the document (OBT Part 3 OBT-RCP-5.5-17), where the seller of es-011 is Spanish; Directive Arts. 47 and 194",
+      "sources": [
+        {
+          "quote": "Los relacionados con bienes inmuebles que radiquen en el citado territorio.",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_1"
+        },
+        {
+          "quote": "Cuando las mismas se efectúen por personas o entidades no establecidas en el territorio de aplicación del Impuesto.",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_a"
+        },
+        {
+          "quote": "Cuando se trate de prestaciones de servicios de arrendamientos de bienes inmuebles que estén sujetas y no exentas del Impuesto.",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_a"
+        },
+        {
+          "quote": "Cuando se trate de prestaciones de servicios de intermediación en el arrendamiento de bienes inmuebles.",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_a"
+        },
+        {
+          "quote": "The place of supply of services connected with immovable property, including the services of experts and estate agents, the provision of accommodation in the hotel sector or in sectors with a similar function",
+          "ref": "eu:dir.2006.112@2025-04-14/art_47"
+        },
+        {
+          "quote": "Where the taxable supply of goods or services is carried out by a taxable person who is not established in the Member State in which the VAT is due, Member States may provide that the person liable for payment of VAT is the person to whom the goods or services are supplied.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_194"
+        }
+      ]
+    },
+    {
+      "id": "es-015",
+      "title": "Admission to a commercial trade fair in Madrid for a German business: placed in Spain, the reduced rate of 10 %",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "event_admission_physical",
+          "performed_country": "ES",
+          "national_item": "ES:LIVA 91.Uno.2.9.º"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "event_admission_physical"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "10",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "53",
+          "Annex III(7)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "70.Uno.3.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "91.Uno.2.9.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 70.Uno.3.º (admission to fairs and exhibitions held in Spain, for a business customer); Directive Art. 53; LIVA art. 91.Uno.2.9.º (commercial exhibitions and fairs; the DGT applies it to admission tickets in its consulta vinculante V1795-13); Directive Annex III point (7); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "El acceso a manifestaciones culturales, artísticas, deportivas, científicas, educativas, recreativas o similares, como las ferias y exposiciones",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_3"
+        },
+        {
+          "quote": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_53"
+        },
+        {
+          "quote": "Se aplicará el tipo del 10 por ciento a las operaciones siguientes:",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno"
+        },
+        {
+          "quote": "Las exposiciones y ferias de carácter comercial.",
+          "ref": "es:l.1992.37@2026-11-25/art_91/par_uno/pnt_2/pnt_9"
+        },
+        {
+          "quote": "admission to shows, theatres, circuses, fairs, amusement parks, concerts, museums, zoos, cinemas, exhibitions and similar cultural events and facilities",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_7"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-016",
+      "title": "An online course to a French consumer by a Spanish seller under the EU threshold this year and last year, established only in Spain and with no option: placed in Spain",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "21",
+        "eu_articles": [
+          "45",
+          "59c(1)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "70.Uno.8.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "73.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "90.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 70.Uno.8.º (an electronic service to a consumer in another Member State, by a supplier established only in Spain, is in Spain while the limit of art. 73 is not passed and its option of taxation at destination is not used) and art. 73.Uno (€10 000 in the preceding year and in the current one); the seller has not used the option of art. 73.Dos; Directive Arts. 59c(1) and 45; LIVA art. 90.Uno; LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "que el destinatario no sea un empresario o profesional actuando como tal, siempre que este se encuentre establecido o tenga su residencia o domicilio habitual en otro Estado miembro",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_8"
+        },
+        {
+          "quote": "que no se haya superado el límite previsto en el artículo 73 de esta Ley, ni se haya ejercitado la opción de tributación en destino prevista en dicho artículo",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_8/pnt_b"
+        },
+        {
+          "quote": "el límite referido será de 10.000 euros para el importe total, excluido el impuesto, de dichas entregas de bienes y/o prestaciones de servicios realizadas en la Comunidad, durante el año natural precedente",
+          "ref": "es:l.1992.37@2026-11-25/art_73/par_uno"
+        },
+        {
+          "quote": "Los empresarios o profesionales que realicen estas operaciones podrán optar, en el Estado miembro de inicio de la expedición o transporte de los bienes con destino al cliente o en el que estén establecidos, tratándose de las prestaciones de servicios, por la tributación de las mismas como si el límite previsto en el párrafo primero hubiera excedido los 10.000 euros.",
+          "ref": "es:l.1992.37@2026-11-25/art_73/par_dos"
+        },
+        {
+          "quote": "El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente.",
+          "ref": "es:l.1992.37@2026-11-25/art_90/par_uno"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "(c) the total value, exclusive of VAT, of the supplies referred to in point (b) does not in the current calendar year exceed EUR 10 000, or the equivalent in national currency, nor did it do so in the course of the preceding calendar year.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        },
+        {
+          "quote": "The place of supply of services to a non-taxable person shall be the place where the supplier has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_45"
+        }
+      ]
+    },
+    {
+      "id": "es-017",
+      "title": "Consulting for a German business: placed in Germany, the German customer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "69.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 69.Uno.1.º read a contrario (a service to a business is in Spain only when the business is established there); Directive Arts. 44 and 196",
+      "sources": [
+        {
+          "quote": "Cuando el destinatario sea un empresario o profesional que actúe como tal y radique en el citado territorio la sede de su actividad económica",
+          "ref": "es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    },
+    {
+      "id": "es-018",
+      "title": "An online course for a French consumer by a Spanish seller over the EU threshold, declared under the OSS: placed in France",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "58"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "70.Uno.8.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 70.Uno.8.º read a contrario (in Spain only while the limit of art. 73 is not passed); Directive Art. 58",
+      "sources": [
+        {
+          "quote": "que no se haya superado el límite previsto en el artículo 73 de esta Ley, ni se haya ejercitado la opción de tributación en destino prevista en dicho artículo",
+          "ref": "es:l.1992.37@2026-11-25/art_70/par_uno/pnt_8"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides: (a) telecommunications services; (b) radio and television broadcasting services; (c) electronically supplied services, in particular those referred to in Annex II.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        }
+      ]
+    },
+    {
+      "id": "es-019",
+      "title": "Goods sent from Madrid to a German business: an exempt intra-Community supply",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "arrival_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "eu_articles": [
+          "138(1)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "25.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 25.Uno (goods sent to another Member State, to a buyer that gave a VAT number of another Member State); Directive Art. 138(1); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "que disponga de un número de identificación a efectos del Impuesto sobre el Valor Añadido asignado por un Estado miembro distinto del Reino de España",
+          "ref": "es:l.1992.37@2026-11-25/art_25/par_uno"
+        },
+        {
+          "quote": "Member States shall exempt the supply of goods dispatched or transported to a destination outside their respective territory but within the Community, by or on behalf of the vendor or the person acquiring the goods, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-020",
+      "title": "Goods the seller sends from Madrid to a consumer in the United States: an exempt export",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "arrival_country": "US",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "G",
+        "eu_articles": [
+          "146(1)(a)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "21.1.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 21.1.º (goods sent outside the Community by the seller); Directive Art. 146(1)(a); LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Las entregas de bienes expedidos o transportados fuera de la Comunidad por el transmitente o por un tercero que actúe en nombre y por cuenta de éste.",
+          "ref": "es:l.1992.37@2026-11-25/art_21/pnt_1"
+        },
+        {
+          "quote": "Member States shall exempt the following transactions: (a) the supply of goods dispatched or transported to a destination outside the Community by or on behalf of the vendor;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_146"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-021",
+      "title": "Consulting for a business in the United States: placed outside the EU, no VAT",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": true,
+          "business_proof": "non_eu_tax_number"
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "US",
+          "rule": "general_service"
+        },
+        "treatment": "out_of_scope",
+        "liability": {
+          "who": "none"
+        },
+        "vat_category": "O",
+        "eu_articles": [
+          "44"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "69.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 69.Uno.1.º read a contrario; Directive Art. 44",
+      "sources": [
+        {
+          "quote": "Cuando el destinatario sea un empresario o profesional que actúe como tal y radique en el citado territorio la sede de su actividad económica",
+          "ref": "es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        }
+      ]
+    },
+    {
+      "id": "es-022",
+      "title": "Unwrought gold of 750 thousandths (not investment gold) sold to a Spanish business: the customer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "national_item": "ES:LIVA 84.Uno.2.º b)",
+          "conditions": {
+            "es.gold_fineness_thousandths": 750
+          }
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_198"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "198(2)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.2.º b)"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 84.Uno.2.º b) (unwrought or semi-finished gold of 325 thousandths or more; investment gold, art. 140.1.º, is 995 or more); Directive Art. 198(2)",
+      "sources": [
+        {
+          "quote": "Cuando se trate de entregas de oro sin elaborar o de productos semielaborados de oro, de ley igual o superior a 325 milésimas.",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_b"
+        },
+        {
+          "quote": "Los lingotes o láminas de oro de ley igual o superior a 995 milésimas",
+          "ref": "es:l.1992.37@2026-11-25/art_140/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-023",
+      "title": "Scrap metal sold to a Spanish business: the customer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "ES",
+          "national_item": "ES:LIVA 84.Uno.2.º c)"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_199"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "199(1)(d)"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.2.º c)"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 84.Uno.2.º c) (new industrial scrap and other recovered materials of ferrous and non-ferrous metals); Directive Art. 199(1)(d)",
+      "sources": [
+        {
+          "quote": "Entregas de desechos nuevos de la industria, desperdicios y desechos de fundición, residuos y demás materiales de recuperación constituidos por metales férricos y no férricos",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_c"
+        }
+      ]
+    },
+    {
+      "id": "es-024",
+      "title": "Consulting by a Madrid firm for a Madrid business: the supplier is liable, the general rate",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "ES"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "21",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "44"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "69.Uno.1.º"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "90.Uno"
+          },
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.1.º"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 69.Uno.1.º (in Spain: the business customer is established there) and art. 90.Uno (21 %); the supplier is established in Spain, so art. 84.Uno.2.º a) does not make the customer liable; LIVA art. 84.Uno.1.º (the supplier is liable)",
+      "sources": [
+        {
+          "quote": "Cuando el destinatario sea un empresario o profesional que actúe como tal y radique en el citado territorio la sede de su actividad económica",
+          "ref": "es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1"
+        },
+        {
+          "quote": "El impuesto se exigirá al tipo del 21 por ciento, salvo lo dispuesto en el artículo siguiente.",
+          "ref": "es:l.1992.37@2026-11-25/art_90/par_uno"
+        },
+        {
+          "quote": "Las personas físicas o jurídicas que tengan la condición de empresarios o profesionales y realicen las entregas de bienes o presten los servicios sujetos al Impuesto",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "es-025",
+      "title": "Consulting by a French firm, not established in Spain, for a Madrid business: the customer is liable",
+      "date": "2026-12-04",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "ES",
+          "postal_code": "28001",
+          "taxable_person": true,
+          "vat_number": "ESB12345675",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "ES",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ],
+        "national_law": [
+          {
+            "act": "ES-LIVA",
+            "article": "84.Uno.2.º a)"
+          }
+        ]
+      },
+      "rests_on": "LIVA art. 69.Uno.1.º (in Spain) and art. 84.Uno.2.º a) (a supplier not established in Spain: the business customer is liable); Directive Arts. 44 and 196",
+      "sources": [
+        {
+          "quote": "Cuando el destinatario sea un empresario o profesional que actúe como tal y radique en el citado territorio la sede de su actividad económica",
+          "ref": "es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1"
+        },
+        {
+          "quote": "Cuando las mismas se efectúen por personas o entidades no establecidas en el territorio de aplicación del Impuesto.",
+          "ref": "es:l.1992.37@2026-11-25/art_84/par_uno/pnt_2/pnt_a"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    }
+  ]
+}

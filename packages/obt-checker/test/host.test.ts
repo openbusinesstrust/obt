@@ -237,12 +237,23 @@ describe('🔴 x5c is read as a checker reads it: a certificate that is not the 
     const header = JSON.parse(Buffer.from(h!, 'base64url').toString('utf8'));
     return `${Buffer.from(JSON.stringify({ ...header, x5c: edit(header.x5c) })).toString('base64url')}.${p}.${sig}`;
   };
+  /**
+   * A certificate's text with its padding left out. A certificate whose length is a multiple of 3 bytes has no padding
+   * to leave out, and the fixtures make new keys on each run, so then its last byte goes first: the text is refused
+   * before its bytes are read as a certificate, so the bytes need not be one.
+   */
+  const unpadded = (cert: string) => {
+    const bytes = Buffer.from(cert, 'base64');
+    const padded = (bytes.length % 3 === 0 ? bytes.subarray(0, bytes.length - 1) : bytes).toString('base64');
+    expect(padded.endsWith('=')).toBe(true);
+    return padded.replace(/=+$/, '');
+  };
   it('a line end inside it, its padding left out, a space after it: bad_header (atob would read each of them)', async () => {
     for (const [why, edit] of [
       ['a line end', (x: string[]) => [`${x[0]!.slice(0, 64)}\n${x[0]!.slice(64)}`, ...x.slice(1)]],
-      ['no padding', (x: string[]) => [x[0]!.replace(/=+$/, ''), ...x.slice(1)]],
+      ['no padding', (x: string[]) => [unpadded(x[0]!), ...x.slice(1)]],
       ['a space at the end', (x: string[]) => [`${x[0]!} `, ...x.slice(1)]],
-      ['a second certificate with no padding', (x: string[]) => [...x, x[0]!.replace(/=+$/, '')]],
+      ['a second certificate with no padding', (x: string[]) => [...x, unpadded(x[0]!)]],
     ] as const) {
       expect(await upload(withX5c(edit)), why).toMatchObject({ ok: false, status: 422, code: 'bad_header' });
     }

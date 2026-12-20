@@ -2,8 +2,9 @@
 // document, its receipt and the receipt's time stamp, or its refusal with the rule it names, in an answers folder
 // (`obt-issuer-test-answers/v0`)".
 // The folder holds `answers.json` and the files that it names: the issuer's test certification authority (7.5-02),
-// the root certificates of the time-stamp provider that it will use, and for each sale its own document, the receipt
-// (an SD-JWT) and the receipt's time stamp; or `{ refused: { rule } }`.
+// the root certificates of the time-stamp provider that it will use, a standby certificate for each seal that signs
+// its test status lists (7.5-09: the body that it would upload, Part 3 OBT-RCP-9.6-08), and for each sale its own
+// document, the receipt (an SD-JWT) and the receipt's time stamp; or `{ refused: { rule } }`.
 // validateAnswers checks the form against a set. loadAnswers reads the folder. Whether an answer is RIGHT is the
 // runner's matter (run.mjs): an answers file of the right form can fail every sale.
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -16,6 +17,8 @@ export const ANSWERS_FILE = 'answers.json';
 /** The most bytes of one file of an answers folder, and the most time-stamp authorities. */
 export const MAX_ANSWER_FILE_BYTES = 16 * 1024 * 1024;
 export const MAX_TIME_STAMP_AUTHORITIES = 8;
+/** The most standby certificates of an answers folder: one for each seal that signs the issuer's test status lists (7.5-09). */
+export const MAX_STANDBY_FILES = 8;
 /** An answers file names at most this many certificate policies of the issuer's seals (Part 5 Table 3: 1 to 8). */
 export const MAX_SEAL_POLICIES = 8;
 /** A certificate policy OID in dotted decimal, as the issuer list takes one; never anyPolicy (2.5.29.32.0). */
@@ -39,8 +42,8 @@ const SD_JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:~[A-Za-z0-9_-]
  * it has its form. It reads no file.
  */
 export function validateAnswers(answers, set) {
-  const top = ['format', 'issuer', 'build', 'test_authority', 'seal_policies', 'time_stamp_authorities', 'set', 'items'];
-  if (!hasOnly(answers, top)) return ['an answers file has format, issuer, build, test_authority, seal_policies, time_stamp_authorities, set and items'];
+  const top = ['format', 'issuer', 'build', 'test_authority', 'seal_policies', 'time_stamp_authorities', 'standby', 'set', 'items'];
+  if (!hasOnly(answers, top)) return ['an answers file has format, issuer, build, test_authority, seal_policies, time_stamp_authorities, standby, set and items'];
   const out = [];
   if (answers.format !== ANSWERS_FORMAT) out.push(`format is ${ANSWERS_FORMAT}`);
   if (!hasOnly(answers.issuer, ['name', 'organization_identifier']) || !isText(answers.issuer.name) || !isText(answers.issuer.organization_identifier)) out.push('issuer: its name and its organization_identifier');
@@ -54,6 +57,10 @@ export function validateAnswers(answers, set) {
   const roots = answers.time_stamp_authorities;
   // Each file once, also on a file system that does not tell a capital letter from a small one.
   if (!Array.isArray(roots) || roots.length < 1 || roots.length > MAX_TIME_STAMP_AUTHORITIES || ![...roots].every(isFile) || new Set(roots.map((r) => r.toLowerCase())).size !== roots.length) out.push(`time_stamp_authorities: 1 to ${MAX_TIME_STAMP_AUTHORITIES} files, each once`);
+  // OBT-CHK-7.5-09: a standby certificate for each seal that signs the issuer's test status lists, each in the body
+  // that it would upload to the OBT host (Part 3 OBT-RCP-9.6-08). What a file holds is the runner's matter.
+  const standby = answers.standby;
+  if (!Array.isArray(standby) || standby.length < 1 || standby.length > MAX_STANDBY_FILES || ![...standby].every(isFile) || new Set(standby.map((f) => f.toLowerCase())).size !== standby.length) out.push(`standby: 1 to ${MAX_STANDBY_FILES} files, each once: the standby certificate of each seal that signs the issuer's status lists, as the OBT host takes it`);
   if (!hasOnly(answers.set, ['version', 'sha256']) || !isText(answers.set.version) || typeof answers.set.sha256 !== 'string' || !HEX.test(answers.set.sha256)) out.push('set: the version of the test set and the SHA-256 of its file');
   else if (answers.set.version !== set.version || answers.set.sha256 !== set.sha256) out.push(`set: the answers are for the set ${answers.set.version} (SHA-256 ${answers.set.sha256}); the set in hand is ${set.version} (SHA-256 ${set.sha256})`);
   if (!isObject(answers.items)) { out.push('items: one answer for each sale of the set, by its id'); return out; }
@@ -71,11 +78,12 @@ export function validateAnswers(answers, set) {
 
 /**
  * Reads an answers folder for `set`: the answers, with the bytes of each file. `authority` is the certificate of the
- * test authority, `timeStampAuthorities` the roots of the time-stamp provider, and each answer of `items` is
- * `{ document, documentFile, receipt, timeStamp }` (the receipt as text) or `{ refused: { rule } }`. A wrong argument
- * is a TypeError. Else it throws an Error that names the file when `answers.json` is not there, is not UTF-8 or not
- * I-JSON, or has not its form; or when a file that it names cannot be read, is reached through a symbolic link below
- * the folder, is no plain file, is empty, or is larger than MAX_ANSWER_FILE_BYTES; or when a receipt is no SD-JWT as a text.
+ * test authority, `timeStampAuthorities` the roots of the time-stamp provider, `standby` each standby file as
+ * `{ file, body }` (the body as text), and each answer of `items` is `{ document, documentFile, receipt, timeStamp }`
+ * (the receipt as text) or `{ refused: { rule } }`. A wrong argument is a TypeError. Else it throws an Error that names
+ * the file when `answers.json` is not there, is not UTF-8 or not I-JSON, or has not its form; or when a file that it
+ * names cannot be read, is reached through a symbolic link below the folder, is no plain file, is empty, or is larger
+ * than MAX_ANSWER_FILE_BYTES; or when a receipt is no SD-JWT as a text, or a standby file is not UTF-8.
  */
 export function loadAnswers(folder, set) {
   if (typeof folder !== 'string' || folder === '') throw new TypeError('loadAnswers: folder is the path of the answers folder, a text');
@@ -114,5 +122,11 @@ export function loadAnswers(folder, set) {
     if (!SD_JWT.test(receipt)) throw new Error(`${a.receipt} is not an SD-JWT as a text`);
     items[sale.id] = { document: read(a.document), documentFile: a.document, receipt, timeStamp: read(a.time_stamp) };
   }
-  return { ...answers, authority: read(answers.test_authority), timeStampAuthorities: answers.time_stamp_authorities.map(read), items };
+  // Each standby file as a text (UTF-8), as the OBT host takes the body of an upload (Part 3 OBT-RCP-9.6-08).
+  // A byte order mark stays in the body: the host reads the bytes that it gets.
+  const standby = answers.standby.map((file) => {
+    const bytes = read(file);
+    try { return { file, body: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) }; } catch { throw new Error(`${file} is not UTF-8`); }
+  });
+  return { ...answers, authority: read(answers.test_authority), timeStampAuthorities: answers.time_stamp_authorities.map(read), standby, items };
 }

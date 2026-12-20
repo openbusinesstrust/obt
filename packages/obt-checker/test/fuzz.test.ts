@@ -493,9 +493,9 @@ describe('a damaged input of the other entry points: an answer of their form', (
   }, TEST_MS);
 
   it('the issuer list reader (readIssuerList)', async () => {
-    const file = JSON.parse(textOf('issuer-list-vectors.json')) as { vectors: Array<{ list: string; anchor: string; now: string; last_sequence?: number; fetched_from?: string; expect: { code: string } }> };
+    const file = JSON.parse(textOf('issuer-list-vectors.json')) as { vectors: Array<{ list: string; anchor: string; now: string; last_sequence?: number; last_issued?: string; fetched_from?: string; expect: { code: string } }> };
     const vector = file.vectors.find((v) => v.expect.code === 'ok')!;
-    const options = { anchor: bytesOf(vector.anchor), now: new Date(vector.now), ...(vector.last_sequence === undefined ? {} : { lastSequence: vector.last_sequence }), ...(vector.fetched_from === undefined ? {} : { fetchedFrom: vector.fetched_from }) };
+    const options = { anchor: bytesOf(vector.anchor), now: new Date(vector.now), ...(vector.last_sequence === undefined ? {} : { lastSequence: vector.last_sequence }), ...(vector.last_issued === undefined ? {} : { lastIssued: new Date(vector.last_issued) }), ...(vector.fetched_from === undefined ? {} : { fetchedFrom: vector.fetched_from }) };
     const list = textOf(vector.list).trim();
     const clean = await readIssuerList(list, options);
     expect(clean.ok).toBe(true);

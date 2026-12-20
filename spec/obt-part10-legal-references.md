@@ -1,6 +1,6 @@
 # OBT Part 10: Legal references (LexPin profile)
 
-**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 19 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -37,11 +37,9 @@ its use in a quoted source of an OBT conformance pack (clause 8). It does not sp
 
 ### 2.1 Normative references
 
-- LexPin v0, the standard for pinning a place in the law. Its code and test vectors are at
-  https://github.com/lexpin-standard/lexpin. Its text is not published yet. A receipt of version 0 follows LexPin v0.
-  A clause or a rule id that this part cites with "LexPin" before it belongs to LexPin v0. Until LexPin's text is
-  published, each requirement that cites one (OBT-REF-7-02, 7-03, 7-06, 7-07 and 8-01) is **[open: waits]**: an
-  implementer follows LexPin's code and test vectors.
+- LexPin v0, the standard for pinning a place in the law: https://lexpin.org/spec/lexpin-v0 (a public working
+  draft). Its code and test vectors are at https://github.com/lexpin-standard/lexpin. A receipt of version 0 follows
+  LexPin v0. A clause or a rule id that this part cites with "LexPin" before it belongs to LexPin v0.
 - OBT Part 3, Compliance Receipt.
 - OBT Part 7, the country annexes.
 
@@ -95,3 +93,4 @@ A `law` entry of a decision (Part 3 OBT-RCP-5.5-32) keeps its frozen shape: `act
 | v0 working draft | 14 December 2026 | OBT-REF-7-03 names Spain's act keys (Part 7 Annex ES, Annex A). OBT-REF-7-04: where a country annex's form prints one level in more than one way (Spain, Part 7 OBT-ES-3-10), the annex reads `article` into a path. That path shall equal the path of `ref`. A Spanish example is added. A path that renders into `article` still renders, as before. |
 | v0 working draft | 14 December 2026 | Editorial: OBT-REF-7-04's Spanish example names the Ley del IVA's edition 2026-11-25, the day the BOE's consolidated text states (it said 2026-02-28, the day of an older copy). No rule changed. |
 | v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |
+| v0 working draft | 19 December 2026 | Clause 2.1: LexPin's text is published (https://lexpin.org/spec/lexpin-v0). The requirements that cite it (OBT-REF-7-02, 7-03, 7-06, 7-07 and 8-01) are no longer open: they cite its text. No rule changed. |

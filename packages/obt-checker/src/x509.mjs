@@ -100,6 +100,33 @@ function boolOf(bytes, node) {
   return bytes[node.start] === 0xff;
 }
 
+/**
+ * A BOOLEAN DEFAULT FALSE that is written (the critical flag, basicConstraints cA, the four of an issuing distribution
+ * point): read as written, a written FALSE as FALSE. DER leaves out a value equal to its default (X.690 clause 11.5),
+ * so a written FALSE is not DER, but it is the one such form that this reader takes (OBT Part 3 OBT-RCP-10-04).
+ * Go's crypto/x509 takes it too: it reads the critical flag and cA with ReadASN1Boolean when present
+ * (crypto/x509/parser.go). The authority signs those bytes, so the reading changes no certificate or CRL. The BOOLEAN
+ * itself is still DER: one byte, 0x00 or 0xFF (`boolOf`).
+ */
+const defaultFalseOf = boolOf;
+
+/**
+ * One extension, of a certificate, a CRL or a CRL entry (RFC 5280 4.1, 5.1): SEQUENCE { extnID OBJECT IDENTIFIER,
+ * critical BOOLEAN DEFAULT FALSE, extnValue OCTET STRING }. That is two parts (the OID, the OCTET STRING), or three
+ * with the critical flag between them (`defaultFalseOf`). Any other shape is refused: read loosely, a critical flag of
+ * another type made a critical extension read as one that is not, a part after the value was never read, and another
+ * type in the place of the OID was read as an OID. `what` names the structure in the error: 'X.509' or 'CRL'.
+ */
+function extensionOf(bytes, node, what) {
+  const parts = node.tag === 0x30 ? children(bytes, node) : [];
+  if (parts[0]?.tag !== 0x06 || !(parts.length === 2 || (parts.length === 3 && parts[1].tag === 0x01))) {
+    throw new RangeError(`${what}: an extension is not an OID, TRUE when it is critical, and an OCTET STRING (RFC 5280 4.1)`);
+  }
+  const value = parts[parts.length - 1];
+  if (value.tag !== 0x04) throw new RangeError(`${what}: an extension value is not an OCTET STRING`);
+  return { id: oidOf(bytes, parts[0]), critical: parts.length === 3 && defaultFalseOf(bytes, parts[1]), value };
+}
+
 /** A small non-negative DER INTEGER (a path length). An INTEGER holds at least one byte (X.690 clause 8.3.1). */
 function intOf(bytes, node) {
   if (node.end - node.start < 1) throw new RangeError('X.509: an INTEGER with no content');
@@ -289,18 +316,14 @@ function certificateOf(der) {
     // one read, a certificate with two extended key usages (a website's, then a harmless one) would read as a seal.
     const seen = new Set();
     for (const e of children(bytes, children(bytes, ext)[0])) {
-      const parts = children(bytes, e);
-      const id = oidOf(bytes, parts[0]);
+      const { id, critical, value } = extensionOf(bytes, e, 'X.509');
       if (seen.has(id)) throw new RangeError('X.509: an extension twice');
       seen.add(id);
-      const critical = parts.length === 3 && parts[1].tag === 0x01 && boolOf(bytes, parts[1]);
-      const value = parts[parts.length - 1]; // OCTET STRING (a critical BOOLEAN may sit between)
-      if (value.tag !== 0x04) throw new RangeError('X.509: an extension value is not an OCTET STRING');
       const inner = tlv(bytes, value.start, value.end);
       if (id === '2.5.29.19') {
         const bc = children(bytes, inner);
         let k = 0;
-        if (bc[k] && bc[k].tag === 0x01) { out.isCa = boolOf(bytes, bc[k]); k += 1; }
+        if (bc[k] && bc[k].tag === 0x01) { out.isCa = defaultFalseOf(bytes, bc[k]); k += 1; }
         if (bc[k] && bc[k].tag === 0x02) out.pathLen = intOf(bytes, bc[k]);
       } else if (id === '2.5.29.15') {
         if (inner.tag !== 0x03 || inner.end - inner.start < 1) throw new RangeError('X.509: bad keyUsage');
@@ -363,9 +386,9 @@ function issuingDistributionPointOf(bytes, node) {
       const full = names.length === 1 && names[0].tag === 0xa0 ? names[0] : null;
       if (!full) { out.unsupported = true; continue; }
       out.uris = children(bytes, full).filter((gn) => gn.tag === 0x86).map((gn) => text(bytes, gn));
-    } else if (p.tag === 0x81) out.onlyUser = boolOf(bytes, p);
-    else if (p.tag === 0x82) out.onlyCa = boolOf(bytes, p);
-    else if ((p.tag === 0x84 || p.tag === 0x85) && !boolOf(bytes, p)) continue;
+    } else if (p.tag === 0x81) out.onlyUser = defaultFalseOf(bytes, p);
+    else if (p.tag === 0x82) out.onlyCa = defaultFalseOf(bytes, p);
+    else if (p.tag === 0x84 || p.tag === 0x85) { if (defaultFalseOf(bytes, p)) out.unsupported = true; } // indirect, attribute certs: TRUE is a scope not applied
     else out.unsupported = true;
   }
   return out;
@@ -400,11 +423,7 @@ function crlOf(der) {
   const unknownCritical = [];
   const readExtensions = (node, read) => {
     for (const e of children(bytes, node)) {
-      const parts = children(bytes, e);
-      const id = oidOf(bytes, parts[0]);
-      const critical = parts.length === 3 && parts[1].tag === 0x01 && boolOf(bytes, parts[1]);
-      const value = parts[parts.length - 1];
-      if (value.tag !== 0x04) throw new RangeError('CRL: an extension value is not an OCTET STRING');
+      const { id, critical, value } = extensionOf(bytes, e, 'CRL');
       if (!read(id, tlv(bytes, value.start, value.end)) && critical) unknownCritical.push(id);
     }
   };

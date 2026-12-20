@@ -1,5 +1,5 @@
 {
- "$comment": "Vectors of the reader of the OBT issuer list (OBT Part 5; packages/obt-checker/src/issuerList.mjs). Each vector: `list` (a file: the compact JWS), `anchor` (a file: the list operator's certificate that the checker holds, DER), `now` (the time of the read), `last_sequence` (the sequence number that the checker read before; left out for a first read), `fetched_from` (the address that the checker read the list from; left out for the OBT host's address of version 0) and `expect`. For a list that is read, `expect` holds `code` \"ok\", `sequence`, `issued`, `next_update`, `next_anchor` (null, or the certificate file, the location and the operator name that the list hands over), and where given `anchors` (for a time and a kind: each certificate file with the organizationIdentifiers it vouches for, and for keys the facts of each) `statuses` (for the first service of a kind of an issuer, at a time: granted, stopped, withdrawn or null) and `standby` (for a kind, and a `now` when it is not the time of the read: what standbyAt gives, the file of the standby key's certificate that the list names or null, and each issuer that has stopped with its organization_identifier, the time of the stop (`at`), when the granted run that ends at the stop began (`from`), the file of the authority of its last granted status, its policies, for keys its facts, and the start of each withdrawal of its service (`withdrawn`, oldest first); a list that is read with no `standby` gives no standby key and no stopped issuer, for each kind), and `withdrawn` (for a kind, a time `at` that picks the anchors, and a `now` when it is not the time of the read: what withdrawnAt gives, each service that was granted at `at` and withdrawn at one time or more up to `now`, with its organization_identifier, the file of its authority as granted at `at`, and the start of each withdrawal (`withdrawn`, oldest first, before `at` or after it)). For a list that is not read, `expect` holds the `code` and the requirement of Part 5 (`rule`). Another reader compares the `code`: the row of a `bad_list` is the row of the table that THIS reader finds broken first, and a reader that holds the list to the ETSI JSON schema first can name another. A row of `anchors` may give `now`: the current time of the question, when it is not the time of the read (a checker keeps a list until its NextUpdate). `own_errors`: calls that are a TypeError. The signed files are made with new keys at each run of the maker; the list operator and the issuers are examples. Every expectation is written by hand.",
+ "$comment": "Vectors of the reader of the OBT issuer list (OBT Part 5; packages/obt-checker/src/issuerList.mjs). Each vector: `list` (a file: the compact JWS), `anchor` (a file: the list operator's certificate that the checker holds, DER), `now` (the time of the read), `last_sequence` (the sequence number that the checker read before; left out for a first read), `last_issued` (the ListIssueDateTime of the newest list that the checker read before, for a checker that keeps it; left out otherwise), `fetched_from` (the address that the checker read the list from; left out for the OBT host's address of version 0) and `expect`. For a list that is read, `expect` holds `code` \"ok\", `sequence`, `issued`, `next_update`, `next_anchor` (null, or the certificate file, the location and the operator name that the list hands over), and where given `anchors` (for a time and a kind: each certificate file with the organizationIdentifiers it vouches for, and for keys the facts of each) `statuses` (for the first service of a kind of an issuer, at a time: granted, stopped, withdrawn or null) and `standby` (for a kind, and a `now` when it is not the time of the read: what standbyAt gives, the file of the standby key's certificate that the list names or null, and each issuer that has stopped with its organization_identifier, the time of the stop (`at`), when the granted run that ends at the stop began (`from`), the file of the authority of its last granted status, its policies, for keys its facts, and the start of each withdrawal of its service (`withdrawn`, oldest first); a list that is read with no `standby` gives no standby key and no stopped issuer, for each kind), and `withdrawn` (for a kind, a time `at` that picks the anchors, and a `now` when it is not the time of the read: what withdrawnAt gives, each service that was granted at `at` and withdrawn at one time or more up to `now`, with its organization_identifier, the file of its authority as granted at `at`, and the start of each withdrawal (`withdrawn`, oldest first, before `at` or after it)). For a list that is not read, `expect` holds the `code` and the requirement of Part 5 (`rule`). Another reader compares the `code`: the row of a `bad_list` is the row of the table that THIS reader finds broken first, and a reader that holds the list to the ETSI JSON schema first can name another. A row of `anchors` may give `now`: the current time of the question, when it is not the time of the read (a checker keeps a list until its NextUpdate). `own_errors`: calls that are a TypeError. The signed files are made with new keys at each run of the maker; the list operator and the issuers are examples. Every expectation is written by hand.",
  "format": 1,
  "vectors": [
   {
@@ -1403,6 +1403,187 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "the checker read a list of the same ListIssueDateTime before: it is read",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_issued": "2027-01-12T08:00:00.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the checker read a list issued one second earlier before",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 6,
+   "last_issued": "2027-01-12T07:59:59.000Z",
+   "expect": {
+    "code": "ok",
+    "sequence": 7,
+    "issued": "2027-01-12T08:00:00.000Z",
+    "next_update": "2027-02-10T08:00:00.000Z",
+    "next_anchor": null,
+    "anchors": [
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "receipt",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "at": "2027-01-14T11:30:00.000Z",
+      "kind": "key",
+      "expect": [
+       {
+        "certificate": "example-root.der",
+        "issuers": [
+         "VATPT-000000000"
+        ],
+        "policies": {
+         "VATPT-000000000": [
+          "2.999.1"
+         ]
+        },
+        "facts": {
+         "VATPT-000000000": [
+          "business.country",
+          "business.tax_id",
+          "business.name",
+          "business.legal_form",
+          "business.vat_id",
+          "facts.vat_number_valid",
+          "facts.activity_registered_at_least_years",
+          "facts.tax_portal_access_proven"
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the checker read a list issued one second later before",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_issued": "2027-01-12T08:00:01.000Z",
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "the checker read a list issued one millisecond later before",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_issued": "2027-01-12T08:00:00.001Z",
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "a higher sequence number, dated before the newest list read",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-14T11:30:00.000Z",
+   "last_sequence": 6,
+   "last_issued": "2027-01-12T08:00:01.000Z",
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "a list dated before the newest list read that is also issued after the time of the read: the date comes first",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-01-12T07:00:00.000Z",
+   "last_issued": "2027-01-12T09:00:00.000Z",
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
+   }
+  },
+  {
+   "name": "a list dated before the newest list read that has also expired: the date comes first",
+   "list": "issuer-list-019.jws",
+   "anchor": "issuer-list-operator.der",
+   "now": "2027-03-01T00:00:00.000Z",
+   "last_issued": "2027-02-01T00:00:00.000Z",
+   "expect": {
+    "code": "rolled_back",
+    "rule": "5-03"
    }
   },
   {
@@ -7424,6 +7605,12 @@
    "list": "issuer-list-001.jws",
    "anchor": "issuer-list-operator.der",
    "now": "no date"
+  },
+  {
+   "name": "lastIssued that holds no time",
+   "list": "issuer-list-001.jws",
+   "anchor": "issuer-list-operator.der",
+   "last_issued": "no date"
   },
   {
    "name": "fetchedFrom over plain http",

@@ -30,12 +30,12 @@ interface Expect {
   next_anchor?: null | { certificate: string; location: string; operator_name: Array<{ lang: string; value: string }> };
   anchors?: AnchorsAt[]; statuses?: StatusAt[]; standby?: StandbyRow[]; withdrawn?: WithdrawnRow[];
 }
-interface Vector { name: string; list: string; anchor: string; now: string; last_sequence?: number; fetched_from?: string; expect: Expect }
-interface OwnError { name: string; list: string; anchor?: string | null; anchor_text?: string; now?: string; last_sequence?: unknown; fetched_from?: unknown }
+interface Vector { name: string; list: string; anchor: string; now: string; last_sequence?: number; last_issued?: string; fetched_from?: string; expect: Expect }
+interface OwnError { name: string; list: string; anchor?: string | null; anchor_text?: string; now?: string; last_sequence?: unknown; last_issued?: string; fetched_from?: unknown }
 const file = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'issuer-list-vectors.json'), 'utf8')) as { format: number; vectors: Vector[]; own_errors: OwnError[] };
 const read = (v: Vector): Promise<ReadIssuerListResult> => readIssuerList(text(v.list), {
   anchor: bytes(v.anchor), now: new Date(v.now), ...(v.last_sequence === undefined ? {} : { lastSequence: v.last_sequence }),
-  ...(v.fetched_from === undefined ? {} : { fetchedFrom: v.fetched_from }),
+  ...(v.last_issued === undefined ? {} : { lastIssued: new Date(v.last_issued) }), ...(v.fetched_from === undefined ? {} : { fetchedFrom: v.fetched_from }),
 });
 const FIRST = file.vectors[0]!;
 /** The issuer of an entry: the one value of TETradeName that is an organizationIdentifier. */
@@ -153,6 +153,7 @@ describe('🔴 the issuer list vectors say what the reader does (OBT Part 5 clau
     const options = {
       anchor, ...(e.now === undefined ? { now: new Date(FIRST.now) } : { now: new Date(e.now) }),
       ...(e.last_sequence === undefined ? {} : { lastSequence: e.last_sequence }), ...(e.fetched_from === undefined ? {} : { fetchedFrom: e.fetched_from }),
+      ...(e.last_issued === undefined ? {} : { lastIssued: new Date(e.last_issued) }),
     };
     let thrown: unknown;
     try { await readIssuerList(text(e.list), options as never); } catch (err) { thrown = err; }
@@ -163,6 +164,31 @@ describe('🔴 the issuer list vectors say what the reader does (OBT Part 5 clau
       let thrown: unknown;
       try { await readIssuerList(text(FIRST.list), options as never); } catch (err) { thrown = err; }
       expect(thrown instanceof TypeError, JSON.stringify(options)).toBe(true);
+    }
+  });
+  it('5-03: with `lastIssued`, a list dated before the newest list read before is not read (rolled_back)', async () => {
+    const options = { anchor: bytes(FIRST.anchor), now: new Date(FIRST.now) };
+    const first = await readIssuerList(text(FIRST.list), options);
+    if (!first.ok) throw new Error(first.detail);
+    const at = (ms: number) => new Date(first.issued.getTime() + ms);
+    // The same date, or an earlier one: read. A list of the same second as the one read before is not dated before it.
+    for (const lastIssued of [at(0), at(-1000), at(-1)]) expect(await readIssuerList(text(FIRST.list), { ...options, lastIssued }), lastIssued.toISOString()).toMatchObject({ ok: true, code: 'ok' });
+    // A later date, by one second or by one millisecond: not read, with both dates in the words.
+    for (const lastIssued of [at(1000), at(1)]) {
+      const r = await readIssuerList(text(FIRST.list), { ...options, lastIssued });
+      expect(r, lastIssued.toISOString()).toMatchObject({ ok: false, code: 'rolled_back', rule: '5-03' });
+      expect(r.ok === false && r.detail).toContain(lastIssued.toISOString());
+    }
+    // Beside lastSequence: each is checked. A lower sequence number is named first.
+    expect(await readIssuerList(text(FIRST.list), { ...options, lastSequence: first.sequence, lastIssued: at(0) })).toMatchObject({ ok: true });
+    expect(await readIssuerList(text(FIRST.list), { ...options, lastSequence: first.sequence, lastIssued: at(1000) })).toMatchObject({ ok: false, code: 'rolled_back' });
+    const both = await readIssuerList(text(FIRST.list), { ...options, lastSequence: first.sequence + 1, lastIssued: at(1000) });
+    expect(both.ok === false && both.detail).toContain('sequence number');
+    // A value that holds no time, or that is no Date, is the caller's fault: a TypeError.
+    for (const lastIssued of [new Date('no date'), first.issued.getTime(), first.issued.toISOString(), null, {}]) {
+      let thrown: unknown;
+      try { await readIssuerList(text(FIRST.list), { ...options, lastIssued } as never); } catch (err) { thrown = err; }
+      expect(thrown instanceof TypeError, String(lastIssued)).toBe(true);
     }
   });
   it('a list that is no text is an answer, never a throw', async () => {

@@ -212,6 +212,20 @@
     {
       "path": [
         "obt",
+        "governing_state"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Country whose invoicing rules apply"
+        }
+      ],
+      "mandatory": true,
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "document"
       ],
       "display": [
@@ -795,6 +809,20 @@
       "path": [
         "obt",
         "document",
+        "self_billed"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Drawn up by the buyer (self-billing)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "document",
         "simplified"
       ],
       "display": [
@@ -862,6 +890,35 @@
       ],
       "mandatory": true,
       "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "seller",
+        "tax_representative"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax representative"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "seller",
+        "tax_representative",
+        "tax_id"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Tax representative's VAT number"
+        }
+      ],
+      "sd": "always"
     },
     {
       "path": [
@@ -967,6 +1024,20 @@
     {
       "path": [
         "obt",
+        "buyer",
+        "is_seller"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Buyer is the seller (own goods moved)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "made_by"
       ],
       "display": [
@@ -1030,7 +1101,6 @@
           "label": "VAT decisions"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1091,7 +1161,6 @@
           "label": "Net amount"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1107,7 +1176,6 @@
           "label": "Place of supply"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1124,7 +1192,6 @@
           "label": "Country"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1157,7 +1224,6 @@
           "label": "Rule"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1271,7 +1337,6 @@
           "label": "Treatment"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1287,7 +1352,6 @@
           "label": "Who owes the VAT"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1304,7 +1368,6 @@
           "label": "Who"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1343,6 +1406,85 @@
         "obt",
         "decisions",
         null,
+        "means_of_transport"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "New means of transport"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "means_of_transport",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kind of means of transport"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "means_of_transport",
+        "first_entry_into_service"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "First entry into service"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "means_of_transport",
+        "km"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Kilometres travelled"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "means_of_transport",
+        "hours"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Hours sailed or flown"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
         "rate"
       ],
       "display": [
@@ -1366,7 +1508,6 @@
           "label": "VAT category (EN 16931)"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1397,7 +1538,6 @@
           "label": "Legal basis"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1415,7 +1555,6 @@
           "label": "Act"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1433,7 +1572,6 @@
           "label": "Article"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1500,7 +1638,6 @@
           "label": "What the decision rests on"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1533,7 +1670,6 @@
           "label": "Facts"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1585,7 +1721,6 @@
           "label": "Engine"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1602,7 +1737,6 @@
           "label": "Id"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1619,7 +1753,6 @@
           "label": "Version"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1636,7 +1769,6 @@
           "label": "Data"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1653,7 +1785,6 @@
           "label": "Decision id"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1670,7 +1801,6 @@
           "label": "Inputs commitment"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -1686,7 +1816,6 @@
           "label": "VAT amount"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -2033,7 +2162,6 @@
           "label": "Treatment"
         }
       ],
-      "mandatory": true,
       "sd": "never"
     },
     {
@@ -2386,12 +2514,99 @@
         }
       ],
       "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "es",
+        "payer_case"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Payer case"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "de"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Germany block (OBT Part 7-DE)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "de",
+        "kind"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Document kind"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "de"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Germany block (OBT Part 7-DE)"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "de",
+        "mention"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Mention on the document"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "de"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Germany block (OBT Part 7-DE)"
+        }
+      ],
+      "sd": "never"
     }
   ],
   "obt_schema": "https://openbusinesstrust.eu/vct/receipt/v0.schema.json",
-  "obt_schema#integrity": "sha256-RqDjpma4HxrLCae2RCKsb7BRGi+JGN83MCcEeNOX3Zs=",
+  "obt_schema#integrity": "sha256-G3fCcLO3U1VGb4MOQd3yMfmG2n0Su0cPrk1an4kYbBY=",
   "obt_statements": {
-    "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id and buyer.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",
+    "members": "The members of a receipt and their rules are those of OBT Part 3, clause 5 and Annex A. A checker refuses a receipt with a member that Part 3 does not define. seller.tax_id, buyer.tax_id and seller.tax_representative.tax_id are always selectively disclosable; checks[].provenance may be; no other member is (clause 6.3).",
     "promise": "assurance.treatment \"correct\": the issuer states that the VAT treatment of every decision is right under the law in force at the tax point, for the facts the receipt states. A fact whose source is \"seller_stated\" or \"buyer_stated\" is that party's word, which the issuer did not check: a decision that rests on one is right for that word. \"provisional\": at least one decision rests on a rate or a rule that the issuer's engine marks as provisional, or on a fact or a rate that the engine presumed (a fact that is \"assumed\" or a rate that is \"assumed_default\" in decisions[].basis), or the buyer's business status rests on the customer's word only. The issuer then states the decision and its basis only. A presumption of the law itself is \"evidenced\", not \"assumed\": it does not make the treatment provisional. With conditions: right if the condition is met. The issuer's terms for a receipt that turns out wrong are at assurance.terms, pinned by assurance.terms#integrity.",
     "limits": "A receipt does not bind a tax authority. A place of supply that rests on a presumption stays open to the authority's rebuttal (Regulation (EU) No 282/2011, Arts. 24d(2) and 45a(2)). A mention in a country block is a copy for comparison, not the mention the law requires: the document carries that. Booking from a receipt is not deducting: a deduction needs the invoice (Directive 2006/112/EC, Art. 178(a)). A receipt states no names, addresses or line descriptions, no payment, delivery or sale of the invoice, and no score or rating of any party. It is not an identification of the seller for anti-money-laundering purposes.",
     "legal_document": "The invoice stays the legal document. A receipt is not an invoice and does not amend one (Directive 2006/112/EC, Arts. 203 and 219). It is never issued, sent or used as an invoice, as a document that amends one, or as the \"bill or receipt\" of Regulation (EU) No 282/2011, Art. 9a(1)(b).",

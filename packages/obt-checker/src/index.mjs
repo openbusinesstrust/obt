@@ -157,8 +157,9 @@ const MAX_FETCHED_CRLS = 2 * MAX_CHAIN;
  *   - ANY of them may show a revocation: a certificate it lists from a moment at or before `at` was revoked then (the
  *     invalidity date when earlier, for a key compromise only, RFC 5280 5.3.2), even when a newer CRL no longer lists it;
  *   - only some may show its ABSENCE (that the certificate was not revoked at `at`), and only one that speaks for the
- *     certificate (issued before it expired, or keeping expired certificates' entries since no later than its expiry:
- *     expiredCertsOnCRL; RFC 5280 3.3 lets an authority drop an entry once the certificate expired):
+ *     certificate (issued no later than its expiry, notAfter, which RFC 5280 4.1.2.5 counts in its validity, or keeping
+ *     expired certificates' entries since no later than its expiry: expiredCertsOnCRL; RFC 5280 3.3 lets an authority
+ *     drop an entry once the certificate expired):
  *       - a CRL READ FROM the certificate's own distribution point, when it was issued at or after `at`, or is current
  *         now (its nextUpdate not passed) while the certificate is still valid now: the authority's own word of now, and
  *         a certificate not revoked now was not revoked before;
@@ -168,10 +169,12 @@ const MAX_FETCHED_CRLS = 2 * MAX_CHAIN;
  *         the distribution point cannot be reached, a CRL passed along shows a revocation but never its absence.
  * A hold (certificateHold) is read in time order, one hold at a time: a later CRL that speaks for the certificate and no
  * longer lists it takes the hold back, and a hold of another date replaces it; a hold that a later CRL lists under
- * another reason became a revocation and stands from its own time. A hold still open stands only when the newest CRL in
- * hand that lists it is current now or was issued after the certificate expired (RFC 5280 3.3: the first CRL after the
- * expiry still lists every entry); otherwise it may have been taken back since, and the check is not made (never
- * "revoked"). No CRL that can show an absence: not checked, never "not revoked".
+ * another reason became a revocation and stands from its own time; CRLs of the same time are read in one order that
+ * fails safe, whatever their order in hand (`inOrder`). A hold still open stands only when the newest CRL in
+ * hand that lists it is current now or was issued no earlier than the certificate's expiry (RFC 5280 3.3: the first
+ * CRL after the expiry still lists every entry; after the expiry only a CRL with expiredCertsOnCRL speaks for the
+ * certificate and can take the hold back); otherwise it may have been taken back since, and the check is not made
+ * (never "revoked"). No CRL that can show an absence: not checked, never "not revoked".
  * `seen`, when given, is the check of a time stamp's chain at the current time (stampRevocationOf): it takes one
  * record per certificate, { name, entries: [{ entry, crl }] (every entry of it in a CRL that counts, a hold only when
  * it stands), known (a CRL settles whether it is revoked now), why (when not known) }. For that chain a CRL passed
@@ -240,9 +243,11 @@ async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl, se
       notChecked(`no CRL of "${named(up)}" could be read: whether "${named(cert)}" was revoked is not known`); continue;
     }
     const validNow = cert.notBefore <= now && now <= cert.notAfter;
-    // A CRL's silence speaks for the certificate only when it was issued before the certificate expired, or keeps the
-    // entries of certificates that expired at or after a time no later than this one's expiry (expiredCertsOnCRL).
-    const speaks = (crl) => crl.thisUpdate < cert.notAfter || (crl.expiredCertsSince !== null && crl.expiredCertsSince <= cert.notAfter);
+    // A CRL's silence speaks for the certificate only when it was issued no later than the certificate's expiry (at its
+    // notAfter the certificate is still valid, RFC 5280 4.1.2.5: a CRL of that second still lists it when it is revoked),
+    // or keeps the entries of certificates that expired at or after a time no later than this one's expiry
+    // (expiredCertsOnCRL). So the OBT host takes an upload at a seal's last second (Part 3 OBT-RCP-10-07).
+    const speaks = (crl) => crl.thisUpdate <= cert.notAfter || (crl.expiredCertsSince !== null && crl.expiredCertsSince <= cert.notAfter);
     // Whether this checker can fetch this certificate's CRL: it fetches, and the certificate names where.
     const canFetch = Boolean(fetchCrl) && cert.crlUris.length > 0;
     const showsAbsence = (c) => speaks(c.crl) && (c.fetched
@@ -261,13 +266,33 @@ async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl, se
       if (entry && entry.reason !== REASON_HOLD && entry.reason !== REASON_REMOVE_FROM_CRL) { consider(entry, crl); record.entries.push({ entry, crl }); }
     }
     let hold = null;
-    for (const { crl } of [...found].sort((x, y) => x.crl.thisUpdate - y.crl.thisUpdate)) {
+    // CRLs of the same thisUpdate are read in an order that the order in hand does not decide, and that fails safe: one
+    // that does not list the certificate first, then one that lists a hold (the earliest hold last, so it stands; of
+    // holds of one date, a CRL current now last, so its listing settles the hold), then one that lists it under another
+    // reason (it turns the hold into a revocation). And a CRL that does not list the certificate takes no hold back
+    // while a CRL of the same thisUpdate lists it: two CRLs of one second that disagree leave the hold standing. So the
+    // same CRLs give the same answer, and the one that lists the certificate wins.
+    const listed = (crl) => {
+      const entry = crl.revoked.get(cert.serialHex);
+      return Boolean(entry) && entry.reason !== REASON_REMOVE_FROM_CRL;
+    };
+    const listedAt = new Set(found.filter((c) => listed(c.crl)).map((c) => c.crl.thisUpdate.getTime()));
+    const rankOf = (crl) => {
+      if (!listed(crl)) return [0, 0, 0];
+      const entry = crl.revoked.get(cert.serialHex);
+      return entry.reason === REASON_HOLD ? [1, -entry.revokedAt.getTime(), currentNow(crl) ? 1 : 0] : [2, 0, 0];
+    };
+    const inOrder = (x, y) => {
+      const [rx, ry] = [rankOf(x.crl), rankOf(y.crl)];
+      return x.crl.thisUpdate - y.crl.thisUpdate || rx[0] - ry[0] || rx[1] - ry[1] || rx[2] - ry[2];
+    };
+    for (const { crl } of [...found].sort(inOrder)) {
       const entry = crl.revoked.get(cert.serialHex);
       if (entry?.reason === REASON_HOLD) {
         hold = hold && +hold.entry.revokedAt === +entry.revokedAt && !hold.converted ? { ...hold, lastListed: crl } : { entry, lastListed: crl, converted: false };
       } else if (entry && entry.reason !== REASON_REMOVE_FROM_CRL) {
         if (hold) hold = { ...hold, converted: true };
-      } else if (!entry && speaks(crl)) {
+      } else if (!entry && speaks(crl) && !listedAt.has(crl.thisUpdate.getTime())) {
         hold = null;
       }
     }
@@ -284,7 +309,7 @@ async function revocationOf(subtle, below, issuers, at, now, given, fetchCrl, se
       continue;
     }
     if (unsettledHold) {
-      notChecked(`"${named(cert)}" was on hold from ${unsettledHold.entry.revokedAt.toISOString()} (the CRL of "${named(up)}" of ${unsettledHold.lastListed.thisUpdate.toISOString()}), and no CRL in hand that is current now, or issued after it expired, says whether the hold was taken back`); continue;
+      notChecked(`"${named(cert)}" was on hold from ${unsettledHold.entry.revokedAt.toISOString()} (the CRL of "${named(up)}" of ${unsettledHold.lastListed.thisUpdate.toISOString()}), and no CRL in hand that is current now, or issued at or after its expiry, says whether the hold was taken back`); continue;
     }
     const absence = found.filter(showsAbsence).map((c) => c.crl);
     if (absence.length === 0) {

@@ -40,7 +40,7 @@ test('the set: its format, its version, its sales, and every file of its folder'
     'pt-standard-mainland: valid, pt-001', 'pt-standard-madeira: valid, pt-002', 'pt-standard-azores: valid, pt-003', 'pt-intermediate-meal: valid, pt-013',
     'pt-reduced-taxi: valid, pt-017', 'pt-exempt-health: valid, pt-018', 'eu-service-to-a-business: valid, eu-core-001', 'eu-goods-to-a-business: valid, eu-core-022',
     'outside-scope-us-business: valid, eu-core-006', 'pt-corrected-invoice: corrected, pt-001', 'pt-credit-note: valid, pt-001', 'pt-prepayment: valid, pt-001',
-    'refused-self-billed: no receipt, pt-001', 'refused-vat-of-another-state: no receipt, eu-core-035',
+    'pt-self-billed: valid, pt-038', 'refused-type-384: no receipt, pt-001',
   ]);
   assert.deepEqual(set.items.map((i) => i.title), [
     'A service to a Lisbon consumer: the mainland standard rate',
@@ -55,8 +55,8 @@ test('the set: its format, its version, its sales, and every file of its folder'
     'The same sale as the first one; the next sale is a credit note that corrects it',
     'A credit note (381) for the whole of the sale before it: its receipt names that sale\'s receipt',
     'A prepayment invoice (386): a Lisbon consumer pays on account for a service that comes later; the mainland standard rate',
-    'The first sale as a self-billed invoice (389)',
-    'Goods sent from China to a Berlin consumer and imported into Germany by the seller, under no scheme: the seller owes the VAT of Germany',
+    'A service to a Lisbon business, invoiced by the business itself (self-billing): the mainland standard rate',
+    'The first sale as a document of type 384 (corrected invoice)',
   ]);
   // The folder holds the set, its instances, and no other file.
   assert.deepEqual(readdirSync(dirname(TEST_SET_FILE)).sort(), ['obt-issuer-test-set-0.1.json', 'sales']);
@@ -70,7 +70,7 @@ test('the set: its format, its version, its sales, and every file of its folder'
     assert.deepEqual(Buffer.from(i.bytes), readFileSync(join(dirname(TEST_SET_FILE), i.file)), i.id);
   }
   assert.equal(set.sha256, sha256(readFileSync(TEST_SET_FILE)));
-  assert.equal(set.sha256, 'de8bc5a6b14c195ac3afa26af761c9a26f5c603a70f5b676b710edc31bc9f587', 'the bytes of the published set: a change of the set is a change of this line too');
+  assert.equal(set.sha256, '7e37a25228e698975d4a19a8375c4d5e171684f34d803508d5aa635da2b87215', 'the bytes of the published set: a change of the set is a change of this line too');
   assert.deepEqual(INSTANCE_FORMS, { 'ubl-2.1': '.xml' });
   assert.deepEqual(RECEIPT_DOCUMENT_TYPES, ['380', '381', '383', '386']);
   assert.deepEqual(EXPECTED_STATUSES, ['valid', 'corrected']);
@@ -90,12 +90,14 @@ test('the set: its format, its version, its sales, and every file of its folder'
     'Each sale is of the day of its case: its supply is on that day, or its payment on account.',
     'the receipt then states that day (`chargeable_date`), and the set holds that member only where it states one.',
     'the day of a payment on account (`chargeable_date`)',
+    'for a document that the buyer drew up, `self_billed`',
     'Every sale is an example: no real business and no real person.',
   ]) assert.ok(set.$comment.includes(sentence), sentence);
 });
 
 test('what the set reaches, and what it says that it leaves out', () => {
   assert.deepEqual([...new Set(receipts.map((i) => i.document.type))].sort(), ['380', '381', '386']);
+  assert.deepEqual(receipts.filter((i) => i.document.self_billed === true).map((i) => i.id), ['pt-self-billed']);
   assert.deepEqual([...new Set(receipts.flatMap((i) => i.decisions.map((d) => d.expect.vat_category)))].sort(), ['AE', 'E', 'K', 'O', 'S']);
   const NO_CASE = 'no case of the VAT packs gives its values';
   const LEFT_OUT = 'the VAT packs give its values; this version of the set has no sale of it';
@@ -106,6 +108,7 @@ test('what the set reaches, and what it says that it leaves out', () => {
     { path: 'the one stop shops (the Union scheme, the import scheme)', why: LEFT_OUT },
     { path: 'the margin scheme', why: LEFT_OUT },
     { path: 'a debit note (383)', why: 'this version of the set has no sale of it' },
+    { path: 'a sale governed by a State other than the set\'s', why: 'the VAT packs give no article of that State\'s law, which its receipt names (OBT Part 3 OBT-RCP-5.5-17)' },
     { path: 'an instance in the CII syntax', why: 'the instances of this version are UBL 2.1' },
     { path: 'a sale of two lines or more, and a document-level charge or allowance', why: 'each sale of this version has one line' },
     { path: 'a currency other than the euro', why: 'each sale of this version is in euro' },
@@ -125,9 +128,16 @@ test('what the set reaches, and what it says that it leaves out', () => {
     assert.ok(!receipts.some((i) => i.decisions.some((d) => d.expect.scheme === scheme)), `no sale of ${scheme}`);
   }
   assert.ok(receipts.every((i) => i.document.line_count === 1 && i.decisions.length === 1 && i.document.currency === 'EUR' && i.document.type !== '383'));
-  assert.deepEqual([...new Set(set.items.map((i) => saleCase(i).case.id))].sort(), ['eu-core-001', 'eu-core-006', 'eu-core-022', 'eu-core-035', 'pt-001', 'pt-002', 'pt-003', 'pt-013', 'pt-017', 'pt-018']);
+  // A sale that another State governs (OBT Part 3 OBT-RCP-4-02): a taxable supply that the seller of the governing
+  // State makes in another Member State, the VAT its own, under no scheme. Such cases are in the packs, and none names
+  // an article of that State's law, which a receipt names (OBT-RCP-5.5-17). No sale of the set is one.
+  const governedElsewhere = (c) => c.expect.treatment === 'taxable' && c.expect.liability?.who === 'supplier' && !c.expect.scheme && c.expect.place_of_supply?.country !== set.governing_state;
+  assert.deepEqual(ofTheState.filter(governedElsewhere).map((c) => c.id), ['eu-core-020', 'eu-core-033', 'eu-core-035', 'eu-core-041']);
+  for (const c of ofTheState.filter(governedElsewhere)) assert.ok(!(c.expect.national_law ?? []).some((l) => l.act.split('-')[0] === c.expect.place_of_supply.country), c.id);
+  assert.ok(!receipts.some((i) => i.decisions.some((d) => governedElsewhere(d))));
+  assert.deepEqual([...new Set(set.items.map((i) => saleCase(i).case.id))].sort(), ['eu-core-001', 'eu-core-006', 'eu-core-022', 'pt-001', 'pt-002', 'pt-003', 'pt-013', 'pt-017', 'pt-018', 'pt-038']);
   // The set holds both kinds of sale.
-  assert.deepEqual([receipts.length, refused.length], [12, 2]);
+  assert.deepEqual([receipts.length, refused.length], [13, 1]);
 });
 
 test('each sale has the facts and the expected decision of its case of the VAT packs, of the day of the sale; the set invents no law value', () => {
@@ -206,15 +216,18 @@ const CATEGORY_NAME = { E: 'Exempt from tax', AE: 'VAT Reverse charge', K: 'VAT 
 /** The example seller: one name and one street, and a city and a postal code by its region of the case's facts. */
 const SELLER = { name: 'Example Seller, Lda. (not real)', street: 'Rua do Exemplo 1' };
 const PLACE_OF_REGION = { mainland: ['Lisboa', '1000-001'], madeira: ['Funchal', '9000-001'], azores: ['Ponta Delgada', '9500-001'] };
-/** The example customers: a consumer of the seller's own city, of Berlin, a German business, a business of the United States. */
+/** The example customers: a consumer of the seller's own city, a Lisbon business, a German business, a business of the United States. */
 function buyerOf(facts, seller) {
-  if (facts.buyer.taxable_person === false) return facts.buyer.country === 'DE' ? ['A consumer (not real)', 'Beispielstrasse 2', 'Berlin', '10115'] : ['A consumer (not real)', 'Rua da Amostra 2', seller.city, seller.postal];
-  return facts.buyer.country === 'DE' ? ['Beispiel GmbH (not real)', 'Beispielstrasse 1', 'Berlin', '10115'] : ['Example Inc. (not real)', '1 Example Street', 'New York', '10001'];
+  if (facts.buyer.taxable_person === false) return ['A consumer (not real)', 'Rua da Amostra 2', seller.city, seller.postal];
+  return { PT: ['Exemplo Cliente, Lda. (not real)', 'Rua da Amostra 3', 'Lisboa', '1050-001'], DE: ['Beispiel GmbH (not real)', 'Beispielstrasse 1', 'Berlin', '10115'] }[facts.buyer.country]
+    ?? ['Example Inc. (not real)', '1 Example Street', 'New York', '10001'];
 }
+/** The self-billed codes of BT-3 (UNCL 1001), each with the type that its receipt keeps (OBT Part 3 Annex D). */
+const SELF_BILLED_OF = { 389: '380', 261: '381', 527: '383', 500: '386' };
 /** What each sale sells, in the words of the one line of its instance: what the facts of its case say of the supply. */
 const LINE_NAME = {
   'pt-intermediate-meal': 'A meal served at a restaurant table', 'pt-reduced-taxi': 'A taxi ride within Lisbon', 'pt-exempt-health': 'A psychologist\'s therapy session',
-  'eu-goods-to-a-business': 'Goods', 'refused-vat-of-another-state': 'Goods sent from China, imported into Germany by the seller',
+  'eu-goods-to-a-business': 'Goods',
 };
 /**
  * Every element that an instance of the set has, under its parent, in the order of UBL 2.1 (the Invoice schema and
@@ -235,8 +248,8 @@ const ORDER = {
   InvoiceLine: ['ID', 'InvoicedQuantity', 'LineExtensionAmount', 'Item', 'Price'], CreditNoteLine: ['ID', 'CreditedQuantity', 'LineExtensionAmount', 'Item', 'Price'],
   Item: ['Name', 'ClassifiedTaxCategory'], ClassifiedTaxCategory: ['ID', 'Percent', 'TaxScheme'], Price: ['PriceAmount'],
 };
-/** The example numbers of the set: two VAT numbers that fail their check digit, and a made-up registration, all zeros. */
-const NUMBERS = ['DE123456789', 'EIN 00-0000000', 'PT123456780'];
+/** The example numbers of the set: three VAT numbers that fail their check digit, and a made-up registration, all zeros. */
+const NUMBERS = ['DE123456789', 'EIN 00-0000000', 'PT123456780', 'PT500000001'];
 
 test('each instance: the checker reads it as an EN 16931 UBL instance, and it carries the facts of its sale, with no other element, attribute, comment or identifier', () => {
   const seen = new Set();
@@ -304,8 +317,9 @@ test('each instance: the checker reads it as an EN 16931 UBL instance, and it ca
     assert.deepEqual([s.seller.vat, s.seller.registration], group.category === 'O' ? [undefined, 'PT123456780'] : ['PT123456780', undefined], item.id);
     if (item.expects !== 'receipt') continue;
     // What the item says that the sale decides is what the instance states.
+    // A self-billed instance has the self-billed code; its sale states the seller's own type and `self_billed`.
     assert.deepEqual(item.document, {
-      type: s.type, supply_date: s.supply, ...(prepayment ? { chargeable_date: s.issue } : {}), currency: s.currency, net: s.net, vat: s.vat, gross: s.gross,
+      type: SELF_BILLED_OF[s.type] ?? s.type, ...(SELF_BILLED_OF[s.type] === undefined ? {} : { self_billed: true }), supply_date: s.supply, ...(prepayment ? { chargeable_date: s.issue } : {}), currency: s.currency, net: s.net, vat: s.vat, gross: s.gross,
       line_count: s.lines.length, ...(s.deliverTo === undefined ? {} : { deliver_to_country: s.deliverTo }),
     }, item.id);
     const { expect } = item.decisions[0];
@@ -360,7 +374,7 @@ test('every VAT number of the set fails its State\'s check digit, so it can be n
     assert.equal(passes, false, `${at}: ${number} passes its State's check digit, so it could be a real number; use one that fails it`);
   }
   // No VAT number that the set does not list is in the set's own file.
-  assert.deepEqual([...new Set(readFileSync(TEST_SET_FILE, 'utf8').match(/\b[A-Z]{2}\d{8,12}\b/g))].sort(), ['DE123456789']);
+  assert.deepEqual([...new Set(readFileSync(TEST_SET_FILE, 'utf8').match(/\b[A-Z]{2}\d{8,12}\b/g))].sort(), ['DE123456789', 'PT500000001']);
 });
 
 /** The first sale, with another id and another document type: the instance that a sale of the same facts has. */
@@ -405,7 +419,7 @@ const PART3 = (() => {
 })();
 
 test('the sales that get no receipt: the document type and the case of each, and the words of OBT Part 3', () => {
-  assert.deepEqual(refused.map((i) => [i.id, i.why.rule, i.document_type]), [['refused-self-billed', 'Part 3 clause 1', '389'], ['refused-vat-of-another-state', 'OBT-RCP-4-02', '380']]);
+  assert.deepEqual(refused.map((i) => [i.id, i.why.rule, i.document_type]), [['refused-type-384', 'Part 3 clause 1', '384']]);
   assert.ok(PART3, 'obt-part3-compliance-receipt.md beside the packages');
   const lines = readFileSync(PART3, 'utf8').split('\n');
   for (const i of refused) {
@@ -421,33 +435,44 @@ test('the sales that get no receipt: the document type and the case of each, and
     }
     assert.equal(stated(i).type, i.document_type, `${i.id}: the document type of the sale is the one of its instance`);
   }
-  // A self-billed document: the first sale, but for the document type. Nothing else is a ground to refuse it.
-  assert.equal(text(byId('refused-self-billed')), likeTheFirst('refused-self-billed', '389'));
-  assert.ok(!RECEIPT_DOCUMENT_TYPES.includes('389'));
-  assert.deepEqual(byId('refused-self-billed').facts, byId('pt-standard-mainland').decisions[0].facts);
-  // The VAT of another State. Every member of the test of OBT-RCP-4-02 is a value of the case: a decision placed in a
-  // State other than the governing one, of category S, whose liability is the supplier's, under no scheme. The
-  // document type is one that a receipt takes: the place is the one ground.
-  const other = byId('refused-vat-of-another-state');
-  const c = caseOf(other.case);
-  assert.deepEqual(c.expect, { place_of_supply: { country: 'DE' }, treatment: 'taxable', liability: { who: 'supplier' }, vat_category: 'S', rate: '19', scheme: null, eu_articles: ['32'] });
-  assert.notEqual(c.expect.place_of_supply.country, set.governing_state);
-  assert.ok(RECEIPT_DOCUMENT_TYPES.includes(other.document_type));
-  assert.deepEqual([c.facts.buyer.taxable_person, c.facts.supply.dispatch_country, c.facts.supply.arrival_country, c.facts.supply.imported_into, c.facts.supply.importer], [false, 'CN', 'DE', 'DE', 'supplier']);
-  const s = stated(other);
-  assert.deepEqual([s.seller.country, s.buyer.country, s.buyer.vat, s.deliverTo], ['PT', c.facts.buyer.country, undefined, c.facts.supply.arrival_country]);
-  // The instance states the VAT of the case: its category and its rate are the case's own, of no other case.
-  assert.deepEqual([s.groups[0].category, s.groups[0].rate, s.net, s.vat, s.gross], [c.expect.vat_category, c.expect.rate, '84.00', '15.96', '99.96']);
+  // A corrected invoice (384, a code of EN 16931 BT-3): the first sale, but for the document type, a type that clause 1
+  // does not cover. Nothing else is a ground to refuse it.
+  assert.equal(text(byId('refused-type-384')), likeTheFirst('refused-type-384', '384'));
+  assert.ok(!RECEIPT_DOCUMENT_TYPES.includes('384') && !Object.hasOwn(SELF_BILLED_OF, '384'));
+  assert.deepEqual(byId('refused-type-384').facts, byId('pt-standard-mainland').decisions[0].facts);
+  assert.deepEqual(byId('refused-type-384').case, byId('pt-standard-mainland').decisions[0].case);
+});
+
+test('the self-billed sale: the first sale to a Lisbon business that draws up the invoice itself (OBT Part 3 OBT-RCP-5.3-23)', () => {
+  const self = byId('pt-self-billed');
+  // Its case is the first sale's case with a business as the buyer: the same day, the same expected decision.
+  const c = caseOf(self.decisions[0].case);
+  const firstCase = caseOf(byId('pt-standard-mainland').decisions[0].case);
+  assert.deepEqual([c.id, c.title], ['pt-038', 'A service to a Lisbon business: the mainland standard rate']);
+  assert.deepEqual({ ...c.facts, buyer: firstCase.facts.buyer }, firstCase.facts);
+  assert.deepEqual(c.facts.buyer, { country: 'PT', postal_code: '1050-001', taxable_person: true, vat_number: 'PT500000001', vat_number_valid: true });
+  assert.deepEqual([c.date, c.expect, c.rests_on, c.sources], [firstCase.date, firstCase.expect, firstCase.rests_on, firstCase.sources]);
+  // The instance: the first sale's, with the self-billed code 389 and the business, its VAT number on the document.
+  const s = stated(self);
+  assert.equal(s.type, '389');
+  assert.deepEqual([s.buyer.name, s.buyer.city, s.buyer.postal, s.buyer.country, s.buyer.vat], ['Exemplo Cliente, Lda. (not real)', 'Lisboa', '1050-001', 'PT', 'PT500000001']);
+  const { id: _i, title: _t, file: _f, sha256: _h, bytes: _b, decisions: [d], ...rest } = self;
+  const { id: _i2, title: _t2, file: _f2, sha256: _h2, bytes: _b2, decisions: [d1], ...firstRest } = byId('pt-standard-mainland');
+  // The sale states the seller's own type, 380, and that the buyer drew it up; the rest is the first sale's.
+  assert.deepEqual(rest, { ...firstRest, document: { ...firstRest.document, self_billed: true }, buyer: { country: 'PT', vat_id_on_document: true } });
+  assert.deepEqual(Object.keys(rest.document), ['type', 'self_billed', 'supply_date', 'currency', 'net', 'vat', 'gross', 'line_count']);
+  assert.deepEqual({ ...d, case: d1.case, facts: d1.facts }, d1);
+  assert.equal(d.expect.place_of_supply.region, 'mainland');
 });
 
 // ---------------------------------------------------------------- the form of a set
 const item = (s, id) => s.items.find((i) => i.id === id);
 const first = (s) => item(s, 'pt-standard-mainland');
 const note = (s) => item(s, 'pt-credit-note');
-const selfBilled = (s) => item(s, 'refused-self-billed');
+const refusedSale = (s) => item(s, 'refused-type-384');
 const AT_FIRST = 'items[0] (pt-standard-mainland)';
 const AT_NOTE = 'items[10] (pt-credit-note)';
-const AT_SELF = 'items[12] (refused-self-billed)';
+const AT_REFUSED = 'items[13] (refused-type-384)';
 const TOP = 'a test set has format, version, governing_state, cen_validation, packs, missing and items';
 const ITEM = 'an item has id, title, file, form, sha256, cen_validated, expects, and what its kind asks';
 const DECISION = 'decisions[0]: lines, net, vat, case, facts, expect, and place_region where the case gives no region';
@@ -455,7 +480,7 @@ const WHY = 'why: the rule of OBT Part 3 that says so (an id as OBT-RCP-4-02, or
 const PLACE_REGION = 'decisions[0].place_region is a region, for a place of supply whose region the case does not give';
 const AT_GOODS = 'items[7] (eu-goods-to-a-business)';
 const CASE = 'the pack, its version, the id of the case and its day';
-const DOCUMENT = 'document: type, supply_date, currency, net, vat, gross, line_count; chargeable_date when it is another day; deliver_to_country for goods that are delivered';
+const DOCUMENT = 'document: type, supply_date, currency, net, vat, gross, line_count; self_billed when the buyer drew it up; chargeable_date when it is another day; deliver_to_country for goods that are delivered';
 const FACTS_COUNTRIES = 'decisions[0].facts: the seller and the buyer are of the countries that the sale states';
 const LINES = 'decisions[0].lines is "all", or pairs [first, last] of line numbers that go up and do not overlap';
 /** A sale of three lines in two decisions: lines 1 to 2, and line 3. */
@@ -538,34 +563,34 @@ test('a set that has not its form is refused, each fault by its own words and by
     ['an item that expects another thing', (s) => { first(s).expects = 'refusal'; }, [`${AT_FIRST}: expects is receipt or no_receipt`]],
     ['an item that expects another thing, with a value of a receipt that is wrong: its kind is not known', (s) => { first(s).expects = 'refusal'; first(s).status = 'gone'; }, [`${AT_FIRST}: expects is receipt or no_receipt`]],
     // a sale that gets no receipt
-    ['a refused sale with a document', (s) => { selfBilled(s).document = first(s).document; }, [`${AT_SELF}: a sale that gets no receipt states no value of a receipt`]],
-    ['a refused sale with a status', (s) => { selfBilled(s).status = 'valid'; }, [`${AT_SELF}: a sale that gets no receipt states no value of a receipt`]],
-    ['a refused sale that corrects', (s) => { selfBilled(s).corrects = 'pt-corrected-invoice'; }, [`${AT_SELF}: a sale that gets no receipt states no value of a receipt`]],
-    ['a refused sale with no why', (s) => { delete selfBilled(s).why; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with no rule', (s) => { delete selfBilled(s).why.rule; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with an empty rule', (s) => { selfBilled(s).why.rule = ''; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule that names OBT before the part', (s) => { selfBilled(s).why.rule = 'OBT Part 3 clause 1'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule that has words after it', (s) => { selfBilled(s).why.rule = 'Part 3 clause 1 (scope)'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule id of one digit at its end', (s) => { selfBilled(s).why.rule = 'OBT-RCP-4-2'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule id of another part', (s) => { selfBilled(s).why.rule = 'OBT-CHK-7.5-03'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule id with a text before it', (s) => { selfBilled(s).why.rule = 'see OBT-RCP-4-02'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with a rule that is a list', (s) => { selfBilled(s).why.rule = ['OBT-RCP-4-02']; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with the part, not the rule', (s) => { const w = selfBilled(s).why; w.part = w.rule; delete w.rule; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with no words', (s) => { delete selfBilled(s).why.words; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with empty words', (s) => { selfBilled(s).why.words = ''; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with one member more in its why', (s) => { selfBilled(s).why.since = '0.1'; }, [`${AT_SELF}: ${WHY}`]],
-    ['a refused sale with no case', (s) => { delete selfBilled(s).case; }, [`${AT_SELF}: case: ${CASE}`]],
-    ['a refused sale with a case of another pack', (s) => { selfBilled(s).case.pack = 'honesty'; }, [`${AT_SELF}: case: it names a pack that the set does not name`]],
-    ['a refused sale with empty facts', (s) => { selfBilled(s).facts = {}; }, [`${AT_SELF}: facts: the facts of the case`]],
-    ['a refused sale with facts that are a list', (s) => { selfBilled(s).facts = [1]; }, [`${AT_SELF}: facts: the facts of the case`]],
-    ['a refused sale with no document type', (s) => { delete selfBilled(s).document_type; }, [`${AT_SELF}: document_type is the document type of the sale, three digits`]],
-    ['a refused sale with a document type of two digits', (s) => { selfBilled(s).document_type = '38'; }, [`${AT_SELF}: document_type is the document type of the sale, three digits`]],
-    ['a refused sale with a document type of four digits', (s) => { selfBilled(s).document_type = '3890'; }, [`${AT_SELF}: document_type is the document type of the sale, three digits`]],
-    ['a refused sale with a document type that is a number', (s) => { selfBilled(s).document_type = 389; }, [`${AT_SELF}: document_type is the document type of the sale, three digits`]],
-    ['a refused sale with an expected decision', (s) => { selfBilled(s).expect = first(s).decisions[0].expect; }, [`${AT_SELF}: ${ITEM}`]],
-    ['a refused sale with a note', (s) => { selfBilled(s).note = 'A note.'; }, [`${AT_SELF}: ${ITEM}`]],
+    ['a refused sale with a document', (s) => { refusedSale(s).document = first(s).document; }, [`${AT_REFUSED}: a sale that gets no receipt states no value of a receipt`]],
+    ['a refused sale with a status', (s) => { refusedSale(s).status = 'valid'; }, [`${AT_REFUSED}: a sale that gets no receipt states no value of a receipt`]],
+    ['a refused sale that corrects', (s) => { refusedSale(s).corrects = 'pt-corrected-invoice'; }, [`${AT_REFUSED}: a sale that gets no receipt states no value of a receipt`]],
+    ['a refused sale with no why', (s) => { delete refusedSale(s).why; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with no rule', (s) => { delete refusedSale(s).why.rule; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with an empty rule', (s) => { refusedSale(s).why.rule = ''; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule that names OBT before the part', (s) => { refusedSale(s).why.rule = 'OBT Part 3 clause 1'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule that has words after it', (s) => { refusedSale(s).why.rule = 'Part 3 clause 1 (scope)'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule id of one digit at its end', (s) => { refusedSale(s).why.rule = 'OBT-RCP-4-2'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule id of another part', (s) => { refusedSale(s).why.rule = 'OBT-CHK-7.5-03'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule id with a text before it', (s) => { refusedSale(s).why.rule = 'see OBT-RCP-4-02'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with a rule that is a list', (s) => { refusedSale(s).why.rule = ['OBT-RCP-4-02']; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with the part, not the rule', (s) => { const w = refusedSale(s).why; w.part = w.rule; delete w.rule; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with no words', (s) => { delete refusedSale(s).why.words; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with empty words', (s) => { refusedSale(s).why.words = ''; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with one member more in its why', (s) => { refusedSale(s).why.since = '0.1'; }, [`${AT_REFUSED}: ${WHY}`]],
+    ['a refused sale with no case', (s) => { delete refusedSale(s).case; }, [`${AT_REFUSED}: case: ${CASE}`]],
+    ['a refused sale with a case of another pack', (s) => { refusedSale(s).case.pack = 'honesty'; }, [`${AT_REFUSED}: case: it names a pack that the set does not name`]],
+    ['a refused sale with empty facts', (s) => { refusedSale(s).facts = {}; }, [`${AT_REFUSED}: facts: the facts of the case`]],
+    ['a refused sale with facts that are a list', (s) => { refusedSale(s).facts = [1]; }, [`${AT_REFUSED}: facts: the facts of the case`]],
+    ['a refused sale with no document type', (s) => { delete refusedSale(s).document_type; }, [`${AT_REFUSED}: document_type is the document type of the sale, three digits`]],
+    ['a refused sale with a document type of two digits', (s) => { refusedSale(s).document_type = '38'; }, [`${AT_REFUSED}: document_type is the document type of the sale, three digits`]],
+    ['a refused sale with a document type of four digits', (s) => { refusedSale(s).document_type = '3890'; }, [`${AT_REFUSED}: document_type is the document type of the sale, three digits`]],
+    ['a refused sale with a document type that is a number', (s) => { refusedSale(s).document_type = 389; }, [`${AT_REFUSED}: document_type is the document type of the sale, three digits`]],
+    ['a refused sale with an expected decision', (s) => { refusedSale(s).expect = first(s).decisions[0].expect; }, [`${AT_REFUSED}: ${ITEM}`]],
+    ['a refused sale with a note', (s) => { refusedSale(s).note = 'A note.'; }, [`${AT_REFUSED}: ${ITEM}`]],
     // a sale that gets a receipt
-    ['a receipt sale with a why', (s) => { first(s).why = selfBilled(s).why; }, [`${AT_FIRST}: why, document_type, case and facts are for a sale that gets no receipt`]],
+    ['a receipt sale with a why', (s) => { first(s).why = refusedSale(s).why; }, [`${AT_FIRST}: why, document_type, case and facts are for a sale that gets no receipt`]],
     ['a receipt sale with a document_type', (s) => { first(s).document_type = '380'; }, [`${AT_FIRST}: why, document_type, case and facts are for a sale that gets no receipt`]],
     ['a receipt sale with facts of its own', (s) => { first(s).facts = first(s).decisions[0].facts; }, [`${AT_FIRST}: why, document_type, case and facts are for a sale that gets no receipt`]],
     ['a receipt sale with no status', (s) => { delete first(s).status; }, [`${AT_FIRST}: a sale that gets a receipt states status, document, seller, buyer and decisions`]],
@@ -576,6 +601,8 @@ test('a set that has not its form is refused, each fault by its own words and by
     ['a document with no supply date', (s) => { delete first(s).document.supply_date; }, [`${AT_FIRST}: ${DOCUMENT}`]],
     ['a document type that gets no receipt', (s) => { first(s).document.type = '389'; }, [`${AT_FIRST}: document.type is one of 380, 381, 383, 386`]],
     ['a document type that is a number', (s) => { first(s).document.type = 380; }, [`${AT_FIRST}: document.type is one of 380, 381, 383, 386`]],
+    ['self_billed false (OBT Part 3 OBT-RCP-5.3-23: true or absent)', (s) => { first(s).document.self_billed = false; }, [`${AT_FIRST}: document.self_billed is true, or absent`]],
+    ['self_billed as a text', (s) => { first(s).document.self_billed = 'true'; }, [`${AT_FIRST}: document.self_billed is true, or absent`]],
     ['a supply date that is no day', (s) => { first(s).document.supply_date = '2026-13-45'; }, [`${AT_FIRST}: document.supply_date is a day`]],
     ['a supply date that is a month', (s) => { first(s).document.supply_date = '2026-12'; }, [`${AT_FIRST}: document.supply_date is a day`]],
     ['a day the VAT becomes chargeable that is the supply date', (s) => { first(s).document.chargeable_date = '2026-12-01'; }, [`${AT_FIRST}: document.chargeable_date is a day other than the supply date`]],
@@ -677,7 +704,7 @@ test('a set that has not its form is refused, each fault by its own words and by
     ['a note that corrects a sale that is not in the set', (s) => { note(s).corrects = 'pt-gone'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected', 'pt-corrected-invoice: the status corrected is for a sale that a later sale corrects']],
     ['a note that corrects itself', (s) => { note(s).corrects = 'pt-credit-note'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected', 'pt-corrected-invoice: the status corrected is for a sale that a later sale corrects']],
     ['a note that corrects a later sale', (s) => { note(s).corrects = 'pt-prepayment'; item(s, 'pt-prepayment').status = 'corrected'; item(s, 'pt-corrected-invoice').status = 'valid'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected', 'pt-prepayment: the status corrected is for a sale that a later sale corrects']],
-    ['a note that corrects a sale that gets no receipt', (s) => { const at = s.items.indexOf(selfBilled(s)); s.items.unshift(...s.items.splice(at, 1)); note(s).corrects = 'refused-self-billed'; item(s, 'pt-corrected-invoice').status = 'valid'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected']],
+    ['a note that corrects a sale that gets no receipt', (s) => { const at = s.items.indexOf(refusedSale(s)); s.items.unshift(...s.items.splice(at, 1)); note(s).corrects = 'refused-type-384'; item(s, 'pt-corrected-invoice').status = 'valid'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected']],
     ['a note that corrects a sale whose receipt is expected valid', (s) => { item(s, 'pt-corrected-invoice').status = 'valid'; }, ['pt-credit-note: corrects names an earlier sale of the set whose receipt is expected corrected']],
     ['a receipt that is expected corrected, and no sale corrects it', (s) => { first(s).status = 'corrected'; }, ['pt-standard-mainland: the status corrected is for a sale that a later sale corrects']],
   ];
@@ -706,13 +733,13 @@ test('a set that has not its form is refused, each fault by its own words and by
     ['negative amounts with cents', (s) => { Object.assign(first(s).document, { net: '-100.50', vat: '-23.12', gross: '-123.62' }); Object.assign(first(s).decisions[0], { net: '-100.50', vat: '-23.12' }); }],
     ['a note in another currency than the sale that it corrects (no rule of OBT says)', (s) => { note(s).document.currency = 'USD'; }],
     ['a note that corrects a sale two places before it', (s) => { const at = s.items.indexOf(item(s, 'pt-prepayment')); const [moved] = s.items.splice(at, 1); s.items.splice(at - 1, 0, moved); }],
-    ['a refused sale by a requirement of a clause with a point in its number', (s) => { selfBilled(s).why.rule = 'OBT-RCP-5.3-02'; }],
-    ['a refused sale by a clause with a point in its number', (s) => { selfBilled(s).why.rule = 'Part 3 clause 5.3'; }],
+    ['a refused sale by a requirement of a clause with a point in its number', (s) => { refusedSale(s).why.rule = 'OBT-RCP-5.3-02'; }],
+    ['a refused sale by a clause with a point in its number', (s) => { refusedSale(s).why.rule = 'Part 3 clause 5.3'; }],
     ['goods with no region of the place (the reader of the form does not ask it)', (s) => { delete item(s, 'eu-goods-to-a-business').decisions[0].place_region; }],
     ['a region of two words', (s) => { item(s, 'eu-goods-to-a-business').decisions[0].place_region = 'canary_islands'; }],
     ['a region of the place where the case gives no place', (s) => { const d = item(s, 'eu-goods-to-a-business').decisions[0]; delete d.expect.place_of_supply; }],
     ['a party with no word on its VAT number', (s) => { delete first(s).buyer.vat_id_on_document; delete first(s).seller.vat_id_on_document; }],
-    ['a refused sale of another document type', (s) => { selfBilled(s).document_type = '751'; }],
+    ['a refused sale of another document type', (s) => { refusedSale(s).document_type = '751'; }],
     ['a day the VAT becomes chargeable after the supply date', (s) => { Object.assign(first(s).document, { supply_date: '2026-11-20', chargeable_date: '2026-12-01' }); }],
     ['an amount of fifteen digits', (s) => { Object.assign(first(s).document, { net: '999999999999999.00', vat: '0.99', gross: '999999999999999.99' }); Object.assign(first(s).decisions[0], { net: '999999999999999.00', vat: '0.99' }); }],
     ['a total of large amounts, to the cent', (s) => { manyLarge(s, '209999999999999.79'); }],
@@ -832,7 +859,7 @@ test('loadTestSet refuses a file that is not I-JSON or has not the form of a set
   assert.equal(refusal(write(twice)), 'the member "expects" is written twice in one object');
   // A text that is not I-JSON (RFC 7493 clause 2.1): the JSON escape of a noncharacter, and of half a pair.
   assert.equal(refusal(write(good.toString('utf8').replace('"A service to a Lisbon consumer: ', '"A service\\ufffe to a Lisbon consumer: '))), 'items[0].title holds a noncharacter (not I-JSON, RFC 7493 clause 2.1)');
-  assert.equal(refusal(write(good.toString('utf8').replace('"why": {', '"why\\ud800": {'))), 'a member name of items[12] holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
+  assert.equal(refusal(write(good.toString('utf8').replace('"why": {', '"why\\ud800": {'))), 'a member name of items[13] holds a surrogate that is no half of a pair (not I-JSON, RFC 7493 clause 2.1)');
   assert.equal(refusal(write(good.toString('utf8').replace('"format":', '"format\\uffff":'))), 'a member name holds a noncharacter (not I-JSON, RFC 7493 clause 2.1)');
   // The form: every problem, in one message.
   assert.equal(refusal(changed((s) => { s.version = 'x'; first(s).title = ''; })), `version is two numbers with a "." between them; ${AT_FIRST}: title is a text`);
@@ -859,8 +886,8 @@ test('loadTestSet holds the packs that the set names, and each sale, to the VAT 
   assert.equal(refusal(changed((s) => { first(s).decisions[0].expect.rate = '22'; })), 'pt-standard-mainland: decisions[0] has not the expected decision of the case pt-001');
   assert.equal(refusal(changed((s) => { delete first(s).decisions[0].expect.basis_rate; })), 'pt-standard-mainland: decisions[0] has not the expected decision of the case pt-001');
   assert.equal(refusal(changed((s) => { first(s).decisions[0].case.id = 'pt-002'; })), 'pt-standard-mainland: decisions[0] has not the facts of the case pt-002');
-  assert.equal(refusal(changed((s) => { selfBilled(s).facts.seller.region = 'madeira'; })), 'refused-self-billed: the sale has not the facts of the case pt-001');
-  assert.equal(refusal(changed((s) => { selfBilled(s).case.id = 'pt-000'; })), 'refused-self-billed: the sale names the case pt-000, and the pack pt has no such case');
+  assert.equal(refusal(changed((s) => { refusedSale(s).facts.seller.region = 'madeira'; })), 'refused-type-384: the sale has not the facts of the case pt-001');
+  assert.equal(refusal(changed((s) => { refusedSale(s).case.id = 'pt-000'; })), 'refused-type-384: the sale names the case pt-000, and the pack pt has no such case');
   // A member more than the case has, at the top or deeper, is not the case's.
   assert.equal(refusal(changed((s) => { first(s).decisions[0].expect.more = 1; })), 'pt-standard-mainland: decisions[0] has not the expected decision of the case pt-001');
   assert.equal(refusal(changed((s) => { first(s).decisions[0].expect.place_of_supply.rule = 'general_service'; })), 'pt-standard-mainland: decisions[0] has not the expected decision of the case pt-001');
@@ -894,12 +921,12 @@ test('loadTestSet: a wrong argument is a TypeError in the reader\'s own words', 
 test('the type file declares every export, and these members; the README has the row of each sale and each path that the set leaves out, word for word', () => {
   const declared = readFileSync(join(HERE, '../src/index.d.mts'), 'utf8');
   assert.deepEqual(Object.keys(api).sort(), ['ANSWERS_FILE', 'ANSWERS_FORMAT', 'EXPECTED_STATUSES', 'INSTANCE_FORMS', 'MAX_ANSWER_FILE_BYTES', 'MAX_DECISIONS', 'MAX_LINES', 'MAX_LINE_RANGES', 'MAX_SEAL_CHAIN',
-    'MAX_TIME_STAMP_AUTHORITIES', 'RECEIPT_DOCUMENT_TYPES', 'RECEIPT_MEDIA_TYPE', 'REPORT_FORMAT', 'REPORT_JWS_TYPE', 'REVOKED_STATUSES', 'RUNNER', 'TEST_LIST_OPERATOR', 'TEST_SET_FILE', 'TEST_SET_FORMAT',
-    'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem', 'loadAnswers', 'loadTestSet', 'makeTestIssuerList', 'reportOf', 'runFirst', 'runSecond', 'sealReport', 'testIssuerList', 'testTrustAnchors',
+    'MAX_STANDBY_FILES', 'MAX_TIME_STAMP_AUTHORITIES', 'RECEIPT_DOCUMENT_TYPES', 'RECEIPT_MEDIA_TYPE', 'REPORT_FORMAT', 'REPORT_JWS_TYPE', 'REVOKED_STATUSES', 'RUNNER', 'STANDBY_TEST_FOLDER', 'TEST_LIST_OPERATOR', 'TEST_SET_FILE', 'TEST_SET_FORMAT',
+    'TEST_STANDBY_KEY', 'TEST_STANDBY_KEY_ENDS', 'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem', 'loadAnswers', 'loadTestSet', 'makeTestIssuerList', 'reportOf', 'runFirst', 'runSecond', 'sealReport', 'testIssuerList', 'testTrustAnchors',
     'validateAnswers', 'validateFirstRun', 'validateReport', 'validateSecondRun', 'validateTestSet']);
   for (const name of Object.keys(api)) assert.match(declared, new RegExp(`^export (?:declare )?(?:function|const) ${name}\\b`, 'm'), `${name} has no declaration in src/index.d.mts`);
   for (const [member, times] of [["expects: 'receipt';", 1], ["expects: 'no_receipt';", 1], ["status: 'valid' | 'corrected';", 1], ['corrects?: string;', 1],
-    ["type: '380' | '381' | '383' | '386'; supply_date: string; chargeable_date?: string; currency: string; net: string; vat: string; gross: string; line_count: number;", 1],
+    ["type: '380' | '381' | '383' | '386'; self_billed?: true; supply_date: string; chargeable_date?: string; currency: string; net: string; vat: string; gross: string; line_count: number;", 1],
     ['deliver_to_country?: string;', 1], ['country: string; vat_id_on_document?: boolean', 1], ['document_type: string;', 1], ["lines: 'all' | Array<[number, number]>;", 1],
     ['why: { rule: string; words: string };', 1], ['  place_region?: string;', 1], ['  case: TestSetCase;', 2], ['  facts: Record<string, unknown>;', 2], ['  expect: Record<string, unknown>;', 1], ['seller: TestSetParty;', 1], ['buyer: TestSetParty;', 1],
     ['decisions: TestSetDecision[];', 1], ['items: TestSetItem[];', 1], ["export type LoadedTestSet = Omit<TestSet, 'items'> & { sha256: string; items: Array<TestSetItem & { bytes: Uint8Array }> };", 1],

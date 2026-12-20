@@ -1,5 +1,5 @@
 {
-  "$comment": "OBT Part 7, Spain annex v0 (obt-part7-es-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). The receipt rules read it for a receipt whose seller.country is ES.",
+  "$comment": "OBT Part 7, Spain annex v0 (obt-part7-es-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). The receipt rules read it for a receipt whose governing_state is ES (Part 3 OBT-RCP-4-02).",
   "country": "ES",
   "version": "v0",
   "national_currency": "EUR",
@@ -11,8 +11,8 @@
   "report_regimes": {
     "ES-SII": "Suministro Inmediato de Información: the VAT ledgers kept on the AEAT's Sede electrónica by sending each invoice record (RIVA arts. 62.6, 68 bis and 69 bis; from 1 July 2017): a monthly filer must, any other taxable person may opt in",
     "ES-VERIFACTU": "Sistemas de emisión de facturas verificables (VERI*FACTU): each invoice record sent to the AEAT as it is made (Real Decreto 1007/2023, Reglamento, arts. 15 and 16; Orden HAC/1177/2024 art. 16); for a seller whose domicilio fiscal is in the common territory and that does not use ES-SII",
-    "ES-TICKETBAI": "TicketBAI: the invoice records that the three Diputaciones Forales of the Basque Country (Álava, Bizkaia, Gipuzkoa) ask of a seller whose taxes they administer; its acts are not read yet",
-    "ES-NAVARRA": "The invoice records that the Hacienda Foral de Navarra asks of a seller whose taxes it administers; its acts and its name are not read yet"
+    "ES-TICKETBAI": "TicketBAI: the file of each invoice, made before the invoice is issued, that the three Diputaciones Forales of the Basque Country ask of a seller whose income tax they administer, under their income tax normas forales (IRPF: Álava Norma Foral 33/2013 art. 113 bis, Bizkaia Norma Foral 13/2013 art. 113 bis, Gipuzkoa Norma Foral 3/2014 art. 112 bis; Impuesto sobre Sociedades: Álava Norma Foral 37/2013, Bizkaia Norma Foral 11/2013 and Gipuzkoa Norma Foral 2/2014, art. 122 bis) and their decrees (Álava Decreto Foral 48/2021; Bizkaia Decreto Foral 205/2008, which puts the file in the Libro Registro de Operaciones Económicas; Gipuzkoa Decreto Foral 32/2020)",
+    "ES-NAVARRA": "Suministro Inmediato de Información of the Hacienda Foral de Navarra: the VAT ledgers kept by sending each invoice record to it (Decreto Foral 86/1993 arts. 53.6 and 60 bis, from Decreto Foral 91/2017; Orden Foral 132/2017; from 1 January 2018): a monthly filer must, any other taxable person may opt in"
   },
   "document_kinds": {
     "F1": [
@@ -81,7 +81,7 @@
       "mentions": [
         "inversión del sujeto pasivo"
       ],
-      "legal_basis": "Ley 37/1992 art. 84.Uno.2.º, 3.º and 4.º: the customer is liable",
+      "legal_basis": "Ley 37/1992 art. 84.Uno.2.º, 3.º and 4.º, and art. 140 quinque (investment gold, its exemption waived): the customer is liable",
       "categories": {
         "AE": "VATEX-EU-AE"
       },
@@ -172,6 +172,21 @@
     }
   },
   "customer_liable_mention": "inversión del sujeto pasivo",
+  "margin_scheme_mentions": {
+    "VATEX-EU-D": "régimen especial de las agencias de viajes",
+    "VATEX-EU-F": "régimen especial de los bienes usados",
+    "VATEX-EU-I": "régimen especial de los objetos de arte",
+    "VATEX-EU-J": "régimen especial de las antigüedades y objetos de colección"
+  },
+  "general_rate_article": "90.Uno",
+  "tax_representative": {
+    "required_for": "non_union_sellers",
+    "except": [
+      "NO"
+    ],
+    "on_document": false,
+    "source": "Ley 37/1992 art. 164.Uno.7.º; the exception for Norway is the reading of the Agencia Estatal de Administración Tributaria, quoted in consulta vinculante V0657-22"
+  },
   "withholding_bases": {
     "rirpf_95_1_professional": "15",
     "rirpf_95_1_professional_start": "7",
@@ -226,7 +241,8 @@
     ],
     "withholding": [
       "basis",
-      "waiver"
+      "waiver",
+      "payer_case"
     ]
   },
   "list_item_act": "ES-LIVA",
@@ -249,13 +265,6 @@
         "ES-HTN"
       ]
     },
-    "margin_scheme_mentions": {
-      "VATEX-EU-D": "régimen especial de las agencias de viajes",
-      "VATEX-EU-F": "régimen especial de los bienes usados",
-      "VATEX-EU-I": "régimen especial de los objetos de arte",
-      "VATEX-EU-J": "régimen especial de las antigüedades y objetos de colección"
-    },
-    "general_rate_article": "90.Uno",
     "corporate_tax_nif_letters": [
       "A",
       "B"
@@ -280,6 +289,23 @@
       "rirpf_95_1_professional_ceuta_melilla",
       "rirpf_95_1_reduced_ceuta_melilla",
       "rirpf_100_urban_lease_ceuta_melilla"
-    ]
+    ],
+    "irpf_withholding_waivers": [
+      "rirpf_75_3_a_exempt_income",
+      "rirpf_75_3_g_1_employee_housing",
+      "rirpf_75_3_g_2_lease_max_900",
+      "rirpf_75_3_g_3_lessor_without_zero_quota",
+      "rirpf_95_6_3_direct_estimation",
+      "lirpf_99_2_diplomatic_mission"
+    ],
+    "withholding_payer_cases": {
+      "rirpf_76_1_d": [
+        "irpf"
+      ],
+      "eea_insurer_free_services": [
+        "irpf",
+        "corporate_income_tax"
+      ]
+    }
   }
 }

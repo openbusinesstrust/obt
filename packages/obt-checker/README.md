@@ -360,19 +360,31 @@ invalidity date when it has one. With no trusted time stamp, a revocation from a
 Every certificate of the chain is read, and the answer is the chain's earliest revocation. So a seal revoked after the
 receipt's `iat` never hides an intermediate revoked before it.
 
-A CRL's silence speaks for a certificate only when the CRL was issued before the certificate expired, or keeps expired
-certificates' entries (expiredCertsOnCRL, `expiredCertsSince`, no later than the expiry). When none speaks, the step is
-`not_checked`.
+A CRL's silence speaks for a certificate only when the CRL:
+
+- was issued no later than the certificate's expiry (its `notAfter`, a time still within its validity, RFC 5280
+  4.1.2.5); or
+- keeps expired certificates' entries (expiredCertsOnCRL, `expiredCertsSince`, no later than the expiry).
+
+When no CRL speaks, the step is `not_checked`.
 
 A hold is read in time order:
 
 - a later CRL that speaks for the certificate and has no entry takes it back (a hold taken back never counts);
 - a CRL that lists it again holds it again;
-- a hold that a later CRL lists under another reason stands from the hold's own time.
+- a hold that a later CRL lists under another reason stands from the hold's own time;
+- CRLs of the same time are read in one order, whatever their order in hand: one with no entry first, then a hold
+  (the earliest hold last; of one date, a current CRL last), then another reason. One with no entry takes no hold back
+  while a CRL of the same time lists the certificate, so the CRL that lists the certificate wins.
 
-A hold not taken back stands only when the newest CRL that lists it is current now, or was issued at or after the
-certificate expired (after that, no CRL takes it back). Otherwise it is `not_checked`, as it may have been taken back
-since. removeFromCRL appears only in a delta CRL, which is not read.
+A hold not taken back stands only when the newest CRL that lists it:
+
+- is current now; or
+- was issued no earlier than the certificate's expiry (after the expiry, only a CRL that keeps expired certificates'
+  entries can take it back).
+
+Otherwise it is `not_checked`, as it may have been taken back since. removeFromCRL appears only in a delta CRL, which
+is not read.
 
 When the newest CRL that counts is past its next update, the answer says that a revocation published since is not
 seen. With no CRL that counts, the step is `not_checked` (not complete, never passed).
@@ -679,7 +691,9 @@ The draft modules, each with its vectors in `fixtures/` (made by its maker with 
 - `./issuer-list` checks the signed OBT issuer list: a list of trusted entities of ETSI TS 119 602, signed by the list
   operator. The host still serves `issuers.json`: no operator has signed a first list (Part 5 OBT-REG-9-02).
   - `readIssuerList` reads one list's signature, form, sequence number and `NextUpdate`, with the operator's
-    certificate that the checker holds. Nothing of the list is read before its signature holds.
+    certificate that the checker holds. Nothing of the list is read before its signature holds. A checker that keeps
+    the newest list it read gives its `sequence` as `lastSequence` and its `issued` as `lastIssued`. A list with a
+    lower sequence number, or dated before that list, is then `rolled_back` (Part 5 OBT-REG-5-03).
   - `statusAt` gives the status of a service at a time.
   - `trustAnchorsAt` gives the certificates and their pins at a time, in the form that `checkReceipt` and `checkKey`
     take, and none once the list's `NextUpdate` has passed. It takes the very object that `readIssuerList` answered.
@@ -1203,6 +1217,12 @@ OBT Part 6 clause 6.6 lists the cases:
 
 `key-type-metadata.json` is a byte copy of the spec's `business-key-v0/type-metadata.json`. The claim rules alone have
 their own vectors, in the spec's `business-key-v0/vectors.json`.
+
+**The fuzz test's seeds.** `test/fuzz.test.ts` damages copies of every `.der` file of this folder (each certificate and
+each CRL) and of every `.tsr` file. It checks that each reader answers, or throws only what it says it throws. A few
+files are read only there, as seeds, and are kept on purpose: `crl-intermediate-valid.der`, `crl-root2-valid.der`,
+`issuer-list-ca.der`, `issuer-list-chain-1.der` to `issuer-list-chain-7.der`, `issuer-list-leaf-of-operator.der`,
+`issuer-list-other-signer.der` and `issuer-list-standby-p384.der`.
 
 ## The OBT host's upload check (`@openbusinesstrust/checker/host`)
 

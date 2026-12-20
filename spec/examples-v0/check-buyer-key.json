@@ -3,7 +3,7 @@
   "at": "2027-01-14T11:30:00.000Z",
   "verdict": "valid",
   "complete": false,
-  "key_digest": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
+  "key_digest": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
   "steps": [
     {
       "id": "parse",

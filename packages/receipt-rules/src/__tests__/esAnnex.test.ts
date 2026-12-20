@@ -1,5 +1,5 @@
 /**
- * OBT Part 7, Annex ES (obt-part7-es-annex.md): the rules of the Spanish annex, OBT-ES-2-01 to 4-06. The example is
+ * OBT Part 7, Annex ES (obt-part7-es-annex.md): the rules of the Spanish annex, OBT-ES-2-01 to 4-07. The example is
  * Spain's example receipt (`receipt-v0/example-claims-es.json`, Annex E): a Spanish seller, a German business buyer, a
  * service whose customer is liable in Germany (LIVA art. 69.Uno.1.º read a contrario, with its `ref`; Directive Arts. 44
  * and 196), the AEAT's code N2, an F1 reported to the AEAT under VERI*FACTU. Each broken copy changes one thing and is refused by its rule; each other form the law
@@ -50,8 +50,8 @@ function spanish(): Claims {
 }
 
 /** The failures of a changed example: the schema takes it (OBT-RCP-5.1-12: no rule reads what it refuses). */
-function failuresOf(change: (c: Claims) => void, prefix = 'OBT-ES-'): string[] {
-  const c = spanish();
+function failuresOf(change: (c: Claims) => void, prefix = 'OBT-ES-', base: () => Claims = spanish): string[] {
+  const c = base();
   change(c);
   const failures = checkReceiptClaims(c).failures;
   expect(failures.filter((f) => f.startsWith('schema'))).toEqual([]);
@@ -105,6 +105,11 @@ describe('clause 2: the top `es` block', () => {
     expect(ids(failuresOf((c) => { c.obt.es = { kind: 'R1', rectification: 'I' }; }))).toEqual(['OBT-ES-2-02']);
     expect(failuresOf((c) => { c.obt.document.type = '386'; })).toEqual([]);
   });
+  it('OBT-ES-2-02: no kind maps to payment_document, so a payment document Spain governs is refused (OBT-RCP-5.3-25; the case in receipt-v0/cases.mjs)', () => {
+    const types = Object.values(RECEIPT_ANNEXES.ES.document_kinds).flat();
+    expect(types.length).toBeGreaterThan(0);
+    expect(types).not.toContain('payment_document');
+  });
   it('OBT-ES-2-03: a simplified invoice is an F2 or an R5, and an F2 need not be simplified', () => {
     expect(ids(failuresOf((c) => { c.obt.document.simplified = true; }))).toEqual(['OBT-ES-2-03']);
     expect(failuresOf((c) => { c.obt.document.simplified = true; c.obt.es = { kind: 'F2' }; })).toEqual([]);
@@ -136,6 +141,23 @@ describe('clause 2: the top `es` block', () => {
     c.obt.report[0].regime = 'PT-SAFT';
     const failures = checkReceiptClaims(c).failures;
     expect(ids(failures)).toEqual(['OBT-RCP-5.8-06']);
+  });
+  it('OBT-ES-2-06: a self-billed document («facturación por el destinatario») has a receipt, under the prior agreement', () => {
+    const named = (start: string) => {
+      const v = vectors.valid.find((x) => (x as { name?: string }).name?.startsWith(start));
+      if (!v) throw new Error(`no vector: ${start}`);
+      return structuredClone(v.claims);
+    };
+    for (const start of ['a Spanish self-billed invoice («facturación por el destinatario»)', 'a Spanish self-billed invoice with the seller\'s acceptance held at issue']) {
+      const c = named(start);
+      expect(c.obt.governing_state).toBe('ES');
+      expect(c.obt.document.self_billed).toBe(true);
+      expect(checkReceiptClaims(c).failures).toEqual([]);
+    }
+    // Without the agreement (invoicing regulation art. 5.2 a)), Part 3 refuses it.
+    const c = named('a Spanish self-billed invoice («facturación por el destinatario»)');
+    c.obt.checks = (c.obt.checks as Array<{ what: string }>).filter((k) => k.what !== 'self_billing_agreement');
+    expect(ids(checkReceiptClaims(c).failures)).toEqual(['OBT-RCP-5.7-20']);
   });
 });
 
@@ -292,11 +314,42 @@ describe('clause 3: the rules of a Spanish place on a receipt that Spain does no
     d.law = [...d.law.filter((l) => l.act !== 'ES-LIVA'), ...articles.map((article) => ({ act: 'ES-LIVA', article }))];
     return ids(checkReceiptClaims(c).failures);
   };
-  it('OBT-ES-3-11: the seller of another State that charges Spain\'s VAT cites the article that sets its rate', () => {
+  it('OBT-ES-3-11: Spain\'s VAT on a receipt that another State governs cites the article that sets its rate', () => {
     expect(withSpanishLaw(['90.Uno'])).toEqual([]);
     expect(withSpanishLaw(['70.Uno.4.º a)', '90.Uno'])).toEqual([]);
     expect(withSpanishLaw(['70.Uno.4.º a)'])).toEqual(['OBT-ES-3-11']);
-    expect(RECEIPT_ANNEXES.ES.national?.general_rate_article).toBe('90.Uno');
+    expect(RECEIPT_ANNEXES.ES.general_rate_article).toBe('90.Uno');
+    // The governing State decides, not the seller's: the same receipt with a seller of Spain, Germany governing, fails.
+    const c = ossIntoSpain();
+    c.obt.decisions[0].law = c.obt.decisions[0].law.filter((l) => !(l.act === 'ES-LIVA' && l.article === '90.Uno'));
+    c.obt.seller.country = 'ES';
+    expect(ids(checkReceiptClaims(c).failures).filter((f) => f.startsWith('OBT-ES-'))).toEqual(['OBT-ES-3-11']);
+    // A rate that another provision sets (a Real Decreto-ley's temporary rate, such as Real Decreto-ley 4/2024 art. 1)
+    // cites that provision (OBT-RCP-5.5-19): 3-11 asks no article of the Ley del IVA for it.
+    const decree = ossIntoSpain();
+    decree.obt.decisions[0].law = decree.obt.decisions[0].law.filter((l) => !(l.act === 'ES-LIVA' && l.article === '90.Uno'));
+    decree.obt.decisions[0].basis.rate = 'national_provision';
+    expect(ids(checkReceiptClaims(decree).failures).filter((f) => f.startsWith('OBT-ES-'))).toEqual([]);
+    // A seller established outside the Union, on a receipt Spain governs: no rate article is asked.
+    const nonUnion = vectors.valid.find((x) => (x as { name?: string }).name?.startsWith('an office in Spain let by a seller established outside the Union'));
+    if (!nonUnion) throw new Error('no vector of a seller established outside the Union');
+    expect(nonUnion.claims.obt.governing_state).toBe('ES');
+    expect(nonUnion.claims.obt.decisions[0].law.some((l) => l.article === '90.Uno')).toBe(false);
+    expect(checkReceiptClaims(nonUnion.claims).failures).toEqual([]);
+  });
+
+  it('OBT-ES-3-13: a decision placed in Spain never waits for the buyer to acknowledge a correction, on any receipt', () => {
+    // Spain governs: its rectificativa that lowers Spanish VAT is valid as it is, and refused with the condition alone.
+    const note = vectors.valid.find((x) => (x as { name?: string }).name?.startsWith('a rectificativa that lowers Spanish VAT'));
+    if (!note) throw new Error('no vector of a Spanish rectificativa');
+    const c = structuredClone(note.claims);
+    expect(ids(checkReceiptClaims(c).failures)).toEqual([]);
+    c.obt.decisions[0].conditions = ['buyer_acknowledgement_pending'];
+    expect(ids(checkReceiptClaims(c).failures)).toEqual(['OBT-ES-3-13']);
+    // Germany governs an OSS sale into Spain: the Spanish rule holds there too.
+    const oss = ossIntoSpain();
+    oss.obt.decisions[0].conditions = ['buyer_acknowledgement_pending'];
+    expect(ids(checkReceiptClaims(oss).failures).filter((f) => f.startsWith('OBT-ES-'))).toEqual(['OBT-ES-3-13']);
   });
 
   it('a Portuguese receipt citing Spanish law is held to Spain\'s form', () => {
@@ -311,6 +364,12 @@ describe('clause 3: the rules of a Spanish place on a receipt that Spain does no
 });
 
 describe('clause 4: the `es` block of `withholding`', () => {
+  // The payer is a business in Spain (OBT-ES-4-07): Spain's office rent, a Spanish business renting the office of a
+  // Spanish seller (`receipt-v0/cases.mjs`), whose withholding and seller's number each test sets.
+  const rentVector = vectors.valid.find((x) => (x as { name?: string }).name?.startsWith('a Spanish sociedad limitada\'s office rent, withheld at 19 % under the corporate income tax'));
+  if (!rentVector) throw new Error('no vector of a Spanish office rent');
+  const rent = (): Claims => structuredClone(rentVector.claims);
+  const fails = (change: (c: Claims) => void): string[] => failuresOf(change, 'OBT-ES-', rent);
   // A withholding that applies states its base, amount and who withholds (the schema); on the example's 1000.00. The
   // seller is an individual unless a test names its tax number (OBT-ES-4-06 reads it); null leaves it out. Each number
   // fails its check: ES12345678A (DNI 12345678 gives Z), ES?12345675 (1234567 gives 4), PT123456780 (gives 9).
@@ -323,51 +382,61 @@ describe('clause 4: the `es` block of `withholding`', () => {
     if (sellerTaxId === null) delete seller.tax_id; else seller.tax_id = sellerTaxId;
   };
   it('OBT-ES-4-02: a withholding that applies names its basis, at its rate', () => {
-    expect(failuresOf(withholding({ applies: true, rate: '15', es: { basis: 'rirpf_95_1_professional' } }))).toEqual([]);
-    expect(failuresOf(withholding({ applies: true, rate: '2.8', es: { basis: 'rirpf_95_1_reduced_ceuta_melilla' } }))).toEqual([]);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '7', es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '23', es: { basis: 'cirs_101_1_b' } })))).toEqual(['OBT-ES-4-02']);
+    expect(fails(withholding({ applies: true, rate: '15', es: { basis: 'rirpf_95_1_professional' } }))).toEqual([]);
+    expect(fails(withholding({ applies: true, rate: '2.8', es: { basis: 'rirpf_95_1_reduced_ceuta_melilla' } }))).toEqual([]);
+    expect(ids(fails(withholding({ applies: true, rate: '7', es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
+    expect(ids(fails(withholding({ applies: true, rate: '23', es: { basis: 'cirs_101_1_b' } })))).toEqual(['OBT-ES-4-02']);
     // OBT-ES-4-05: version 0 has no head for a rate of Navarra's that differs from the State's (no member names the
     // territory, so such a head would let any buyer pass): Navarra's 20 % on image rights fails under the State's head.
-    expect(ids(failuresOf(withholding({ applies: true, rate: '20', es: { basis: 'rirpf_101_1_image_rights' } })))).toEqual(['OBT-ES-4-02']);
+    expect(ids(fails(withholding({ applies: true, rate: '20', es: { basis: 'rirpf_101_1_image_rights' } })))).toEqual(['OBT-ES-4-02']);
     // A seller that pays the corporate income tax (RIS art. 66): each head at the RIRPF's rate for the same income.
-    expect(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }))).toEqual([]);
-    expect(failuresOf(withholding({ applies: true, rate: '24', es: { basis: 'ris_66_b_image_rights' } }))).toEqual([]);
-    expect(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_other' } }))).toEqual([]);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '15', es: { basis: 'ris_66_a_other' } })))).toEqual(['OBT-ES-4-02']);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_b_image_rights' } })))).toEqual(['OBT-ES-4-02']);
+    expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }))).toEqual([]);
+    expect(fails(withholding({ applies: true, rate: '24', es: { basis: 'ris_66_b_image_rights' } }))).toEqual([]);
+    expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_other' } }))).toEqual([]);
+    expect(ids(fails(withholding({ applies: true, rate: '15', es: { basis: 'ris_66_a_other' } })))).toEqual(['OBT-ES-4-02']);
+    expect(ids(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_b_image_rights' } })))).toEqual(['OBT-ES-4-02']);
     // OBT-ES-4-05: no RIS head where its rate differs from the RIRPF's: no head is at 9.5 %, so a company's Ceuta lease
     // (LIS art. 128.6 a)) is refused under every urban-lease head.
     expect(Object.values(RECEIPT_ANNEXES.ES.withholding_bases)).not.toContain('9.5');
     for (const basis of ['ris_66_a_urban_lease', 'rirpf_100_urban_lease', 'rirpf_100_urban_lease_ceuta_melilla']) {
-      expect(ids(failuresOf(withholding({ applies: true, rate: '9.5', es: { basis } })))).toEqual(['OBT-ES-4-02']);
+      expect(ids(fails(withholding({ applies: true, rate: '9.5', es: { basis } })))).toEqual(['OBT-ES-4-02']);
     }
-    expect(ids(failuresOf(withholding({ applies: false, es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
+    expect(ids(fails(withholding({ applies: false, es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
   });
   it('OBT-ES-4-04: an exception is one of the annex\'s, and only where no withholding applies', () => {
-    expect(failuresOf(withholding({ applies: false, es: { waiver: 'lirpf_99_2_diplomatic_mission' } }))).toEqual([]);
+    expect(fails(withholding({ applies: false, es: { waiver: 'lirpf_99_2_diplomatic_mission' } }))).toEqual([]);
     // The exceptions of RIS art. 61, from a seller that pays the corporate income tax (a sociedad limitada), each where no
-    // withholding applies. No rule ties a waiver to the seller's tax (a limit OBT-ES-4-04 names), so no test runs a
-    // waiver of one regulation from a seller of the other.
+    // withholding applies. OBT-ES-4-06 refuses an exception of the IRPF from such a seller. No rule ties a RIS exception
+    // to the seller's tax (a limit OBT-ES-4-04 names), so no test runs one from an individual.
     for (const waiver of ['ris_61_i_1_employee_housing', 'ris_61_i_2_lease_max_900', 'ris_61_i_3_lessor_without_zero_quota', 'ris_61_i_4_financial_lease',
       'ris_61_j_aie_ute_members', 'ris_61_m_treaty_exempt_entity', 'ris_61_n_tax_group', 'ris_61_o_exempt_entity']) {
-      expect(failuresOf(withholding({ applies: false, es: { waiver } }, 'ESB12345675'))).toEqual([]);
+      expect(fails(withholding({ applies: false, es: { waiver } }, 'ESB12345675'))).toEqual([]);
     }
-    expect(ids(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease', waiver: 'ris_61_i_2_lease_max_900' } })))).toEqual(['OBT-ES-4-04']);
-    expect(ids(failuresOf(withholding({ applies: false, es: { waiver: 'dispensa_101_b' } })))).toEqual(['OBT-ES-4-04']);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '15', es: { basis: 'rirpf_95_1_professional', waiver: 'rirpf_75_3_a_exempt_income' } })))).toEqual(['OBT-ES-4-04']);
+    expect(ids(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease', waiver: 'ris_61_i_2_lease_max_900' } })))).toEqual(['OBT-ES-4-04']);
+    expect(ids(fails(withholding({ applies: false, es: { waiver: 'dispensa_101_b' } })))).toEqual(['OBT-ES-4-04']);
+    expect(ids(fails(withholding({ applies: true, rate: '15', es: { basis: 'rirpf_95_1_professional', waiver: 'rirpf_75_3_a_exempt_income' } })))).toEqual(['OBT-ES-4-04']);
   });
-  it('OBT-ES-4-06: a sociedad anónima or limitada (NIF A or B) names no head of the RIRPF', () => {
+  it('OBT-ES-4-06: a sociedad anónima or limitada (NIF A or B) names no head of the RIRPF and no exception of the IRPF', () => {
     const professional = { applies: true, rate: '15', es: { basis: 'rirpf_95_1_professional' } };
-    expect(ids(failuresOf(withholding(professional, 'ESB12345675')))).toEqual(['OBT-ES-4-06']);
-    expect(ids(failuresOf(withholding(professional, 'ESA12345675')))).toEqual(['OBT-ES-4-06']);
-    expect(ids(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'rirpf_100_urban_lease' } }, 'ESB12345675')))).toEqual(['OBT-ES-4-06']);
+    expect(ids(fails(withholding(professional, 'ESB12345675')))).toEqual(['OBT-ES-4-06']);
+    expect(ids(fails(withholding(professional, 'ESA12345675')))).toEqual(['OBT-ES-4-06']);
+    expect(ids(fails(withholding({ applies: true, rate: '19', es: { basis: 'rirpf_100_urban_lease' } }, 'ESB12345675')))).toEqual(['OBT-ES-4-06']);
     // The company's own heads, and its own waiver, pass.
-    expect(failuresOf(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }, 'ESB12345675'))).toEqual([]);
-    expect(failuresOf(withholding({ applies: false, es: { waiver: 'ris_61_i_2_lease_max_900' } }, 'ESB12345675'))).toEqual([]);
+    expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }, 'ESB12345675'))).toEqual([]);
+    expect(fails(withholding({ applies: false, es: { waiver: 'ris_61_i_2_lease_max_900' } }, 'ESB12345675'))).toEqual([]);
+    // Every exception of the IRPF is refused from such a seller, the diplomatic mission's included (LIRPF art. 99.2).
+    for (const waiver of RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers as string[]) {
+      expect(ids(fails(withholding({ applies: false, es: { waiver } }, 'ESB12345675'))), waiver).toEqual(['OBT-ES-4-06']);
+      expect(ids(fails(withholding({ applies: false, es: { waiver } }, 'ESA12345675'))), waiver).toEqual(['OBT-ES-4-06']);
+    }
+    // A company with no withholding and no exception passes (a buyer who is not a withholder, OBT-ES-4-04).
+    expect(fails(withholding({ applies: false }, 'ESB12345675'))).toEqual([]);
+    // An exception that is not the annex's stays OBT-ES-4-04's, from any seller.
+    expect(ids(fails(withholding({ applies: false, es: { waiver: 'dispensa_101_b' } }, 'ESB12345675')))).toEqual(['OBT-ES-4-04']);
     // No rule: an individual, a sociedad civil (J, in attribution of income), no number, another country's number.
     for (const seller of [PERSON, 'ESJ12345675', null, 'PT123456780']) {
-      expect(failuresOf(withholding(professional, seller)), String(seller)).toEqual([]);
+      expect(fails(withholding(professional, seller)), String(seller)).toEqual([]);
+      expect(fails(withholding({ applies: false, es: { waiver: 'rirpf_75_3_g_2_lease_max_900' } }, seller)), String(seller)).toEqual([]);
     }
   });
   it('Annex C: the RIRPF heads and the RIS heads split withholding_bases, with no head in both or in neither', () => {
@@ -380,7 +449,61 @@ describe('clause 4: the `es` block of `withholding`', () => {
     expect([...rirpf, ...ris].sort()).toEqual([...bases].sort());
     expect(RECEIPT_ANNEXES.ES.national?.corporate_tax_nif_letters).toEqual(['A', 'B']);
   });
-  it('OBT-ES-4-01: no member but basis and waiver', () => {
-    expect(ids(failuresOf(withholding({ applies: false, es: { base: '1000.00' } })))).toEqual(['OBT-ES-4-01']);
+  it('Annex C: the exceptions of the IRPF are every exception of withholding_waivers but the RIS\'s', () => {
+    expect(RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers).toEqual(['rirpf_75_3_a_exempt_income', 'rirpf_75_3_g_1_employee_housing',
+      'rirpf_75_3_g_2_lease_max_900', 'rirpf_75_3_g_3_lessor_without_zero_quota', 'rirpf_95_6_3_direct_estimation', 'lirpf_99_2_diplomatic_mission']);
+    const ris = ['ris_61_i_1_employee_housing', 'ris_61_i_2_lease_max_900', 'ris_61_i_3_lessor_without_zero_quota', 'ris_61_i_4_financial_lease',
+      'ris_61_j_aie_ute_members', 'ris_61_m_treaty_exempt_entity', 'ris_61_n_tax_group', 'ris_61_o_exempt_entity'];
+    const irpf = RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers as string[];
+    expect([...irpf, ...ris].sort()).toEqual(Object.keys(RECEIPT_ANNEXES.ES.withholding_waivers).sort());
+  });
+  it('OBT-ES-4-01: no member but basis, waiver and payer_case', () => {
+    expect(ids(fails(withholding({ applies: false, es: { base: '1000.00' } })))).toEqual(['OBT-ES-4-01']);
+  });
+  it('OBT-ES-4-07: a Spanish withholding needs a payer with its seat or its establishment in Spain', () => {
+    const lease = { applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } };
+    expect(fails(withholding(lease, 'ESB12345675'))).toEqual([]);
+    // A Portuguese business with no establishment in Spain: no payer of RIRPF art. 76.1 a) to c) or RIS art. 62.1.
+    const abroad = (establishment?: string) => (c: Claims): void => {
+      withholding(lease, 'ESB12345675')(c);
+      const buyer = c.obt.buyer as Record<string, unknown>;
+      Object.assign(buyer, { country: 'PT', tax_id: 'PT123456780' });
+      if (establishment) buyer.establishment_country = establishment;
+    };
+    expect(ids(fails(abroad()))).toEqual(['OBT-ES-4-07']);
+    expect(ids(fails(abroad('FR')))).toEqual(['OBT-ES-4-07']);
+    // Its establishment in Spain receives the supply: RIRPF art. 76.1 c).
+    expect(fails(abroad('ES'))).toEqual([]);
+    // No withholding, or an exception: no payer to name.
+    expect(fails((c) => { abroad()(c); c.obt.withholding = { known_at: 'issue', applies: false }; })).toEqual([]);
+    expect(fails((c) => { abroad()(c); c.obt.withholding = { known_at: 'issue', applies: false, es: { waiver: 'ris_61_i_2_lease_max_900' } }; })).toEqual([]);
+  });
+  it('OBT-ES-4-07: a payer with neither its seat nor its establishment in Spain states the case of the law that makes it withhold', () => {
+    // A German payer: RIRPF art. 76.1 d) reaches an individual seller's IRPF only; an EEA insurer under the freedom to
+    // provide services both taxes (RIRPF art. 76.2 e); RIS art. 62.8; LIS art. 128.1).
+    const german = (es: Record<string, unknown>, rate: string, sellerTaxId: string | null = PERSON, applies = true) => (c: Claims): void => {
+      withholding(applies ? { applies: true, rate, es } : { applies: false, es }, sellerTaxId)(c);
+      Object.assign(c.obt.buyer as Record<string, unknown>, { country: 'DE', tax_id: 'DE123456789' });
+    };
+    const professional = { basis: 'rirpf_95_1_professional' };
+    const lease = { basis: 'ris_66_a_urban_lease' };
+    expect(ids(fails(german(professional, '15')))).toEqual(['OBT-ES-4-07']);
+    expect(fails(german({ ...professional, payer_case: 'rirpf_76_1_d' }, '15'))).toEqual([]);
+    expect(fails(german({ ...professional, payer_case: 'eea_insurer_free_services' }, '15'))).toEqual([]);
+    expect(fails(german({ ...lease, payer_case: 'eea_insurer_free_services' }, '19', 'ESB12345675'))).toEqual([]);
+    // RIS art. 62.1 has no case d): a payer abroad does not withhold the corporate income tax under it.
+    expect(fails(german({ ...lease, payer_case: 'rirpf_76_1_d' }, '19', 'ESB12345675'))).toEqual([
+      'OBT-ES-4-07: rirpf_76_1_d is a case of the IRPF only (RIS art. 62.1 has none), and ris_66_a_urban_lease is a head of the corporate income tax']);
+    // A case the annex does not have, or a value that is no case (the schema takes a number in a country block).
+    for (const payerCase of ['rirpf_76_1_c', 7]) expect(ids(fails(german({ ...professional, payer_case: payerCase }, '15')))).toEqual(['OBT-ES-4-07']);
+    // No withholding: no case to state.
+    expect(fails(german({ waiver: 'rirpf_75_3_a_exempt_income', payer_case: 'rirpf_76_1_d' }, '0', PERSON, false))).toEqual(['OBT-ES-4-07: no withholding, no payer case']);
+    // A payer in Spain, by its seat or by the establishment that receives the supply, states no case.
+    expect(ids(fails((c) => { withholding({ applies: true, rate: '15', es: { ...professional, payer_case: 'rirpf_76_1_d' } })(c); }))).toEqual(['OBT-ES-4-07']);
+    expect(ids(fails((c) => { german({ ...professional, payer_case: 'rirpf_76_1_d' }, '15')(c); (c.obt.buyer as Record<string, unknown>).establishment_country = 'ES'; }))).toEqual(['OBT-ES-4-07']);
+  });
+  it('Annex C: each payer case names the taxes it reaches', () => {
+    expect(RECEIPT_ANNEXES.ES.national?.withholding_payer_cases).toEqual({ rirpf_76_1_d: ['irpf'], eea_insurer_free_services: ['irpf', 'corporate_income_tax'] });
+    expect(RECEIPT_ANNEXES.ES.block_members.withholding).toEqual(['basis', 'waiver', 'payer_case']);
   });
 });

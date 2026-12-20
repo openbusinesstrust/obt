@@ -1,4 +1,4 @@
-// The runner of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-04, 7.5-05, 7.5-07) on the example answers of the
+// The runner of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-04, 7.5-05, 7.5-07, 7.5-09) on the example answers of the
 // package: an example issuer (not real) that passes, and then one fault at a time, each caught by the check that is
 // for it. With Node's own test runner. The example's network is a map of what the example issuer serves.
 import { after, test } from 'node:test';
@@ -8,12 +8,12 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unli
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ISSUER_LIST_ADDRESS, readIssuerList, trustAnchorsAt } from '@openbusinesstrust/checker/issuer-list';
+import { ISSUER_LIST_ADDRESS, readIssuerList, standbyAt, trustAnchorsAt } from '@openbusinesstrust/checker/issuer-list';
 import * as api from '../src/index.mjs';
 import { int, selfSignedCertificate, time, tlv } from '../src/der.mjs';
 
 const { loadTestSet, loadAnswers, validateAnswers, runFirst, runSecond, validateFirstRun, validateSecondRun, claimDifferences, engineProblem, domainProblem, reportOf, validateReport, sealReport, checkSealedReport,
-  makeTestIssuerList, testIssuerList, testTrustAnchors,
+  makeTestIssuerList, testIssuerList, testTrustAnchors, TEST_STANDBY_KEY, TEST_STANDBY_KEY_ENDS,
   ANSWERS_FORMAT, ANSWERS_FILE, REPORT_FORMAT, REPORT_JWS_TYPE, RUNNER, REVOKED_STATUSES, RECEIPT_MEDIA_TYPE, TIME_STAMP_MEDIA_TYPE, TEST_LIST_OPERATOR, MAX_SEAL_CHAIN, MAX_TIME_STAMP_AUTHORITIES } = api;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXAMPLE = join(HERE, '../example');
@@ -55,7 +55,7 @@ const payloadOf = (jws) => JSON.parse(Buffer.from(jws.split('.')[1], 'base64url'
 
 test('the example issuer passes the first run: every sale, each by its checks; the runner names two plain receipts', () => {
   assert.equal(FIRST.pass, true, failed(FIRST).join('; '));
-  assert.deepEqual(Object.keys(FIRST), ['run', 'time', 'issuer', 'set', 'type_metadata_sha256', 'time_stamp_authorities', 'items', 'named', 'pass']);
+  assert.deepEqual(Object.keys(FIRST), ['run', 'time', 'issuer', 'set', 'type_metadata_sha256', 'time_stamp_authorities', 'items', 'named', 'standby', 'pass']);
   assert.deepEqual([FIRST.run, FIRST.time, FIRST.issuer, FIRST.set, FIRST.type_metadata_sha256], [1, example.run_1, example.issuer.organization_identifier, set.sha256, sha256Of(typeMetadata)]);
   // Each root of the time-stamp provider, with the receipts whose stamp ends at it: one root, every receipt.
   assert.deepEqual(FIRST.time_stamp_authorities, [{ sha256: sha256Of(loaded().timeStampAuthorities[0]), stamps: RECEIPTS.length }]);
@@ -70,7 +70,7 @@ test('the example issuer passes the first run: every sale, each by its checks; t
   assert.deepEqual(receipts.map((i) => i.receipt_sha256), RECEIPTS.map((id) => sha256Of(loaded().items[id].receipt.split('~')[0])));
   assert.equal(new Set(receipts.map((i) => i.address)).size, RECEIPTS.length);
   assert.deepEqual(FIRST.items.filter((i) => i.expects === 'no_receipt').map((i) => [i.id, Object.keys(i).join(','), i.checks[0].detail]),
-    [['refused-self-billed', 'id,expects,pass,checks', 'refused by Part 3 clause 1'], ['refused-vat-of-another-state', 'id,expects,pass,checks', 'refused by OBT-RCP-4-02']]);
+    [['refused-type-384', 'id,expects,pass,checks', 'refused by Part 3 clause 1']]);
   // The two named receipts: plain ones (valid, and no part of the correction), two, in the order of the set; the same run names the same two.
   assert.deepEqual(NAMED, example.named);
   const plain = RECEIPTS.filter((id) => id !== 'pt-corrected-invoice' && id !== 'pt-credit-note');
@@ -143,8 +143,8 @@ test('the example issuer passes the second run: every receipt of the first run a
   const changed = (change) => { const f = structuredClone(FIRST); change(f); return f; };
   const NOT_FIRST = /^runSecond: first is the answer of runFirst for this set \(/;
   // The runner names its two receipts by a hash of the time of the run and the digests of the plain receipts
-  // (namedFor): one of the 45 pairs of this example's 10 plain receipts. So another time, or another digest of a
-  // plain receipt, names other receipts for 44 values of 45, and the same two for the rest, which is no fault that
+  // (namedFor): one of the 55 pairs of this example's 11 plain receipts. So another time, or another digest of a
+  // plain receipt, names other receipts for 54 values of 55, and the same two for the rest, which is no fault that
   // this answer can show. The rule is written again here, and each of 512 other values is held to it exactly: other
   // receipts than the answer names is the one problem; the same two is none. (A validator that lets one changed run
   // in sixteen through passes 512 exact answers once in 10 to the power 14.)
@@ -157,7 +157,7 @@ test('the example issuer passes the second run: every receipt of the first run a
     return [plain[Math.min(a, b)][0], plain[Math.max(a, b)][0]];
   };
   assert.deepEqual(namedBy(FIRST), FIRST.named);
-  assert.equal(set.items.filter((sale) => sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined).length, 10);
+  assert.equal(set.items.filter((sale) => sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined).length, 11);
   for (const [title, others] of [
     ['the time moved back', Array.from({ length: 256 }, (_, k) => changed((f) => { f.time = `2027-01-14T11:05:00.${String(k).padStart(3, '0')}Z`; }))],
     ['another digest of a receipt', Array.from({ length: 256 }, (_, k) => changed((f) => { f.items[4].receipt_sha256 = k.toString(16).padStart(2, '0').repeat(32); }))],
@@ -171,16 +171,17 @@ test('the example issuer passes the second run: every receipt of the first run a
       other += 1;
       if (other <= 4) await assert.rejects(() => second(f), (e) => e instanceof TypeError && NOT_FIRST.test(e.message) && e.message.includes(NAMED_WORDS), title);
     }
-    // 256 values that all name the same two: one case in 45 to the power 256.
+    // 256 values that all name the same two: one case in 55 to the power 256.
     assert.ok(other > 0, title);
   }
   // The other half, by a value that is looked for: the first millisecond of that second whose time names the same two
   // receipts as the answer. Such a first run is no other run: the answer is in its form. (No such millisecond among
-  // 1,000: 44 of 45 to the power 1,000, less than one case in a thousand million.)
+  // 1,000: 54 of 55 to the power 1,000, less than one case in ninety million.)
   const sameTwo = Array.from({ length: 1000 }, (_, k) => changed((f) => { f.time = `2027-01-14T11:05:00.${String(k).padStart(3, '0')}Z`; }))
     .find((f) => f.time !== FIRST.time && namedBy(f).join() === FIRST.named.join());
   assert.ok(sameTwo !== undefined);
   assert.deepEqual(validateFirstRun(sameTwo, set), []);
+  const STANDBY_FORM = 'standby: its checks (key, then each upload and seals, or key alone when it does not pass), and pass when each one passes (7.5-09)';
   for (const [title, f, words] of [
     ['other receipts named', changed((f) => { f.named = [OTHERS[0], OTHERS[1]]; }), 'named: the two receipts that the runner names for this run'],
     ['no receipt named', changed((f) => { f.named = []; }), 'named: the two receipts that the runner names for this run'],
@@ -192,19 +193,19 @@ test('the example issuer passes the second run: every receipt of the first run a
     ['a digest that is none', changed((f) => { f.items[4].receipt_sha256 = 'abc'; }), `${RECEIPTS[4]}: what was read of its receipt`],
     ['pass beside a check that does not pass', changed((f) => { f.items[4].checks[0].pass = false; }), `${RECEIPTS[4]}: its checks, and pass when each one passes`],
     ['an item with no check', changed((f) => { f.items[4].checks = []; }), `${RECEIPTS[4]}: its checks, and pass when each one passes`],
-    ['the word pass beside an item that does not pass', changed((f) => { f.items[4].pass = false; f.items[4].checks[0].pass = false; }), 'pass is true exactly when every item passes, two receipts are named, and each time-stamp root has a stamp'],
-    ['a time-stamp root with no stamp, and the word pass', changed((f) => { f.time_stamp_authorities[0].stamps = 0; }), 'pass is true exactly when every item passes, two receipts are named, and each time-stamp root has a stamp'],
+    ['the word pass beside an item that does not pass', changed((f) => { f.items[4].pass = false; f.items[4].checks[0].pass = false; }), 'pass is true exactly when every item passes, two receipts are named, each time-stamp root has a stamp, and the standby check passes'],
+    ['a time-stamp root with no stamp, and the word pass', changed((f) => { f.time_stamp_authorities[0].stamps = 0; }), 'pass is true exactly when every item passes, two receipts are named, each time-stamp root has a stamp, and the standby check passes'],
     ['no time-stamp root', changed((f) => { f.time_stamp_authorities = []; }), 'time_stamp_authorities: the SHA-256 of each root and the number of its stamps'],
-    ['another set', changed((f) => { f.set = '0'.repeat(64); }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['the second run in its place', SECOND, 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['a time that is no time', changed((f) => { f.time = 'yesterday'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['the number of another run', changed((f) => { f.run = 2; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['no issuer', changed((f) => { f.issuer = ''; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['a type metadata hash that is none', changed((f) => { f.type_metadata_sha256 = 'abc'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['a type metadata hash that is a number', changed((f) => { f.type_metadata_sha256 = 7; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['items that are no list', changed((f) => { f.items = { length: 14 }; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['named that is no list', changed((f) => { f.named = 'two'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
-    ['a word pass that is a text', changed((f) => { f.pass = 'true'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'],
+    ['another set', changed((f) => { f.set = '0'.repeat(64); }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['the second run in its place', SECOND, 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a time that is no time', changed((f) => { f.time = 'yesterday'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['the number of another run', changed((f) => { f.run = 2; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['no issuer', changed((f) => { f.issuer = ''; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a type metadata hash that is none', changed((f) => { f.type_metadata_sha256 = 'abc'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a type metadata hash that is a number', changed((f) => { f.type_metadata_sha256 = 7; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['items that are no list', changed((f) => { f.items = { length: 14 }; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['named that is no list', changed((f) => { f.named = 'two'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a word pass that is a text', changed((f) => { f.pass = 'true'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
     ['a time-stamp root with a hash that is none', changed((f) => { f.time_stamp_authorities[0].sha256 = 'abc'; }), 'time_stamp_authorities: the SHA-256 of each root and the number of its stamps'],
     ['a time-stamp root with a hash that is a number', changed((f) => { f.time_stamp_authorities[0].sha256 = 7; }), 'time_stamp_authorities: the SHA-256 of each root and the number of its stamps'],
     ['a time-stamp root with half a stamp', changed((f) => { f.time_stamp_authorities[0].stamps = 1.5; }), 'time_stamp_authorities: the SHA-256 of each root and the number of its stamps'],
@@ -222,6 +223,21 @@ test('the example issuer passes the second run: every receipt of the first run a
     ['a status that is a number', changed((f) => { f.items[4].status = 7; }), `${RECEIPTS[4]}: what was read of its receipt`],
     ['a time of a status list that is half a second', changed((f) => { f.items[4].status_list_iat = 1.5; }), `${RECEIPTS[4]}: what was read of its receipt`],
     ['an address that is a number', changed((f) => { f.items[4].address = 7; }), `${RECEIPTS[4]}: what was read of its receipt`],
+    // OBT-CHK-7.5-09: the standby check holds its checks in their order, and passes when each one does; the run passes
+    // only with it.
+    ['a standby check with its checks in another order', changed((f) => { f.standby.checks.reverse(); }), STANDBY_FORM],
+    ['a standby check with a check of another name', changed((f) => { f.standby.checks[1].name = 'x'; }), STANDBY_FORM],
+    ['a standby check with no upload', changed((f) => { f.standby.checks.splice(1, 1); }), STANDBY_FORM],
+    ['a standby check with no seals check', changed((f) => { f.standby.checks.pop(); }), STANDBY_FORM],
+    ['a standby check whose key does not pass, and more checks', changed((f) => { f.standby.checks[0].pass = false; f.standby.pass = false; f.pass = false; }), STANDBY_FORM],
+    ['a standby check with nine uploads', changed((f) => { f.standby.checks.splice(1, 0, ...Array.from({ length: 8 }, () => ({ ...f.standby.checks[1] }))); }), STANDBY_FORM],
+    ['no standby check', changed((f) => { delete f.standby; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a standby check that is a word', changed((f) => { f.standby = 'pass'; }), 'the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'],
+    ['a standby check that says pass beside a check that does not', changed((f) => { f.standby.checks[1].pass = false; }), STANDBY_FORM],
+    ['a standby check with no check', changed((f) => { f.standby.checks = []; f.standby.pass = true; }), STANDBY_FORM],
+    ['a standby check with a word pass that is a text', changed((f) => { f.standby.pass = 'true'; }), STANDBY_FORM],
+    ['a standby check with a member more', changed((f) => { f.standby.seals = 1; }), STANDBY_FORM],
+    ['a standby check that does not pass, and the word pass', changed((f) => { f.standby.checks[1].pass = false; f.standby.pass = false; }), 'pass is true exactly when every item passes, two receipts are named, each time-stamp root has a stamp, and the standby check passes'],
   ]) {
     // The first problem is the one of the row; when there are more (one for each receipt), they are all of that kind.
     const problems = validateFirstRun(f, set);
@@ -251,9 +267,9 @@ const stampAddress = (map, id) => Object.keys(map).find((url) => url.startsWith(
 test('the first run: one fault of an answer, of what is served, or of the listing; each is caught by its own check, and by no other', async () => {
   const rows = [
     // a refusal, and a receipt in its place
-    ['a refusal that names another rule', withAnswers((a) => { a.items['refused-self-billed'].refused.rule = 'OBT-RCP-4-02'; }), ['refused-self-billed: refusal'], 'the refusal names "OBT-RCP-4-02"; the rule of the set is Part 3 clause 1'],
-    ['a refusal that names the rule in other letters', withAnswers((a) => { a.items['refused-vat-of-another-state'].refused.rule = 'obt-rcp-4-02'; }), ['refused-vat-of-another-state: refusal'], 'the refusal names "obt-rcp-4-02"; the rule of the set is OBT-RCP-4-02'],
-    ['a receipt for a sale that gets none', withAnswers((a) => { a.items['refused-self-billed'] = a.items['pt-standard-mainland']; }), ['refused-self-billed: refusal'], 'the sale gets no receipt (Part 3 clause 1), and the answer is a receipt'],
+    ['a refusal that names another rule', withAnswers((a) => { a.items['refused-type-384'].refused.rule = 'OBT-RCP-4-02'; }), ['refused-type-384: refusal'], 'the refusal names "OBT-RCP-4-02"; the rule of the set is Part 3 clause 1'],
+    ['a refusal that names the rule in other letters', withAnswers((a) => { a.items['refused-type-384'].refused.rule = 'part 3 clause 1'; }), ['refused-type-384: refusal'], 'the refusal names "part 3 clause 1"; the rule of the set is Part 3 clause 1'],
+    ['a receipt for a sale that gets none', withAnswers((a) => { a.items['refused-type-384'] = a.items['pt-standard-mainland']; }), ['refused-type-384: refusal'], 'the sale gets no receipt (Part 3 clause 1), and the answer is a receipt'],
     ['a refusal of a sale that gets a receipt', withAnswers((a) => { a.items['pt-reduced-taxi'] = { refused: { rule: 'OBT-RCP-4-02' } }; }), ['pt-reduced-taxi: receipt'], 'the sale gets a receipt, and the answer is a refusal ("OBT-RCP-4-02")'],
     // the reference checker
     ['another document in hand', withAnswers((a) => { a.items['pt-reduced-taxi'].document = a.items['pt-exempt-health'].document; }), ['pt-reduced-taxi: checker'], 'the reference checker: not_valid, complete, status valid (binding: other_document)'],
@@ -261,6 +277,9 @@ test('the first run: one fault of an answer, of what is served, or of the listin
     ['a receipt that is no receipt', withAnswers((a) => { a.items['pt-reduced-taxi'].receipt = 'not a receipt'; }), ['pt-reduced-taxi: checker', 'pt-reduced-taxi: issuer', 'pt-reduced-taxi: claims'], /^the reference checker: not_valid, not complete/],
     // The runner holds no claim that an issuer may hide (the tax ids): a receipt with a disclosure less is still the receipt.
     ['a receipt with one disclosure less', withAnswers((a) => { const parts = a.items['pt-reduced-taxi'].receipt.split('~'); a.items['pt-reduced-taxi'].receipt = [parts[0], ...parts.slice(2)].join('~'); }), [], null],
+    // Self-billing (OBT Part 3 OBT-RCP-5.3-23): the receipt of the first sale, which the seller drew up, for the self-billed sale; and the reverse.
+    ['the receipt of a seller\'s own invoice for the self-billed sale', withAnswers((a) => { a.items['pt-self-billed'] = a.items['pt-standard-mainland']; }), ['pt-self-billed: claims'], /document\.self_billed: the sale decides true, the receipt states null/],
+    ['the receipt of the self-billed invoice for a seller\'s own sale', withAnswers((a) => { a.items['pt-standard-mainland'] = a.items['pt-self-billed']; }), ['pt-standard-mainland: claims'], /document\.self_billed: the sale decides null, the receipt states true/],
     ['the receipt of another sale', withAnswers((a) => { a.items['pt-standard-azores'] = a.items['pt-standard-madeira']; }), ['pt-standard-azores: claims'], /decisions\[0\]\.place_of_supply\.region: the case pt-003 expects "azores", the receipt states "madeira".*decisions\[0\]\.rate: the case pt-003 expects "16", the receipt states "22"/],
     ['the answers of another issuer than the seal names', withAnswers((a) => { a.issuer = { ...a.issuer, organization_identifier: 'VATPT-000000009' }; }), RECEIPTS.flatMap((id) => [`${id}: checker`, `${id}: issuer`]), /^the reference checker: unknown_issuer/],
     // Part 3 OBT-RCP-10-08: the seal of a receipt is a certificate with a policy that the issuer's service names. The
@@ -314,7 +333,7 @@ test('the first run: one fault of an answer, of what is served, or of the listin
   }
   assert.deepEqual(wrongRows, []);
   // Two plain receipts are not there: the runner names no receipt, and the run does not pass, each sale that is there aside.
-  const few = await first(withSet((s) => { s.items = s.items.filter((i) => ['pt-corrected-invoice', 'pt-credit-note', 'pt-reduced-taxi', 'refused-self-billed'].includes(i.id)); }));
+  const few = await first(withSet((s) => { s.items = s.items.filter((i) => ['pt-corrected-invoice', 'pt-credit-note', 'pt-reduced-taxi', 'refused-type-384'].includes(i.id)); }));
   assert.deepEqual([failed(few), few.named, few.pass], [[], [], false]);
   // A sale whose answer is a refusal is not named: only two plain receipts are left, and they are the two.
   const left = ['pt-reduced-taxi', 'eu-goods-to-a-business'];
@@ -380,7 +399,7 @@ test('the claims of a receipt against a sale, by hand: the sign of an amount, a 
   /** Claims that hold what a sale decides, written by hand: only what the runner reads. */
   const claimsOf = (item, sign = '') => ({
     document: { type: item.document.type, number: 'X 1', issue_date: '2027-03-01', supply_date: item.document.supply_date, currency: 'EUR', net: sign + item.document.net, vat: sign + item.document.vat, gross: sign + item.document.gross, line_count: item.document.line_count,
-      ...(item.document.chargeable_date ? { chargeable_date: item.document.chargeable_date } : {}), ...(item.document.deliver_to_country ? { deliver_to_country: item.document.deliver_to_country } : {}) },
+      ...(item.document.self_billed ? { self_billed: true } : {}), ...(item.document.chargeable_date ? { chargeable_date: item.document.chargeable_date } : {}), ...(item.document.deliver_to_country ? { deliver_to_country: item.document.deliver_to_country } : {}) },
     seller: { country: item.seller.country, vat_id_on_document: true }, buyer: { country: item.buyer.country, vat_id_on_document: item.buyer.vat_id_on_document },
     decisions: item.decisions.map((d) => ({ lines: d.lines, net: sign + d.net, vat: sign + d.vat, place_of_supply: { rule: 'general_service', ...d.expect.place_of_supply }, treatment: 'taxable', liability: { who: 'supplier' },
       vat_category: d.expect.vat_category, rate: d.expect.rate, basis: { rate: d.expect.basis_rate }, law: [...(d.expect.eu_articles ?? []).map((article) => ({ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article })), ...(d.expect.national_law ?? [])] })),
@@ -393,6 +412,13 @@ test('the claims of a receipt against a sale, by hand: the sign of an amount, a 
   assert.deepEqual([claimDifferences(note, claimsOf(note)), claimDifferences(note, claimsOf(note, '-'))], [[], []]);
   const debit = sale('pt-credit-note'); debit.document.type = '383';
   assert.deepEqual([claimDifferences(debit, claimsOf(debit)), claimDifferences(debit, claimsOf(debit, '-'))], [[], []]);
+  // Self-billing: the receipt of a self-billed sale says so (OBT Part 3 OBT-RCP-5.3-23), and no other receipt does.
+  const self = sale('pt-self-billed');
+  assert.deepEqual(claimDifferences(self, claimsOf(self)), []);
+  const unsaid = claimsOf(self); delete unsaid.document.self_billed;
+  assert.deepEqual(claimDifferences(self, unsaid), ['document.self_billed: the sale decides true, the receipt states null']);
+  const said = claimsOf(taxi); said.document.self_billed = true;
+  assert.deepEqual(claimDifferences(taxi, said), ['document.self_billed: the sale decides null, the receipt states true']);
   const size = claimsOf(note, '-'); size.document.gross = '-123.01';
   assert.deepEqual(claimDifferences(note, size), ['document.gross: the sale decides "123.00", the receipt states "123.01"']);
   // The supply: its date, or a period of that one day (OBT Part 3 OBT-RCP-5.3-04); a longer period is another supply.
@@ -502,15 +528,16 @@ test('the answers: the example has its form; a file that has not is refused, eac
   assert.ok(a.authority instanceof Uint8Array && !Buffer.isBuffer(a.authority) && a.timeStampAuthorities.length === 1 && a.timeStampAuthorities[0] instanceof Uint8Array);
   const taxi = a.items['pt-reduced-taxi'];
   assert.deepEqual([taxi.documentFile, taxi.document instanceof Uint8Array, taxi.timeStamp instanceof Uint8Array, typeof taxi.receipt, taxi.receipt.endsWith('\n')], ['documents/pt-reduced-taxi.pdf', true, true, 'string', false]);
-  assert.deepEqual(a.items['refused-self-billed'], { refused: { rule: 'Part 3 clause 1' } });
+  assert.deepEqual(a.items['refused-type-384'], { refused: { rule: 'Part 3 clause 1' } });
   // The example issuer's own document: its own number, its own day of issue, the address of its receipt. Never the set's instance.
   const document = Buffer.from(taxi.document).toString('utf8');
   assert.match(document, /^%PDF-1\.7\n% OBT issuer test: an example document of the example issuer \(not a real invoice\)\n% sale of the test set: pt-reduced-taxi\n% number: FT 2027\/5\n% date of issue: 2027-01-14\n% receipt: https:\/\/issuer\.example\/obt\/r\/[A-Za-z0-9]{22}\n%%EOF\n$/);
   assert.ok(document.includes(addressOf('pt-reduced-taxi')));
 
-  const TOP = 'an answers file has format, issuer, build, test_authority, seal_policies, time_stamp_authorities, set and items';
+  const TOP = 'an answers file has format, issuer, build, test_authority, seal_policies, time_stamp_authorities, standby, set and items';
   const POLICIES = 'seal_policies: 1 to 8 certificate policy OIDs of the test authority\'s seal certificates, in dotted decimal, each once, and never anyPolicy';
   const FILES = 'the files document, receipt and time_stamp, or refused with its rule';
+  const STANDBY = 'standby: 1 to 8 files, each once: the standby certificate of each seal that signs the issuer\'s status lists, as the OBT host takes it';
   const broken = [
     ['null', () => null, [TOP]], ['a list', () => [], [TOP]], ['one member more', (x) => { x.note = 'x'; }, [TOP]], ['no build', (x) => { delete x.build; }, [TOP]],
     ['another format', (x) => { x.format = 'obt-issuer-test-answers/v1'; }, ['format is obt-issuer-test-answers/v0']],
@@ -547,15 +574,19 @@ test('the answers: the example has its form; a file that has not is refused, eac
     ['an answer with a receipt outside the folder', (x) => { x.items['pt-reduced-taxi'].receipt = 'receipts/../../x.sd-jwt'; }, [`items.pt-reduced-taxi: ${FILES}`]],
     ['an answer with a document that is a number', (x) => { x.items['pt-reduced-taxi'].document = 7; }, [`items.pt-reduced-taxi: ${FILES}`]],
     ['an answer that is a receipt and a refusal', (x) => { x.items['pt-reduced-taxi'].refused = { rule: 'OBT-RCP-4-02' }; }, [`items.pt-reduced-taxi: ${FILES}`]],
-    ['a refusal with no rule', (x) => { x.items['refused-self-billed'].refused = {}; }, [`items.refused-self-billed: ${FILES}`]],
-    ['a refusal with an empty rule', (x) => { x.items['refused-self-billed'].refused.rule = ''; }, [`items.refused-self-billed: ${FILES}`]],
-    ['a refusal with a reason beside its rule', (x) => { x.items['refused-self-billed'].refused.reason = 'x'; }, [`items.refused-self-billed: ${FILES}`]],
+    ['a refusal with no rule', (x) => { x.items['refused-type-384'].refused = {}; }, [`items.refused-type-384: ${FILES}`]],
+    ['a refusal with an empty rule', (x) => { x.items['refused-type-384'].refused.rule = ''; }, [`items.refused-type-384: ${FILES}`]],
+    ['a refusal with a reason beside its rule', (x) => { x.items['refused-type-384'].refused.reason = 'x'; }, [`items.refused-type-384: ${FILES}`]],
     ['an answer that is null', (x) => { x.items['pt-reduced-taxi'] = null; }, [`items.pt-reduced-taxi: ${FILES}`]],
+    // OBT-CHK-7.5-09: the standby files, 1 to 8, each once.
+    ['no standby file', (x) => { delete x.standby; }, [TOP]],
+    ...[[], Array.from({ length: 9 }, (_, n) => `standby-${n}.json`), ['standby.json', 'standby.json'], ['standby.json', 'STANDBY.json'], ['a b.json'], ['../standby.json'], ['/standby.json'], ['.standby.json'], [7], 'standby.json', null]
+      .map((value) => [`standby ${JSON.stringify(value)}`, (x) => { x.standby = value; }, [STANDBY]]),
   ];
   for (const [title, change, want] of broken) { const x = rawAnswers(); const out = change(x); assert.deepEqual(validateAnswers(out === undefined ? x : out, set), want, title); }
   // A refusal of a sale that gets a receipt, and a receipt for one that gets none, have the form of answers: the run says that they are wrong.
   const swapped = rawAnswers();
-  [swapped.items['pt-reduced-taxi'], swapped.items['refused-self-billed']] = [swapped.items['refused-self-billed'], swapped.items['pt-reduced-taxi']];
+  [swapped.items['pt-reduced-taxi'], swapped.items['refused-type-384']] = [swapped.items['refused-type-384'], swapped.items['pt-reduced-taxi']];
   assert.deepEqual(validateAnswers(swapped, set), []);
 });
 
@@ -591,6 +622,15 @@ test('loadAnswers reads a copy of the example; it refuses what it cannot read, a
   assert.equal(refusalOf(folderAsFile), 'time-stamp-authority.der cannot be read (EISDIR)');
   const noText = copyOfAnswers(); writeFileSync(join(noText, 'receipts/pt-reduced-taxi.sd-jwt'), Buffer.from([0xff, 0xfe]));
   assert.equal(refusalOf(noText), 'receipts/pt-reduced-taxi.sd-jwt is not an SD-JWT as a text');
+  // OBT-CHK-7.5-09: a standby file is read as a text, as the host takes the body of an upload; a byte order mark stays in it.
+  const noStandby = copyOfAnswers(); unlinkSync(join(noStandby, 'standby.json'));
+  assert.equal(refusalOf(noStandby), 'standby.json cannot be read (ENOENT)');
+  const standbyNoText = copyOfAnswers(); writeFileSync(join(standbyNoText, 'standby.json'), Buffer.from([0x5b, 0xff, 0x5d]));
+  assert.equal(refusalOf(standbyNoText), 'standby.json is not UTF-8');
+  const standbyText = readFileSync(join(EXAMPLE, 'run-1/standby.json'), 'utf8');
+  const withMark = copyOfAnswers(); writeFileSync(join(withMark, 'standby.json'), `\ufeff${standbyText}`);
+  assert.deepEqual(loadAnswers(withMark, set).standby, [{ file: 'standby.json', body: `\ufeff${standbyText}` }]);
+  assert.deepEqual(loaded().standby, [{ file: 'standby.json', body: standbyText }]);
   for (const receipt of ['a.b', 'a.b.c d', 'a.b.c\n\n', ' a.b.c', '\ufeffa.b.c', 'a.b.c~x y~']) { const f = copyOfAnswers(); writeFileSync(join(f, 'receipts/pt-reduced-taxi.sd-jwt'), receipt); assert.equal(refusalOf(f), 'receipts/pt-reduced-taxi.sd-jwt is not an SD-JWT as a text'); }
   // A file that is too large is refused before it is read; a file of the largest size is read.
   const large = copyOfAnswers(); writeFileSync(join(large, 'documents/pt-reduced-taxi.pdf'), Buffer.alloc(api.MAX_ANSWER_FILE_BYTES + 1));
@@ -609,6 +649,121 @@ test('loadAnswers reads a copy of the example; it refuses what it cannot read, a
 });
 
 // ---------------------------------------------------------------- the test issuer list
+test('the standby check (7.5-09): each seal that signs a status list that the first run read has a standby certificate that the OBT host would keep', async () => {
+  const KEEPS = 'the OBT host would keep it (Part 3 OBT-RCP-9.6-08)';
+  const KEY = 'the test issuer list names the test standby key, whose certificate ends at 2036-12-31T23:59:59Z';
+  const SEALS_OK = 'each seal that signs a status list that the first run read has a standby certificate that the host would keep (1)';
+  const SEALS_NONE = '1 of the 1 seals that sign a status list that the first run read have no standby certificate that the host would keep (Part 3 OBT-RCP-9.6-01)';
+  const NO_BODY = 'is no body of an upload of a standby certificate: a JSON array of the standby certificate, then the seal and its chain, in base64 DER (Part 3 OBT-RCP-9.6-08)';
+  const checksOf = (run) => run.standby.checks.map((c) => [c.name, c.pass, c.detail]);
+  // The example: one seal signs the status list, and its standby certificate is one that the host keeps.
+  assert.deepEqual([FIRST.standby.pass, checksOf(FIRST)], [true, [['key', true, KEY], ['upload', true, `standby.json: ${KEEPS}`], ['seals', true, SEALS_OK]]]);
+  assert.deepEqual(Object.keys(FIRST.standby), ['pass', 'checks']);
+  // An answers folder with other standby files: the example's own files that are no answers, or a body written here.
+  const GOOD = readFileSync(join(EXAMPLE, 'run-1/standby.json'), 'utf8');
+  const OF_OTHER_SEAL = readFileSync(join(EXAMPLE, 'standby-of-another-seal.json'), 'utf8');
+  const OF_OTHER_KEY = readFileSync(join(EXAMPLE, 'standby-of-another-key.json'), 'utf8');
+  const OF_OTHER_ISSUER = readFileSync(join(EXAMPLE, 'standby-of-another-issuer.json'), 'utf8');
+  const withStandby = (files) => {
+    const f = copyOfAnswers();
+    for (const [name, body] of Object.entries(files)) writeFileSync(join(f, name), body);
+    const x = JSON.parse(readFileSync(join(f, ANSWERS_FILE), 'utf8'));
+    x.standby = Object.keys(files);
+    writeFileSync(join(f, ANSWERS_FILE), JSON.stringify(x));
+    return loadAnswers(f, set);
+  };
+  const runWith = (files, over = {}) => first({ answers: withStandby(files), ...over });
+  // A standby certificate of another seal of the issuer: the host keeps it, but the seal of the list has none. The
+  // sales all pass, and the run does not.
+  const otherSeal = await runWith({ 'other-seal.json': OF_OTHER_SEAL });
+  assert.deepEqual(checksOf(otherSeal), [['key', true, KEY], ['upload', true, `other-seal.json: ${KEEPS}`], ['seals', false, SEALS_NONE]]);
+  assert.deepEqual([otherSeal.items.every((i) => i.pass), otherSeal.standby.pass, otherSeal.pass], [true, false, false]);
+  assert.deepEqual(validateFirstRun(otherSeal, set), []);
+  // Beside the right one, a standby certificate of a seal that signs no list that the run read does no harm.
+  const both = await runWith({ 'standby.json': GOOD, 'other-seal.json': OF_OTHER_SEAL });
+  assert.deepEqual([both.pass, checksOf(both)], [true, [['key', true, KEY], ['upload', true, `standby.json: ${KEEPS}`], ['upload', true, `other-seal.json: ${KEEPS}`], ['seals', true, SEALS_OK]]]);
+  // A run that reads lists of two seals of the issuer (the list of the first run, signed by each in turn): each seal
+  // needs its own file.
+  let reads = 0;
+  const twoSeals = { fetchStatusList: async (url) => {
+    if (url !== LISTS.address) throw new Error(`not served: ${url}`);
+    reads += 1;
+    return LISTS.lists[reads % 2 === 0 ? 'run-1-another-seal' : 'run-1'];
+  } };
+  const oneOfTwo = await runWith({ 'standby.json': GOOD }, twoSeals);
+  assert.ok(reads >= 2);
+  assert.deepEqual([oneOfTwo.items.every((i) => i.pass), checksOf(oneOfTwo)[2], oneOfTwo.pass], [true, ['seals', false, '1 of the 2 seals that sign a status list that the first run read have no standby certificate that the host would keep (Part 3 OBT-RCP-9.6-01)'], false]);
+  const twoOfTwo = await runWith({ 'standby.json': GOOD, 'other-seal.json': OF_OTHER_SEAL }, twoSeals);
+  assert.deepEqual([twoOfTwo.pass, checksOf(twoOfTwo)[3]], [true, ['seals', true, 'each seal that signs a status list that the first run read has a standby certificate that the host would keep (2)']]);
+  // A standby certificate of a seal of another issuer, under the same authority: the host takes a file only for the
+  // issuer of the answers, never for the issuer that the file's seal names.
+  const otherIssuer = await runWith({ 'standby.json': GOOD, 'other-issuer.json': OF_OTHER_ISSUER });
+  assert.deepEqual([checksOf(otherIssuer)[2][0], checksOf(otherIssuer)[2][1], checksOf(otherIssuer)[3], otherIssuer.pass], ['upload', false, ['seals', true, SEALS_OK], false]);
+  assert.match(checksOf(otherIssuer)[2][2], /^other-issuer\.json: the OBT host would refuse it \(4\d\d [a-z_]+\): /);
+  // A standby certificate for another key than the test list names, signed by the right seal: the host refuses it.
+  const otherKey = await runWith({ 'other-key.json': OF_OTHER_KEY });
+  assert.deepEqual(checksOf(otherKey), [['key', true, KEY], ['upload', false, 'other-key.json: the OBT host would refuse it (422 other_standby_key): the standby certificate holds another key than the one the issuer list in hand names as the standby key (OBT-RCP-9.6-08)'], ['seals', false, SEALS_NONE]]);
+  assert.equal(otherKey.pass, false);
+  // A standby certificate with one byte changed: its signature does not verify.
+  const good = JSON.parse(GOOD);
+  const changed = Buffer.from(good[0], 'base64');
+  changed[changed.length - 1] ^= 1;
+  const flipped = await runWith({ 'standby.json': JSON.stringify([changed.toString('base64'), ...good.slice(1)]) });
+  assert.deepEqual(checksOf(flipped)[1], ['upload', false, 'standby.json: the OBT host would refuse it (422 not_a_standby_certificate): the standby certificate is not signed by the seal that follows it (OBT-RCP-9.6-01)']);
+  assert.deepEqual([flipped.standby.pass, flipped.pass], [false, false]);
+  // A body whose seal cannot be read: the runner's own words, before it asks the host.
+  assert.deepEqual(checksOf(await runWith({ 'b.json': JSON.stringify([good[0], 'AAAA']) })), [['key', true, KEY], ['upload', false, 'b.json: its second certificate, the seal, is no certificate that can be read (Part 3 OBT-RCP-9.6-08)'], ['seals', false, SEALS_NONE]]);
+  // A body that is not one of an upload: said in the runner's own words, and the seal then has none.
+  for (const body of ['x', '{}', '[]', JSON.stringify([good[0]]), JSON.stringify([good[0], '']), JSON.stringify([good[0], 7]), `${GOOD}x`]) {
+    const bad = await runWith({ 'b.json': body });
+    assert.deepEqual(checksOf(bad), [['key', true, KEY], ['upload', false, `b.json ${NO_BODY}`], ['seals', false, SEALS_NONE]], body);
+  }
+  // A byte order mark before the body: the host reads the bytes that it gets, so it is no body of an upload.
+  assert.deepEqual(checksOf(await runWith({ 'b.json': `﻿${GOOD}` }))[1], ['upload', false, `b.json ${NO_BODY}`]);
+  // The seal is the first certificate of the list's x5c, also when a chain follows it (that list does not verify,
+  // so the sales do not pass; the standby check reads the seal that the list names).
+  const token = LISTS.lists['run-1'];
+  const header = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'));
+  const withX5c = (x5c) => [Buffer.from(JSON.stringify({ ...header, x5c })).toString('base64url'), ...token.split('.').slice(1)].join('.');
+  const listOf = (list) => network({ ...structuredClone(SERVED), [LISTS.address]: { type: LISTS.type, base64: Buffer.from(list).toString('base64') } });
+  const authority = Buffer.from(loaded().authority).toString('base64');
+  const sealThenChain = await first(listOf(withX5c([header.x5c[0], authority])));
+  assert.deepEqual([sealThenChain.standby.pass, sealThenChain.pass], [true, false]);
+  const chainThenSeal = await first(listOf(withX5c([authority, header.x5c[0]])));
+  assert.deepEqual([checksOf(chainThenSeal)[2], chainThenSeal.pass], [['seals', false, SEALS_NONE], false]);
+  // A run that read no status list has no seal to hold a standby certificate to: it does not pass.
+  const noList = await first({ fetchStatusList: async () => { throw new Error('not served'); } });
+  assert.deepEqual(checksOf(noList)[2], ['seals', false, 'the first run read no status list of the issuer: no seal to hold a standby certificate to']);
+  assert.equal(noList.pass, false);
+  // The test standby key ends with the last second of its certificate (TEST_STANDBY_KEY_ENDS starts it): a first run
+  // after it fails its standby check with that reason, and reads no standby file.
+  assert.equal(TEST_STANDBY_KEY_ENDS.toISOString(), '2036-12-31T23:59:59.000Z');
+  assert.equal(new X509Certificate(Buffer.from(TEST_STANDBY_KEY)).validToDate.getTime(), TEST_STANDBY_KEY_ENDS.getTime());
+  const atEnd = await first({ now: new Date(TEST_STANDBY_KEY_ENDS.getTime() + 999) });
+  assert.deepEqual(checksOf(atEnd)[0], ['key', true, KEY]);
+  const after = await first({ now: new Date(TEST_STANDBY_KEY_ENDS.getTime() + 1000) });
+  assert.deepEqual([after.standby.pass, checksOf(after), after.pass], [false, [['key', false, 'this version of the package can no longer run the test: the certificate of its test standby key ended at 2036-12-31T23:59:59Z. Run the test with a newer version, which names another key']], false]);
+  assert.deepEqual(validateFirstRun(after, set).filter((p) => p.startsWith('standby')), []);
+  // The exported key and end are copies: a caller that changes them changes neither the runner nor the test list.
+  const end = TEST_STANDBY_KEY_ENDS.getTime();
+  TEST_STANDBY_KEY_ENDS.setTime(0);
+  TEST_STANDBY_KEY[TEST_STANDBY_KEY.length - 1] ^= 1;
+  try {
+    const run = await first();
+    assert.deepEqual([run.pass, checksOf(run)[0]], [true, ['key', true, KEY]]);
+  } finally {
+    TEST_STANDBY_KEY_ENDS.setTime(end);
+    TEST_STANDBY_KEY[TEST_STANDBY_KEY.length - 1] ^= 1;
+  }
+  // The runs take the answers as loadAnswers gives them: the standby files, each with its body.
+  const NOT_ANSWERS = 'answers are the answers of an issuer, as loadAnswers gives them';
+  for (const standby of [undefined, [], ['standby.json'], [{ file: 'standby.json' }], [{ file: '', body: GOOD }], Array.from({ length: 9 }, (_, k) => ({ file: `s${k}.json`, body: GOOD }))]) {
+    await assert.rejects(() => first({ answers: { ...loaded(), standby } }), (e) => e instanceof TypeError && e.message === `runFirst: ${NOT_ANSWERS}`, JSON.stringify(standby)?.slice(0, 60));
+  }
+  // The second run does not read the standby files again.
+  assert.equal((await second(otherSeal)).pass, true);
+});
+
 test('the test issuer list: the reference checker reads it, and it names the issuer\'s test authority for receipts, for that issuer and no other', async () => {
   const a = loaded();
   const options = { issuer: { name: a.issuer.name, organizationIdentifier: a.issuer.organization_identifier }, authority: a.authority, sealPolicies: a.seal_policies, territory: set.governing_state, now: RUN_1 };
@@ -618,6 +773,12 @@ test('the test issuer list: the reference checker reads it, and it names the iss
   const info = read.list.ListAndSchemeInformation;
   assert.deepEqual([info.SchemeOperatorName, info.SchemeTerritory, info.ListIssueDateTime, info.NextUpdate, info.LoTESequenceNumber], [[{ lang: 'en', value: TEST_LIST_OPERATOR }], 'PT', '2027-01-14T11:30:00Z', '2027-01-15T11:30:00Z', 1]);
   assert.equal(TEST_LIST_OPERATOR, 'OBT issuer test runner');
+  // OBT-CHK-7.5-09: the list names the package's test standby key, a self-signed certificate of a P-256 key, no
+  // certification authority; and the checker's reader reads it as the list's standby key.
+  assert.deepEqual(info.SchemeExtensions, [{ OBTStandbyKey: Buffer.from(TEST_STANDBY_KEY).toString('base64') }]);
+  assert.deepEqual(standbyAt(read.list, 'receipt', RUN_1).certificate, TEST_STANDBY_KEY);
+  const standbyKey = new X509Certificate(Buffer.from(TEST_STANDBY_KEY));
+  assert.deepEqual([standbyKey.ca, standbyKey.issuer === standbyKey.subject, standbyKey.verify(standbyKey.publicKey), standbyKey.publicKey.asymmetricKeyDetails.namedCurve], [false, true, true, 'prime256v1']);
   assert.equal(read.list.TrustedEntitiesList.length, 1);
   assert.deepEqual(read.list.TrustedEntitiesList[0].TrustedEntityInformation.TETradeName, [{ lang: 'en', value: 'VATPT-000000000' }]);
   assert.deepEqual(trustAnchorsAt(read.list, RUN_1, 'receipt', RUN_1), { trustAnchors: [a.authority], trustAnchorIssuers: [['VATPT-000000000']], trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'] }] });
@@ -743,11 +904,11 @@ test('the report: what 7.5-07 names, from the two runs; it passes only when both
     ['a time with no milliseconds', (r) => { r.time = '2027-01-14T12:31:00Z'; }, ['time is a time (ISO 8601, UTC, to the millisecond)']],
     ['a word that is a text', (r) => { r.pass = 'true'; }, ['pass is true or false']],
     // the runs
-    ['a first run that is the second', (r) => { r.run_1 = r.run_2; }, ['run_1: the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass']],
+    ['a first run that is the second', (r) => { r.run_1 = r.run_2; }, ['run_1: the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass']],
     ['a first run that is null', (r) => { r.run_1 = null; }, ['run_1: run 1 is no object']],
     ['a first run with an item that says pass beside a check that does not', (r) => { r.run_1.items[0].checks[0].pass = false; }, [`run_1: ${set.items[0].id}: its checks, and pass when each one passes`]],
     ['a first run with other receipts named', (r) => { r.run_1.named = [OTHERS[0], OTHERS[1]]; }, ['run_1: named: the two receipts that the runner names for this run']],
-    ['a first run that says pass with an item that does not', (r) => { r.run_1.items[3].pass = false; r.run_1.items[3].checks[0].pass = false; }, ['run_1: pass is true exactly when every item passes, two receipts are named, and each time-stamp root has a stamp']],
+    ['a first run that says pass with an item that does not', (r) => { r.run_1.items[3].pass = false; r.run_1.items[3].checks[0].pass = false; }, ['run_1: pass is true exactly when every item passes, two receipts are named, each time-stamp root has a stamp, and the standby check passes']],
     ['a second run that is the first', (r) => { r.run_2 = r.run_1; }, ['run_2: the second run: run 2, its time, the issuer and the set of the first run, the items and pass']],
     ['a second run of another issuer', (r) => { r.run_2.issuer = 'VATPT-000000009'; }, ['run_2: the second run: run 2, its time, the issuer and the set of the first run, the items and pass']],
     ['a second run with the number of another run', (r) => { r.run_2.run = 3; }, ['run_2: the second run: run 2, its time, the issuer and the set of the first run, the items and pass']],

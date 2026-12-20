@@ -347,8 +347,8 @@ const oracleOf = (list) => {
 };
 const oracle = oracleOf(packs);
 
-test('the five packs load, are well formed, and each case cites its law', () => {
-  assert.deepEqual(packs.map((p) => p.pack), ['es', 'eu-commission', 'eu-core', 'honesty', 'pt']);
+test('the seven packs load, are well formed, and each case cites its law', () => {
+  assert.deepEqual(packs.map((p) => p.pack), ['de', 'es', 'eu-commission', 'eu-core', 'fr', 'honesty', 'pt']);
   for (const p of packs) {
     assert.deepEqual(validatePack(p), []);
     assert.match(p.sha256, /^[0-9a-f]{64}$/);
@@ -637,7 +637,7 @@ test('the oracle passes every case; the report names the engine, each pack and i
   assert.equal(r.totals.passed, r.totals.cases);
   assert.deepEqual(r.engine, ENGINE);
   assert.equal(r.run_at, '2026-12-01T00:00:00.000Z');
-  assert.equal(r.packs.length, 5);
+  assert.equal(r.packs.length, 7);
 });
 
 test('a wrong rate, a missing article, a guess where facts are missing: each is its own diff', () => {
@@ -796,7 +796,7 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
   const { privateJwk, publicJwk } = await newReportKey();
   const sha = sha256;
   const at = () => new Date(RAN);
-  // A real run of the five packs: every case of the level's packs passes; the cases of `pt`, which the level does not
+  // A real run of the seven packs: every case of the level's packs passes; the cases of `pt`, which the level does not
   // need, get an empty decision and fail.
   const ptKeys = new Set(packs.find((p) => p.pack === 'pt').cases.map((c) => factsKey(c.facts, c.date)));
   const report = await runConformance((facts, date) => (ptKeys.has(factsKey(facts, date)) ? { engine: ENGINE, outcome: 'decided', decision: {} } : oracle(facts, date)), { now: at });
@@ -918,6 +918,17 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
 
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['es@2026.4 25', 'eu-commission@2026.5 160', 'eu-core@2026.5 45', 'honesty@2026.3 11', 'pt@2026.4 33']);
-  assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 274);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.6 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.6 45', 'fr@2026.6 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
+  assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 324);
+});
+
+test('🔒 a published pack file never changes: a change after a release is a new version, and the published one is pinned as it was', () => {
+  // eu-core 2026.5 and eu-commission 2026.5 (a sale the €10 000 threshold keeps in the seller's State cites Art. 59c(1))
+  // and pt 2026.4 (the case pt-038) changed after the release of 18 December 2026; each change is version 2026.6, and
+  // each published file is kept at its address and in archive/ with the bytes it was published with.
+  for (const [key, sha] of [
+    ['eu-commission@2026.5', 'fae2c25da03db97dde92b7b2d77ac82df9e1eac52b5376d66f4a8b5a19c8abb5'],
+    ['eu-core@2026.5', 'e394e36d53ccd74113bc185f8e4bb5804b1b7fbad25646e8b72c5c1f3f58bca3'],
+    ['pt@2026.4', 'cdd95e515085c68db15a61583b2dcc83b79f930da2b63f9cf15d85b952c89d1e'],
+  ]) assert.equal(EARLIER_VERSIONS[key], sha, key);
 });

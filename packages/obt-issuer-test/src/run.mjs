@@ -1,7 +1,8 @@
-// The runner of the OBT issuer test for receipts (OBT Part 6 OBT-CHK-7.5-04 and 7.5-05).
+// The runner of the OBT issuer test for receipts (OBT Part 6 OBT-CHK-7.5-04, 7.5-05 and 7.5-09).
 // runFirst checks each answer of an issuer against its sale of the test set, with the reference checker, a test
-// issuer list that names the issuer's own test authority, and the issuer's own document in hand. It names two
-// receipts for the issuer to revoke. runSecond reads every receipt of the first run again, from status lists that
+// issuer list that names the issuer's own test authority, and the issuer's own document in hand. It reads the
+// issuer's standby certificates as the OBT host reads an upload of one (7.5-09). It names two receipts for the issuer
+// to revoke. runSecond reads every receipt of the first run again, from status lists that
 // the issuer signed after the first run: the two named ones as revoked, every other one as it was.
 // The runner holds a receipt to what the SALE decides: never to a number, a day of issue or a hash of the set's
 // instance, and to a member only where the set states it.
@@ -15,14 +16,19 @@ import { createHash } from 'node:crypto';
 import { checkReceipt } from '@openbusinesstrust/checker';
 import { checkPreceding } from '@openbusinesstrust/checker/preceding';
 import { checkReceiptClaims } from '@openbusinesstrust/checker/rules';
+import { OBT_STATUS_BASE, acceptStandbyCertificateUpload, spkiSha256 } from '@openbusinesstrust/checker/host';
 import { compareAnswer } from '@openbusinesstrust/vat-conformance';
+import { MAX_STANDBY_FILES } from './answers.mjs';
 import { testIssuerList } from './testList.mjs';
+import { STANDBY_KEY_ENDS_MS } from './testStandbyKey.mjs';
 
 /** OBT-CHK-7.5-05: the statuses that read as revoked. */
 export const REVOKED_STATUSES = Object.freeze(['invalid', 'withdrawn']);
 /** The media types of a receipt and of its time stamp, as the issuer serves them (OBT Part 3 OBT-RCP-7-05, 7-04). */
 export const RECEIPT_MEDIA_TYPE = 'application/dc+sd-jwt';
 export const TIME_STAMP_MEDIA_TYPE = 'application/timestamp-reply';
+/** OBT-CHK-7.5-09: the issuer's folder on the OBT host when the runner reads a standby certificate as the host would. */
+export const STANDBY_TEST_FOLDER = 'issuer-test';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '';
@@ -73,6 +79,9 @@ export function claimDifferences(sale, claims) {
   const note = sale.document.type === '381' || sale.document.type === '383';
   const amount = (v) => (note ? sizeOf(v) : v);
   differs('document.type', sale.document.type, document.type);
+  // OBT Part 3 OBT-RCP-5.3-23: whether the buyer drew up the document. The receipt of a self-billed sale says so, and
+  // the receipt of any other sale does not.
+  differs('document.self_billed', sale.document.self_billed ?? null, document.self_billed ?? null);
   // A receipt states the date of the supply, or its period (OBT Part 3 OBT-RCP-5.3-04): a period of one day is that day.
   const period = document.supply_period;
   differs('document.supply_date', sale.document.supply_date, document.supply_date === undefined && isObject(period) && period.start === period.end ? period.start : document.supply_date);
@@ -149,7 +158,9 @@ function argumentsOf(name, { set, answers, now, typeMetadata }) {
   if (!isObject(set) || !Array.isArray(set.items) || typeof set.sha256 !== 'string' || typeof set.governing_state !== 'string') throw new TypeError(`${name}: set is a test set, as loadTestSet gives it`);
   if (!isObject(answers) || !isObject(answers.items) || !(answers.authority instanceof Uint8Array) || !Array.isArray(answers.timeStampAuthorities) || answers.timeStampAuthorities.length === 0
     || !answers.timeStampAuthorities.every((r) => r instanceof Uint8Array) || !isObject(answers.issuer) || !isText(answers.issuer.name) || !isText(answers.issuer.organization_identifier)
-    || !isObject(answers.build) || !isObject(answers.build.engine)) throw new TypeError(`${name}: answers are the answers of an issuer, as loadAnswers gives them`);
+    || !isObject(answers.build) || !isObject(answers.build.engine)
+    || !Array.isArray(answers.standby) || answers.standby.length === 0 || answers.standby.length > MAX_STANDBY_FILES
+    || !answers.standby.every((f) => isObject(f) && isText(f.file) && typeof f.body === 'string')) throw new TypeError(`${name}: answers are the answers of an issuer, as loadAnswers gives them`);
   if (answers.set?.sha256 !== set.sha256) throw new TypeError(`${name}: the answers are for another set`);
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new TypeError(`${name}: now is a Date`);
   if (!(typeMetadata instanceof Uint8Array)) throw new TypeError(`${name}: typeMetadata is the bytes of the receipt's type metadata file`);
@@ -187,6 +198,67 @@ function namedFor(time, receipts) {
 }
 /** The plain receipts of a first run, in the order of the set: what the two named ones are picked from. */
 const plainReceipts = (set, items) => set.items.flatMap((sale, i) => (sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined && typeof items[i]?.receipt_sha256 === 'string' ? [{ id: sale.id, receipt_sha256: items[i].receipt_sha256 }] : []));
+/** The seal (its base64 DER, in one form) that signed a status list token: the first certificate of its `x5c`; or null. */
+const sealOfList = (token) => {
+  try {
+    const header = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'));
+    return Array.isArray(header?.x5c) && typeof header.x5c[0] === 'string' && header.x5c[0] !== '' ? Buffer.from(header.x5c[0], 'base64').toString('base64') : null;
+  } catch { return null; }
+};
+
+/**
+ * OBT-CHK-7.5-09: the issuer's standby certificates, each read as the OBT host reads an upload of one (Part 3
+ * OBT-RCP-9.6-08), and one for each seal that signs a status list that the first run read (9.6-01: "with each seal
+ * certificate that signs its lists"). `seals` are those seals, each as sealOfList gives it. Each file is uploaded, in
+ * thought, to the address of its seal key under STANDBY_TEST_FOLDER, whose registry holds that key for the issuer of
+ * the answers: so the host's check reads that the seal names the issuer, reaches the test issuer list, is a seal, is
+ * not revoked, and that the standby certificate meets 9.6-01, holds the key that the test list names (the test standby
+ * key) and is valid now and until the seal ends. Answers `{ pass, checks }`.
+ */
+async function standbyOf(answers, { issuerList, seals, now, fetchCrl, subtle }) {
+  // The runner's own end of the test standby key: the end of its certificate's last second. No reader reads it (a
+  // checker reads only the key, Part 5 Table 1); the runner uses the key no longer, so that a test list never names a
+  // key whose certificate has ended.
+  const ends = new Date(STANDBY_KEY_ENDS_MS).toISOString().replace('.000Z', 'Z');
+  if (Math.floor(now.getTime() / 1000) * 1000 > STANDBY_KEY_ENDS_MS) {
+    return { pass: false, checks: [check('key', false, `this version of the package can no longer run the test: the certificate of its test standby key ended at ${ends}. Run the test with a newer version, which names another key`)] };
+  }
+  const checks = [check('key', true, `the test issuer list names the test standby key, whose certificate ends at ${ends}`)];
+  const kept = new Set();
+  for (const { file, body } of answers.standby) {
+    let certificates = null;
+    try { const v = JSON.parse(body); if (Array.isArray(v) && v.length >= 2 && v.every((c) => typeof c === 'string' && c !== '')) certificates = v; } catch { /* not JSON: said below */ }
+    if (certificates === null) { checks.push(check('upload', false, `${file} is no body of an upload of a standby certificate: a JSON array of the standby certificate, then the seal and its chain, in base64 DER (Part 3 OBT-RCP-9.6-08)`)); continue; }
+    let key;
+    try { key = await spkiSha256(new Uint8Array(Buffer.from(certificates[1], 'base64')), subtle); } catch {
+      checks.push(check('upload', false, `${file}: its second certificate, the seal, is no certificate that can be read (Part 3 OBT-RCP-9.6-08)`));
+      continue;
+    }
+    let answer;
+    try {
+      answer = await acceptStandbyCertificateUpload({
+        uri: `${OBT_STATUS_BASE}${STANDBY_TEST_FOLDER}/standby/${key}`, body, current: null, now, issuerList, fetchCrl, subtle,
+        registry: [{ folder: STANDBY_TEST_FOLDER, issuer: answers.issuer.organization_identifier, keys: [key] }],
+      });
+    } catch (e) { answer = { ok: false, status: 0, code: 'not_asked', detail: `the runner could not ask the host's check: ${e instanceof Error ? e.message : String(e)}` }; }
+    checks.push(check('upload', answer.ok === true, answer.ok === true ? `${file}: the OBT host would keep it (Part 3 OBT-RCP-9.6-08)` : `${file}: the OBT host would refuse it (${answer.status} ${answer.code}): ${answer.detail}`));
+    if (answer.ok === true) kept.add(Buffer.from(certificates[1], 'base64').toString('base64'));
+  }
+  const missing = [...seals].filter((seal) => !kept.has(seal)).length;
+  checks.push(check('seals', seals.size > 0 && missing === 0, seals.size === 0 ? 'the first run read no status list of the issuer: no seal to hold a standby certificate to'
+    : missing === 0 ? `each seal that signs a status list that the first run read has a standby certificate that the host would keep (${seals.size})`
+      : `${missing} of the ${seals.size} seals that sign a status list that the first run read have no standby certificate that the host would keep (Part 3 OBT-RCP-9.6-01)`));
+  return { pass: checks.every((c) => c.pass), checks };
+}
+
+/** The checks of a standby check, in their order: `key` alone when it does not pass; else `key`, 1 to MAX_STANDBY_FILES `upload`, then `seals`. */
+const standbyNamesHold = (checks) => {
+  const names = checks.map((c) => c.name);
+  if (names[0] !== 'key') return false;
+  if (checks[0].pass === false) return names.length === 1;
+  return names.length >= 3 && names.length - 2 <= MAX_STANDBY_FILES && names.at(-1) === 'seals' && names.slice(1, -1).every((n) => n === 'upload');
+};
+
 const isChecks = (checks) => Array.isArray(checks) && checks.length > 0 && checks.every((c) => isObject(c) && isText(c.name) && typeof c.pass === 'boolean' && typeof c.detail === 'string');
 
 /**
@@ -196,7 +268,7 @@ const isChecks = (checks) => Array.isArray(checks) && checks.length > 0 && check
  */
 export function validateFirstRun(first, set) {
   if (!isObject(first) || first.run !== 1 || !isTime(first.time) || !isText(first.issuer) || first.set !== set.sha256 || typeof first.type_metadata_sha256 !== 'string' || !HEX.test(first.type_metadata_sha256)
-    || !Array.isArray(first.items) || !Array.isArray(first.named) || typeof first.pass !== 'boolean') return ['the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts and pass'];
+    || !Array.isArray(first.items) || !Array.isArray(first.named) || !isObject(first.standby) || typeof first.pass !== 'boolean') return ['the first run: run 1, its time, the issuer, this set, the type metadata, the items, the named receipts, the standby check and pass'];
   const out = [];
   const roots = first.time_stamp_authorities;
   if (!Array.isArray(roots) || roots.length === 0 || !roots.every((r) => isObject(r) && typeof r.sha256 === 'string' && HEX.test(r.sha256) && Number.isInteger(r.stamps) && r.stamps >= 0)) out.push('time_stamp_authorities: the SHA-256 of each root and the number of its stamps');
@@ -209,9 +281,11 @@ export function validateFirstRun(first, set) {
     // A status list that the first run read was signed before that run (five minutes of clock difference aside).
     else if (read && Number.isInteger(i.status_list_iat) && i.status_list_iat * 1000 > Date.parse(first.time) + 300000) out.push(`${i.id}: its status list is of a time after the run`);
   });
+  if (!isChecks(first.standby.checks) || Object.keys(first.standby).length !== 2 || first.standby.pass !== first.standby.checks.every((c) => c.pass)
+    || !standbyNamesHold(first.standby.checks)) out.push('standby: its checks (key, then each upload and seals, or key alone when it does not pass), and pass when each one passes (7.5-09)');
   if (out.length > 0) return out;
   if (!same(first.named, namedFor(first.time, plainReceipts(set, first.items)))) return ['named: the two receipts that the runner names for this run'];
-  if (first.pass !== (first.items.every((i) => i.pass) && first.named.length === 2 && roots.every((r) => r.stamps > 0))) out.push('pass is true exactly when every item passes, two receipts are named, and each time-stamp root has a stamp');
+  if (first.pass !== (first.items.every((i) => i.pass) && first.named.length === 2 && roots.every((r) => r.stamps > 0) && first.standby.pass)) out.push('pass is true exactly when every item passes, two receipts are named, each time-stamp root has a stamp, and the standby check passes');
   return out;
 }
 
@@ -221,16 +295,24 @@ export function validateFirstRun(first, set) {
  * `listing` of `checkImplementations` of the VAT conformance package: `[{ engine: { id, version, data }, level }]`),
  * `fetchStatusList(uri)` and `fetchCrl(uri)` as the reference checker takes them, `fetchAddress(url, accept)` that
  * answers `{ status, type, body }` (the body as bytes).
- * It answers `{ run: 1, time, issuer, set, type_metadata_sha256, time_stamp_authorities, items, named, pass }`: for
- * each sale its checks, each with `pass` and a `detail`, and for a receipt its SHA-256 (of the issuer-signed JWT);
+ * It answers `{ run: 1, time, issuer, set, type_metadata_sha256, time_stamp_authorities, items, named, standby, pass }`:
+ * for each sale its checks, each with `pass` and a `detail`, and for a receipt its SHA-256 (of the issuer-signed JWT);
  * for each time-stamp root of the answers the number of receipts whose stamp ends at it; the two receipts that the
- * issuer is to revoke before the second run. `pass` is true when every sale passes, two receipts are named, and no
- * root is named that no stamp ends at.
+ * issuer is to revoke before the second run; the standby check (7.5-09: `{ pass, checks }`, standbyOf). `pass` is true
+ * when every sale passes, two receipts are named, no root is named that no stamp ends at, and the standby check passes.
  */
 export async function runFirst({ set, answers, now, typeMetadata, engines, fetchStatusList, fetchCrl, fetchAddress, subtle = globalThis.crypto.subtle }) {
   argumentsOf('runFirst', { set, answers, now, typeMetadata });
   const anchors = await anchorsOf(answers, set, now, subtle);
-  const options = { anchors, roots: answers.timeStampAuthorities, now, typeMetadata, fetchStatusList, fetchCrl };
+  // Each status list that the checker reads in this run, for its seal (7.5-09). A read that fails is the checker's.
+  const seals = new Set();
+  const reading = async (uri) => {
+    const token = await fetchStatusList(uri);
+    const seal = typeof token === 'string' ? sealOfList(token) : null;
+    if (seal !== null) seals.add(seal);
+    return token;
+  };
+  const options = { anchors, roots: answers.timeStampAuthorities, now, typeMetadata, fetchStatusList: reading, fetchCrl };
   const results = new Map();
   for (const sale of set.items) {
     const answer = answers.items[sale.id];
@@ -292,11 +374,12 @@ export async function runFirst({ set, answers, now, typeMetadata, engines, fetch
     }
     roots.push({ sha256: sha256Hex(root), stamps });
   }
+  const standby = await standbyOf(answers, { issuerList: anchors.issuerList, seals, now, fetchCrl, subtle });
   const time = now.toISOString();
   const named = namedFor(time, plainReceipts(set, items));
   return {
-    run: 1, time, issuer: answers.issuer.organization_identifier, set: set.sha256, type_metadata_sha256: sha256Hex(typeMetadata), time_stamp_authorities: roots, items, named,
-    pass: items.every((i) => i.pass) && named.length === 2 && roots.every((r) => r.stamps > 0),
+    run: 1, time, issuer: answers.issuer.organization_identifier, set: set.sha256, type_metadata_sha256: sha256Hex(typeMetadata), time_stamp_authorities: roots, items, named, standby,
+    pass: items.every((i) => i.pass) && named.length === 2 && roots.every((r) => r.stamps > 0) && standby.pass,
   };
 }
 

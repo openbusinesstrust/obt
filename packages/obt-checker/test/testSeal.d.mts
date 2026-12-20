@@ -11,6 +11,11 @@ export interface TestSeal {
    * `invalidSince` its invalidity date (DER).
    */
   crlRevokingForKeyCompromise(o: { serial: number[]; revokedAt: Date; invalidSince: Date }): Promise<Uint8Array>;
+  /**
+   * The root's revocation list issued at `thisUpdate` (next update a day later when left out), with an entry for each of
+   * `entries`; `reason` is a CRLReason code (RFC 5280 clause 5.3.1), none when left out (DER).
+   */
+  crlAt(o: { thisUpdate: Date; nextUpdate?: Date; entries?: Array<{ serial: number[]; revokedAt: Date; reason?: number }> }): Promise<Uint8Array>;
   /** The seal, as a header carries it. */
   x5c: string[];
   /** The seal's private key: what an issuer's own tool signs with (makeStandbyCertificate of ./standby). */

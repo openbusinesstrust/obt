@@ -1,0 +1,1548 @@
+{
+  "pack": "fr",
+  "version": "2026.6",
+  "title": "France: the standard rate (CGI art. 278) and a reduced rate (art. 279, b nonies), where a service is (arts. 259, 259 A, 259 B, 259 C, 259 D) and where goods are (arts. 258, 258 A), the €10 000 threshold both ways, the customer liable (art. 283, 1 and 2), intra-Community supplies and exports (arts. 262 ter, 262), the Union One Stop Shop (art. 298 sexdecies G) and the franchise en base (art. 293 B)",
+  "law_read_on": "2026-12-07",
+  "cases": [
+    {
+      "id": "fr-001",
+      "title": "A service to a Paris consumer by a French seller: taxed in France at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "45"
+        ]
+      },
+      "rests_on": "CGI art. 259, 2° a) (a service to a non-taxable person is in France when the supplier has its seat in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 45.",
+      "sources": [
+        {
+          "quote": "Lorsque le preneur est une personne non assujettie, si le prestataire :",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_2"
+        },
+        {
+          "quote": "A établi en France le siège de son activité économique, sauf lorsqu'il dispose d'un établissement stable non situé en France à partir duquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_2/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of services to a non-taxable person shall be the place where the supplier has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_45"
+        }
+      ]
+    },
+    {
+      "id": "fr-002",
+      "title": "A service to a Paris business by a French seller: taxed in France at the standard rate, the supplier pays",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": true,
+          "vat_number": "FR00123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "44"
+        ]
+      },
+      "rests_on": "CGI art. 259, 1° a) (a service to a taxable person is in France when the customer has its seat in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 44.",
+      "sources": [
+        {
+          "quote": "Lorsque le preneur est un assujetti agissant en tant que tel et qu'il a en France :",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1"
+        },
+        {
+          "quote": "Le siège de son activité économique, sauf lorsqu'il dispose d'un établissement stable non situé en France auquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        }
+      ]
+    },
+    {
+      "id": "fr-003",
+      "title": "A service by a Portuguese firm, not established in France, to a Paris business: the customer is liable",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": true,
+          "vat_number": "FR00123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "CGI art. 259, 1° a) (in France: the customer has its seat in France) and art. 283, 2 (a supplier not established in France: the customer pays the tax); Directive Arts. 44 and 196.",
+      "sources": [
+        {
+          "quote": "Lorsque le preneur est un assujetti agissant en tant que tel et qu'il a en France :",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1"
+        },
+        {
+          "quote": "Le siège de son activité économique, sauf lorsqu'il dispose d'un établissement stable non situé en France auquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Lorsque les prestations mentionnées au 1° de l'article 259 sont fournies par un assujetti qui n'est pas établi en France, la taxe doit être acquittée par le preneur.",
+          "ref": "fr:cgi@2026-11-21/art_283/par_2"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    },
+    {
+      "id": "fr-004",
+      "title": "A service by a French seller to a Berlin business with a valid VAT number: taxed in Germany, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "CGI art. 259, 1° a), b) and c) (a service to a taxable person is in France only when the customer has in France its seat, a fixed establishment or, failing both, its domicile or usual residence; this customer is established in Germany); Directive Arts. 44 and 196.",
+      "sources": [
+        {
+          "quote": "Lorsque le preneur est un assujetti agissant en tant que tel et qu'il a en France :",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1"
+        },
+        {
+          "quote": "Le siège de son activité économique, sauf lorsqu'il dispose d'un établissement stable non situé en France auquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Ou un établissement stable auquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1/pnt_b"
+        },
+        {
+          "quote": "Ou, à défaut du a ou du b, son domicile ou sa résidence habituelle",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_1/pnt_c"
+        },
+        {
+          "quote": "The place of supply of services to a taxable person acting as such shall be the place where that person has established his business.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_44"
+        },
+        {
+          "quote": "VAT shall be payable by any taxable person, or non-taxable legal person identified for VAT purposes, to whom the services referred to in Article 44 are supplied, if the services are supplied by a taxable person not established within the territory of the Member State.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_196"
+        }
+      ]
+    },
+    {
+      "id": "fr-005",
+      "title": "A consultant's advice by a French seller to a consumer who lives in the United States: outside the scope of EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "art59_point": "c",
+          "effective_use_country": "US"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "US"
+        },
+        "treatment": "out_of_scope",
+        "vat_category": "O",
+        "eu_articles": [
+          "59"
+        ]
+      },
+      "rests_on": "CGI art. 259 B, 4° (the services of consultants, engineers and design offices, to a non-taxable person who is not established in a Member State, are not in France); Directive Art. 59, point (c).",
+      "sources": [
+        {
+          "quote": "le lieu des prestations de services suivantes est réputé ne pas se situer en France lorsqu'elles sont fournies à une personne non assujettie qui n'est pas établie ou n'a pas son domicile ou sa résidence habituelle dans un Etat membre de la Communauté européenne",
+          "ref": "fr:cgi@2026-11-21/art_259-b"
+        },
+        {
+          "quote": "Prestations des conseillers, ingénieurs, bureaux d'études dans tous les domaines y compris ceux de l'organisation de la recherche et du développement",
+          "ref": "fr:cgi@2026-11-21/art_259-b/pnt_4"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person who is established or has his permanent address or usually resides outside the Community, shall be the place where that person is",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        },
+        {
+          "quote": "(c) the services of consultants, engineers, consultancy firms, lawyers, accountants and other similar services, as well as data processing and the provision of information;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59"
+        }
+      ]
+    },
+    {
+      "id": "fr-006",
+      "title": "An electronic service by a French seller to a Berlin consumer, the seller past the €10 000 threshold and on the Union One Stop Shop: taxed in Germany, declared through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "58"
+        ]
+      },
+      "rests_on": "CGI art. 259 B, 12° (electronic services) and art. 259 D, II, 1 (in France only while the €10 000 threshold is not passed: it is passed); art. 298 sexdecies G, I, 1° (the Union scheme for a seller established in France whose services are taxed in another Member State); Directive Art. 58. German law sets the rate, so no rate is expected.",
+      "sources": [
+        {
+          "quote": "Services fournis par voie électronique fixés par décret.",
+          "ref": "fr:cgi@2026-11-21/art_259-b/pnt_12"
+        },
+        {
+          "quote": "Le lieu des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B est également réputé situé en France lorsqu'elles sont fournies par un prestataire qui est établi uniquement en France",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "n'a pas excédé, pendant l'année civile en cours au moment de la prestation ou de la vente à distance intracommunautaire de biens et pendant l'année civile précédente, le seuil de 10 000 € hors taxe sur la valeur ajoutée",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "Qui a établi en France le siège de son activité économique ou y dispose d'un établissement stable et qui fournit des prestations de services à des personnes non assujetties dont le lieu d'imposition est situé dans un autre Etat membre que la France",
+          "ref": "fr:cgi@2026-11-21/art_298-sexdecies-g/par_i/pnt_1"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides: (a) telecommunications services; (b) radio and television broadcasting services; (c) electronically supplied services, in particular those referred to in Annex II.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        }
+      ]
+    },
+    {
+      "id": "fr-007",
+      "title": "An electronic service by a French seller to a Berlin consumer, the seller under the €10 000 threshold this year and last year, established only in France and with no option: taxed in France",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "45",
+          "59c(1)"
+        ]
+      },
+      "rests_on": "CGI art. 259 D, II, 1 (in France: a supplier established only in France, consumers in other Member States, not more than €10 000 this calendar year and the year before); the seller has not used the option of art. 259 D, II, 2; CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Arts. 59c(1) and 45.",
+      "sources": [
+        {
+          "quote": "Le lieu des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B est également réputé situé en France lorsqu'elles sont fournies par un prestataire qui est établi uniquement en France",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "n'a pas excédé, pendant l'année civile en cours au moment de la prestation ou de la vente à distance intracommunautaire de biens et pendant l'année civile précédente, le seuil de 10 000 € hors taxe sur la valeur ajoutée",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "cet assujetti peut opter pour que le lieu de ces prestations fournies à des personnes non assujetties se situe dans l'Etat membre où ces personnes sont établies",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_2"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        }
+      ]
+    },
+    {
+      "id": "fr-008",
+      "title": "An electronic service by a United States seller to a Paris consumer: taxed in France at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "US"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "58"
+        ]
+      },
+      "rests_on": "CGI art. 259 D, I, 1 (electronic services to a non-taxable person established in France are in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 58.",
+      "sources": [
+        {
+          "quote": "Le lieu des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B est réputé situé en France lorsqu'elles sont fournies à des personnes non assujetties qui sont établies, ont leur domicile ou leur résidence habituelle en France.",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_i/pnt_1"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where that person is established, has his permanent address or usually resides: (a) telecommunications services; (b) radio and television broadcasting services; (c) electronically supplied services, in particular those referred to in Annex II.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_58"
+        }
+      ]
+    },
+    {
+      "id": "fr-009",
+      "title": "An electronic service by a Belgian seller under the €10 000 threshold, established only in Belgium and with no option, to a Paris consumer: taxed in Belgium",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "BE",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "BE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "eu_articles": [
+          "45",
+          "59c(1)"
+        ]
+      },
+      "rests_on": "CGI art. 259 D, I, 2 (not in France: a supplier established in one other Member State only, not more than €10 000 this calendar year and the year before) and I, 3 (the seller has not opted in its own State); Directive Arts. 59c(1) and 45. Belgian law sets the rate, so no rate is expected.",
+      "sources": [
+        {
+          "quote": "le lieu de ces prestations n'est pas réputé situé en France lorsqu'elles sont fournies par un prestataire qui est établi dans un seul autre Etat membre de l'Union européenne",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_i/pnt_2"
+        },
+        {
+          "quote": "n'a pas excédé, pendant l'année civile en cours au moment de la prestation ou de la vente à distance intracommunautaire de biens et pendant l'année civile précédente, le seuil de 10 000 € hors taxe sur la valeur ajoutée",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_i/pnt_2"
+        },
+        {
+          "quote": "Le 2 ne s'applique pas lorsque l'assujetti a opté, dans l'Etat membre dans lequel il est établi ou dans lequel il a son domicile ou sa résidence habituelle",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_i/pnt_3"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        }
+      ]
+    },
+    {
+      "id": "fr-010",
+      "title": "An architect's plans by a Portuguese firm, not established in France, for a plot in Lyon, for a Lyon business with a French VAT number: the customer is liable",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "69001",
+          "taxable_person": true,
+          "vat_number": "FR00123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_194"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "47",
+          "194"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 2° (a service connected with a building in France, an architect's work included, is in France) and art. 283, 1, second paragraph (a service of art. 259 A by a supplier established outside France: the customer that acts as a taxable person and holds a French VAT number pays the tax); Directive Arts. 47 and 194.",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Les prestations de services se rattachant à un bien immeuble situé en France",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_2"
+        },
+        {
+          "quote": "les prestations tendant à préparer ou à coordonner l'exécution de travaux immobiliers, telles que celles fournies par les architectes",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_2"
+        },
+        {
+          "quote": "lorsqu'une livraison de biens ou une prestation de services mentionnée à l'article 259 A est effectuée par un assujetti établi hors de France, la taxe est acquittée par l'acquéreur, le destinataire ou le preneur qui agit en tant qu'assujetti et qui dispose d'un numéro d'identification à la taxe sur la valeur ajoutée en France",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of services connected with immovable property, including the services of experts and estate agents, the provision of accommodation in the hotel sector or in sectors with a similar function, such as holiday camps or sites developed for use as camping sites, the granting of rights to use immovable property and services for the preparation and coordination of construction work, such as the services of architects and of firms providing on-site supervision, shall be the place where the immovable property is located.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_47"
+        },
+        {
+          "quote": "1. Where the taxable supply of goods or services is carried out by a taxable person who is not established in the Member State in which the VAT is due, Member States may provide that the person liable for payment of VAT is the person to whom the goods or services are supplied.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_194"
+        }
+      ]
+    },
+    {
+      "id": "fr-011",
+      "title": "A car hired for 10 days by a French firm, handed over in Paris, to a Brussels consumer: short-term, taxed in France",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "BE",
+          "postal_code": "1000",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "FR",
+          "hire_days": 10
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "56(1)"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 1° a) (a short-term hire of a means of transport, 30 days or fewer, is in France when the means of transport is put at the customer's disposal in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 56(1).",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Lorsqu'elles sont de courte durée et que le moyen de transport est effectivement mis à la disposition du preneur en France.",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_1/pnt_a"
+        },
+        {
+          "quote": "pendant une période ne dépassant pas trente jours ou, dans le cas d'un moyen de transport maritime, quatre-vingt-dix jours",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of short-term hiring of a means of transport shall be the place where the means of transport is actually put at the disposal of the customer.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        }
+      ]
+    },
+    {
+      "id": "fr-012",
+      "title": "A car hired for 120 days by a Belgian firm, handed over in Brussels, to a Paris consumer: long-term, taxed in France where the customer lives",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "BE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "BE",
+          "hire_days": 120
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "56(2)"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 1° b) (a hire that is not short-term, to a non-taxable person established or living in France, is in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 56(2).",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Les locations, autres que celles de courte durée, consenties à une personne non assujettie, lorsque cette personne est établie ou a son domicile ou sa résidence habituelle en France",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_1/pnt_b"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of hiring, other than short-term hiring, of a means of transport to a non-taxable person shall be the place where the customer is established, has his permanent address or usually resides.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_56"
+        }
+      ]
+    },
+    {
+      "id": "fr-013",
+      "title": "A Strasbourg shop repairs a Berlin consumer's bicycle in Strasbourg: taxed in France, where the work is done",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "work_on_movable_property",
+          "performed_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "work_on_movable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "54(2)(b)"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 6° b) (work on movable tangible property, physically done in France for a non-taxable person, is in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 54(2)(b).",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Lorsqu'elles sont matériellement exécutées en France au profit d'une personne non assujettie :",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_6"
+        },
+        {
+          "quote": "Les expertises ou les travaux portant sur des biens meubles corporels ;",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_6/pnt_b"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of the following services to a non-taxable person shall be the place where the services are physically carried out: (a) ancillary transport activities such as loading, unloading, handling and similar activities; (b) valuations of and work on movable tangible property.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        }
+      ]
+    },
+    {
+      "id": "fr-014",
+      "title": "A Belgian agent, acting in the name and for the account of a Paris consumer, arranges the sale of the consumer's goods that are in Paris: taxed in France, where the sale is made",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "BE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "intermediary",
+          "underlying_supply_rule": "goods",
+          "underlying_supply_country": "FR",
+          "underlying_supply_postal_code": "75001"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "intermediary"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "46"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 7° (an intermediary's service to a non-taxable person, acting in the name and for the account of another, is in France when the main transaction is in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 46.",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Les prestations de services fournies à une personne non assujettie par un intermédiaire agissant au nom et pour le compte d'autrui lorsque le lieu de l'opération principale est situé en France",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_7"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of services rendered to a non-taxable person by an intermediary acting in the name and on behalf of another person shall be the place where the underlying transaction is supplied in accordance with this Directive.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_46"
+        }
+      ]
+    },
+    {
+      "id": "fr-015",
+      "title": "A French removal firm carries a Paris consumer's furniture from Paris to Brussels: intra-Community transport, taxed in France where it departs",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods_transport_intra_eu",
+          "departure_country": "FR",
+          "arrival_country": "BE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "goods_transport_intra_eu"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "50"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 3° (an intra-Community transport of goods for a non-taxable person is in France when it departs from France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 50.",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "Les prestations de transport intracommunautaire de biens effectuées pour des personnes non assujetties lorsque le lieu de départ du transport est en France.",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_3"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of the intra-Community transport of goods to non-taxable persons shall be the place of departure.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_50"
+        }
+      ]
+    },
+    {
+      "id": "fr-016",
+      "title": "Admission to a Paris trade fair, sold by the French organiser to a Portuguese business: taxed in France, where the fair takes place, at the reduced rate of 10 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "event_admission_physical",
+          "performed_country": "FR",
+          "national_item": "FR:CGI 279, b nonies"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "event_admission_physical"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "10",
+        "basis_rate": "national_list_item",
+        "eu_articles": [
+          "53",
+          "Annex III(7)"
+        ]
+      },
+      "rests_on": "CGI art. 259 A, 5° bis (admission of a taxable person to a fair or exhibition, not virtual, that takes place in France is in France); CGI art. 279, b nonies (the reduced rate of 10 % for admission to exhibitions of a professional character; the BOFiP, BOI-TVA-LIQ-30-20-50, names among them «foires, salons, congrès, expositions»; the fair is a trade fair, not a show, a sports installation or a game). CGI art. 283, 1 (the supplier is liable). Directive Art. 53 and Annex III point (7).",
+      "sources": [
+        {
+          "quote": "Par dérogation à l'article 259, est situé en France le lieu des prestations de services suivantes :",
+          "ref": "fr:cgi@2026-11-21/art_259-a"
+        },
+        {
+          "quote": "consistant à donner accès, autrement que par une présence virtuelle, à des manifestations culturelles, artistiques, sportives, scientifiques, éducatives, de divertissement ou similaires, telles que les foires et les expositions lorsque ces manifestations ont effectivement lieu en France",
+          "ref": "fr:cgi@2026-11-21/art_259-a/pnt_5-bis"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée est perçue au taux réduit de 10 % en ce qui concerne :",
+          "ref": "fr:cgi@2026-11-21/art_279"
+        },
+        {
+          "quote": "Les droits d'admission aux expositions, sites et installations à caractère culturel, ludique, éducatif ou professionnel.",
+          "ref": "fr:cgi@2026-11-21/art_279/par_b-nonies"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_53"
+        },
+        {
+          "quote": "admission to shows, theatres, circuses, fairs, amusement parks, concerts, museums, zoos, cinemas, exhibitions and similar cultural events and facilities",
+          "ref": "eu:dir.2006.112@2025-04-14/anx_iii/pnt_7"
+        }
+      ]
+    },
+    {
+      "id": "fr-017",
+      "title": "A concert streamed live by a German seller to a Paris consumer: taxed in France, where the consumer lives",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "event_virtual"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "event_virtual"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "54(1)"
+        ]
+      },
+      "rests_on": "CGI art. 259 D, III (a cultural or entertainment activity streamed or made available virtually, for a non-taxable person established in France, is in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 54(1), second subparagraph.",
+      "sources": [
+        {
+          "quote": "Le lieu des prestations de services fournies à une personne non assujettie qui est établie, a son domicile ou sa résidence habituelle en France, ayant pour objet des activités culturelles, artistiques",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_iii"
+        },
+        {
+          "quote": "est situé en France lorsque ces prestations se rapportent à des activités diffusées ou mises à disposition virtuellement",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_iii"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established, has his permanent address or usually resides.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_54"
+        }
+      ]
+    },
+    {
+      "id": "fr-018",
+      "title": "A United States consultant's advice for a Paris consumer, who uses it in France: taxed in France by the rule of effective use",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "US"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "effective_use_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "59a(b)"
+        ]
+      },
+      "rests_on": "CGI art. 259 C, 1° (a service to a non-taxable person established in a Member State, by a supplier established outside the European Union, is also in France when it is effectively used in France); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 59a, point (b).",
+      "sources": [
+        {
+          "quote": "Le lieu des prestations de services suivantes est réputé, en outre, se situer en France lorsqu'elles sont fournies à des personnes non assujetties et que l'utilisation ou l'exploitation effectives de ces services s'effectuent en France",
+          "ref": "fr:cgi@2026-11-21/art_259-c"
+        },
+        {
+          "quote": "par un assujetti qui a établi le siège de son activité économique ou qui dispose d'un établissement stable à partir duquel les services sont fournis en dehors de l'Union européenne",
+          "ref": "fr:cgi@2026-11-21/art_259-c/pnt_1"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Member States may, with regard to services the place of supply of which is governed by Articles 44 and 45, Article 54(1), second subparagraph, and Articles 56, 58 and 59:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59a"
+        },
+        {
+          "quote": "(b) consider the place of supply of any or all of those services, if situated outside the Community, as being situated within their territory if the effective use and enjoyment of the services takes place within their territory.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59a"
+        }
+      ]
+    },
+    {
+      "id": "fr-019",
+      "title": "Goods a Paris shop sends to a Paris consumer: taxed in France at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "CGI art. 258, I a) (goods are delivered in France when they are in France when their dispatch or transport to the customer begins); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 32.",
+      "sources": [
+        {
+          "quote": "Le lieu de livraison de biens meubles corporels est réputé se situer en France lorsque le bien se trouve en France :",
+          "ref": "fr:cgi@2026-11-21/art_258/par_i"
+        },
+        {
+          "quote": "Au moment de l'expédition ou du transport par le vendeur, par l'acquéreur, ou pour leur compte, à destination de l'acquéreur ;",
+          "ref": "fr:cgi@2026-11-21/art_258/par_i/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        }
+      ]
+    },
+    {
+      "id": "fr-020",
+      "title": "Goods the French seller sends from Paris to a business in New York: an exempt export",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": true,
+          "business_proof": "non_eu_tax_number"
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "US",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "G",
+        "eu_articles": [
+          "146(1)(a)"
+        ]
+      },
+      "rests_on": "CGI art. 262, I, 1° (goods dispatched or transported by the seller, or on its behalf, outside the European Community are exempt); Directive Art. 146(1)(a).",
+      "sources": [
+        {
+          "quote": "Sont exonérées de la taxe sur la valeur ajoutée :",
+          "ref": "fr:cgi@2026-11-21/art_262/par_i"
+        },
+        {
+          "quote": "les livraisons de biens expédiés ou transportés par le vendeur ou pour son compte, en dehors de la Communauté européenne",
+          "ref": "fr:cgi@2026-11-21/art_262/par_i/pnt_1"
+        },
+        {
+          "quote": "Member States shall exempt the following transactions: (a) the supply of goods dispatched or transported to a destination outside the Community by or on behalf of the vendor;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_146"
+        }
+      ]
+    },
+    {
+      "id": "fr-021",
+      "title": "Goods sent from Paris to a Berlin business with a valid VAT number, whose acquisitions are taxed: an exempt intra-Community supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true,
+          "acquisitions_taxed": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "eu_articles": [
+          "138(1)"
+        ]
+      },
+      "rests_on": "CGI art. 262 ter, I, 1° (goods sent to another Member State to a taxable person identified for VAT there, who gave the supplier its number, are exempt). The same 1° sets two more conditions, both met here: the seller files the recapitulative statement of art. 289 B, and the buyer is not one of the persons of art. 256 bis, I, 2°, a, b and c, whose acquisitions are not taxed. Directive Art. 138(1).",
+      "sources": [
+        {
+          "quote": "Sont exonérés de la taxe sur la valeur ajoutée :",
+          "ref": "fr:cgi@2026-11-21/art_262-ter/par_i"
+        },
+        {
+          "quote": "Les livraisons de biens expédiés ou transportés sur le territoire d'un autre Etat membre de l'Union européenne à destination d'un autre assujetti ou d'une personne morale non assujettie qui est identifié aux fins de la taxe sur la valeur ajoutée dans un autre Etat membre que celui du départ de l'expédition ou du transport et a communiqué au fournisseur son numéro d'identification à la taxe sur la valeur ajoutée.",
+          "ref": "fr:cgi@2026-11-21/art_262-ter/par_i/pnt_1"
+        },
+        {
+          "quote": "L'exonération ne s'applique pas lorsque le fournisseur n'a pas déposé l'état récapitulatif mentionné à l'article 289 B",
+          "ref": "fr:cgi@2026-11-21/art_262-ter/par_i/pnt_1"
+        },
+        {
+          "quote": "expédiés ou transportés à destination des personnes mentionnées aux a, b et c du 2° du I de l'article 256 bis",
+          "ref": "fr:cgi@2026-11-21/art_262-ter/par_i/pnt_1"
+        },
+        {
+          "quote": "Member States shall exempt the supply of goods dispatched or transported to a destination outside their respective territory but within the Community, by or on behalf of the vendor or the person acquiring the goods, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_138"
+        }
+      ]
+    },
+    {
+      "id": "fr-022",
+      "title": "Goods sent from Paris to a Berlin business whose acquisitions are taxed but which gave no VAT number: no exemption, taxed in France",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "acquisitions_taxed": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "CGI art. 262 ter, I, 1° exempts the supply only when the buyer gave the supplier its VAT number; this buyer gave none, so Directive Art. 138(1)(b) is not met. The buyer is a taxable person whose acquisitions are taxed, so the sale is not a distance sale. CGI art. 258, I a) (in France, where the transport begins); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 32.",
+      "sources": [
+        {
+          "quote": "Les livraisons de biens expédiés ou transportés sur le territoire d'un autre Etat membre de l'Union européenne à destination d'un autre assujetti ou d'une personne morale non assujettie qui est identifié aux fins de la taxe sur la valeur ajoutée dans un autre Etat membre que celui du départ de l'expédition ou du transport et a communiqué au fournisseur son numéro d'identification à la taxe sur la valeur ajoutée.",
+          "ref": "fr:cgi@2026-11-21/art_262-ter/par_i/pnt_1"
+        },
+        {
+          "quote": "Au moment de l'expédition ou du transport par le vendeur, par l'acquéreur, ou pour leur compte, à destination de l'acquéreur ;",
+          "ref": "fr:cgi@2026-11-21/art_258/par_i/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        }
+      ]
+    },
+    {
+      "id": "fr-023",
+      "title": "Goods a French seller past the €10 000 threshold and on the Union One Stop Shop sends from Paris to a Berlin consumer: taxed in Germany, declared through the scheme",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "33(a)"
+        ]
+      },
+      "rests_on": "CGI art. 258 A, I, 1° a) (an intra-Community distance sale from France is not in France when the €10 000 of art. 259 D, II, 1 is passed this year or was passed last year); art. 298 sexdecies G, I, 2° (the Union scheme for intra-Community distance sales); Directive Art. 33(a). German law sets the rate, so no rate is expected.",
+      "sources": [
+        {
+          "quote": "Le lieu de livraison de biens expédiés ou transportés à partir de la France à destination d'un autre Etat membre dans le cadre de ventes à distance intracommunautaires est réputé ne pas se situer en France lorsque :",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_1"
+        },
+        {
+          "quote": "La valeur totale prévue au 1 du II de l'article 259 D des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B et des ventes à distance intracommunautaires de biens effectuées par l'assujetti est dépassée pendant l'année civile en cours ou l'a été pendant l'année civile précédente",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Qui effectue des ventes à distance intracommunautaires de biens ;",
+          "ref": "fr:cgi@2026-11-21/art_298-sexdecies-g/par_i/pnt_2"
+        },
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        }
+      ]
+    },
+    {
+      "id": "fr-024",
+      "title": "Goods a French seller under the €10 000 threshold this year and last year, established only in France and with no option, sends from Paris to a Berlin consumer: taxed in France",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "FR",
+          "arrival_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32",
+          "59c(1)"
+        ]
+      },
+      "rests_on": "CGI art. 258 A, I, 1° a) and b) do not apply: the value of art. 259 D, II, 1 (a supplier established only in France, not more than €10 000 this calendar year and the year before) is not passed, and the seller has not used the option of art. 259 D, II, 2. So art. 258, I a) places the sale in France, where the transport begins; CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Arts. 32 and 59c(1).",
+      "sources": [
+        {
+          "quote": "La valeur totale prévue au 1 du II de l'article 259 D des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B et des ventes à distance intracommunautaires de biens effectuées par l'assujetti est dépassée pendant l'année civile en cours ou l'a été pendant l'année civile précédente",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_1/pnt_a"
+        },
+        {
+          "quote": "Ou l'assujetti a fait usage de l'option prévue soit au 2 du II de l'article 259 D",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_1/pnt_b"
+        },
+        {
+          "quote": "Le lieu des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B est également réputé situé en France lorsqu'elles sont fournies par un prestataire qui est établi uniquement en France",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "n'a pas excédé, pendant l'année civile en cours au moment de la prestation ou de la vente à distance intracommunautaire de biens et pendant l'année civile précédente, le seuil de 10 000 € hors taxe sur la valeur ajoutée",
+          "ref": "fr:cgi@2026-11-21/art_259-d/par_ii/pnt_1"
+        },
+        {
+          "quote": "Au moment de l'expédition ou du transport par le vendeur, par l'acquéreur, ou pour leur compte, à destination de l'acquéreur ;",
+          "ref": "fr:cgi@2026-11-21/art_258/par_i/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "Where goods are dispatched or transported by the supplier, or by the customer, or by a third person, the place of supply shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer begins.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_32"
+        },
+        {
+          "quote": "Point (a) of Article 33 and Article 58 shall not apply, where the following conditions are met:",
+          "ref": "eu:dir.2006.112@2025-04-14/art_59c"
+        }
+      ]
+    },
+    {
+      "id": "fr-025",
+      "title": "Goods a German seller past the €10 000 threshold sends from Berlin to a Paris consumer: taxed in France at the standard rate",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "FR",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "20",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "33(a)"
+        ]
+      },
+      "rests_on": "CGI art. 258 A, I, 2° a) (an intra-Community distance sale into France is in France when the €10 000 of art. 259 D, I, 2 is passed this year or was passed last year); CGI art. 278 (the standard rate, 20 %). CGI art. 283, 1 (the supplier is liable). Directive Art. 33(a).",
+      "sources": [
+        {
+          "quote": "Le lieu de livraison de biens expédiés ou transportés à partir d'un autre Etat membre à destination de la France dans le cadre de ventes à distance intracommunautaires est réputé se situer en France lorsque :",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_2"
+        },
+        {
+          "quote": "La valeur totale prévue au 2 du I de l'article 259 D du présent code des prestations de services mentionnées aux 10°, 11° et 12° de l'article 259 B et des ventes à distance intracommunautaires de biens effectuées par l'assujetti est dépassée pendant l'année civile en cours ou l'a été pendant l'année civile précédente",
+          "ref": "fr:cgi@2026-11-21/art_258-a/par_i/pnt_2/pnt_a"
+        },
+        {
+          "quote": "Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %.",
+          "ref": "fr:cgi@2026-11-21/art_278"
+        },
+        {
+          "quote": "La taxe sur la valeur ajoutée doit être acquittée par les personnes qui réalisent les opérations imposables",
+          "ref": "fr:cgi@2026-11-21/art_283/par_1"
+        },
+        {
+          "quote": "(a) the place of supply of intra-Community distance sales of goods shall be deemed to be the place where the goods are located at the time when dispatch or transport of the goods to the customer ends;",
+          "ref": "eu:dir.2006.112@2025-04-14/art_33"
+        }
+      ]
+    },
+    {
+      "id": "fr-026",
+      "title": "A French small business under the franchise en base sells a service to a Paris consumer: no VAT, no right to deduct",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "FR",
+          "small_enterprise_exempt": true
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "scheme": "sme",
+        "eu_articles": [
+          "284(1)"
+        ]
+      },
+      "rests_on": "CGI art. 259, 2° a) (a service to a non-taxable person is in France when the supplier has its seat in France). CGI art. 293 B, I (a taxable person established in France is dispensed from paying VAT while its turnover in France stays under the ceilings: for the past calendar year €85 000 in all and €37 500 for services other than sales for consumption on the spot and lodging, for the current year €93 500 and €41 250). The seller is not a lawyer, author or performer of art. 293 B, I bis, and has not opted to pay VAT. Directive Art. 284(1).",
+      "sources": [
+        {
+          "quote": "Lorsque le preneur est une personne non assujettie, si le prestataire :",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_2"
+        },
+        {
+          "quote": "A établi en France le siège de son activité économique, sauf lorsqu'il dispose d'un établissement stable non situé en France à partir duquel les services sont fournis",
+          "ref": "fr:cgi@2026-11-21/art_259/pnt_2/pnt_a"
+        },
+        {
+          "quote": "les assujettis établis en France bénéficient d'une franchise qui les dispense du paiement de la taxe sur la valeur ajoutée lorsqu'ils n'ont pas réalisé en France un chiffre d'affaires",
+          "ref": "fr:cgi@2026-11-21/art_293-b/par_i"
+        },
+        {
+          "quote": "1. Member States may exempt the supply of goods and services made within their territory by taxable persons who are established in that territory and whose Member State annual turnover, attributable to such supplies, does not exceed the threshold fixed by those Member States for the application of this exemption.",
+          "ref": "eu:dir.2006.112@2025-04-14/art_284"
+        }
+      ]
+    }
+  ]
+}

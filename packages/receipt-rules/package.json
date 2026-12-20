@@ -49,6 +49,10 @@
       "types": "./dist/lawEntryRefEs.d.ts",
       "import": "./dist/lawEntryRefEs.js"
     },
+    "./law-entry-ref-fr": {
+      "types": "./dist/lawEntryRefFr.d.ts",
+      "import": "./dist/lawEntryRefFr.js"
+    },
     "./schema-validator": {
       "types": "./dist/receiptSchemaValidator.d.ts",
       "import": "./dist/receiptSchemaValidator.js"

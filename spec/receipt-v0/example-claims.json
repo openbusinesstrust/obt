@@ -2,7 +2,7 @@
   "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
-  "vct#integrity": "sha256-ROGdbpvkKYACxY7gSs3QBvbQAPRaazXGNJg3EsdvOac=",
+  "vct#integrity": "sha256-ayBSVzLEUGG+kLFLmTrU1chrppXTD+GrWQTT06DoI5M=",
   "jti": "5QK2V8M3XJ7TFA9W4N6PB1HDQ7",
   "iat": 1799920920,
   "nbf": 1799920920,
@@ -15,6 +15,7 @@
   },
   "obt": {
     "rev_id": "7706000632102628220",
+    "governing_state": "PT",
     "code_lists": {
       "en16931": "v17b"
     },

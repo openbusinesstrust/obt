@@ -131,7 +131,11 @@ describe('steps, approvals, deals and mandates answer for a hostile member', () 
     const accept = mk(110, { kind: 'accept', from: buyer, to: seller, deal, answers: await stepDigestOf(quote) });
     const built = await dealState([{ step: quote, at: 100 }, { step: accept, at: 110, reached: 120, answeredSignerValid: true }] as never, { own: [buyer] } as never);
     expect(built.ok).toBe(true);
-    await expect(recordFor((built as { state: unknown }).state as never, mk(hostile(), { kind: 'quote', from: seller, to: buyer, deal }), 115)).resolves.toBeDefined();
+    const state = (built as { state: unknown }).state as never;
+    // A new quote of the seller: its iat names no time and changes nothing, as an iat that is a number.
+    const record = { sameBusiness: [], seller, dealHeld: true };
+    expect(await recordFor(state, mk(hostile(), { kind: 'quote', from: seller, to: buyer, deal }), 115)).toStrictEqual({ again: false, answered: undefined, record });
+    expect(await recordFor(state, mk(112, { kind: 'quote', from: seller, to: buyer, deal }), 115)).toStrictEqual({ again: false, answered: undefined, record });
   });
 
   it('replayMandate: a mandate whose list holds two objects {"toString": 0} is a bad mandate, never a throw', async () => {

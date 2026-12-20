@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { oidOf, parseCertificate } from '../src/x509.mjs';
+import { oidOf, parseCertificate, parseCrl } from '../src/x509.mjs';
 
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '../fixtures');
 const bytes = (name: string): Uint8Array => new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)));
@@ -45,6 +45,27 @@ const isExt = (e: Uint8Array, id: string): boolean => hexOf(e).includes(id);
 const ext = (id: string, value: Uint8Array): Uint8Array => write(0x30, cat(Uint8Array.from(Buffer.from(id, 'hex')), write(0x04, value)));
 const oidTlv = (hex: string): Uint8Array => write(0x06, Uint8Array.from(Buffer.from(hex, 'hex')));
 const SERVER_AUTH = '2b06010505070301'; const DOCUMENT_SIGNING = '2b06010505070324';
+const hex = (h: string): Uint8Array => Uint8Array.from(Buffer.from(h, 'hex'));
+/** The CRL with its extensions (crlExtensions [0], the signed list's last part) changed, as withExtensions does. */
+function withCrlExtensions(der: Uint8Array, change: (extensions: Uint8Array[]) => Uint8Array[]): Uint8Array {
+  const [tbs, alg, sig] = parts(read(der, 0).content) as [Tlv, Tlv, Tlv];
+  const fields = parts(tbs.content);
+  const ext = fields[fields.length - 1]!;
+  expect(ext.tag).toBe(0xa0);
+  const again = write(0xa0, write(0x30, cat(...change(parts(read(ext.content, 0).content).map((e) => e.whole)))));
+  return write(0x30, cat(write(0x30, cat(...fields.slice(0, -1).map((f) => f.whole), again)), alg.whole, sig.whole));
+}
+/** The CRL with the extensions of its first entry changed (revokedCertificates: the signed list's last SEQUENCE). */
+function withEntryExtensions(der: Uint8Array, change: (extensions: Uint8Array[]) => Uint8Array[]): Uint8Array {
+  const [tbs, alg, sig] = parts(read(der, 0).content) as [Tlv, Tlv, Tlv];
+  const fields = parts(tbs.content);
+  const at = fields.map((f) => f.tag).lastIndexOf(0x30);
+  const [first, ...rest] = parts(fields[at]!.content);
+  const [serial, when, exts] = parts(first!.content) as [Tlv, Tlv, Tlv];
+  const entry = write(0x30, cat(serial.whole, when.whole, write(0x30, cat(...change(parts(exts.content).map((e) => e.whole))))));
+  const revoked = write(0x30, cat(entry, ...rest.map((e) => e.whole)));
+  return write(0x30, cat(write(0x30, cat(...fields.slice(0, at).map((f) => f.whole), revoked, ...fields.slice(at + 1).map((f) => f.whole))), alg.whole, sig.whole));
+}
 
 describe('🔒 an OID has one text and one form (X.690 8.19)', () => {
   it('the first two arcs are one sub-identifier, of one byte or more; each arc is read whole, of any size', () => {
@@ -127,5 +148,97 @@ describe('🔒 a BOOLEAN is one byte, 0x00 or 0xFF, and an INTEGER holds a byte 
   });
   it('a pathLenConstraint of no byte is refused', () => {
     expect(() => parseCertificate(withBasic(write(0x30, cat(write(0x01, Uint8Array.from([0xff])), write(0x02, new Uint8Array(0))))))).toThrow(RangeError);
+  });
+});
+
+describe('🔴 a BOOLEAN DEFAULT FALSE written as FALSE reads as FALSE, in a certificate and in a CRL, as the common X.509 readers read it (OBT-RCP-10-04)', () => {
+  // DER leaves a default value out (X.690 11.5), but Go's crypto/x509 takes a written FALSE (crypto/x509/parser.go);
+  // the authority signs those bytes, so reading it changes no certificate or CRL. A BOOLEAN that is not one byte, 0x00
+  // or 0xFF, stays refused.
+  const BASIC = '0603551d13'; const IDP = '0603551d1c'; // 2.5.29.19 and 2.5.29.28, as they stand in an extension
+  const UNKNOWN = '0603883703'; // 2.999.3, an extension no reader applies
+  const TRUE = Uint8Array.from([0xff]); const FALSE = Uint8Array.from([0x00]); const ONE = Uint8Array.from([0x01]);
+  const NOT_ONE_BYTE = /a BOOLEAN that is not one byte, 0x00 or 0xFF/;
+  const root = bytes('example-root.der');
+  const withBasic = (value: Uint8Array, critical?: Uint8Array): Uint8Array => withExtensions(root, (list) => [
+    ...list.filter((e) => !isExt(e, BASIC)),
+    write(0x30, cat(hex(BASIC), ...(critical ? [write(0x01, critical)] : []), write(0x04, value))),
+  ]);
+  const withUnknown = (critical: Uint8Array): Uint8Array => withExtensions(root, (list) => [...list, write(0x30, cat(hex(UNKNOWN), write(0x01, critical), write(0x04, write(0x05, new Uint8Array(0)))))]);
+  const URI = 'http://crl.example/a.crl';
+  /** The example CRL with an issuing distribution point of the one URI and these scope parts, marked `critical`. */
+  const withIdp = (scope: Uint8Array[], critical: Uint8Array = TRUE): Uint8Array => withCrlExtensions(bytes('crl-idp-own.der'), (list) => [
+    ...list.filter((e) => !isExt(e, IDP)),
+    write(0x30, cat(hex(IDP), write(0x01, critical), write(0x04, write(0x30, cat(write(0xa0, write(0xa0, write(0x86, new Uint8Array(Buffer.from(URI))))), ...scope))))),
+  ]);
+  const scoped = (scope: Uint8Array[], critical?: Uint8Array) => { const c = parseCrl(withIdp(scope, critical)); return { idp: c.idp, unknownCritical: c.unknownCritical }; };
+  const NO_SCOPE = { idp: { uris: [URI], onlyUser: false, onlyCa: false, unsupported: false }, unknownCritical: [] };
+
+  it('a certificate: cA and the critical flag read as written; left out, FALSE; a BOOLEAN of 0x01 is refused', () => {
+    expect(parseCertificate(withBasic(write(0x30, write(0x01, TRUE)), TRUE)).isCa).toBe(true);
+    expect(parseCertificate(withBasic(write(0x30, new Uint8Array(0)))).isCa).toBe(false);
+    expect(parseCertificate(withBasic(write(0x30, write(0x01, FALSE)))).isCa).toBe(false);
+    expect(parseCertificate(withBasic(write(0x30, write(0x01, TRUE)), FALSE)).isCa).toBe(true);
+    expect(parseCertificate(withUnknown(TRUE)).unknownCritical).toEqual(['2.999.3']);
+    expect(parseCertificate(withUnknown(FALSE)).unknownCritical).toEqual([]);
+    expect(() => parseCertificate(withBasic(write(0x30, write(0x01, ONE))))).toThrow(NOT_ONE_BYTE);
+    expect(() => parseCertificate(withUnknown(ONE))).toThrow(NOT_ONE_BYTE);
+  });
+
+  it('a CRL: its scope from TRUE, FALSE or a part left out', () => {
+    expect(scoped([])).toEqual(NO_SCOPE);
+    expect(scoped([write(0x81, TRUE)])).toEqual({ idp: { uris: [URI], onlyUser: true, onlyCa: false, unsupported: false }, unknownCritical: [] });
+    expect(scoped([write(0x82, TRUE)])).toEqual({ idp: { uris: [URI], onlyUser: false, onlyCa: true, unsupported: false }, unknownCritical: [] });
+    // An indirect CRL [4], or one of attribute certificates [5]: a scope this reader does not apply, so the CRL is not
+    // used.
+    for (const tag of [0x84, 0x85]) {
+      expect(scoped([write(tag, TRUE)]), String(tag)).toEqual({ idp: { uris: [URI], onlyUser: false, onlyCa: false, unsupported: true }, unknownCritical: ['2.5.29.28'] });
+    }
+    // Each of the four written as FALSE is the part left out.
+    for (const tag of [0x81, 0x82, 0x84, 0x85]) expect(scoped([write(tag, FALSE)]), String(tag)).toEqual(NO_SCOPE);
+    // The extension's critical flag written as FALSE: an issuing distribution point that is not critical, read the same.
+    expect(scoped([write(0x81, TRUE)], FALSE)).toEqual({ idp: { uris: [URI], onlyUser: true, onlyCa: false, unsupported: false }, unknownCritical: [] });
+    for (const tag of [0x81, 0x82, 0x84, 0x85]) expect(() => parseCrl(withIdp([write(tag, ONE)])), String(tag)).toThrow(NOT_ONE_BYTE);
+  });
+});
+
+describe('🔴 an extension is an OID, TRUE when it is critical, and an OCTET STRING: any other shape is not DER, refused (RFC 5280 4.1)', () => {
+  const UNKNOWN = '0603883703'; // 2.999.3, an extension no reader applies, as it stands in an extension
+  const REASON = '0603551d15'; // 2.5.29.21, a CRL entry's reason code
+  const SHAPE = /an extension is not an OID, TRUE when it is critical, and an OCTET STRING/;
+  const VALUE = write(0x04, write(0x05, new Uint8Array(0))); // an OCTET STRING that holds a NULL
+  const TRUE = write(0x01, Uint8Array.from([0xff]));
+  const certWith = (extension: Uint8Array): Uint8Array => withExtensions(bytes('example-root.der'), (list) => [...list, extension]);
+  const crlWith = (extension: Uint8Array): Uint8Array => withCrlExtensions(bytes('crl-idp-own.der'), (list) => [...list, extension]);
+  // Each was read before: as an extension that is not critical (the first three), as one whose OID is the INTEGER's
+  // bytes, as a SEQUENCE.
+  const notDer: Array<[string, Uint8Array]> = [
+    ['an INTEGER in the place of the critical flag', write(0x30, cat(hex(UNKNOWN), write(0x02, Uint8Array.from([0xff])), VALUE))],
+    ['an OCTET STRING between the OID and the value', write(0x30, cat(hex(UNKNOWN), write(0x04, Uint8Array.from([0xff])), VALUE))],
+    ['a fourth part after the value', write(0x30, cat(hex(UNKNOWN), TRUE, VALUE, VALUE))],
+    ['an INTEGER in the place of the OID', write(0x30, cat(write(0x02, hex(UNKNOWN).subarray(2)), VALUE))],
+    ['a SET in the place of the SEQUENCE', write(0x31, cat(hex(UNKNOWN), TRUE, VALUE))],
+  ];
+  // Refused before too, now in the same words.
+  const short: Array<[string, Uint8Array]> = [['the OID alone', write(0x30, hex(UNKNOWN))], ['an empty SEQUENCE', write(0x30, new Uint8Array(0))]];
+
+  it('a certificate: the two DER shapes read; every other shape is refused', () => {
+    expect(parseCertificate(certWith(write(0x30, cat(hex(UNKNOWN), VALUE)))).unknownCritical).toEqual([]);
+    expect(parseCertificate(certWith(write(0x30, cat(hex(UNKNOWN), TRUE, VALUE)))).unknownCritical).toEqual(['2.999.3']);
+    for (const [what, extension] of [...notDer, ...short]) expect(() => parseCertificate(certWith(extension)), what).toThrow(SHAPE);
+    expect(() => parseCertificate(certWith(write(0x30, cat(hex(UNKNOWN), TRUE, write(0x02, Uint8Array.from([1]))))))).toThrow(/X.509: an extension value is not an OCTET STRING/);
+  });
+
+  it('a CRL: the same, in its own extensions and in an entry\'s', () => {
+    expect(parseCrl(crlWith(write(0x30, cat(hex(UNKNOWN), VALUE)))).unknownCritical).toEqual([]);
+    expect(parseCrl(crlWith(write(0x30, cat(hex(UNKNOWN), TRUE, VALUE)))).unknownCritical).toEqual(['2.999.3']);
+    for (const [what, extension] of [...notDer, ...short]) expect(() => parseCrl(crlWith(extension)), what).toThrow(SHAPE);
+    expect(() => parseCrl(crlWith(write(0x30, cat(hex(UNKNOWN), TRUE, write(0x02, Uint8Array.from([1]))))))).toThrow(/CRL: an extension value is not an OCTET STRING/);
+    // An entry's reason code (keyCompromise, 1): read in DER; with an INTEGER as its critical flag, refused.
+    const reason = (between: Uint8Array[]) => withEntryExtensions(bytes('crl-hold-then-compromise.der'), (list) => [
+      ...list.filter((e) => !isExt(e, REASON)), write(0x30, cat(hex(REASON), ...between, write(0x04, write(0x0a, Uint8Array.from([1]))))),
+    ]);
+    expect([...parseCrl(reason([])).revoked.values()][0]!.reason).toBe(1);
+    expect(() => parseCrl(reason([write(0x02, Uint8Array.from([0xff]))]))).toThrow(SHAPE);
   });
 });

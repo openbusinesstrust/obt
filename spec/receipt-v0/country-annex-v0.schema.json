@@ -18,6 +18,9 @@
     "national_acts",
     "exemption_codes",
     "customer_liable_mention",
+    "margin_scheme_mentions",
+    "general_rate_article",
+    "tax_representative",
     "withholding_bases",
     "withholding_waivers",
     "patterns",
@@ -80,7 +83,7 @@
       }
     },
     "document_kinds": {
-      "description": "The State's document kinds, each with the UNTDID 1001 codes of `document.type` it may take (Part 3 5.3-01).",
+      "description": "The State's document kinds, each with the `document.type` values it may take: UNTDID 1001 codes of the EN 16931 list, or `payment_document` (Part 3 5.3-01, 5.3-24, 5.3-25).",
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
@@ -95,7 +98,8 @@
             "380",
             "381",
             "383",
-            "386"
+            "386",
+            "payment_document"
           ]
         }
       }
@@ -244,6 +248,78 @@
       "minLength": 1,
       "maxLength": 120
     },
+    "margin_scheme_mentions": {
+      "description": "The words a document carries for each margin scheme (Directive Art. 226 points (13) and (14)), in the State's language, by the VATEX code of the scheme (Part 3 5.5-15): VATEX-EU-D travel agents, VATEX-EU-F second-hand goods, VATEX-EU-I works of art, VATEX-EU-J collectors' items and antiques. Every State has the four schemes (Directive Arts. 306 and 313).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "VATEX-EU-D",
+        "VATEX-EU-F",
+        "VATEX-EU-I",
+        "VATEX-EU-J"
+      ],
+      "properties": {
+        "VATEX-EU-D": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "VATEX-EU-F": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "VATEX-EU-I": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "VATEX-EU-J": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "general_rate_article": {
+      "description": "The article of the act of `list_item_act` that sets the State's general rate (Directive Art. 96), in the form of `national_article_pattern` (Part 3 5.5-18).",
+      "type": "string",
+      "minLength": 1
+    },
+    "tax_representative": {
+      "description": "When the State's law asks a seller that is not established in it, and owes its VAT, to appoint a tax representative (Directive Arts. 204 and 226(15); Part 3 5.4-08 and 5.4-09). `required_for`: `non_union_sellers` when a seller established outside the Union shall appoint one, `none` when the law never makes one a duty. `except`: the countries whose sellers that duty leaves out. `on_document`: whether the State's document names the representative and its tax number (true when the representative is the person liable, Art. 226(15), or the State's own law asks for it); when false, a receipt that this State governs carries no `seller.tax_representative`. `source`: the State's law.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_for",
+        "except",
+        "on_document",
+        "source"
+      ],
+      "properties": {
+        "required_for": {
+          "enum": [
+            "non_union_sellers",
+            "none"
+          ]
+        },
+        "except": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "on_document": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "withholding_bases": {
       "description": "The legal bases of a withholding the State's annex defines, each with its rate in percent (Part 3 5.6). Empty: none.",
       "type": "object",
@@ -336,7 +412,7 @@
       "minLength": 1
     },
     "national": {
-      "description": "Members that only this State has, each defined in its annex's text (for Portugal: `cius_pt_bt118` and `cius_pt_source`, the CIUS-PT category words of Annex C; for Spain: `regime_authorities`, `margin_scheme_mentions`, `general_rate_article`, `corporate_tax_nif_letters` and `rirpf_withholding_bases`, its Annex C). A checker that does not know the State reads them as data only.",
+      "description": "Members that only this State has, each defined in its annex's text (for Portugal: `cius_pt_bt118` and `cius_pt_source`, the CIUS-PT category words of Annex C, and `non_resident_withholding_rates` and `withholding_relief_bases`, its clause 4; for Spain: `regime_authorities`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`, `irpf_withholding_waivers` and `withholding_payer_cases`, its Annex C; for Germany: `steuernummer_pattern`, its Annex C). A checker that does not know the State reads them as data only.",
       "type": "object"
     }
   }

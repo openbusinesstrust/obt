@@ -239,6 +239,7 @@ function receiptRows(c, L) {
     if (p.tax_id) bits.push(`${mid(L(`${side}.tax_id`))} ${p.tax_id}${p.vat_id_on_document ? ', on the document' : ''}`);
     rows.push([L(side), bits.join(', ')]);
   }
+  rows.push([L('governing_state'), code(c.governing_state)]);
   c.decisions.forEach((x, i) => {
     const n = c.decisions.length > 1 ? ` ${i + 1}` : '';
     rows.push([`${L('decisions')}${n}`, `${x.lines === 'all' ? 'all lines' : `lines ${x.lines.join(', ')}`}: `
@@ -267,7 +268,7 @@ function receiptBlock() {
   const signedReceipt = readJson(RECEIPT_FILE);
   const c = flatOf(signedReceipt);
   const L = labelsOf('receipt-v0/type-metadata.json');
-  coverAll(RECEIPT_FILE, c, ['iss', 'iss_reg_id', 'nbf', 'exp', 'status', 'document', 'seller', 'buyer', 'decisions',
+  coverAll(RECEIPT_FILE, c, ['iss', 'iss_reg_id', 'nbf', 'exp', 'status', 'document', 'seller', 'buyer', 'governing_state', 'decisions',
     'withholding', 'checks', 'report', 'made_by', 'assurance'],
   ['vct', 'vct#integrity', 'jti', 'iat', 'rev_id', 'code_lists', 'pt', 'replaces']);
   return {
@@ -298,26 +299,31 @@ function ptBlock() {
 }
 
 const ES_RECEIPT_FILE = 'receipt-v0/example-claims-es.json';
-/** Part 7, Annex ES: the `es` blocks of Spain's example receipt, and each decision's Spanish `law` entries with their `ref`. */
-function esBlock() {
-  const c = flatOf(readJson(ES_RECEIPT_FILE));
+const DE_RECEIPT_FILE = 'receipt-v0/example-claims-de.json';
+/**
+ * Part 7, a country's Annex E: the country blocks of its example receipt (`cc`: `es`, `de`), and each decision's `law`
+ * entries of that country's acts, with their `ref`; `adjective` names them in words (`Spanish`). `articleWord` is the
+ * word that the country's own law puts before an article: `Art.` (Spain's «artículo»), `§` (Germany's «Paragraph»).
+ */
+function annexExampleBlock(file, cc, adjective, articleWord = 'Art.') {
+  const c = flatOf(readJson(file));
   const L = labelsOf('receipt-v0/type-metadata.json');
-  const isSpanish = (l) => l.act.startsWith('ES-');
-  const rows = Object.entries(c.es).map(([k, v]) => [L(`es.${k}`), code(v)]);
+  const isNational = (l) => l.act.startsWith(`${cc.toUpperCase()}-`);
+  const rows = Object.entries(c[cc]).map(([k, v]) => [L(`${cc}.${k}`), code(v)]);
   c.decisions.forEach((x, i) => {
     const at = `${L('decisions')}${c.decisions.length > 1 ? ` ${i + 1}` : ''}`;
-    for (const [k, v] of Object.entries(x.es ?? {})) rows.push([`${at}: ${L(`decisions.*.es.${k}`)}`, k === 'mention' ? `"${v}"` : code(v)]);
-    for (const l of x.law.filter(isSpanish)) {
-      rows.push([`${at}: ${L('decisions.*.law')}`, `${code(l.act)} Art. ${l.article}${l.reading ? ` (${l.reading.replace(/_/g, ' ')})` : ''}`]);
+    for (const [k, v] of Object.entries(x[cc] ?? {})) rows.push([`${at}: ${L(`decisions.*.${cc}.${k}`)}`, k === 'mention' ? `"${v}"` : code(v)]);
+    for (const l of x.law.filter(isNational)) {
+      rows.push([`${at}: ${L('decisions.*.law')}`, `${code(l.act)} ${articleWord} ${l.article}${l.reading ? ` (${l.reading.replace(/_/g, ' ')})` : ''}`]);
       if (l.ref) rows.push([`${at}: ${L('decisions.*.law.*.ref')}`, code(l.ref)]);
     }
   });
-  for (const [k, v] of Object.entries(c.withholding?.es ?? {})) rows.push([`${L('withholding')}: ${L(`withholding.es.${k}`)}`, code(v)]);
-  const decisions = c.decisions.map((x) => ({ vat_category: x.vat_category, vatex: x.vatex, es: x.es, law: x.law.filter(isSpanish) }));
+  for (const [k, v] of Object.entries(c.withholding?.[cc] ?? {})) rows.push([`${L('withholding')}: ${L(`withholding.${cc}.${k}`)}`, code(v)]);
+  const decisions = c.decisions.map((x) => ({ vat_category: x.vat_category, vatex: x.vatex, [cc]: x[cc], law: x.law.filter(isNational) }));
   return {
     card: cardOf(rows),
-    json: jsonOf({ obt: { es: c.es, decisions, ...(c.withholding?.es ? { withholding: { es: c.withholding.es } } : {}) } }),
-    jsonWords: 'the `es` blocks and each decision\'s category and Spanish `law` entries only',
+    json: jsonOf({ obt: { [cc]: c[cc], decisions, ...(c.withholding?.[cc] ? { withholding: { [cc]: c.withholding[cc] } } : {}) } }),
+    jsonWords: `the \`${cc}\` blocks and each decision's category and ${adjective} \`law\` entries only`,
   };
 }
 
@@ -532,7 +538,8 @@ function blocks() {
     ['obt-part4-present-outline.md', 'present', viewsOf(presentBlock(), PRESENT_FILE)],
     ['obt-part6-checking-and-tests.md', 'vector', viewsOf(vectorBlock(), 'packages/obt-checker/fixtures/permit-vectors.json')],
     ['obt-part7-pt-annex.md', 'pt', viewsOf(ptBlock(), RECEIPT_FILE)],
-    ['obt-part7-es-annex.md', 'es', viewsOf(esBlock(), ES_RECEIPT_FILE)],
+    ['obt-part7-es-annex.md', 'es', viewsOf(annexExampleBlock(ES_RECEIPT_FILE, 'es', 'Spanish'), ES_RECEIPT_FILE)],
+    ['obt-part7-de-annex.md', 'de', viewsOf(annexExampleBlock(DE_RECEIPT_FILE, 'de', 'German', '§'), DE_RECEIPT_FILE)],
   ];
   for (const deal of world.ex.deals) list.push(['obt-part11-signed-terms.md', `deal ${deal.id}`, dealBlock(world, deal)]);
   list.push(['obt-part11-signed-terms.md', 'kinds', kindsBlock(world)]);

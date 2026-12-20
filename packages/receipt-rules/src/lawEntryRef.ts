@@ -41,9 +41,9 @@ export interface LawEntryWithRef {
 }
 
 /**
- * What a country annex gives this check (OBT Part 7; Portugal: `lawEntryRefPt.ts`, Spain: `lawEntryRefEs.ts`): the act
- * key of each national act code (LexPin, LEXPIN-5-05: `PT-CIVA` is `pt:civa`), and one of two ways to hold a place to
- * the entry's `article` (OBT-REF-7-04).
+ * What a country annex gives this check (OBT Part 7; Portugal: `lawEntryRefPt.ts`, Spain: `lawEntryRefEs.ts`, Germany:
+ * `lawEntryRefDe.ts`, France: `lawEntryRefFr.ts`): the act key of each national act code (LexPin, LEXPIN-5-05: `PT-CIVA`
+ * is `pt:civa`), and one of two ways to hold a place to the entry's `article` (OBT-REF-7-04).
  */
 export type NationalLawRefForm =
   | {

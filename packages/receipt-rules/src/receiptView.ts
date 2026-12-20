@@ -66,7 +66,10 @@ function lawOf(entry: Record<string, unknown>, sellerCountry: string, w: Receipt
     const href = `https://eur-lex.europa.eu/eli/${kind}/${year}/${number}/${eli[4]}`;
     return `<a href="${escapeHtmlValue(href)}" rel="noopener noreferrer">${escapeHtmlValue(w.euAct[kind as keyof ReceiptPageWords['euAct']])} ${escapeHtmlValue(year)}/${escapeHtmlValue(number)}</a>, ${escapeHtmlValue(w.art)} ${escapeHtmlValue(entry.article)}${reading ? ' ' + escapeHtmlValue(reading) : ''}`;
   }
-  const name = RECEIPT_ANNEXES[sellerCountry]?.national_acts[act] ?? act;
+  // A national act by its own country's annex (its code's prefix, `ES-LIVA`): a receipt that another State governs, or
+  // an OSS supply, cites acts of a State that is not the seller's.
+  const own = /^([A-Z]{2})-/.exec(act)?.[1];
+  const name = (own !== undefined ? RECEIPT_ANNEXES[own]?.national_acts[act] : undefined) ?? RECEIPT_ANNEXES[sellerCountry]?.national_acts[act] ?? act;
   return `${escapeHtmlValue(name)}, ${escapeHtmlValue(w.art)} ${escapeHtmlValue(entry.article)}${reading ? ' ' + escapeHtmlValue(reading) : ''}`;
 }
 
@@ -131,7 +134,7 @@ export function renderReceiptBody(
 
   const documentRow = `<dt>${escapeHtmlValue(w.label.document)}</dt><dd><div>${escapeHtmlValue(kind)} ${escapeHtmlValue(number)}</div>`
     + (when ? `<div class="sub">${escapeHtmlValue(when)}</div>` : '')
-    + preceding.map((p) => `<div class="sub">${escapeHtmlValue(w.corrects(String(p.number ?? ''), dayOf(String(p.issue_date ?? ''), locale, f)))}</div>`).join('')
+    + preceding.map((p) => `<div class="sub">${escapeHtmlValue((d.type === 'payment_document' ? w.pays : w.corrects)(String(p.number ?? ''), dayOf(String(p.issue_date ?? ''), locale, f)))}</div>`).join('')
     + (Array.isArray(d.deal_steps) && d.deal_steps.length > 0 ? `<div class="sub">${escapeHtmlValue(w.dealSteps(d.deal_steps.length))}</div>` : '')
     + `<div class="amounts"><span>${escapeHtmlValue(w.amount.net)} ${escapeHtmlValue(moneyOf(d.net, currency, locale, f))}</span>`
     + `<span>${escapeHtmlValue(w.amount.vat)} ${escapeHtmlValue(moneyOf(d.vat, currency, locale, f))}</span>`
@@ -182,7 +185,7 @@ export function renderReceiptBody(
     .map((r) => `<dt>${escapeHtmlValue(w.label.taxAuthority)}</dt><dd>${escapeHtmlValue(w.reportAccepted(w.authority[String(r.to)] ?? String(r.to), momentOf(new Date(String(r.time)), locale, f, timeZone, opts.zoneName)))}</dd>`)
     .join('');
   const assurance = obj(c.assurance);
-  const promise = w.promise[String(assurance.treatment) as keyof ReceiptPageWords['promise']] ?? '';
+  const promise = w.promise[String(assurance.treatment) as keyof ReceiptPageWords['promise']] ?? (c.decisions === undefined ? w.noDecision : '');
   const terms = str(assurance.terms);
   const promiseRow = `<dt>${escapeHtmlValue(w.label.promise)}</dt><dd>${escapeHtmlValue(promise)}`
     + (terms && terms.startsWith('https://') ? ` <a href="${escapeHtmlValue(terms)}" rel="noopener noreferrer">${escapeHtmlValue(w.terms)}</a>` : '') + '</dd>';

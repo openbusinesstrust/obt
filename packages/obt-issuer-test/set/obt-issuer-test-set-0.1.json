@@ -1,5 +1,5 @@
 {
- "$comment": "The test set of the OBT issuer test for receipts (OBT Part 6 clause 7.5). It is a set of SALES. Each item has an EN 16931 instance (`file`, with the SHA-256 of its bytes) that CARRIES the facts of the sale, and says what the sale decides: a receipt (`expects: \"receipt\"`), or no receipt (`expects: \"no_receipt\"`) with the rule of OBT Part 3 that says so and its words (`why`), and the document type of the sale (`document_type`). A refusal of the issuer passes when it names that rule. A receipt holds: the document type, the supply date, the day of a payment on account (`chargeable_date`), the currency, the amounts, the number of lines and the country of delivery of goods (`document`); the seller's and the buyer's country, and whether each VAT number is on the document (`seller`, `buyer`); and each decision (`decisions`). A decision states the region of its place of supply (`place_region`) where the place is in a State with regions and the case gives none. The issuer under test issues ITS OWN document for each sale (its own number, its own date of issue, its own marks, its receipt's address printed on it) and makes the receipt of that document. An instance is not the document that a receipt binds: no receipt is held to the number, the date of issue or the SHA-256 of an instance. Each expected decision is the `expect` of one case of the OBT VAT test packs (`case`), with the `facts` of that case: what the decision turns on and an invoice does not state (the seller's region, the customer's status, the answer of the check of its VAT number, the conditions of a national list item). The issuer's test build takes these facts as given: the VAT numbers are examples that fail their check digit on purpose, so no live register confirms them. Where a fact is the answer of a check (`vat_number_valid`), the receipt states that check as it does for a real answer. Each sale is of the day of its case: its supply is on that day, or its payment on account. On the issuer's own document the VAT can become chargeable on another day (the day of its invoice, for one): the receipt then states that day (`chargeable_date`), and the set holds that member only where it states one. `status` is the status that the receipt has when every sale of the set has its answer: `corrected` for the sale that a later sale (`corrects`) corrects. For the sale of category O the set does not say whether the seller's VAT number is on the document: a bound EN 16931 instance carries none, and another form may print it. The amounts are without a sign. The sign of an amount in a receipt is the one printed on the issuer's document (OBT Part 3 OBT-RCP-5.1-03). Where the Norm asks a reason for a VAT category, an instance gives the name of the category in the code list of EN 16931; the mention that the law asks is on the issuer's own document. Every sale is an example: no real business and no real person.",
+ "$comment": "The test set of the OBT issuer test for receipts (OBT Part 6 clause 7.5). It is a set of SALES. Each item has an EN 16931 instance (`file`, with the SHA-256 of its bytes) that CARRIES the facts of the sale, and says what the sale decides: a receipt (`expects: \"receipt\"`), or no receipt (`expects: \"no_receipt\"`) with the rule of OBT Part 3 that says so and its words (`why`), and the document type of the sale (`document_type`). A refusal of the issuer passes when it names that rule. A receipt holds: the document type and, for a document that the buyer drew up, `self_billed`, the supply date, the day of a payment on account (`chargeable_date`), the currency, the amounts, the number of lines and the country of delivery of goods (`document`); the seller's and the buyer's country, and whether each VAT number is on the document (`seller`, `buyer`); and each decision (`decisions`). A decision states the region of its place of supply (`place_region`) where the place is in a State with regions and the case gives none. The issuer under test issues ITS OWN document for each sale (its own number, its own date of issue, its own marks, its receipt's address printed on it) and makes the receipt of that document. An instance is not the document that a receipt binds: no receipt is held to the number, the date of issue or the SHA-256 of an instance. Each expected decision is the `expect` of one case of the OBT VAT test packs (`case`), with the `facts` of that case: what the decision turns on and an invoice does not state (the seller's region, the customer's status, the answer of the check of its VAT number, the conditions of a national list item). The issuer's test build takes these facts as given: the VAT numbers are examples that fail their check digit on purpose, so no live register confirms them. Where a fact is the answer of a check (`vat_number_valid`), the receipt states that check as it does for a real answer. Each sale is of the day of its case: its supply is on that day, or its payment on account. On the issuer's own document the VAT can become chargeable on another day (the day of its invoice, for one): the receipt then states that day (`chargeable_date`), and the set holds that member only where it states one. `status` is the status that the receipt has when every sale of the set has its answer: `corrected` for the sale that a later sale (`corrects`) corrects. For the sale of category O the set does not say whether the seller's VAT number is on the document: a bound EN 16931 instance carries none, and another form may print it. The amounts are without a sign. The sign of an amount in a receipt is the one printed on the issuer's document (OBT Part 3 OBT-RCP-5.1-03). Where the Norm asks a reason for a VAT category, an instance gives the name of the category in the code list of EN 16931; the mention that the law asks is on the issuer's own document. Every sale is an example: no real business and no real person.",
  "format": "obt-issuer-test-set/v0",
  "version": "0.1",
  "governing_state": "PT",
@@ -11,8 +11,8 @@
  "packs": [
   {
    "pack": "pt",
-   "version": "2026.3",
-   "sha256": "254364aaa574b12c7ab233330f4673940b0f2882b00d8b8e0ecf1c07307fe5c7",
+   "version": "2026.6",
+   "sha256": "8dc72a27a0ee371e4cf4d732917e71274ab86bfeecb280757af65be9c1507794",
    "law_read_on": "2026-12-03"
   },
   {
@@ -46,6 +46,10 @@
   {
    "path": "a debit note (383)",
    "why": "this version of the set has no sale of it"
+  },
+  {
+   "path": "a sale governed by a State other than the set's",
+   "why": "the VAT packs give no article of that State's law, which its receipt names (OBT Part 3 OBT-RCP-5.5-17)"
   },
   {
    "path": "an instance in the CII syntax",
@@ -114,7 +118,7 @@
      "vat": "23.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-001",
       "date": "2026-12-01"
      },
@@ -181,7 +185,7 @@
      "vat": "22.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-002",
       "date": "2026-12-01"
      },
@@ -243,7 +247,7 @@
      "vat": "16.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-003",
       "date": "2026-12-01"
      },
@@ -305,7 +309,7 @@
      "vat": "13.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-013",
       "date": "2026-12-01"
      },
@@ -382,7 +386,7 @@
      "vat": "6.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-017",
       "date": "2026-12-01"
      },
@@ -464,7 +468,7 @@
      "vat": "0.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-018",
       "date": "2026-12-01"
      },
@@ -748,7 +752,7 @@
      "vat": "23.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-001",
       "date": "2026-12-01"
      },
@@ -816,7 +820,7 @@
      "vat": "23.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-001",
       "date": "2026-12-01"
      },
@@ -884,7 +888,7 @@
      "vat": "23.00",
      "case": {
       "pack": "pt",
-      "version": "2026.3",
+      "version": "2026.6",
       "id": "pt-001",
       "date": "2026-12-01"
      },
@@ -919,21 +923,91 @@
    ]
   },
   {
-   "id": "refused-self-billed",
-   "title": "The first sale as a self-billed invoice (389)",
-   "file": "sales/refused-self-billed.xml",
+   "id": "pt-self-billed",
+   "title": "A service to a Lisbon business, invoiced by the business itself (self-billing): the mainland standard rate",
+   "file": "sales/pt-self-billed.xml",
    "form": "ubl-2.1",
-   "sha256": "82cfb2ea05c806c2e3a07fbfab35863492a391c7e845472f7832c76c0f9f936b",
+   "sha256": "d329e648e32d311f1ad9dde4a711de02d183da6e98384cb6c9c70774ecb9e676",
+   "cen_validated": "1.3.16",
+   "expects": "receipt",
+   "status": "valid",
+   "document": {
+    "type": "380",
+    "self_billed": true,
+    "supply_date": "2026-12-01",
+    "currency": "EUR",
+    "net": "100.00",
+    "vat": "23.00",
+    "gross": "123.00",
+    "line_count": 1
+   },
+   "seller": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "buyer": {
+    "country": "PT",
+    "vat_id_on_document": true
+   },
+   "decisions": [
+    {
+     "lines": "all",
+     "net": "100.00",
+     "vat": "23.00",
+     "case": {
+      "pack": "pt",
+      "version": "2026.6",
+      "id": "pt-038",
+      "date": "2026-12-01"
+     },
+     "facts": {
+      "seller": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "buyer": {
+       "country": "PT",
+       "postal_code": "1050-001",
+       "taxable_person": true,
+       "vat_number": "PT500000001",
+       "vat_number_valid": true
+      },
+      "supply": {
+       "rule": "general_service"
+      }
+     },
+     "expect": {
+      "place_of_supply": {
+       "country": "PT",
+       "region": "mainland"
+      },
+      "treatment": "taxable",
+      "liability": {
+       "who": "supplier"
+      },
+      "vat_category": "S",
+      "rate": "23",
+      "basis_rate": "standard_default"
+     }
+    }
+   ]
+  },
+  {
+   "id": "refused-type-384",
+   "title": "The first sale as a document of type 384 (corrected invoice)",
+   "file": "sales/refused-type-384.xml",
+   "form": "ubl-2.1",
+   "sha256": "e94f35c441f90eae3afbfaa6e65732c877e02394ab356e3d79e8085ca1d893d3",
    "cen_validated": "1.3.16",
    "expects": "no_receipt",
    "why": {
     "rule": "Part 3 clause 1",
-    "words": "It does not cover a self-billed document"
+    "words": "of type 380 (invoice), 381 (credit note), 383 (debit note) or 386 (prepayment invoice)"
    },
-   "document_type": "389",
+   "document_type": "384",
    "case": {
     "pack": "pt",
-    "version": "2026.3",
+    "version": "2026.6",
     "id": "pt-001",
     "date": "2026-12-01"
    },
@@ -949,45 +1023,6 @@
     },
     "supply": {
      "rule": "general_service"
-    }
-   }
-  },
-  {
-   "id": "refused-vat-of-another-state",
-   "title": "Goods sent from China to a Berlin consumer and imported into Germany by the seller, under no scheme: the seller owes the VAT of Germany",
-   "file": "sales/refused-vat-of-another-state.xml",
-   "form": "ubl-2.1",
-   "sha256": "785e1b18ebc08e8c37ba2f9dfc18a028dbe303fe107447ad20c3cd5c93b0bf1b",
-   "cen_validated": "1.3.16",
-   "expects": "no_receipt",
-   "why": {
-    "rule": "OBT-RCP-4-02",
-    "words": "A document whose invoicing rules are another State's (for example a supply the seller makes in another Member State where it is registered and owes the VAT itself, outside a special scheme) is not covered (clause 1)."
-   },
-   "document_type": "380",
-   "case": {
-    "pack": "eu-core",
-    "version": "2026.3",
-    "id": "eu-core-035",
-    "date": "2026-12-01"
-   },
-   "facts": {
-    "seller": {
-     "country": "PT",
-     "region": "mainland",
-     "ioss_registered": false
-    },
-    "buyer": {
-     "country": "DE",
-     "postal_code": "10115",
-     "taxable_person": false
-    },
-    "supply": {
-     "rule": "goods",
-     "dispatch_country": "CN",
-     "arrival_country": "DE",
-     "imported_into": "DE",
-     "importer": "supplier"
     }
    }
   }

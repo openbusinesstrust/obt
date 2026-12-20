@@ -73,10 +73,11 @@ export interface TestSetReceiptItem extends TestSetItemBase {
    * `chargeable_date`: the day of a payment on account, when the VAT becomes chargeable before the supply (OBT Part 3
    * OBT-RCP-5.3-15). The sale is of the day of its case: that day, or else the supply date. A receipt may state a
    * `chargeable_date` by the issuer's own document where the set states none. The amounts are without a sign: the
-   * sign in a receipt is the one printed on the issuer's document (OBT-RCP-5.1-03).
+   * sign in a receipt is the one printed on the issuer's document (OBT-RCP-5.1-03). `self_billed`: the buyer drew up
+   * the document (OBT-RCP-5.3-23); `type` stays the seller's own type.
    */
   document: {
-    type: '380' | '381' | '383' | '386'; supply_date: string; chargeable_date?: string; currency: string; net: string; vat: string; gross: string; line_count: number;
+    type: '380' | '381' | '383' | '386'; self_billed?: true; supply_date: string; chargeable_date?: string; currency: string; net: string; vat: string; gross: string; line_count: number;
     deliver_to_country?: string;
   };
   seller: TestSetParty;
@@ -145,6 +146,8 @@ export declare const ANSWERS_FORMAT: 'obt-issuer-test-answers/v0';
 export declare const ANSWERS_FILE: 'answers.json';
 export declare const MAX_ANSWER_FILE_BYTES: number;
 export declare const MAX_TIME_STAMP_AUTHORITIES: 8;
+/** The most standby certificates of an answers folder (OBT-CHK-7.5-09). */
+export declare const MAX_STANDBY_FILES: 8;
 
 /** The build that an issuer runs the test on (OBT-CHK-7.5-01): the engine that its receipts name. */
 export interface TestBuild { engine: { id: string; version: string; data: string } }
@@ -162,6 +165,13 @@ export interface Answers {
   seal_policies: string[];
   /** The root certificates (DER) of the time-stamp provider that the issuer will use. */
   time_stamp_authorities: string[];
+  /**
+   * OBT-CHK-7.5-09: 1 to 8 files, each the body that the issuer would upload to the OBT host for one seal that signs
+   * its test status lists (Part 3 OBT-RCP-9.6-08): a JSON array of the standby certificate for the test standby key,
+   * then the seal and its chain, in base64 DER. makeStandbyCertificate of `@openbusinesstrust/checker/standby` makes
+   * it, with the list of testIssuerList.
+   */
+  standby: string[];
   /** The test set that the answers are for. */
   set: { version: string; sha256: string };
   /** One answer for each sale, by its id: the issuer's own document, the receipt and its time stamp; or a refusal with the rule that it names. */
@@ -171,20 +181,31 @@ export interface Answers {
 /** An answer that was read: the bytes of the document and of the time stamp, the receipt as text. */
 export type LoadedAnswer = { document: Uint8Array; documentFile: string; receipt: string; timeStamp: Uint8Array } | { refused: { rule: string } };
 /** The answers of an issuer, read: with the bytes of each file. */
-export type LoadedAnswers = Omit<Answers, 'items'> & { authority: Uint8Array; timeStampAuthorities: Uint8Array[]; items: Record<string, LoadedAnswer> };
+export type LoadedAnswers = Omit<Answers, 'items' | 'standby'> & { authority: Uint8Array; timeStampAuthorities: Uint8Array[]; standby: Array<{ file: string; body: string }>; items: Record<string, LoadedAnswer> };
 
 /** What breaks the form of an answers file for `set`, as texts: an empty list when it has its form. It reads no file. */
 export declare function validateAnswers(answers: unknown, set: LoadedTestSet): string[];
 /**
  * Reads an answers folder for `set`. A wrong argument is a TypeError. Else it throws an Error that names the file when
  * `answers.json` cannot be read, is not I-JSON or has not its form, or when a file that it names cannot be read, is
- * reached through a symbolic link below the folder, is empty, or is too large.
+ * reached through a symbolic link below the folder, is empty, or is too large; or when a receipt is no SD-JWT as a
+ * text, or a standby file is not UTF-8.
  */
 export declare function loadAnswers(folder: string, set: LoadedTestSet): LoadedAnswers;
 
-// ---------------------------------------------------------------- the test issuer list (OBT-CHK-7.5-02)
+// ---------------------------------------------------------------- the test issuer list (OBT-CHK-7.5-02, 7.5-09)
 /** The name of the operator of a test list. */
 export declare const TEST_LIST_OPERATOR: 'OBT issuer test runner';
+/**
+ * The DER of the certificate of the test standby key (OBT-CHK-7.5-09): the OBT standby key that every test list
+ * names. Nobody holds its private key; it is on no real list. A copy: the runner reads its own.
+ */
+export declare const TEST_STANDBY_KEY: Uint8Array;
+/**
+ * The end of that certificate, 31 December 2036 23:59:59 UTC (the start of its last second; a copy). No reader reads
+ * it, but the runner uses the key no longer: a first run after that last second fails its standby check.
+ */
+export declare const TEST_STANDBY_KEY_ENDS: Date;
 export interface TestListOptions {
   issuer: { name: string; organizationIdentifier: string }; authority: Uint8Array;
   /** The certificate policy OIDs of the seal certificates that the test authority issues to the issuer (Part 3 OBT-RCP-10-08). */
@@ -194,24 +215,27 @@ export interface TestListOptions {
 /**
  * Makes the test issuer list of one run, signed with a key that is made for it and not kept: the list, and the
  * certificate of that key. It names the service as granted from the start of the authority's certificate, never after
- * the run.
+ * the run, and the test standby key as the OBT standby key.
  */
 export declare function makeTestIssuerList(options: TestListOptions): Promise<{ jws: string; anchor: Uint8Array }>;
 /**
  * The test issuer list of one run, as the reference checker's own reader read it: the option `issuerList` of
- * `checkReceipt`. It throws when that reader refuses the list.
+ * `checkReceipt`, and the list that makeStandbyCertificate takes to make the issuer's standby certificate for the test.
+ * It throws when that reader refuses the list.
  */
 export declare function testIssuerList(options: TestListOptions): Promise<import('@openbusinesstrust/checker/issuer-list').IssuerList>;
 /** The trust anchors of now of one run, out of the test issuer list. It throws when that reader refuses the list. */
 export declare function testTrustAnchors(options: TestListOptions): Promise<{ trustAnchors: Uint8Array[]; trustAnchorIssuers: string[][]; trustAnchorPolicies: Array<Record<string, string[]>> }>;
 
-// ---------------------------------------------------------------- the runner (OBT-CHK-7.5-04, 7.5-05)
+// ---------------------------------------------------------------- the runner (OBT-CHK-7.5-04, 7.5-05, 7.5-09)
 // Who runs it: the runner is a tool. Its caller gives it its clock, the list of tested engines, the type metadata and
 // the functions that read the network, and the answer of the first run goes to the second run as plain data. So a
 // run proves something only to the one who made it.
 export declare const REVOKED_STATUSES: readonly ['invalid', 'withdrawn'];
 export declare const RECEIPT_MEDIA_TYPE: 'application/dc+sd-jwt';
 export declare const TIME_STAMP_MEDIA_TYPE: 'application/timestamp-reply';
+/** OBT-CHK-7.5-09: the issuer's folder on the OBT host when the runner reads a standby certificate as the host would. */
+export declare const STANDBY_TEST_FOLDER: 'issuer-test';
 
 /** One check of one sale: its name, whether it passes, and what was found. */
 export interface RunCheck { name: string; pass: boolean; detail: string }
@@ -232,6 +256,12 @@ export interface FirstRun {
   items: FirstRunItem[];
   /** The two receipts that the issuer is to revoke before the second run. */
   named: string[];
+  /**
+   * OBT-CHK-7.5-09: the standby check. Its checks, in this order: `key` (the test standby key has not ended; alone
+   * when it has), one `upload` for each standby file (the OBT host would keep it), and `seals` (the run read a status
+   * list, and each seal that signs one has a file that the host would keep).
+   */
+  standby: { pass: boolean; checks: RunCheck[] };
   pass: boolean;
 }
 /** The result of one receipt of the first run in the second run. */

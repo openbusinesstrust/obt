@@ -9,7 +9,7 @@ export type PageLang = 'en' | 'pt' | 'es';
 export const RECEIPT_STATUS_WORDS = ['valid', 'invalid', 'suspended', 'withdrawn', 'replaced', 'corrected', 'unknown'] as const;
 export type ReceiptStatusWord = (typeof RECEIPT_STATUS_WORDS)[number];
 
-export const DOCUMENT_TYPES = ['380', '381', '383', '386'] as const;
+export const DOCUMENT_TYPES = ['380', '381', '383', '386', 'payment_document'] as const;
 export const VAT_CATEGORIES = ['S', 'Z', 'E', 'AE', 'K', 'G', 'O', 'L', 'M'] as const;
 export const LIABILITY_WHO = ['supplier', 'customer', 'none'] as const;
 export const BUSINESS_PROOFS = ['vies_confirmed', 'vies_number_valid', 'other_proof', 'non_eu_tax_certificate', 'non_eu_tax_number', 'customer_word'] as const;
@@ -37,6 +37,8 @@ export interface ReceiptPageWords {
   supplied: (date: string) => string;
   suppliedPeriod: (start: string, end: string) => string;
   corrects: (number: string, date: string) => string;
+  /** A document a payment document pays (`document.preceding` of a `payment_document`, OBT-RCP-5.3-14, 5.3-24). */
+  pays: (number: string, date: string) => string;
   /** `document.deal_steps` (OBT-RCP-5.3-22): how many signed deal steps the document names. */
   dealSteps: (n: number) => string;
   amount: { net: string; vat: string; total: string };
@@ -57,6 +59,8 @@ export interface ReceiptPageWords {
   authority: Record<string, string>;
   reportAccepted: (authority: string, time: string) => string;
   promise: Of<typeof ASSURANCE_TREATMENTS>;
+  /** A payment document with no VAT decision (OBT-RCP-5.3-24): the VAT is on the documents it pays. */
+  noDecision: string;
   terms: string;
   aContrario: string;
   /** "Art." before an article number. */
@@ -99,11 +103,12 @@ const en: ReceiptPageWords = {
   },
   sealedBy: (issuer, time) => `Sealed by ${issuer} · ${time}`,
   label: { document: 'Document', seller: 'Seller', buyer: 'Buyer', decision: 'VAT decision', withholding: 'Withholding', taxAuthority: 'Tax authority', promise: 'Promise', law: 'Law' },
-  kind: { 380: 'Invoice', 381: 'Credit note', 383: 'Debit note', 386: 'Prepayment invoice' },
+  kind: { 380: 'Invoice', 381: 'Credit note', 383: 'Debit note', 386: 'Prepayment invoice', payment_document: 'Proof of payment' },
   issued: (d) => `issued ${d}`,
   supplied: (d) => `supplied ${d}`,
   suppliedPeriod: (a, b) => `supplied ${a} to ${b}`,
   corrects: (n, d) => `Corrects ${n} of ${d}`,
+  pays: (n, d) => `Pays ${n} of ${d}`,
   dealSteps: (n) => (n === 1 ? 'Names 1 signed deal step' : `Names ${n} signed deal steps`),
   amount: { net: 'Net', vat: 'VAT', total: 'Total' },
   taxNumberHidden: 'tax number hidden',
@@ -150,6 +155,7 @@ const en: ReceiptPageWords = {
     provisional: 'Provisional: the VAT treatment can still change.',
   },
   terms: 'Terms',
+  noDecision: 'No VAT decision: the VAT is on the documents this one pays.',
   aContrario: '(a contrario)',
   art: 'Art.',
   euAct: { dir: 'Directive', reg: 'Regulation', reg_impl: 'Implementing Regulation', dec: 'Decision', dec_impl: 'Implementing Decision' },
@@ -185,11 +191,12 @@ const pt: ReceiptPageWords = {
   },
   sealedBy: (issuer, time) => `Selado por ${issuer} · ${time}`,
   label: { document: 'Documento', seller: 'Vendedor', buyer: 'Comprador', decision: 'Decisão de IVA', withholding: 'Retenção na fonte', taxAuthority: 'Autoridade tributária', promise: 'Compromisso', law: 'Lei' },
-  kind: { 380: 'Fatura', 381: 'Nota de crédito', 383: 'Nota de débito', 386: 'Fatura de adiantamento' },
+  kind: { 380: 'Fatura', 381: 'Nota de crédito', 383: 'Nota de débito', 386: 'Fatura de adiantamento', payment_document: 'Recibo' },
   issued: (d) => `emitido em ${d}`,
   supplied: (d) => `fornecido em ${d}`,
   suppliedPeriod: (a, b) => `fornecido de ${a} a ${b}`,
   corrects: (n, d) => `Corrige ${n} de ${d}`,
+  pays: (n, d) => `Paga ${n} de ${d}`,
   dealSteps: (n) => (n === 1 ? 'Indica 1 passo assinado do negócio' : `Indica ${n} passos assinados do negócio`),
   amount: { net: 'Base tributável', vat: 'IVA', total: 'Total' },
   taxNumberHidden: 'número fiscal oculto',
@@ -236,6 +243,7 @@ const pt: ReceiptPageWords = {
     provisional: 'Provisório: o tratamento do IVA ainda pode mudar.',
   },
   terms: 'Termos',
+  noDecision: 'Sem decisão de IVA: o IVA está nos documentos que este paga.',
   aContrario: '(a contrario)',
   art: 'art.',
   euAct: { dir: 'Diretiva', reg: 'Regulamento', reg_impl: 'Regulamento de Execução', dec: 'Decisão', dec_impl: 'Decisão de Execução' },
@@ -271,11 +279,12 @@ const es: ReceiptPageWords = {
   },
   sealedBy: (issuer, time) => `Sellado por ${issuer} · ${time}`,
   label: { document: 'Documento', seller: 'Vendedor', buyer: 'Comprador', decision: 'Decisión de IVA', withholding: 'Retención', taxAuthority: 'Autoridad tributaria', promise: 'Compromiso', law: 'Ley' },
-  kind: { 380: 'Factura', 381: 'Nota de crédito', 383: 'Nota de débito', 386: 'Factura de anticipo' },
+  kind: { 380: 'Factura', 381: 'Nota de crédito', 383: 'Nota de débito', 386: 'Factura de anticipo', payment_document: 'Recibo' },
   issued: (d) => `emitido el ${d}`,
   supplied: (d) => `suministrado el ${d}`,
   suppliedPeriod: (a, b) => `suministrado del ${a} al ${b}`,
   corrects: (n, d) => `Corrige ${n} del ${d}`,
+  pays: (n, d) => `Paga ${n} del ${d}`,
   dealSteps: (n) => (n === 1 ? 'Indica 1 paso firmado de la operación' : `Indica ${n} pasos firmados de la operación`),
   amount: { net: 'Base imponible', vat: 'IVA', total: 'Total' },
   taxNumberHidden: 'número fiscal oculto',
@@ -322,6 +331,7 @@ const es: ReceiptPageWords = {
     provisional: 'Provisional: el tratamiento del IVA aún puede cambiar.',
   },
   terms: 'Condiciones',
+  noDecision: 'Sin decisión de IVA: el IVA está en los documentos que este paga.',
   aContrario: '(a contrario)',
   art: 'art.',
   euAct: { dir: 'Directiva', reg: 'Reglamento', reg_impl: 'Reglamento de Ejecución', dec: 'Decisión', dec_impl: 'Decisión de Ejecución' },

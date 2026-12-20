@@ -53,7 +53,7 @@ describe('the receipt rules say what the spec\'s claim vectors say', () => {
 });
 
 describe('the data the rules read are the spec\'s files, byte for byte', () => {
-  it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'es-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
+  it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'es-annex-v0.json', 'de-annex-v0.json', 'fr-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
     expect(fs.readFileSync(path.join(HERE, '../data', file)).equals(fs.readFileSync(path.join(SPEC, file)))).toBe(true);
   });
 });

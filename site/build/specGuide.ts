@@ -129,7 +129,7 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
     short: [
       'The other parts name no country. Where a rule needs one country\'s value, such as its document kinds or its exemption codes, it reads it from that country\'s annex.',
       'Each annex fills the same slots, in words and in one machine-readable file that one schema checks.',
-      'Portugal and Spain have their annexes today. France comes next.',
+      'Portugal, Spain, Germany and France have their annexes today.',
     ],
     proves: 'Which national value a rule reads, and where',
     flow: {
@@ -147,6 +147,18 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
   'part-7-es': {
     short: [
       'Spain\'s values for the slots of Part 7: its invoice types, the AEAT\'s exemption codes and their EU categories, its acts and the form of an article, its withholding, and the sources of a Business Key\'s facts.',
+      'Its machine-readable twin is the file a checker reads.',
+    ],
+  },
+  'part-7-de': {
+    short: [
+      'Germany\'s values for the slots of Part 7: its document kinds, the Umsatzsteuergesetz\'s provisions and their EU categories, the form of an article, which number `seller.tax_id` holds, and the sources of a Business Key\'s facts.',
+      'Its machine-readable twin is the file a checker reads.',
+    ],
+  },
+  'part-7-fr': {
+    short: [
+      'France\'s values for the slots of Part 7: its document types, its regions, its acts and the form of an article with its LexPin path, the words an invoice carries, and its reporting regimes.',
       'Its machine-readable twin is the file a checker reads.',
     ],
   },

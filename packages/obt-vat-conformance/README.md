@@ -9,7 +9,9 @@ writes one adapter. The runner asks it every case and reports which cases pass.
 | --- | --- |
 | `eu-core` | Where a supply is taxed, by whom, and how |
 | `pt` | Portugal |
+| `de` | Germany |
 | `es` | Spain |
+| `fr` | France |
 | `honesty` | A fact the decision turns on is missing |
 | `eu-commission` | The European Commission's own worked examples |
 
@@ -37,6 +39,33 @@ writes one adapter. The runner asks it every case and reports which cases pass.
   (RITI Art. 15.º n.º 2 a));
 - a short hire of a means of transport handed over outside the Community and used in Portugal (CIVA Art. 6.º n.º 12
   b), Directive Art. 59a(b)).
+
+`de` covers the Umsatzsteuergesetz (UStG):
+
+- where a service is (UStG § 3a Abs. 1 to 5, § 3b Abs. 3) and where goods are (§ 3 Abs. 6, § 3c);
+- the €10 000 threshold for electronic services and distance sales, below and above it (§ 3a Abs. 5, § 3c Abs. 4);
+- the general rate of 19 % (§ 12 Abs. 1);
+- exports and intra-Community supplies (§ 4 Nr. 1, §§ 6 and 6a);
+- the customer liable for a service of a business established elsewhere (§ 13b Abs. 1, Abs. 2 Nr. 1, Abs. 5);
+- the small-business rule (§ 19).
+
+The packs have no German fact words yet, so the cases of `de` use the shared words only: no `national_item`, no
+`de.*` condition. Each case cites the Directive's articles and quotes the German words it rests on. A condition of
+form, such as the recapitulative statement, the proof of export or a waiver not made, is taken as met.
+
+`fr` covers the Code général des impôts as in force on 1 December 2026:
+
+- the standard rate (art. 278), and the reduced rate of 10 % for admission to a fair (art. 279, b nonies);
+- where a service is taxed (arts. 259, 259 A, 259 B, 259 D), and the rule of effective use (art. 259 C);
+- where goods are taxed (art. 258), and intra-Community distance sales both ways (art. 258 A);
+- the €10 000 threshold, below and above it, for a seller in France and for a seller in another Member State;
+- when the customer is liable (art. 283, 1 and 2);
+- exports and intra-Community supplies, with their conditions (arts. 262 and 262 ter);
+- the Union One Stop Shop (art. 298 sexdecies G);
+- the franchise en base (art. 293 B).
+
+The cases of `fr` cite the Directive's articles and quote the CGI's words. One case names a French list item, in the
+form of OBT Part 7-FR OBT-FR-3-08 (`FR:CGI 279, b nonies`). No case names a French condition word.
 
 In `honesty`, the engine must say "provisional" or ask, never guess.
 
@@ -149,7 +178,8 @@ In `supply`:
 - `national_item`: `PT:Lista I verba 2.27`, `PT:Lista I verba 2.11`, `PT:Lista I verba 2.14`,
   `PT:Lista II verba 3.1`, `PT:CIVA Art. 9.º n.º 1`, or `PT:CIVA Art. 9.º n.º 30` with `pt.transfer_subject_to_imt`.
   For Spain, `ES:LIVA <article>`, the article in the form of OBT Part 7-ES OBT-ES-3-08: `ES:LIVA 91.Uno.2.2.º`,
-  `ES:LIVA 20.Uno.3.º`, `ES:LIVA 84.Uno.2.º f)`.
+  `ES:LIVA 20.Uno.3.º`, `ES:LIVA 84.Uno.2.º f)`. For France, `FR:CGI <article>`, the article in the form of OBT
+  Part 7-FR OBT-FR-3-08: `FR:CGI 279, b nonies`.
 - `conditions`: a country pack's own (`pt.*`, `es.*`).
 - `effective_use_country`: Art. 59a.
 - `free_of_charge`: `for_business` means given free for the purposes of the business, so no deemed supply under

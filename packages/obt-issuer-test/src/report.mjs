@@ -1,8 +1,9 @@
-// The report of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-07): "The runner writes a report
-// (`obt-issuer-test-report/v0`): the issuer (its name and `organizationIdentifier`), the kind and the facts, the
-// build (7.5-01), the test set with its version and SHA-256, each item's result, the runner's version and the time.
-// The issuer passes when every item passes. It seals the report with its own seal: a compact JWS [3] with `alg`
-// `ES256`, `typ` `obt-issuer-test-report+jws` and `x5c` its seal certificate's chain".
+// The report of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-07): "The runner shall write a report
+// (`obt-issuer-test-report/v0`): the issuer (its name, `organizationIdentifier` and seal policies), the kind and the
+// facts, the build (7.5-01), the test set with its version and SHA-256, each item's result, the result of the standby
+// check (7.5-09), the runner's version and the time. The issuer passes when every item passes and the standby check
+// passes. It shall seal the report with its own seal: a compact JWS [3] with `alg` `ES256`, `typ`
+// `obt-issuer-test-report+jws` and `x5c` its seal certificate's chain". The standby check is in the first run.
 // reportOf writes the report from the two runs. sealReport makes the JWS with a signing function that the issuer
 // gives: this package holds no key. checkSealedReport reads a sealed report: the header, the signature of the first
 // certificate of `x5c`, the form of the report, and the signer vetted now by the reference checker.

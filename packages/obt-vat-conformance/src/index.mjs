@@ -487,18 +487,22 @@ export function loadPacks(dir = PACKS_DIR) {
  * pt@2026.2 69a2cef0d1f0808fc1230505c12e7e90267406da05e9a63cb954ce042acb3c3e.
  */
 export const EARLIER_VERSIONS = Object.freeze({
+  'es@2026.4': '1f259a401498e9d4010bb244c626e82393b655af4ad6090ce472070c23c22c16',
   'eu-commission@2026.1': '632ea1e0c035560f244ecd48e807b7c39bddae997cec40387cd4066ec10a4984',
   'eu-commission@2026.2': '8dd795b86c587488a3e4cc15a8add4d537fc010c0bab4b7ce51e9c5d9146d1b6',
   'eu-commission@2026.3': '6bc2b506c6fbef5c5df7c7f192e1259926bc686f47b4007b1f999b69aa686930',
   'eu-commission@2026.4': '36e8a4e758e2112b7d322111e0d642518e11de644a5ae0078158463db61b3729',
+  'eu-commission@2026.5': 'fae2c25da03db97dde92b7b2d77ac82df9e1eac52b5376d66f4a8b5a19c8abb5',
   'eu-core@2026.1': '3097982a30184a071acd441365d20df4281966a019b57c7dafa4aa4850912125',
   'eu-core@2026.2': '51de79fd6d0d265c6c133c89621118a9da5c94abef4fd5600a42e09a73e3ae81',
   'eu-core@2026.3': 'c58c9f819b8416f569abe938986982ba666a8e138926f3d01663849c6fdbe1d0',
   'eu-core@2026.4': '87169b3030dd5f1b33ab7b4fc00092a62dfba891e3e64b027c69dc189b6191aa',
+  'eu-core@2026.5': 'e394e36d53ccd74113bc185f8e4bb5804b1b7fbad25646e8b72c5c1f3f58bca3',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
   'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',
   'pt@2026.3': '254364aaa574b12c7ab233330f4673940b0f2882b00d8b8e0ecf1c07307fe5c7',
+  'pt@2026.4': 'cdd95e515085c68db15a61583b2dcc83b79f930da2b63f9cf15d85b952c89d1e',
 });
 
 /**
@@ -740,7 +744,14 @@ export function endpointAdapter(url, {
 export const REPORT_JWS_TYPE = 'obt-vat-conformance-report+jws';
 
 const b64u = {
-  enc: (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  // In pieces of 32 768 bytes: a spread of a whole report's bytes passes each byte as an argument, and a report of
+  // seven packs is more than a call takes (RangeError: Maximum call stack size exceeded).
+  enc: (bytes) => {
+    const u = new Uint8Array(bytes);
+    let bin = '';
+    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
   dec: (s) => {
     if (typeof s !== 'string' || !/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('not base64url');
     const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));

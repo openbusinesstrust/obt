@@ -75,10 +75,10 @@
       },
       "required": [
         "rev_id",
+        "governing_state",
         "document",
         "seller",
         "buyer",
-        "decisions",
         "assurance",
         "code_lists"
       ],
@@ -89,6 +89,9 @@
         "rev_id": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,19}$"
+        },
+        "governing_state": {
+          "$ref": "#/$defs/country"
         },
         "document": {
           "type": "object",
@@ -111,7 +114,8 @@
                 "380",
                 "381",
                 "383",
-                "386"
+                "386",
+                "payment_document"
               ]
             },
             "number": {
@@ -294,32 +298,13 @@
             "cash_accounting": {
               "const": true
             },
+            "self_billed": {
+              "const": true
+            },
             "simplified": {
               "const": true
             }
           },
-          "oneOf": [
-            {
-              "required": [
-                "supply_date"
-              ],
-              "not": {
-                "required": [
-                  "supply_period"
-                ]
-              }
-            },
-            {
-              "required": [
-                "supply_period"
-              ],
-              "not": {
-                "required": [
-                  "supply_date"
-                ]
-              }
-            }
-          ],
           "anyOf": [
             {
               "required": [
@@ -354,6 +339,55 @@
                   "preceding"
                 ]
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "payment_document"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              "then": {
+                "required": [
+                  "preceding"
+                ],
+                "properties": {
+                  "einvoices": false,
+                  "simplified": false,
+                  "self_billed": false,
+                  "chargeable_date": false,
+                  "supply_date": false,
+                  "supply_period": false
+                }
+              },
+              "else": {
+                "oneOf": [
+                  {
+                    "required": [
+                      "supply_date"
+                    ],
+                    "not": {
+                      "required": [
+                        "supply_period"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "supply_period"
+                    ],
+                    "not": {
+                      "required": [
+                        "supply_date"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -373,6 +407,15 @@
             },
             "vat_id_on_document": {
               "type": "boolean"
+            },
+            "tax_representative": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tax_id": {
+                  "$ref": "#/$defs/taxId"
+                }
+              }
             }
           }
         },
@@ -409,6 +452,9 @@
             },
             "vat_id_on_document": {
               "type": "boolean"
+            },
+            "is_seller": {
+              "const": true
             }
           },
           "if": {
@@ -482,7 +528,10 @@
               "type": "boolean"
             },
             "known_at": {
-              "const": "issue"
+              "enum": [
+                "issue",
+                "payment"
+              ]
             },
             "rate": {
               "$ref": "#/$defs/rate"
@@ -591,7 +640,6 @@
         "assurance": {
           "type": "object",
           "required": [
-            "treatment",
             "terms",
             "terms#integrity"
           ],
@@ -647,6 +695,93 @@
                 "properties": {
                   "treatment": {
                     "const": "provisional"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "document": {
+                "properties": {
+                  "type": {
+                    "const": "payment_document"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "not": {
+                  "required": [
+                    "cash_accounting"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "document"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decisions": false,
+              "assurance": {
+                "properties": {
+                  "treatment": false
+                }
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "decisions"
+            ],
+            "properties": {
+              "assurance": {
+                "required": [
+                  "treatment"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "document": {
+                "properties": {
+                  "type": {
+                    "const": "payment_document"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "document"
+            ]
+          },
+          "then": {
+            "properties": {
+              "withholding": {
+                "properties": {
+                  "known_at": {
+                    "const": "payment"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "withholding": {
+                "properties": {
+                  "known_at": {
+                    "const": "issue"
                   }
                 }
               }
@@ -968,8 +1103,63 @@
             "enum": [
               "proof_of_exit_pending",
               "proof_of_transport_pending",
-              "recapitulative_statement_pending"
+              "recapitulative_statement_pending",
+              "buyer_acknowledgement_pending"
             ]
+          }
+        },
+        "means_of_transport": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "land_vehicle",
+                "vessel",
+                "aircraft"
+              ]
+            },
+            "first_entry_into_service": {
+              "$ref": "#/$defs/date"
+            },
+            "km": {
+              "type": "number",
+              "minimum": 0
+            },
+            "hours": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "land_vehicle"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "km"
+            ],
+            "not": {
+              "required": [
+                "hours"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "hours"
+            ],
+            "not": {
+              "required": [
+                "km"
+              ]
+            }
           }
         },
         "rate": {
@@ -1676,7 +1866,10 @@
           "enum": [
             "buyer_vat_number",
             "buyer_withholds",
-            "app_may_issue"
+            "app_may_issue",
+            "buyer_acknowledged_correction",
+            "self_billing_agreement",
+            "seller_accepted_invoice"
           ]
         },
         "source": {
@@ -1697,7 +1890,10 @@
                 "invalid",
                 "withholds",
                 "does_not_withhold",
-                "unavailable"
+                "unavailable",
+                "acknowledged",
+                "reimbursed",
+                "accepted"
               ]
             }
           ]
@@ -1780,6 +1976,70 @@
                   "withholds",
                   "does_not_withhold",
                   "unavailable"
+                ]
+              },
+              "source": {
+                "const": "ISSUER"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "what": {
+                "const": "buyer_acknowledged_correction"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "acknowledged",
+                  "reimbursed"
+                ]
+              },
+              "source": {
+                "const": "ISSUER"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "what": {
+                "const": "self_billing_agreement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "valid"
+                ]
+              },
+              "source": {
+                "const": "ISSUER"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "what": {
+                "const": "seller_accepted_invoice"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "accepted"
                 ]
               },
               "source": {

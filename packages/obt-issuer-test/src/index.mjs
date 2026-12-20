@@ -135,10 +135,12 @@ function itemProblems(item, at, { packs, cen, state }) {
   let count = null;
   let document = null;
   let day = null;
-  if (!hasOnly(d, [...DOCUMENT, 'chargeable_date', 'deliver_to_country'], DOCUMENT)) {
-    bad('document: type, supply_date, currency, net, vat, gross, line_count; chargeable_date when it is another day; deliver_to_country for goods that are delivered');
+  if (!hasOnly(d, [...DOCUMENT, 'self_billed', 'chargeable_date', 'deliver_to_country'], DOCUMENT)) {
+    bad('document: type, supply_date, currency, net, vat, gross, line_count; self_billed when the buyer drew it up; chargeable_date when it is another day; deliver_to_country for goods that are delivered');
   } else {
     if (!RECEIPT_DOCUMENT_TYPES.includes(d.type)) bad(`document.type is one of ${RECEIPT_DOCUMENT_TYPES.join(', ')}`);
+    // OBT Part 3 OBT-RCP-5.3-23: `true` when the buyer drew up the document, and absent otherwise.
+    if (Object.hasOwn(d, 'self_billed') && d.self_billed !== true) bad('document.self_billed is true, or absent');
     if (!isDate(d.supply_date)) bad('document.supply_date is a day');
     else day = d.supply_date;
     // OBT Part 3 OBT-RCP-5.3-15: the day the VAT becomes chargeable, when it is another day than the supply date. A
@@ -167,7 +169,10 @@ function itemProblems(item, at, { packs, cen, state }) {
       continue;
     }
     country[who] = item[who].country;
-    // OBT Part 3 OBT-RCP-4-02: in version 0 the governing State is the seller's country.
+    // Every sale of a set is of one governing State (`governing_state`), and its seller is established there: this
+    // reader checks the seller's country. It does not check that the set's State governs each sale (OBT Part 3
+    // OBT-RCP-4-02: not a supply the seller makes in another Member State, for one): a set may leave out the liability
+    // that the rule reads. That is the duty of the set's maker; a set of this format has no sale another State governs.
     if (who === 'seller' && item.seller.country !== state) bad('seller.country is the governing State of the set');
   }
   if (!isList(item.decisions) || item.decisions.length > MAX_DECISIONS) { bad(`decisions is a list of 1 to ${MAX_DECISIONS} entries`); return out; }
@@ -315,7 +320,8 @@ export function loadTestSet(file = TEST_SET_FILE, options = {}) {
   return { ...set, sha256: sha256Of(bytes), items };
 }
 
-export { ANSWERS_FILE, ANSWERS_FORMAT, MAX_ANSWER_FILE_BYTES, MAX_TIME_STAMP_AUTHORITIES, loadAnswers, validateAnswers } from './answers.mjs';
-export { RECEIPT_MEDIA_TYPE, REVOKED_STATUSES, TIME_STAMP_MEDIA_TYPE, claimDifferences, domainProblem, engineProblem, runFirst, runSecond, validateFirstRun, validateSecondRun } from './run.mjs';
+export { ANSWERS_FILE, ANSWERS_FORMAT, MAX_ANSWER_FILE_BYTES, MAX_STANDBY_FILES, MAX_TIME_STAMP_AUTHORITIES, loadAnswers, validateAnswers } from './answers.mjs';
+export { RECEIPT_MEDIA_TYPE, REVOKED_STATUSES, STANDBY_TEST_FOLDER, TIME_STAMP_MEDIA_TYPE, claimDifferences, domainProblem, engineProblem, runFirst, runSecond, validateFirstRun, validateSecondRun } from './run.mjs';
 export { MAX_SEAL_CHAIN, REPORT_FORMAT, REPORT_JWS_TYPE, RUNNER, checkSealedReport, reportOf, sealReport, validateReport } from './report.mjs';
 export { TEST_LIST_OPERATOR, makeTestIssuerList, testIssuerList, testTrustAnchors } from './testList.mjs';
+export { TEST_STANDBY_KEY, TEST_STANDBY_KEY_ENDS } from './testStandbyKey.mjs';

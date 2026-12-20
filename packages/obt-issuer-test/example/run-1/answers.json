@@ -18,9 +18,12 @@
  "time_stamp_authorities": [
   "time-stamp-authority.der"
  ],
+ "standby": [
+  "standby.json"
+ ],
  "set": {
   "version": "0.1",
-  "sha256": "de8bc5a6b14c195ac3afa26af761c9a26f5c603a70f5b676b710edc31bc9f587"
+  "sha256": "7e37a25228e698975d4a19a8375c4d5e171684f34d803508d5aa635da2b87215"
  },
  "items": {
   "pt-standard-mainland": {
@@ -83,14 +86,14 @@
    "receipt": "receipts/pt-prepayment.sd-jwt",
    "time_stamp": "receipts/pt-prepayment.tsr"
   },
-  "refused-self-billed": {
+  "pt-self-billed": {
+   "document": "documents/pt-self-billed.pdf",
+   "receipt": "receipts/pt-self-billed.sd-jwt",
+   "time_stamp": "receipts/pt-self-billed.tsr"
+  },
+  "refused-type-384": {
    "refused": {
     "rule": "Part 3 clause 1"
-   }
-  },
-  "refused-vat-of-another-state": {
-   "refused": {
-    "rule": "OBT-RCP-4-02"
    }
   }
  }

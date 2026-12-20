@@ -26,7 +26,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
     "typ": "dc+sd-jwt",
     "alg": "ES256",
     "x5c": [
-      "MIICazCCAhGgAwIBAgIQAeRgDW6HQThf/vxXqZyc+zAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABHFN1a3XlEC4DBdw/nNZl1pHDtcp4MDYFmVV7MpJVzMj9J6LfeqyQMqv6WbdVCRXxlJu1j0VkeDHB1PQ6BXXuhqjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0gAMEUCIQDNG0wJ72pETB4BSjlis9eyhiRfgzo1LZitJjackhSqHQIgDPAfwMeW/2761PRFmH8ySEmVqIPVFaaC48tGHVFvrfg="
+      "MIICbDCCAhGgAwIBAgIQAVFAmPAoqv2kemqJVccBMTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABGcJ2sUtUb8jnArKIwr0sXJIe6L4zDa0/OwsIH+UEj9VLg2zb0sO0lmmsjv1qNZkoVwx3bJMwY5/2cJDxzZKj+SjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0kAMEYCIQDJJ5e6IMFl81jeGPQ8zWsh6eLB5xXyIDagC12Sr5x2JwIhAM0svvt3WL7PqUplRC0Io3JYIuZlmVvPvQ1kQUPNSZtq"
     ],
     "iat": 1799571600
   },
@@ -42,29 +42,29 @@ A Business Key shows which business a party is: facts that an issuer checked and
       "jwk": {
         "kty": "EC",
         "crv": "P-256",
-        "x": "FZtC7du7pecv0_6d51EmN-5MPZg5NOPQXueLiP-U2RM",
-        "y": "_-28cVnP6eJzQTioj9KbpzCE59y4NUcGe0wUBGmb2mo"
+        "x": "97JakvKYqrXY7_pURZVPrLB0cjEHEZCzZ1srw4DRClI",
+        "y": "QjfzvTG1-WT1EdUy-npGyaPpkFEg2V6oQvr0vUcG9Kw"
       }
     },
     "status": {
       "status_list": {
-        "idx": 19,
+        "idx": 53,
         "uri": "https://openbusinesstrust.eu/status/issuer-example/keys/1"
       }
     },
     "obt": {
-      "rev_id": "14565593268347119700",
+      "rev_id": "8495268778290315801",
       "business": {
         "country": "PT",
         "legal_form": "sole_trader",
         "_sd": [
-          "-W5642jSVJ0u0Wt6uGpf3L3glnqS0MmuHJ0nERORsvc",
-          "4AuoSr3-m-VQjzSoamT5Ojos1q10jZSxZmgZp9URMhk",
-          "AsfwmxDrDFb66C1zXp8SJAA5Z0O4cYY94_qdMAQuqDQ",
-          "IQ6HNGESwYxYuvcXiQfc8Jia_JIANJTeLxaVk7K4NK4",
-          "OC3Ix1I0xkdAqt62ahduqszh5qHZl6FgkUzSW2qJyH8",
-          "hOakxKLLq78lc8wXH5ZyQjA24d5p_0kLAqMNuSfmKGo",
-          "ubxBdxPbOjurPzasfPcpfbKiWYMd3dBlBONQQQlW-U4"
+          "7NPLZxVeHLe-P24-K2KioK0bDnhDUAY5Oo7iWmBedDU",
+          "UW6cN_3-ZQlwYAT3aJ2LjAfczT5RlN_CWPBQfynkxPs",
+          "e4nZNCbcIbvFZUKdZlAcamhnAe1GgKN9ggfPsGcbVeo",
+          "eMTX2_-BCyyYBsvkbNvHqG1HGgn36xLINFPdNx-bxs0",
+          "gsw2MZWR5LJC-I8Yu1mH6lFkDM3twjHVG85zNLRbRKc",
+          "pGajkYnzDboSURia7-dv5imsNIrLiUYDT71w7MY2Qv8",
+          "vLy6ERIY-4xwlcaqkbogCh0LWyjrTaV9Q25Y_VAls1I"
         ]
       },
       "facts": {
@@ -72,10 +72,10 @@ A Business Key shows which business a party is: facts that an issuer checked and
         "activity_registered_at_least_years": 1,
         "tax_portal_access_proven": true,
         "_sd": [
-          "50yM4HmmkGtXjnNJNBgqUdFCaBD29qWyAI9U65Y9bDc",
-          "7A6wFkzV6UQo6k40t9wzTNdbGQvWqKiPkBnh09jQT9U",
-          "VT4RHKc1WeoQfEQxgA71ZXMXqSFdBv877AoCduS0Fow",
-          "h9b0jPpJKK5SKw5ExwlOh48pqG3a4fF1TY-qI6_ikLI"
+          "7DEYXwXIPPgC04KxQPFBxbHe_54RGHE4Z4GG4Q4fdbk",
+          "IFJjEXuarhE_Lhb8RGwz4tlbKFFnZydX5vm4igSS7nM",
+          "ZO9oZ3Fpw0xvcsje3o2WRjdlM_Qwns64cP8B40L46Bo",
+          "dgDpeM4RTmIZxNSjtD3E_okFQsr-IxLSGZskmcayors"
         ]
       },
       "checked": {
@@ -85,7 +85,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
           "evidence": {
             "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
             "by": "VATPT-000000000",
-            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+            "proof_digest": "blinded-sha256:nncpk6Fk_lZd8hRSwGjpQA_uBdpGJshrcExWmTHglP8"
           }
         },
         "business.legal_form": {
@@ -94,7 +94,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
           "evidence": {
             "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
             "by": "VATPT-000000000",
-            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+            "proof_digest": "blinded-sha256:nncpk6Fk_lZd8hRSwGjpQA_uBdpGJshrcExWmTHglP8"
           }
         },
         "facts.vat_number_valid": {
@@ -103,7 +103,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
           "evidence": {
             "type": "https://openbusinesstrust.eu/evidence/vies/v0",
             "by": "VATPT-000000000",
-            "proof_digest": "blinded-sha256:GW6U3GLMENxdu_A9UzeLBxNfqlorPwlkF45uXkuYQ_E"
+            "proof_digest": "blinded-sha256:W9TZvTg1aMl4HceU87Qo7APe028zVjbkft7Y4u8pNNE"
           }
         },
         "facts.activity_registered_at_least_years": {
@@ -112,7 +112,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
           "evidence": {
             "type": "https://openbusinesstrust.eu/evidence/tax-register/v0",
             "by": "VATPT-000000000",
-            "proof_digest": "blinded-sha256:-qf50pLsIk9HmeEsqhaIFbxcE598W8qwJwMZ0eA98V8"
+            "proof_digest": "blinded-sha256:xRxUPHkqpg742j4Ohqz4nh-hw_hSNpmbQzpmnoG6gFc"
           }
         },
         "facts.tax_portal_access_proven": {
@@ -121,19 +121,19 @@ A Business Key shows which business a party is: facts that an issuer checked and
           "evidence": {
             "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
             "by": "VATPT-000000000",
-            "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+            "proof_digest": "blinded-sha256:nncpk6Fk_lZd8hRSwGjpQA_uBdpGJshrcExWmTHglP8"
           }
         },
         "_sd": [
-          "BgsKM-6kleXvfHN9QQaMNy6WXaSAnEXmvA1pYDtO1Es",
-          "Cz_amXA3LA0dKdbJCiB_SjK7gbNHfc9n1gj5pkVSWqQ",
-          "E0YpN9CJK-E6m1d4V95T37zkV89WkaYbvaivDsugEP8",
-          "GZ4bYW0nHKreag9XZCiTLO-bg1Wthpn9w0NznvJ9OA4",
-          "QgOIIT1x_o88f6lqWQYxvbDr210b8fGNLyMZp61KeMs",
-          "UssKbLOLmBuTdcJvi433t3sbW-bmt7lfuqmbPcUqZUU",
-          "gHdwxeVCU32RmPs9ldBdcd0h34DFfC753NSGKC16G-Y",
-          "k-6YeyzRAfZLRt-YRa3w1RnIyvBkRAnNghhyq1IoHvY",
-          "s43gF0LEySXMQxhhcKFk8-LCNs0tSA5rDndrUxUg-K8"
+          "1TL6T6UEhgcMXsiMZETDdVJsEWC-eA5lYwv69hARAxk",
+          "3rlPxAnmTb9yBHVfu_N6iFQUSByXxq2V18JOsaNVU4s",
+          "CaZlojszj4YZX9UgAn5-W_4ya2vtuyz1ZpQRiUMXaec",
+          "M4cGLFKBFVeVahRObRshE-B6cs_QHHp6ejEXq49x3qw",
+          "O0yNnk4psvJB_6oTFDlcG2-45JAqgDgfrzmOXnNbnlM",
+          "V7f12BuXDfTj22ntvuDraJ2QqmWGjs5GrQZkkoeX9yY",
+          "lnpMn8pKodDSeg1S_b3Bll2hrAytaVVLPLyhHMCBvfQ",
+          "nh9-qqYyUj5EMKOGA1MAxb07uXp8GGvPq5TBGLd4Uqo",
+          "pME246o7uSo0NMGqKl1Tmf3uCOHioUhPvINnP556D80"
         ]
       }
     },
@@ -141,14 +141,14 @@ A Business Key shows which business a party is: facts that an issuer checked and
   },
   "disclosures": [
     {
-      "digest": "OC3Ix1I0xkdAqt62ahduqszh5qHZl6FgkUzSW2qJyH8",
-      "salt": "VhrO8Uyvg_yguCrVP5QmQw",
+      "digest": "pGajkYnzDboSURia7-dv5imsNIrLiUYDT71w7MY2Qv8",
+      "salt": "Ba7zGnCL5Y-2KT9JWpSxgw",
       "name": "name",
       "value": "Marta Costa (not real)"
     },
     {
-      "digest": "Cz_amXA3LA0dKdbJCiB_SjK7gbNHfc9n1gj5pkVSWqQ",
-      "salt": "sflcZ_aCLJK1YC14y7c1Bw",
+      "digest": "3rlPxAnmTb9yBHVfu_N6iFQUSByXxq2V18JOsaNVU4s",
+      "salt": "-Kgs8UooCf4KaWzzwWTWEw",
       "name": "business.name",
       "value": {
         "as_of": "2027-01-10",
@@ -156,19 +156,19 @@ A Business Key shows which business a party is: facts that an issuer checked and
         "evidence": {
           "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
           "by": "VATPT-000000000",
-          "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+          "proof_digest": "blinded-sha256:nncpk6Fk_lZd8hRSwGjpQA_uBdpGJshrcExWmTHglP8"
         }
       }
     },
     {
-      "digest": "ubxBdxPbOjurPzasfPcpfbKiWYMd3dBlBONQQQlW-U4",
-      "salt": "_0YX0J_c6SpcQ4VLn0EMTQ",
+      "digest": "vLy6ERIY-4xwlcaqkbogCh0LWyjrTaV9Q25Y_VAls1I",
+      "salt": "G6D1_XA_KpSbm2IDqKL6zw",
       "name": "tax_id",
       "value": "PT123456780"
     },
     {
-      "digest": "GZ4bYW0nHKreag9XZCiTLO-bg1Wthpn9w0NznvJ9OA4",
-      "salt": "OpybCHJ9FilA8enfRV4ijA",
+      "digest": "V7f12BuXDfTj22ntvuDraJ2QqmWGjs5GrQZkkoeX9yY",
+      "salt": "y1WS0lnk5nSo1ybz58Zabg",
       "name": "business.tax_id",
       "value": {
         "as_of": "2027-01-10",
@@ -176,19 +176,19 @@ A Business Key shows which business a party is: facts that an issuer checked and
         "evidence": {
           "type": "https://openbusinesstrust.eu/evidence/tax-portal-login/v0",
           "by": "VATPT-000000000",
-          "proof_digest": "blinded-sha256:gJXDdQrf3ucGfnJeNp7ywSBqYvQJTzqj5W53TqAT5us"
+          "proof_digest": "blinded-sha256:nncpk6Fk_lZd8hRSwGjpQA_uBdpGJshrcExWmTHglP8"
         }
       }
     },
     {
-      "digest": "IQ6HNGESwYxYuvcXiQfc8Jia_JIANJTeLxaVk7K4NK4",
-      "salt": "PE5uXmTXgisoEkOxhnyG-w",
+      "digest": "eMTX2_-BCyyYBsvkbNvHqG1HGgn36xLINFPdNx-bxs0",
+      "salt": "ZKlXrV0vSfxeGSEnhlNIFQ",
       "name": "vat_id",
       "value": "PT123456780"
     },
     {
-      "digest": "s43gF0LEySXMQxhhcKFk8-LCNs0tSA5rDndrUxUg-K8",
-      "salt": "lIyZQAjZTom6WwBqnP9LYA",
+      "digest": "M4cGLFKBFVeVahRObRshE-B6cs_QHHp6ejEXq49x3qw",
+      "salt": "F-UYlQ8qfXfmLvt3msHFEQ",
       "name": "business.vat_id",
       "value": {
         "as_of": "2027-01-10",
@@ -196,7 +196,7 @@ A Business Key shows which business a party is: facts that an issuer checked and
         "evidence": {
           "type": "https://openbusinesstrust.eu/evidence/vies/v0",
           "by": "VATPT-000000000",
-          "proof_digest": "blinded-sha256:GW6U3GLMENxdu_A9UzeLBxNfqlorPwlkF45uXkuYQ_E"
+          "proof_digest": "blinded-sha256:W9TZvTg1aMl4HceU87Qo7APe028zVjbkft7Y4u8pNNE"
         }
       }
     }
@@ -232,33 +232,33 @@ The Agent Permit lets the seller's AI agent act for the seller. It names the age
       "jwk": {
         "kty": "EC",
         "crv": "P-256",
-        "x": "NE98z8KHxKPJFhBl0T8xbi4P9_qRCnPAf105neUser4",
-        "y": "1Uw60G6QJzk1wiNpbymYvWcMfDn__9F8192j4D2YmI8"
+        "x": "vOrJLIVSmTTjZmxzhbkH7ed8Fw1Zxv6ANYd_3yQHHJg",
+        "y": "3G2FhW-MGUIFuhS5WoFHrfAwV7XLlD-oimpWvpvTN7M"
       }
     },
     "status": {
       "status_list": {
-        "idx": 3,
+        "idx": 20,
         "uri": "https://seller.example/obt/permits/1"
       }
     },
     "subAttrs": [
       {
-        "sub_id": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+        "sub_id": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
         "attrs": {
           "country": "PT",
           "legal_form": "sole_trader",
           "_sd": [
-            "8Ue_t-qdRWwpasox-do-JaWmvsfFnB1s0vqxaQ5m7-I",
-            "9F2pIv0XSEsiyjVZWwvZSqhsxuUHgO_K5T-XnZsTg0w",
-            "Odu8kuEZ30DMILIc5PIMoo8HQl3T8cYfVsxxPkVWnig"
+            "bQwaLiS6FowNRi4IyMdODxFl_lvcsU0Wdh2JVBAix4s",
+            "rqnqvdNW_Hkz-bW9-haVxNCVocfh3Qt4vW_ql8mVnFQ",
+            "xhePnpTHZvF1Jn4SLupMpGAoX8u9gHMPEClIuTr5YC8"
           ]
         }
       }
     ],
     "_sd_alg": "sha-256",
     "obt": {
-      "rev_id": "1683528957441962265",
+      "rev_id": "7318939064775674558",
       "agent": {
         "app": "app_example",
         "client_id": "cl_ExampleAgent01"
@@ -281,8 +281,8 @@ The Agent Permit lets the seller's AI agent act for the seller. It names the age
   },
   "disclosures": [
     {
-      "digest": "8Ue_t-qdRWwpasox-do-JaWmvsfFnB1s0vqxaQ5m7-I",
-      "salt": "8QSYMeLMEurXvau3BiRiJg",
+      "digest": "rqnqvdNW_Hkz-bW9-haVxNCVocfh3Qt4vW_ql8mVnFQ",
+      "salt": "JzRteN_Xk05wdqVWE9zERg",
       "name": "tax_id",
       "value": "PT123456780"
     }
@@ -311,9 +311,9 @@ The buyer's software asks the seller for terms. It signs the step with the buyer
     "iat": 1799658000,
     "obt": {
       "kind": "request",
-      "deal": "2DJQIS9wwWP_nq_8em-5nw",
-      "from": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
-      "to": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
+      "deal": "sjq1b6Hug4O4COGCdDWuUw",
+      "from": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
+      "to": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
       "terms": {
         "digest": "sha256:UzWi37a-dckH82byeVQ6yeCMLKeOgIuSBJ1BoRsgv4k",
         "media_type": "text/plain"
@@ -345,10 +345,10 @@ The seller's software quotes €1,200.00 before VAT, payment within 14 days. A s
     "iat": 1799659200,
     "obt": {
       "kind": "quote",
-      "deal": "2DJQIS9wwWP_nq_8em-5nw",
-      "from": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
-      "to": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
-      "answers": "sha256:JkNdjj21l29B075mt7SjHX11TleoIHxUtP8oQfhrppY",
+      "deal": "sjq1b6Hug4O4COGCdDWuUw",
+      "from": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
+      "to": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
+      "answers": "sha256:vPTP97kKnbhVY0A56WTIxPCQv5CUnCflMZKBtDgZPVg",
       "terms": {
         "digest": "sha256:lIbqQ2eFp0zDbg3Q7LPxr2Q5dxfgX1flSGywoCfEhGM",
         "media_type": "text/plain"
@@ -392,10 +392,10 @@ The buyer offers €900.00 before VAT, payment within 60 days. The seller's soft
     "iat": 1799660400,
     "obt": {
       "kind": "offer",
-      "deal": "2DJQIS9wwWP_nq_8em-5nw",
-      "from": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
-      "to": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
-      "answers": "sha256:VCFVDn1jyu-vdupQPTM3c0WkmiP_BUlVYlvfXJhDsxM",
+      "deal": "sjq1b6Hug4O4COGCdDWuUw",
+      "from": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
+      "to": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
+      "answers": "sha256:vo3rB1eK6-n4_yukwc3pnVBvFHJAUF_ANzdbve6pfHo",
       "terms": {
         "digest": "sha256:A-GKN4C7cMxCAIy5gjRQabC2suRl-lNFnJ52Fq_1xgg",
         "media_type": "text/plain"
@@ -436,10 +436,10 @@ The buyer orders on the quoted terms, by quantity: 10 hours at €100.00 an hour
     "iat": 1799661600,
     "obt": {
       "kind": "order",
-      "deal": "2DJQIS9wwWP_nq_8em-5nw",
-      "from": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
-      "to": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
-      "answers": "sha256:W0Ey1XWrM0pVYW2UwNI3A1LznPya00Ed3ZQgYp2JYck",
+      "deal": "sjq1b6Hug4O4COGCdDWuUw",
+      "from": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
+      "to": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
+      "answers": "sha256:nQtO3RKrVueOzbejyhG5_n7R4enh5tanAcHqYevHxck",
       "terms": {
         "digest": "sha256:tZZDRFNnQj3R38Od-FSMKnFgZc1OR1Q5GLk20C_PVLY",
         "media_type": "text/plain"
@@ -483,10 +483,10 @@ The seller's software accepts the order, signed with the seller's holder key. Th
     "iat": 1799661900,
     "obt": {
       "kind": "accept",
-      "deal": "2DJQIS9wwWP_nq_8em-5nw",
-      "from": "obt-key:sha256:tlfM7wYaol7g-z8C-kEOBr6HvJjEs2-MW4qsmTiMtXo",
-      "to": "obt-key:sha256:WV4gIYj9gK1zko7aQkkhqCBsq_9tuWxt9-Gj8xO6bjk",
-      "answers": "sha256:jFENe6lJV0RpVIc6TMESUn6xLRSgytwiwnOICkm59b0"
+      "deal": "sjq1b6Hug4O4COGCdDWuUw",
+      "from": "obt-key:sha256:7fnDBdJ-7YCgxVu8t0z46h5zRH5tfd8ZHnmbjmB3jjU",
+      "to": "obt-key:sha256:1PuZSbXfOM6Dmy3JuSPKEPPG4LcITWE_ywrnICJLoJE",
+      "answers": "sha256:tsWMOPZHfHfdslRXkp78Fsk8P26ugR1Af1azTNgja00"
     }
   }
 }
@@ -500,7 +500,7 @@ The seller's agent (`app_example`) issues the invoice FT 2027/7, as a PDF: €1,
 | --- | --- |
 | [`invoice.pdf`](examples-v0/invoice.pdf) | - |
 
-Its SHA-256 is `934909d7d6767f8ee8c2675ab4f96903cb89e5c7fa25149bd5c14e46acbbd0b4`. The receipt names it in `document.file_sha256`, and the acceptance in `document.deal_steps`.
+Its SHA-256 is `2af9f1af1f6ad87081165106e7a516a423fcac2f1cb7dbf8b82d182608286eed`. The receipt names it in `document.file_sha256`, and the acceptance in `document.deal_steps`.
 
 ## The Compliance Receipt {#receipt}
 
@@ -519,7 +519,7 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
     "typ": "dc+sd-jwt",
     "alg": "ES256",
     "x5c": [
-      "MIICazCCAhGgAwIBAgIQAeRgDW6HQThf/vxXqZyc+zAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABHFN1a3XlEC4DBdw/nNZl1pHDtcp4MDYFmVV7MpJVzMj9J6LfeqyQMqv6WbdVCRXxlJu1j0VkeDHB1PQ6BXXuhqjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0gAMEUCIQDNG0wJ72pETB4BSjlis9eyhiRfgzo1LZitJjackhSqHQIgDPAfwMeW/2761PRFmH8ySEmVqIPVFaaC48tGHVFvrfg="
+      "MIICbDCCAhGgAwIBAgIQAVFAmPAoqv2kemqJVccBMTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABGcJ2sUtUb8jnArKIwr0sXJIe6L4zDa0/OwsIH+UEj9VLg2zb0sO0lmmsjv1qNZkoVwx3bJMwY5/2cJDxzZKj+SjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0kAMEYCIQDJJ5e6IMFl81jeGPQ8zWsh6eLB5xXyIDagC12Sr5x2JwIhAM0svvt3WL7PqUplRC0Io3JYIuZlmVvPvQ1kQUPNSZtq"
     ],
     "iat": 1799924400
   },
@@ -527,19 +527,20 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
     "iss": "https://issuer.example",
     "iss_reg_id": "VATPT-000000000",
     "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
-    "vct#integrity": "sha256-ROGdbpvkKYACxY7gSs3QBvbQAPRaazXGNJg3EsdvOac=",
-    "jti": "oJHqwYc3-dgp_NNlKfiqYw",
+    "vct#integrity": "sha256-ayBSVzLEUGG+kLFLmTrU1chrppXTD+GrWQTT06DoI5M=",
+    "jti": "vSG2a0z5tKJrgRt8qW2EbA",
     "iat": 1799924400,
     "nbf": 1799924400,
     "exp": 2145916800,
     "status": {
       "status_list": {
-        "idx": 33,
+        "idx": 2,
         "uri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1"
       }
     },
     "obt": {
-      "rev_id": "914641549012418490",
+      "rev_id": "17449105248533651273",
+      "governing_state": "PT",
       "code_lists": {
         "en16931": "v17b"
       },
@@ -552,21 +553,21 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
         "net": "1000.00",
         "vat": "0.00",
         "gross": "1000.00",
-        "file_sha256": "934909d7d6767f8ee8c2675ab4f96903cb89e5c7fa25149bd5c14e46acbbd0b4",
+        "file_sha256": "2af9f1af1f6ad87081165106e7a516a423fcac2f1cb7dbf8b82d182608286eed",
         "source": "issued_by_issuer",
-        "address": "https://issuer.example/obt/r/a_CmUlg_A3Y161z6bPzD9w",
+        "address": "https://issuer.example/obt/r/DuyQ9Zap9QdJCU9OxY1HTg",
         "line_count": 1,
         "deal_steps": [
-          "sha256:r3hvlefy9mZl1Ty10nkK21GlLptemKk1gI3SIcxzSTo"
+          "sha256:9tPTi-tE4zTmOYoXwuAZVTEEmEzYPG1qIp3Q4zIeCQ4"
         ]
       },
       "seller": {
         "country": "PT",
         "vat_id_on_document": true,
         "_sd": [
-          "45vZPHyzHemkJf2rbyYo8jwjaO5WG1ZojP3wqO3Cip0",
-          "TolCwk25jz_sGR5YyemYHlOLRqyxGcsYyiNMn9JIpfA",
-          "pWlj5PAXyc5_hT_gRzlTRMLVPjGTJK96RzFAmxDPh9g"
+          "4NNPIKZGIaxzUJWlrrFzd3d3ysMkx4ubXnW-haiAM3I",
+          "ChE0U-cYho8w-GqvY7QCgqU-g_iRke4RGyWdN4JYl5w",
+          "zcdYj_70f-kJnMFtdhYadSze9T0psyx_PNcafdY-dfc"
         ]
       },
       "buyer": {
@@ -575,9 +576,9 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
         "business_proof": "vies_number_valid",
         "vat_id_on_document": true,
         "_sd": [
-          "SAzpcXzXUzaFWTdrzd8fyNyPnm6SLqWjrtkoA1abqoM",
-          "rJAbWB-VcW3cCZ-kSLAFIFhBATgtrsHUZpWFTyIbyeQ",
-          "sDjTR7rPtTOZY1VNTep3fMt23Og0Lit3NNcVQKnFoBI"
+          "0MbXxrCwWIi8-8NX-7O6BHIRZxPVMctKJPUuS7avRYI",
+          "Bh38h5-gt0UeTVVXwXlS8tspBAH9t2p18Z7XFEX7FMA",
+          "Uvy5aCTXYhZI6bYWHOJEvUas9WZYpavtTID-0GSG4SM"
         ]
       },
       "made_by": {
@@ -664,7 +665,7 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
           },
           "time": "2027-01-14T10:01:03Z",
           "by": "VATPT-000000000",
-          "proof_digest": "blinded-sha256:TySE7BrwW7NZKnzgH0Rk9h-eBEucG9dF09DhcUQtRpQ",
+          "proof_digest": "blinded-sha256:bHFBOoj0dtU9Lm8vmMRvs1zyLJuFEad9PqW6Mwdj7Hk",
           "reference": "WAPIAAAAX7qPm2Lc"
         },
         {
@@ -700,14 +701,14 @@ The VAT engine decides: a service to a business, so the place of supply is Germa
   },
   "disclosures": [
     {
-      "digest": "pWlj5PAXyc5_hT_gRzlTRMLVPjGTJK96RzFAmxDPh9g",
-      "salt": "vlU383diOeNjAtfGl-SryA",
+      "digest": "ChE0U-cYho8w-GqvY7QCgqU-g_iRke4RGyWdN4JYl5w",
+      "salt": "dtFsiMVAsWPIOrfGbdOogA",
       "name": "tax_id",
       "value": "PT123456780"
     },
     {
-      "digest": "SAzpcXzXUzaFWTdrzd8fyNyPnm6SLqWjrtkoA1abqoM",
-      "salt": "T0M3dKeHc76oIGAFPPvJ2w",
+      "digest": "Bh38h5-gt0UeTVVXwXlS8tspBAH9t2p18Z7XFEX7FMA",
+      "salt": "mpadGfRtXQOR3WuZdf1Now",
       "name": "tax_id",
       "value": "DE123456789"
     }
@@ -856,7 +857,7 @@ What a checker reads to trust the files: the issuer list, which names the two is
     "alg": "ES256",
     "iat": 1799913600,
     "x5c": [
-      "MIIB8TCCAZagAwIBAgIQAUXqyprixCYYlmRPAKg86zAKBggqhkjOPQQDAjBpMQswCQYDVQQGEwJQVDEtMCsGA1UECgwkT0JUIEV4YW1wbGUgTGlzdCBPcGVyYXRvciAobm90IHJlYWwpMSswKQYDVQQDDCJPQlQgZXhhbXBsZSBpc3N1ZXIgbGlzdCAobm90IHJlYWwpMB4XDTI2MTIwMTAwMDAwMFoXDTI4MDEwMTAwMDAwMFowaTELMAkGA1UEBhMCUFQxLTArBgNVBAoMJE9CVCBFeGFtcGxlIExpc3QgT3BlcmF0b3IgKG5vdCByZWFsKTErMCkGA1UEAwwiT0JUIGV4YW1wbGUgaXNzdWVyIGxpc3QgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABBsj9/dN5Ee/PYtwFNLHfEd9Hc2b9Z1uJxj5mC8wjB/HZHH1NydPmwryfDTqSebvUDsk6LcLiqL/qnZ68W3lNeajIDAeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgCAMAoGCCqGSM49BAMCA0kAMEYCIQCKyWaDgVlc7eA28S0LR6aD0hCJ9gbmVJI6IU4fL7JB/AIhALZNEud2LYpWmY4pS7RA8YbubtbkMiRFjTopAe6scU/X"
+      "MIIB8DCCAZagAwIBAgIQAc9VE1h3JnIuEPOpvSNKsTAKBggqhkjOPQQDAjBpMQswCQYDVQQGEwJQVDEtMCsGA1UECgwkT0JUIEV4YW1wbGUgTGlzdCBPcGVyYXRvciAobm90IHJlYWwpMSswKQYDVQQDDCJPQlQgZXhhbXBsZSBpc3N1ZXIgbGlzdCAobm90IHJlYWwpMB4XDTI2MTIwMTAwMDAwMFoXDTI4MDEwMTAwMDAwMFowaTELMAkGA1UEBhMCUFQxLTArBgNVBAoMJE9CVCBFeGFtcGxlIExpc3QgT3BlcmF0b3IgKG5vdCByZWFsKTErMCkGA1UEAwwiT0JUIGV4YW1wbGUgaXNzdWVyIGxpc3QgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABDjcnb3BfUsshp7saS5EiM95WTBIN146R2Lrpy70P0Ue5p7XcTQuLe9uqkajJtfu0zh92w5+aKo143CgI1pNGQqjIDAeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgCAMAoGCCqGSM49BAMCA0gAMEUCIQDnqwV5baiy/1gxi/35rxZCVpODi1BsycrU3JfamXWQMAIgBNSFR6L1Foya8p14iLmSd1KivzZlpyQawY6062UBTDA="
     ]
   },
   "payload": {
@@ -991,7 +992,7 @@ What a checker reads to trust the files: the issuer list, which names the two is
                 "ServiceDigitalIdentity": {
                   "X509Certificates": [
                     {
-                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                      "val": "MIIB5zCCAYygAwIBAgIQAbOwosByfcyGlFs+J+kgaDAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl7FZ55QM5LG9ZO0YlQlYQTtOO6AP3OlnUhUrwZFx7LSBMi0g5pNuWywlFjP4JFUnpE3izl7D5psPoHvxEvE2eaMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSQAwRgIhAIevf/hUB7+4K7t2lCDiVbAjLcD1+vkBzK6Gno0iXiLeAiEA+6DiF6TjAaPdUj3HAB+H1TP71YFMNyBi82y+G1LUzp4="
                     }
                   ]
                 },
@@ -1030,7 +1031,7 @@ What a checker reads to trust the files: the issuer list, which names the two is
                 "ServiceDigitalIdentity": {
                   "X509Certificates": [
                     {
-                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                      "val": "MIIB5zCCAYygAwIBAgIQAbOwosByfcyGlFs+J+kgaDAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl7FZ55QM5LG9ZO0YlQlYQTtOO6AP3OlnUhUrwZFx7LSBMi0g5pNuWywlFjP4JFUnpE3izl7D5psPoHvxEvE2eaMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSQAwRgIhAIevf/hUB7+4K7t2lCDiVbAjLcD1+vkBzK6Gno0iXiLeAiEA+6DiF6TjAaPdUj3HAB+H1TP71YFMNyBi82y+G1LUzp4="
                     }
                   ]
                 },
@@ -1106,7 +1107,7 @@ What a checker reads to trust the files: the issuer list, which names the two is
                 "ServiceDigitalIdentity": {
                   "X509Certificates": [
                     {
-                      "val": "MIIB5jCCAYygAwIBAgIQAU6jmgb7j7gPOgCIXBS5YTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBqJCYBwJS5LshZLQzgR1xZTC7rWvonWsyyXWNA+iEoLoLgQieZdhRLYMXOhRtK8ClGjZCPiXGXcUqHDByy9aNKMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSAAwRQIgdTZx4hgPgU5qSl0fxzp7iaNLA/+CpqCN/8AE1d4Dl0ACIQCr1d5pZ7t7lWm8wjHymbiBg+IqDjWwNh9+1zKiY3Xinw=="
+                      "val": "MIIB5zCCAYygAwIBAgIQAbOwosByfcyGlFs+J+kgaDAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMGExCzAJBgNVBAYTAlBUMSkwJwYDVQQKDCBPQlQgRXhhbXBsZSBBdXRob3JpdHkgKG5vdCByZWFsKTEnMCUGA1UEAwweT0JUIEV4YW1wbGUgUm9vdCBDQSAobm90IHJlYWwpMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl7FZ55QM5LG9ZO0YlQlYQTtOO6AP3OlnUhUrwZFx7LSBMi0g5pNuWywlFjP4JFUnpE3izl7D5psPoHvxEvE2eaMmMCQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAAYwCgYIKoZIzj0EAwIDSQAwRgIhAIevf/hUB7+4K7t2lCDiVbAjLcD1+vkBzK6Gno0iXiLeAiEA+6DiF6TjAaPdUj3HAB+H1TP71YFMNyBi82y+G1LUzp4="
                     }
                   ]
                 },

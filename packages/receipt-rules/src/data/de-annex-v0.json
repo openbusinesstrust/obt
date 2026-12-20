@@ -1,0 +1,75 @@
+{
+  "$comment": "OBT Part 7, Germany annex v0 (obt-part7-de-annex.md), machine-readable; it passes country-annex-v0.schema.json (Part 7, obt-part7-country-annexes.md). The receipt rules read it for a receipt whose governing_state is DE (Part 3 OBT-RCP-4-02).",
+  "country": "DE",
+  "version": "v0",
+  "national_currency": "EUR",
+  "keeping_period": {
+    "calendar_years": 8,
+    "source": "UStG § 14b Abs. 1 Sätze 1 und 3: acht Jahre, ab dem Schluss des Kalenderjahres, in dem die Rechnung ausgestellt worden ist"
+  },
+  "report_authority": "DE-BZST",
+  "report_regimes": {},
+  "document_kinds": {
+    "RE": [
+      "380",
+      "386"
+    ],
+    "GS": [
+      "380",
+      "381",
+      "383",
+      "386"
+    ],
+    "KB": [
+      "380"
+    ],
+    "FA": [
+      "380"
+    ],
+    "BE": [
+      "381",
+      "383"
+    ]
+  },
+  "simplified_kinds": [
+    "KB",
+    "FA"
+  ],
+  "regions": [],
+  "national_acts": {
+    "DE-USTG": "Umsatzsteuergesetz"
+  },
+  "exemption_codes": {},
+  "customer_liable_mention": "Steuerschuldnerschaft des Leistungsempfängers",
+  "margin_scheme_mentions": {
+    "VATEX-EU-D": "Sonderregelung für Reisebüros",
+    "VATEX-EU-F": "Gebrauchtgegenstände/Sonderregelung",
+    "VATEX-EU-I": "Kunstgegenstände/Sonderregelung",
+    "VATEX-EU-J": "Sammlungsstücke und Antiquitäten/Sonderregelung"
+  },
+  "general_rate_article": "12 Abs. 1",
+  "tax_representative": {
+    "required_for": "none",
+    "except": [],
+    "on_document": true,
+    "source": "UStG § 22a Abs. 1: a business established neither in Germany nor in the areas of § 1 Abs. 3 that «im Inland ausschließlich steuerfreie Umsätze ausführt und keine Vorsteuerbeträge abziehen kann, kann sich im Inland durch einen Fiskalvertreter vertreten lassen»; § 22c Nr. 1 bis 3"
+  },
+  "withholding_bases": {},
+  "withholding_waivers": {},
+  "patterns": {},
+  "block_members": {
+    "top": [
+      "kind"
+    ],
+    "decision": [
+      "mention"
+    ],
+    "withholding": []
+  },
+  "national_article_pattern": "^(?:[1-9][0-9]{0,2}[a-z]?(?: (?:Abs\\. [1-9][0-9]?[a-z]?|Satz [1-9][0-9]?|Nr\\. [1-9][0-9]?[a-z]?|Buchst\\. [a-z]|Doppelbuchst\\. [a-z]{2}))*|Anlage [1-5](?: Nr\\. [1-9][0-9]?(?: Buchst\\. [a-z](?: Doppelbuchst\\. [a-z]{2})?)?)?)$",
+  "list_item_act": "DE-USTG",
+  "list_item_pattern": "^(?:Anlage 2 Nr\\. (?:2|3|4|6|7|8|9|11|12|13|15|16|17|18|19|21|22|23|24|28|29|30|31|32|33|34|35|36|37|39|41|42|43|45|46|47|50|51)|Anlage 2 Nr\\. 1 Buchst\\. [bcdefghijk]|Anlage 2 Nr\\. 5 Buchst\\. [ac]|Anlage 2 Nr\\. 10 Buchst\\. [abcdefghijklmn]|Anlage 2 Nr\\. 14 Buchst\\. [abc]|Anlage 2 Nr\\. 26 Buchst\\. [abcdef]|Anlage 2 Nr\\. 40 Buchst\\. [ab]|Anlage 2 Nr\\. 48 Buchst\\. [ab]|Anlage 2 Nr\\. 49 Buchst\\. [abcdef]|Anlage 2 Nr\\. 52 Buchst\\. [abcd]|Anlage 2 Nr\\. 53 Buchst\\. [abc]|Anlage 2 Nr\\. 54 Buchst\\. [ab]|Anlage 2 Nr\\. 55 Buchst\\. [abcde]|Anlage 2 Nr\\. 54 Buchst\\. c Doppelbuchst\\. (?:aa|bb|cc)|12 Abs\\. 2 Nr\\. (?:3|4|6|9|11|14|15)|12 Abs\\. 2 Nr\\. 7 Buchst\\. [abcd]|12 Abs\\. 2 Nr\\. 8 Buchst\\. [ab]|12 Abs\\. 2 Nr\\. 10 Buchst\\. [ab])$",
+  "national": {
+    "steuernummer_pattern": "^DE[0-9]{4}0[0-9]{8}$"
+  }
+}

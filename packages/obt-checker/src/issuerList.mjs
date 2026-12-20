@@ -8,6 +8,9 @@
 //                 list (5-01). It is the certificate itself, not an authority above it.
 //   lastSequence  the LoTESequenceNumber of the newest list that this checker read before (5-03); left out for a first
 //                 read.
+//   lastIssued    the ListIssueDateTime of the newest list that this checker read before (a Date: the `issued` that
+//                 this reader answered for it). A list dated before it is not read (5-03: the list operator does not
+//                 date a list before the list before it). Left out, the date is not checked.
 //   fetchedFrom   the address that the checker read the list from; the OBT host's address of version 0 when it is
 //                 left out (Table 1). The list's DistributionPoints is that address: "A checker holds the list to the
 //                 address it reads it from." After a change of operator it is the location that the old operator's
@@ -17,9 +20,10 @@
 // The order of the check (the order of ISSUER_LIST_CODES): the form of the JWS; its header (4-05: ES256, `iat`, and the signing certificate named by
 // `x5c` or `x5t#S256`); the certificate named is the anchor, and the anchor is in its validity at `now` (5-01); the
 // signature (5-01); only then the payload is read: its type (4-06) and its form (4-01 to 4-04, 8-02); the certificate
-// against the scheme (4-05: its country and its organization); the sequence number (5-03); ListIssueDateTime and
-// NextUpdate against the time of the read (5-02: a list issued more than 300 seconds after it, and a list that has
-// expired, are not read). The 300 seconds are the allowance for clocks of every OBT rule on a time (IAT_TOLERANCE).
+// against the scheme (4-05: its country and its organization); the sequence number, then the date against `lastIssued`
+// (5-03); ListIssueDateTime and NextUpdate against the time of the read (5-02: a list issued more than 300 seconds
+// after it, and a list that has expired, are not read). The 300 seconds are the allowance for clocks of every OBT
+// rule on a time (IAT_TOLERANCE).
 // Nothing of the payload is read before the signature holds: a text that the list operator did not sign costs one
 // hash, and no answer depends on what it holds.
 // The answer: { ok: true, code: 'ok', list, sequence, issued, nextUpdate, nextAnchor } or
@@ -388,13 +392,17 @@ function objectOf(bytes) {
 
 export async function readIssuerList(jws, options = {}) {
   if (!isObject(options)) throw new TypeError('options is an object');
-  const { anchor, lastSequence, fetchedFrom = ISSUER_LIST_ADDRESS, subtle = subtleOf() } = options;
+  const { anchor, lastSequence, lastIssued, fetchedFrom = ISSUER_LIST_ADDRESS, subtle = subtleOf() } = options;
   if (!(anchor instanceof Uint8Array)) throw new TypeError('anchor is the list operator\'s certificate that the checker holds (DER bytes)');
   let signer;
   // The one certificate that the list rests on: with it unreadable there is nothing to go on with, so it is the
   // caller's fault, in the words of anchorsOf.
   try { signer = parseCertificate(anchor); } catch { throw new TypeError(noCertificate('anchor')); }
   if (lastSequence !== undefined && !(Number.isSafeInteger(lastSequence) && lastSequence >= 0)) throw new TypeError('lastSequence is the sequence number of the newest list read before; or it is left out');
+  // A Date that holds no time compares false with every time, so a list dated before it would be read: a TypeError.
+  if (lastIssued !== undefined && (Object.prototype.toString.call(lastIssued) !== '[object Date]' || Number.isNaN(lastIssued.getTime()))) {
+    throw new TypeError('lastIssued is the issue time (a Date that holds a time) of the newest list read before; or it is left out');
+  }
   if (!isHttps(fetchedFrom)) throw new TypeError('fetchedFrom is the https address that the checker read the list from; or it is left out for the OBT host\'s address');
   const now = nowOf(options);
   const fail = (code, detail, rule = ISSUER_LIST_CODES[code]) => ({ ok: false, code, rule, detail });
@@ -472,6 +480,10 @@ export async function readIssuerList(jws, options = {}) {
   }
   // ---- an older list (5-03); a list issued after the time of the read, an expired list (5-02) ----
   if (lastSequence !== undefined && info.LoTESequenceNumber < lastSequence) return fail('rolled_back', `the list has the sequence number ${info.LoTESequenceNumber}; this checker read ${lastSequence} before`);
+  // The list operator does not date a list before the list before it (5-03): the OBT host keeps its status lists by
+  // that date (Part 3 OBT-RCP-9.6-05). No allowance for clocks applies: both dates are the list operator's to set, and
+  // 5-03 binds a new operator too (its first list follows the last list of the one before, 8-02).
+  if (lastIssued !== undefined && read.issued * 1000 < lastIssued.getTime()) return fail('rolled_back', `the list's ListIssueDateTime (${info.ListIssueDateTime}) is before that of the newest list this checker read before (${lastIssued.toISOString()})`);
   // A list issued after the time of the read is not read: its NextUpdate would bound nothing. A clock may be 300
   // seconds off, as for every OBT rule on a time: the list is refused when it is issued MORE than that after the read.
   if (read.issued - now.getTime() / 1000 > IAT_TOLERANCE) return fail('not_yet_issued', `the list's ListIssueDateTime (${info.ListIssueDateTime}) is more than ${IAT_TOLERANCE} seconds after the time of the read`);

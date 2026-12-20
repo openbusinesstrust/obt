@@ -1,0 +1,158 @@
+{
+  "iss": "https://issuer.example",
+  "iss_reg_id": "VATPT-000000000",
+  "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
+  "vct#integrity": "sha256-ayBSVzLEUGG+kLFLmTrU1chrppXTD+GrWQTT06DoI5M=",
+  "jti": "QFM5XM203HTB4WVPENZ83BE6DE",
+  "iat": 1799920920,
+  "nbf": 1799920920,
+  "exp": 2082758400,
+  "status": {
+    "status_list": {
+      "idx": 512872,
+      "uri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1"
+    }
+  },
+  "obt": {
+    "rev_id": "6737528232285729049",
+    "governing_state": "DE",
+    "code_lists": {
+      "en16931": "v17b"
+    },
+    "document": {
+      "type": "380",
+      "number": "2027-B/204",
+      "issue_date": "2027-01-14",
+      "supply_date": "2027-01-13",
+      "currency": "EUR",
+      "net": "1000.00",
+      "vat": "0.00",
+      "gross": "1000.00",
+      "file_sha256": "4c2e9f6b1d3a5c7e9b0d2f4a6c8e0b1d3f5a7c9e1b2d4f6a8c0e2b4d6f8ade01",
+      "gobl": {
+        "uuid": "01a1f0a1-f3c8-7a15-8b42-5d9e3c7f1a07",
+        "dig": {
+          "alg": "sha256",
+          "val": "9ca2b3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7ede02"
+        }
+      },
+      "source": "issued_by_issuer",
+      "address": "https://issuer.example/obt/r/maCQ4gl6xA92CKO3ARekDe",
+      "line_count": 1
+    },
+    "seller": {
+      "country": "DE",
+      "vat_id_on_document": true,
+      "tax_id": "DE123456789"
+    },
+    "buyer": {
+      "country": "FR",
+      "is_business": true,
+      "business_proof": "vies_number_valid",
+      "vat_id_on_document": true,
+      "tax_id": "FR00123456789"
+    },
+    "made_by": {
+      "kind": "connected_app",
+      "app": "app_3k9q",
+      "may_issue": true
+    },
+    "decisions": [
+      {
+        "lines": "all",
+        "net": "1000.00",
+        "vat": "0.00",
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "rate": "0",
+        "vat_category": "AE",
+        "vatex": "VATEX-EU-AE",
+        "law": [
+          {
+            "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+            "article": "44"
+          },
+          {
+            "act": "http://data.europa.eu/eli/dir/2006/112/oj",
+            "article": "196"
+          },
+          {
+            "act": "DE-USTG",
+            "article": "3a Abs. 2 Satz 1",
+            "ref": "de:ustg@2026-09-01/art_3a/par_2/snt_1"
+          }
+        ],
+        "basis": {
+          "facts": [
+            {
+              "kind": "seller_establishment",
+              "source": "seller_stated"
+            },
+            {
+              "kind": "buyer_taxable_status",
+              "source": "checked"
+            },
+            {
+              "kind": "buyer_location",
+              "source": "seller_stated"
+            },
+            {
+              "kind": "supply_nature",
+              "source": "seller_stated"
+            }
+          ]
+        },
+        "engine": {
+          "id": "example-vat",
+          "version": "1.4.0",
+          "data": "rates:2027-01-01;rules:2027-01-01;thresholds:2026-10-01",
+          "decision_id": "vdANJ6fyf0JOwZHVwbgongtS",
+          "inputs_commitment": "hmac-sha256:ZGUgZXhhbXBsZTogOWUzYzdmMWEwYjVkMmU4YzRmNmE"
+        },
+        "de": {
+          "mention": "Steuerschuldnerschaft des Leistungsempfängers"
+        }
+      }
+    ],
+    "withholding": {
+      "applies": false,
+      "known_at": "issue"
+    },
+    "checks": [
+      {
+        "what": "buyer_vat_number",
+        "source": "VIES",
+        "result": {
+          "number": "valid",
+          "name_address": "not_returned"
+        },
+        "time": "2027-01-14T10:01:03Z",
+        "by": "VATPT-000000000",
+        "proof_digest": "blinded-sha256:W1tkZTogMmQ3ZjliMWM0ZTZhOGQwZjNiNWM3ZTlhMWQ",
+        "reference": "WAPIAAAAXc3Ld8q2"
+      },
+      {
+        "what": "app_may_issue",
+        "source": "ISSUER",
+        "result": "valid",
+        "time": "2027-01-14T10:00:10Z",
+        "by": "VATPT-000000000"
+      }
+    ],
+    "assurance": {
+      "treatment": "correct",
+      "terms": "https://issuer.example/obt/receipt-terms/v0",
+      "terms#integrity": "sha256-Pq9vF3kL0mN2bR7xT4cW1yZ8aE5sD6gH9jK2lQ3uV0o="
+    },
+    "de": {
+      "kind": "RE"
+    }
+  }
+}

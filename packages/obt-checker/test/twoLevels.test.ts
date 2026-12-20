@@ -223,10 +223,15 @@ describe('🔴 the same limit for the body of a GOBL document (a permit\'s is in
     expect((await bindingOf({ gobl: { uuid: 'u-1', dig: at64.own } }, at64.file)).code).toBe('ok');
     const at65 = ownFile(65);
     expect([(await bindingOf({ gobl: { uuid: 'u-1', dig: at65.own } }, at65.file)).ok, (await bindingOf({ gobl: { uuid: 'u-1', dig: at65.own } }, at65.file)).code]).toEqual([null, 'gobl_unconfirmed']);
-    // Very deep: the answer is "not confirmed", or "another document" where the engine cannot read the text. Never a throw.
+    // Very deep: where JSON.parse reads the text (as it does here), the envelope names this receipt and its body is too
+    // deep to confirm: not confirmed. Where the engine cannot read it: another document. Never a throw.
     for (const depth of [5000, 200000]) {
-      const binding = await bindingOf({ gobl: { uuid: 'u-1', dig } }, fileOf(depth));
-      expect(['gobl_unconfirmed', 'other_document'], String(depth)).toContain(binding.code);
+      const file = fileOf(depth);
+      let parses = true;
+      try { JSON.parse(Buffer.from(file).toString('utf8')); } catch { parses = false; }
+      expect(await bindingOf({ gobl: { uuid: 'u-1', dig } }, file), String(depth)).toStrictEqual(parses
+        ? { ok: null, code: 'gobl_unconfirmed', detail: 'the envelope names this receipt, but its body\'s digest is not confirmed here: check it with a GOBL tool' }
+        : { ok: false, code: 'other_document', detail: 'this receipt is for another document' });
     }
   });
 });

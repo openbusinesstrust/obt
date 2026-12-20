@@ -1,6 +1,6 @@
 # OBT Part 7: Country annexes
 
-**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 20 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -32,7 +32,7 @@ expression of provisions). "must" and "must not" are not used except in direct c
   schema checks every twin (clause 4).
 - A member that only one country has goes in the twin's `national` block, never at its top.
 - For a State with no annex, the rules that read an annex do not apply. The rest of each Part still does (clause 6).
-- Portugal and Spain have an annex today. France is next (clause 7).
+- Portugal, Spain, Germany and France have an annex today (clause 7).
 
 ## Introduction
 
@@ -87,36 +87,39 @@ Each State's values are in its own annex.
 ## 5 The slots
 
 Each row is one slot: what the annex states, the twin's member that holds it (or "text" where only the annex's text
-does), the rule that reads it, and where Portugal's and Spain's annexes fill it.
+does), the rule that reads it, and where Portugal's, Spain's, Germany's and France's annexes fill it.
 
-| Slot | Twin | The rule that reads it | Portugal | Spain |
-| --- | --- | --- | --- | --- |
-| The national currency | `national_currency` | Part 3 OBT-RCP-5.3-09 (`vat_national`) | Rule OBT-PT-1-01 | Rule OBT-ES-1-01 |
-| The keeping period of the document | `keeping_period` | Part 3 `exp` (5.2-05) | Rule OBT-PT-1-02 | Rule OBT-ES-1-02 |
-| The document kinds, each with its UNTDID 1001 codes | `document_kinds` | Part 3 OBT-RCP-5.3-01 (`type`) | Rule OBT-PT-2-02 | Rule OBT-ES-2-02 |
-| The kinds that are a simplified invoice | `simplified_kinds` | Part 3 OBT-RCP-5.3-17 (`simplified`) | Rule OBT-PT-2-03 | Rule OBT-ES-2-03 |
-| The regions with their own rates | `regions` | Part 3 OBT-RCP-5.5-24 (`place_of_supply.region`), OBT-RCP-4-04 | Rule OBT-PT-3-02 | Rule OBT-ES-3-02 |
-| The acts of its law a decision may cite | `national_acts` | Part 3 OBT-RCP-5.5-17, OBT-RCP-5.5-37; Part 10 OBT-REF-7-03 (each act code's act key) | OBT-PT-3-03, Annex A | OBT-ES-3-03, Annex A |
-| Optional: an act of its law that another act of it approves and prints in its annex, with that approving act (a slot, not a `national` member: Spain's VAT Regulation is "aprobado por el Real Decreto 1624/1992") | `approving_acts` | Part 7 PT OBT-PT-3-08 (a mention may name the approving act) | OBT-PT-3-08, Annex A | Annex A |
-| The one written form of an article of its law | `national_article_pattern` | Part 3 OBT-RCP-5.5-17; Part 10 OBT-REF-7-04 | Rule OBT-PT-3-10 | OBT-ES-3-08, OBT-ES-3-10 |
-| The lists of reduced rates: their act and the form of an item | `list_item_act`, `list_item_pattern` | Part 3 OBT-RCP-5.5-19 (`national_list_item`) | Rule OBT-PT-3-11 | Rule OBT-ES-3-09 |
-| Its exemption codes, each with its words, its EU category with what the category rests on, and its VATEX code, and the table they come from | `exemption_codes`, `exemption_codes_source` | Part 3 OBT-RCP-4-03, OBT-RCP-5.10-03 | OBT-PT-3-04 to 3-08, Annex B | OBT-ES-3-04 to 3-06, Annex B |
-| The words a document carries when the customer is liable (Directive Art. 226 point (11a), in the State's language) | `customer_liable_mention` | Part 7 PT OBT-PT-3-08 | OBT-PT-3-08 («IVA - autoliquidação», CIVA Art. 36.º n.º 13) | Rule OBT-ES-3-07 |
-| The members of its country block, and the form of each | `block_members`, `patterns` | Part 3 OBT-RCP-5.10-02 | Clauses 2, 3 and 4 | Clauses 2, 3 and 4 |
-| Its tax authority and its reporting regimes | `report_authority`, `report_regimes` | Part 3 OBT-RCP-5.8-01, OBT-RCP-5.8-06 | OBT-PT-1-03, OBT-PT-2-05 | OBT-ES-1-03, OBT-ES-2-05 |
-| When a document is final, and whether a receipt waits for the authority's answer | text | Part 3 OBT-RCP-7-01, clause 5.8 | Rule OBT-PT-1-03 | Rule OBT-ES-1-04 |
-| A withholding on the sale, its bases with their rates, its waivers | `withholding_bases`, `withholding_waivers` | Part 3 clause 5.6 (OBT-RCP-5.6-04) | Clause 4 | Clause 4 |
-| The events of a document that its receipt's status follows | text | Part 3 clause 9.7 | Clause 5 | Clause 5 |
-| The tax point, as the State reads it | text | Part 3 clause 3.1 (tax point) | OBT-PT-1-05 (the «exigibilidade», CIVA Arts. 7.º and 8.º) | OBT-ES-1-06 (the «devengo», LIVA art. 75) |
-| The receipt's name in the State's language | text | Part 3 clause 6.4 (the type metadata's `display`) | Rule OBT-PT-1-04 | Rule OBT-ES-1-05 |
-| Members only this State has | `national` | The annex's own rules (4-03) | Annex C (`cius_pt_bt118`, `cius_pt_source`) | Annex C (`regime_authorities`, `margin_scheme_mentions`, `general_rate_article`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`) |
-| The national source of a Business Key's facts | text | Part 1 OBT-KEY-5.5-04, Annex A.2 | Rule OBT-PT-6-01 | Rule OBT-ES-6-01 |
-| Whether a company's register number is its tax number, and its EUID | text | Part 1 OBT-KEY-5.5-04 (`BRIS` for `tax_id`) | Rule OBT-PT-6-02 | Rule OBT-ES-6-02 |
-| The State's own rules for a key's facts | text | Part 1 Annex A.1 (a country annex's rules for keys) | OBT-PT-6-03, OBT-PT-6-04 | OBT-ES-6-03 to OBT-ES-6-05 |
-| The register of its acts for a legal reference | text | Part 10 OBT-REF-7-03 | Annex D | Annex D |
-| The invoices of a session under its rules (informative) | text | Part 11 OBT-TRM-12-04 | Clause 7 | Clause 7 |
-| Its VAT pack | a pack of Part 6 clause 7.1 | Part 6 OBT-CHK-7.4-03 | The Portugal pack | The pack `es`: 25 cases of the Ley del IVA |
-| An example | text | - | Annex E | Annex E |
+| Slot | Twin | The rule that reads it | Portugal | Spain | Germany | France |
+| --- | --- | --- | --- | --- | --- | --- |
+| The national currency | `national_currency` | Part 3 OBT-RCP-5.3-09 (`vat_national`) | Rule OBT-PT-1-01 | Rule OBT-ES-1-01 | Rule OBT-DE-1-01 | Rule OBT-FR-1-01 |
+| The keeping period of the document | `keeping_period` | Part 3 `exp` (5.2-05) | Rule OBT-PT-1-02 | Rule OBT-ES-1-02 | Rule OBT-DE-1-02 | Rule OBT-FR-1-02 |
+| The document kinds, each with its `document.type` values: UNTDID 1001 codes, or `payment_document` where the State has a payment document | `document_kinds` | Part 3 OBT-RCP-5.3-01 (`type`), 5.3-25 | Rule OBT-PT-2-02 | Rule OBT-ES-2-02 (no payment document) | Rule OBT-DE-2-02 (no payment document) | Rule OBT-FR-2-02 (the UNTDID codes 380, 381 and 386 themselves; no payment document) |
+| The kinds that are a simplified invoice | `simplified_kinds` | Part 3 OBT-RCP-5.3-17 (`simplified`) | Rule OBT-PT-2-03 | Rule OBT-ES-2-03 | Rule OBT-DE-2-03 | Rule OBT-FR-2-03 |
+| The regions with their own rates | `regions` | Part 3 OBT-RCP-5.5-24 (`place_of_supply.region`), OBT-RCP-4-04 | Rule OBT-PT-3-02 | Rule OBT-ES-3-02 | Rule OBT-DE-3-02 (none) | Rule OBT-FR-3-02 |
+| The acts of its law a decision may cite | `national_acts` | Part 3 OBT-RCP-5.5-17, OBT-RCP-5.5-37; Part 10 OBT-REF-7-03 (each act code's act key) | OBT-PT-3-03, Annex A | OBT-ES-3-03, Annex A | OBT-DE-3-03, Annex A | OBT-FR-3-03, Annex A |
+| Optional: an act of its law that another act of it approves and prints in its annex, with that approving act (a slot, not a `national` member: Spain's VAT Regulation is "aprobado por el Real Decreto 1624/1992") | `approving_acts` | Part 7 PT OBT-PT-3-08 (a mention may name the approving act) | OBT-PT-3-08, Annex A | Annex A | None | None (Annex A) |
+| The one written form of an article of its law | `national_article_pattern` | Part 3 OBT-RCP-5.5-17; Part 10 OBT-REF-7-04 | Rule OBT-PT-3-10 | OBT-ES-3-08, OBT-ES-3-10 | OBT-DE-3-08, OBT-DE-3-10 | OBT-FR-3-08, OBT-FR-3-10 |
+| The lists of reduced rates: their act and the form of an item | `list_item_act`, `list_item_pattern` | Part 3 OBT-RCP-5.5-19 (`national_list_item`) | Rule OBT-PT-3-11 | Rule OBT-ES-3-09 | Rule OBT-DE-3-09 | Rule OBT-FR-3-09 |
+| Its exemption codes, each with its words, its EU category with what the category rests on, and its VATEX code, and the table they come from | `exemption_codes`, `exemption_codes_source` | Part 3 OBT-RCP-4-03, OBT-RCP-5.10-03 | OBT-PT-3-04 to 3-08, Annex B | OBT-ES-3-04 to 3-06, Annex B | None: OBT-DE-3-04, 3-05, Annex B (the provisions of the Umsatzsteuergesetz, with no codes) | None: France has no national exemption code (OBT-FR-3-04); its VATEX codes are data, Annex B |
+| The words a document carries when the customer is liable (Directive Art. 226 point (11a), in the State's language) | `customer_liable_mention` | Part 7 PT OBT-PT-3-08 | OBT-PT-3-08 («IVA - autoliquidação», CIVA Art. 36.º n.º 13) | Rule OBT-ES-3-07 | Rule OBT-DE-3-07 | Rule OBT-FR-3-07 («Autoliquidation», CGI annexe II art. 242 nonies A, I, 13°) |
+| The words a document carries for each margin scheme (Directive Art. 226 points (13) and (14), in the State's language), by the scheme's VATEX code | `margin_scheme_mentions` | Part 3 OBT-RCP-5.5-15 | OBT-PT-3-08 (the words of M12 to M15) | Rule OBT-ES-3-07 | Rule OBT-DE-3-07 | Rule OBT-FR-3-07 |
+| The article of its law that sets the general rate (Directive Art. 96) | `general_rate_article` | Part 3 OBT-RCP-5.5-18 | Rule OBT-PT-3-14 (CIVA Art. 18.º n.º 1 c)) | Rule OBT-ES-3-11 | Rule OBT-DE-3-11 | Rule OBT-FR-3-11 |
+| Whether a seller established outside the Union that owes the State's VAT itself shall appoint a tax representative, the countries left out, and whether the document names the representative (Directive Arts. 204(1) and 226(15)) | `tax_representative` | Part 3 OBT-RCP-5.4-08, OBT-RCP-5.4-09 | Rule OBT-PT-1-06 | Rule OBT-ES-1-07 | Rule OBT-DE-2-05 (none: only a business whose supplies in Germany are all tax-free may have one, UStG § 22a Abs. 1; the document names it, § 22c Nr. 1 bis 3) | Rule OBT-FR-1-07 (CGI art. 289 A, I; from 1 January 2027 CIBS art. L. 215-28 and L. 152-2; the document names it; the countries left out are open) |
+| The members of its country block, and the form of each | `block_members`, `patterns` | Part 3 OBT-RCP-5.10-02 | Clauses 2, 3 and 4 | Clauses 2, 3 and 4 | Clauses 2, 3 and 4 | Clauses 2, 3 and 4 |
+| Its tax authority and its reporting regimes | `report_authority`, `report_regimes` | Part 3 OBT-RCP-5.8-01, OBT-RCP-5.8-06 | OBT-PT-1-03, OBT-PT-2-05 | OBT-ES-1-03, OBT-ES-2-05 | OBT-DE-1-03 (no regime) | OBT-FR-1-03, OBT-FR-2-04 |
+| When a document is final, and whether a receipt waits for the authority's answer | text | Part 3 OBT-RCP-7-01, clause 5.8 | Rule OBT-PT-1-03 | Rule OBT-ES-1-04 | Rule OBT-DE-1-04 | Rule OBT-FR-1-04 |
+| A withholding on the sale, its bases with their rates, its waivers | `withholding_bases`, `withholding_waivers` | Part 3 clause 5.6 (OBT-RCP-5.6-04) | Clause 4 (a seller not established in Portugal: 4-04) | Clause 4 | Clause 4 (none in version 0) | None (clause 4) |
+| The events of a document that its receipt's status follows | text | Part 3 clause 9.7 | Clause 5 | Clause 5 | Clause 5 | Clause 5 |
+| The tax point, as the State reads it | text | Part 3 clause 3.1 (tax point) | OBT-PT-1-05 (the «exigibilidade», CIVA Arts. 7.º and 8.º) | OBT-ES-1-06 (the «devengo», LIVA art. 75) | OBT-DE-1-06 (the «Ausführung» of the supply, UStG § 13 Abs. 1) | OBT-FR-1-06 (the «exigibilité», CGI art. 269) |
+| The receipt's name in the State's language | text | Part 3 clause 6.4 (the type metadata's `display`) | Rule OBT-PT-1-04 | Rule OBT-ES-1-05 | Rule OBT-DE-1-05 | Rule OBT-FR-1-05 |
+| Members only this State has | `national` | The annex's own rules (4-03) | Annex C (`cius_pt_bt118`, `cius_pt_source`); clause 4 (`non_resident_withholding_rates`, `withholding_relief_bases`) | Annex C (`regime_authorities`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`, `irpf_withholding_waivers`, `withholding_payer_cases`) | Annex C (`steuernummer_pattern`) | Annex C (`term_letter_articles`, `places_without_path`, `franchise_mentions`, `vatex_fr_codes`, `recodification`) |
+| The national source of a Business Key's facts | text | Part 1 OBT-KEY-5.5-04, Annex A.2 | Rule OBT-PT-6-01 | Rule OBT-ES-6-01 | Rule OBT-DE-6-01 | Rule OBT-FR-6-01 |
+| Whether a company's register number is its tax number, and its EUID | text | Part 1 OBT-KEY-5.5-04 (`BRIS` for `tax_id`) | Rule OBT-PT-6-02 | Rule OBT-ES-6-02 | Clause 6 (**[open: country]**) | Rule OBT-FR-6-02 |
+| The State's own rules for a key's facts | text | Part 1 Annex A.1 (a country annex's rules for keys) | OBT-PT-6-03, OBT-PT-6-04 | OBT-ES-6-03 to OBT-ES-6-05 | OBT-DE-6-02 | Clause 6 |
+| The register of its acts for a legal reference | text | Part 10 OBT-REF-7-03 | Annex D | Annex D | Annex D | Annex D |
+| The invoices of a session under its rules (informative) | text | Part 11 OBT-TRM-12-04 | Clause 7 | Clause 7 | Clause 7 | Clause 7 |
+| Its VAT pack | a pack of Part 6 clause 7.1 | Part 6 OBT-CHK-7.4-03 | The Portugal pack | The pack `es`: 25 cases of the Ley del IVA | The pack `de`: 23 cases of the Umsatzsteuergesetz | The pack `fr`: 26 cases of the CGI |
+| An example | text | - | Annex E | Annex E | Annex E | Annex E |
 
 An exemption code's EU category rests on the law. Its `category_source` is `law` when the provisions of the VAT
 Directive that the code's national provision applies give the category. It is `convention` when the annex chooses the
@@ -128,8 +131,9 @@ State's tax authority. The annex's text names the Directive provisions for each 
 what a checker reads). A VAT engine is checked against the category, never the other way round.
 
 **[open: build]** The Business Key's slots are text only: the key's rules read the national source code from Part 1 Annex
-A.2. Spain is the second State to fill them (OBT-ES-6-01 to 6-05). Spain's rules apply once Part 1 admits Spain: in
-version 0, Part 1 names a source for keys for Portugal only (Part 1 OBT-KEY-5.3-04). Their members of the twin come next.
+A.2. Spain, Germany and France fill them too (OBT-ES-6-01 to 6-05, OBT-DE-6-01 and 6-02, OBT-FR-6-01 and 6-02). Their
+rules apply once Part 1 admits each State: in version 0, Part 1 names a source for keys for Portugal only (Part 1
+OBT-KEY-5.3-04). Their members of the twin come next.
 
 ## 6 A State with no annex
 
@@ -144,7 +148,8 @@ version 0, Part 1 names a source for keys for Portugal only (Part 1 OBT-KEY-5.3-
 | --- | --- | --- | --- |
 | Portugal | `obt-part7-pt-annex.md` | `receipt-v0/pt-annex-v0.json` | v0 working draft |
 | Spain | `obt-part7-es-annex.md` | `receipt-v0/es-annex-v0.json` | v0 working draft |
-| France | - | - | **[open: country]**: after Spain |
+| Germany | `obt-part7-de-annex.md` | `receipt-v0/de-annex-v0.json` | v0 working draft |
+| France | `obt-part7-fr-annex.md` | `receipt-v0/fr-annex-v0.json` | v0 working draft |
 
 ## History
 
@@ -168,3 +173,19 @@ version 0, Part 1 names a source for keys for Portugal only (Part 1 OBT-KEY-5.3-
 | v0 working draft | 15 December 2026 | Clause 5: Spain's VAT pack is `es`, 25 cases of the Ley del IVA in force on 4 December 2026, so the [open: build] on Spain's pack is closed. |
 | v0 working draft | 17 December 2026 | Clause 5: the row of `national` names Spain's members, as it names Portugal's. Spain's new ones are `corporate_tax_nif_letters` and `rirpf_withholding_bases` (Part 7 ES OBT-ES-4-06: a sociedad anónima or limitada pays the corporate income tax, so it names no head of the IRPF regulation). The row of a State's own rules for a key's facts names Spain's OBT-ES-6-05 (when a Spanish VAT number exists). Clause 5: Spain's key rules (OBT-ES-6-01 to 6-05) apply once Part 1 admits Spain. |
 | v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |
+| v0 working draft | 19 December 2026 | Clause 5: the row of `national` names Spain's new member `irpf_withholding_waivers` (Part 7 ES OBT-ES-4-06: a sociedad anónima or limitada names no exception of the IRPF). |
+| v0 working draft | 19 December 2026 | Clause 5: two slots, `margin_scheme_mentions` and `general_rate_article`. The first holds the words a document carries for each margin scheme (Directive Art. 226 points (13) and (14)), the second the article that sets the general rate. Every State has both, and Germany is the second State to fill them, so they leave Spain's `national` (OBT-ANX-4-03) with the same values. Portugal fills them too, and the schema requires both. No rule changed. |
+| v0 working draft | 19 December 2026 | Germany's annex (`obt-part7-de-annex.md`, twin `receipt-v0/de-annex-v0.json`): clause 5 gets its column, clause 7 its row. France has no annex yet. Germany fills `national` with `steuernummer_pattern` (Annex C). No rule of this Part changed. |
+| v0 working draft | 19 December 2026 | Clause 5: the slot `tax_representative` (Part 3 OBT-RCP-5.4-08, 5.4-09). Its members are `required_for` (`non_union_sellers` or `none`), `except` (the countries left out), `on_document` (whether the State's document names the representative) and `source`. Portugal fills it in OBT-PT-1-06, Spain from Ley 37/1992 art. 164.Uno.7.º. An annex is read for the receipt whose `governing_state` is its State (Part 3 OBT-RCP-4-02). |
+| v0 working draft | 19 December 2026 | France's annex (`obt-part7-fr-annex.md`, twin `receipt-v0/fr-annex-v0.json`): clause 5 gets its column, after Germany's, where its annex fills each slot or marks it open. Clause 7 gets France's row, in place of the open one. No rule of this Part changed. |
+| v0 working draft | 20 December 2026 | Clause 5: Germany's cell of `tax_representative` names its rule, OBT-DE-2-05: only a business whose supplies in Germany are all tax-free may have a Fiskalvertreter (UStG § 22a Abs. 1), and the document names it (§ 22c Nr. 1 bis 3). |
+| v0 working draft | 20 December 2026 | Clause 5: Spain's cell of `tax_representative` names its rule, OBT-ES-1-07 (Ley 37/1992 art. 164.Uno.7.º; Norway left out; the document does not name the representative). |
+| v0 working draft | 20 December 2026 | Clause 5: the slot `document_kinds` maps a kind to `document.type` values, which may be `payment_document` where the State has a payment document (Part 3 OBT-RCP-5.3-24, 5.3-25). |
+| v0 working draft | 20 December 2026 | Clause 5: France's cell of `document_kinds` says France has no payment document (Annex FR, OBT-FR-2-02). |
+| v0 working draft | 20 December 2026 | Clause 5: Portugal's cell of `national` names its two members of clause 4. `non_resident_withholding_rates` holds the rates of a final withholding on the income of a seller not established in Portugal (CIRC Art. 87.º n.º 4). `withholding_relief_bases` holds the bases a treaty relief in part reaches (CIRC Art. 98.º n.º 1 and CIRS Art. 101.º-C n.º 1). Portugal's cell of the withholding row points to 4-04. The schema's `national` names both members too. No rule of this Part changed. |
+| v0 working draft | 20 December 2026 | Clause 5: Spain's and Germany's cells of `document_kinds` say that the State has no payment document, as France's does (their annexes map no kind to `payment_document`). Words only. |
+| v0 working draft | 20 December 2026 | Clause 5: Portugal's cell of `general_rate_article` names the rule that reads it, OBT-PT-3-14 (Annex PT), as Spain's, Germany's and France's cells do. |
+| v0 working draft | 20 December 2026 | Clause 5: France's cell of `national` names `recodification` (Annex FR, Annex C: the day from which France's VAT law is the CIBS, and its general rate article). |
+| v0 working draft | 20 December 2026 | Clause 5: Spain's cell of `national` names its new member `withholding_payer_cases` (Part 7 ES OBT-ES-4-07). The member holds the cases in which a payer with neither its seat nor an establishment in Spain withholds, and the taxes each reaches. |
+| v0 working draft | 20 December 2026 | Editorial: plainer words in the text added since 18 December 2026; no rule changed. |
+| v0 working draft | 20 December 2026 | Clause 5, the note on the Business Key's slots: France fills them too (OBT-FR-6-01, 6-02), and the rules of Spain, Germany and France apply once Part 1 admits each State (it named Spain and Germany, and said so of Spain only). |

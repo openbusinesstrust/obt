@@ -80,7 +80,7 @@ function outOfForm(value: Json): Json[] {
 
 /** A receipt as a test changes it: the members that the changes below name. */
 type Members = Record<string, Json>;
-interface Loose { obt: { document: Members; seller: Members; buyer: Members; decisions: Members[]; withholding: Members; pt: Members; report: Json; checks: Json } }
+interface Loose { obt: { governing_state: Json; document: Members; seller: Members; buyer: Members; decisions: Members[]; withholding: Members; pt: Members; report: Json; checks: Json } }
 /** A vector by its name, as a copy to change. */
 const copyOf = (name: string): Loose => {
   const v = [...vectors.valid, ...vectors.invalid].find((x) => x.name === name);
@@ -112,8 +112,15 @@ const MORE_SPEC: Array<[string, string, (c: Loose) => void, string[]]> = [
   }, []],
   // The same receipt with a VAT identifier on it and no e-invoice: BR-O-02 does not apply, until `einvoices` is there.
   ['out of scope with a VAT identifier, no e-invoice', 'M40 on a service to a business outside the EU (O, VATEX-EU-O)', () => undefined, []],
-  // A French national VATEX code between French parties: OBT-RCP-5.5-09 reads both countries.
-  ['a French VATEX code between French parties', 'the example', (c) => { c.obt.decisions[0].vatex = 'VATEX-FR-AE'; c.obt.seller.country = 'FR'; c.obt.buyer.country = 'FR'; }, []],
+  // A French national VATEX code between French parties: OBT-RCP-5.5-09 reads both countries. The customer owes the VAT,
+  // so France, the seller's State, governs (OBT-RCP-4-02): its report goes to the DGFiP (OBT-FR-2-04) and its decision
+  // cites French law.
+  ['a French VATEX code between French parties', 'the example', (c) => {
+    c.obt.decisions[0].vatex = 'VATEX-FR-AE'; c.obt.seller.country = 'FR'; c.obt.buyer.country = 'FR'; c.obt.governing_state = 'FR';
+    c.obt.report = (c.obt.report as Members[]).map((r) => ({ ...r, to: 'FR-DGFIP', regime: 'FR-EREPORTING' }));
+    const law = c.obt.decisions[0].law as Members[];
+    c.obt.decisions[0].law = [...law.filter((l) => !String(l.act).startsWith('PT-')), { act: 'FR-CIBS', article: 'L. 211-92' }];
+  }, []],
   // A supply over a period, alone and with a chargeable date: OBT-RCP-5.3-07 and the tax point read them.
   ['a supply over a period', 'the example', (c) => { delete c.obt.document.supply_date; c.obt.document.supply_period = { start: '2027-01-01', end: '2027-01-13' }; }, []],
   ['a supply over a period with a chargeable date', 'the example', (c) => { delete c.obt.document.supply_date; c.obt.document.supply_period = { start: '2027-01-01', end: '2027-01-13' }; c.obt.document.chargeable_date = '2027-01-13'; }, []],
@@ -197,8 +204,12 @@ function refusedPlaces(failures: string[]): Array<[string, boolean]> {
 }
 /** Whether a refused place puts a member out of its form: the member itself, a place inside it, or a closed place above it. */
 const outOfFormBy = ([place, closes]: [string, boolean], member: string): boolean => place === member || place.startsWith(`${member}/`) || (closes && member.startsWith(`${place}/`));
-/** The governing State's annex is chosen by the seller's country: every rule of the annex needs it in its form. */
-const ANNEX = '/seller/country';
+/** The governing State's annex is chosen by `governing_state` (OBT-RCP-4-02): every rule of the annex needs it in its form. */
+const ANNEX = '/governing_state';
+/** The payer's State, which rules a withholding with no country block (OBT-RCP-5.6-05). */
+const PAYER = ['/buyer/country', '/buyer/establishment_country'];
+/** Whether the buyer drew up the document (OBT-RCP-5.3-23), which 4-02, 5.5-28, 5.7-19 to 5.7-21 and OBT-PT-3-13 read. */
+const SELF_BILLED = '/document/self_billed';
 /** The tax point (OBT-RCP-5.5-38, 5.5-39): the first that is there of the chargeable date, the supply date, the period's end. */
 const taxPointOf = (_line: string, claims: Json): string[] => {
   const doc = (claims as { obt: { document: Members } }).obt.document;
@@ -215,7 +226,7 @@ const taxPointOf = (_line: string, claims: Json): string[] => {
 const READS: Record<string, string[] | ((line: string, claims: Json) => string[])> = {
   // Clause 5.1 to 5.4: the document, the parties, the top level.
   'OBT-RCP-5.1-06': (line) => ['/code_lists', ...(line.includes(': currency ') ? ['/document/currency', '/document/vat_national/currency'] : []),
-    ...(line.includes(': country ') ? ['/seller/country', '/buyer/country', '/buyer/establishment_country', '/document/deliver_to_country'] : [])],
+    ...(line.includes(': country ') ? ['/governing_state', '/seller/country', '/buyer/country', '/buyer/establishment_country', '/document/deliver_to_country'] : [])],
   'OBT-RCP-5.1-07': (line, claims) => {
     const own = (claims as { obt: { report?: Members[]; checks?: Members[]; decisions?: Array<{ law?: Members[] }> } }).obt;
     // A time: the entry (a report, a check) that holds it.
@@ -228,48 +239,61 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   },
   'OBT-RCP-5.2-04': ['/iat', '/nbf'],
   // Spain's period counts from the later of the document's year and its tax point's (OBT-ES-1-02).
-  'OBT-RCP-5.2-05': (_line, claims) => ['/exp', '/document/issue_date', '/seller/country',
-    ...((claims as { obt: { seller?: Members } }).obt.seller?.country === 'ES' ? ['/document/chargeable_date', '/document/supply_date', '/document/supply_period', '/document/cash_accounting'] : [])],
+  'OBT-RCP-5.2-05': (_line, claims) => ['/exp', '/document/issue_date', ANNEX,
+    ...((claims as { obt: { governing_state?: unknown } }).obt.governing_state === 'ES' ? ['/document/chargeable_date', '/document/supply_date', '/document/supply_period', '/document/cash_accounting'] : [])],
   'OBT-RCP-5.3-07': ['/document/supply_period'],
   'OBT-RCP-5.3-08': ['/document/net', '/document/vat', '/document/gross'],
+  'OBT-RCP-5.3-25': ['/document/type', ANNEX],
   'OBT-RCP-5.3-09': (line) => {
-    if (line.includes('is required')) return ['/document/currency', '/document/vat', '/document/vat_national', '/seller/country'];
+    if (line.includes('is required')) return ['/document/currency', '/document/vat', '/document/vat_national', ANNEX];
     if (line.includes('opposite sign')) return ['/document/vat', '/document/vat_national/amount'];
-    if (line.includes('must be in')) return ['/document/vat_national/currency', '/seller/country'];
+    if (line.includes('must be in')) return ['/document/vat_national/currency', ANNEX];
     return ['/document/vat_national/currency', '/document/currency'];
   },
   'OBT-RCP-5.3-10': ['/document/deliver_to_country', '/decisions'],
   'OBT-RCP-5.3-15': ['/document/type', '/document/chargeable_date', '/document/supply_date'],
   'OBT-RCP-5.3-18': ['/document/einvoices'],
   'OBT-RCP-5.4-04': ['/decisions', '/seller/vat_id_on_document', '/buyer/vat_id_on_document', '/buyer/is_business', '/buyer/business_proof'],
+  'OBT-RCP-5.4-07': ['/buyer/is_seller', '/buyer/country', '/seller/country', '/buyer/is_business'],
+  // The tax representative: the seller's State beside the governing one, and the representative's number.
+  'OBT-RCP-5.4-08': (line) => (line.includes('number is one of') ? ['/seller/tax_representative', ANNEX] : ['/seller/tax_representative', '/seller/country', ANNEX]),
+  'OBT-RCP-5.4-09': ['/seller/tax_representative', '/seller/country', ANNEX],
   // Clause 5.5: the rules that need every decision, then the rules about one decision.
   'OBT-RCP-5.5-02': ['/decisions', '/document/line_count'],
   'OBT-RCP-5.5-03': ['/decisions', '/document/net'],
   'OBT-RCP-5.5-04': ['/decisions', '/document/vat'],
   'OBT-RCP-5.5-06': ['/decisions'],
-  'OBT-RCP-5.5-10': ['/decisions', '/document/einvoices', '/seller/country'],
+  'OBT-RCP-5.5-10': ['/decisions', '/document/einvoices', ANNEX],
   'OBT-RCP-5.5-05': [],
-  'OBT-RCP-5.5-07': ['/seller/country'],
+  'OBT-RCP-5.5-07': [ANNEX],
   'OBT-RCP-5.5-08': [],
   'OBT-RCP-5.5-09': ['/seller/country', '/buyer/country'],
-  'OBT-RCP-5.5-17': ['/seller/country'],
-  'OBT-RCP-5.5-18': ['/seller/country'],
+  'OBT-RCP-5.5-17': [ANNEX],
+  'OBT-RCP-5.5-18': [ANNEX],
   'OBT-RCP-5.5-19': [],
   'OBT-RCP-5.5-20': [],
   'OBT-RCP-5.5-21': ['/checks'],
   'OBT-RCP-5.5-22': ['/assurance/treatment', '/decisions'],
-  'OBT-RCP-5.5-28': [],
+  // The credit note's condition reads the document's type, and the check that the proof was in hand at issue.
+  'OBT-RCP-5.5-28': (line) => (line.includes('buyer_acknowledgement_pending is only') || line.includes('buyer_acknowledgement_pending is not for a self-billed')
+    ? ['/document/type', SELF_BILLED] : line.includes('nothing waits') ? ['/document/type', SELF_BILLED, '/checks'] : []),
+  'OBT-RCP-5.5-40': [],
   'OBT-RCP-5.5-36': [],
   'OBT-RCP-5.5-37': [],
   'OBT-RCP-5.5-38': taxPointOf,
   'OBT-RCP-5.5-39': taxPointOf,
-  'OBT-RCP-4-02': ['/seller/country'],
+  // The day of the supply: the supply date, else the issue date.
+  'OBT-RCP-5.5-41': (_line, claims) => ((claims as { obt: { document: Members } }).obt.document.supply_date !== undefined ? ['/document/supply_date'] : ['/document/supply_date', '/document/issue_date']),
+  'OBT-RCP-4-02': ['/seller/country', ANNEX, '/decisions', SELF_BILLED],
   // Clause 5.7 and 5.8.
   'OBT-RCP-5.7-05': (line, claims) => {
     const what = / check (\S+) by /.exec(line)?.[1];
     const entry = ((claims as { obt: { checks?: Members[] } }).obt.checks ?? []).findIndex((k) => k.what === what);
     return ['/iss_reg_id', entry < 0 ? '/checks' : `/checks/${entry}`];
   },
+  'OBT-RCP-5.7-19': ['/document/type', SELF_BILLED],
+  'OBT-RCP-5.7-20': [SELF_BILLED, '/checks'],
+  'OBT-RCP-5.7-21': [SELF_BILLED, '/checks'],
   'OBT-RCP-5.8-06': [ANNEX],
   'OBT-RCP-5.8-07': ['/document/issue_date'],
   'OBT-RCP-5.8-08': ['/report'],
@@ -279,8 +303,9 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-2-03': [ANNEX, '/pt/kind', '/document/simplified'],
   'OBT-PT-2-04': [ANNEX, '/pt/atcud'],
   'OBT-PT-2-05': [ANNEX],
-  'OBT-PT-2-06': [ANNEX, '/pt/hash_chars'],
+  'OBT-PT-2-06': [ANNEX, '/pt/hash_chars', '/document/type'],
   'OBT-PT-2-07': [ANNEX, '/pt/certified_program'],
+  'OBT-PT-2-09': [ANNEX, '/document/type', '/pt/kind', '/document/cash_accounting', '/buyer/is_business', '/report'],
   'OBT-PT-3-01': [ANNEX],
   'OBT-PT-3-02': [ANNEX],
   'OBT-PT-3-03': [ANNEX],
@@ -292,16 +317,63 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-3-10': [ANNEX],
   'OBT-PT-3-11': [ANNEX],
   'OBT-PT-3-12': ['/decisions', '/buyer/is_business', '/seller/country'],
-  'OBT-PT-4-01': (line) => [ANNEX, `/withholding/pt/${/ withholding\.pt\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
-  'OBT-PT-4-02': [ANNEX, '/withholding/applies', '/withholding/pt/basis', '/withholding/rate'],
-  'OBT-PT-4-03': [ANNEX, '/withholding/applies', '/withholding/pt/waiver'],
-  'OBT-PT-4-05': [ANNEX, '/withholding/applies', '/withholding/pt/basis', '/buyer/country', '/buyer/establishment_country'],
-  // Part 7-ES: the rules a vector fails. 3-06 holds where Spain governs; 3-08 and 3-11 on every receipt (OBT-RCP-4-04),
-  // 3-11 for a seller of another State; 4-06 reads the seller's NIF beside the withholding's basis.
+  'OBT-PT-3-13': [ANNEX, '/document/type', '/checks', SELF_BILLED],
+  'OBT-PT-3-14': [ANNEX],
+  // A withholding's rules are its block's State's, or with no block the payer's State's (OBT-RCP-5.6-05).
+  'OBT-PT-4-01': (line) => ['/withholding/pt', `/withholding/pt/${/ withholding\.pt\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
+  // 4-02 and 4-03 read the seller's State (a seller abroad has the rates of CIRC Art. 87.º n.º 4) and each other's member
+  // (a waiver of CIRC Art. 98.º or CIRS Art. 101.º-C may relieve the withholding in part); 4-06 reads the seller's State.
+  'OBT-PT-4-02': ['/withholding/pt', '/withholding/applies', '/withholding/pt/basis', '/withholding/rate', '/withholding/pt/waiver', '/seller/country', ...PAYER],
+  'OBT-PT-4-03': ['/withholding/pt', '/withholding/applies', '/withholding/pt/waiver', '/withholding/pt/basis', '/withholding/rate', '/seller/country', ...PAYER],
+  'OBT-PT-4-05': ['/withholding/pt', '/withholding/applies', '/withholding/pt/basis', ...PAYER],
+  'OBT-PT-4-06': ['/withholding/pt', '/withholding/pt/waiver', '/seller/country'],
+  'OBT-PT-4-07': ['/withholding/pt', '/withholding/pt/basis', '/seller/country'],
+  // Part 7-ES: the rules a vector fails. 3-06 holds where Spain governs; 3-08, 3-11 and 3-13 on every receipt (OBT-RCP-4-04),
+  // 3-11 for a receipt another State governs, 3-13 reading only the decision; 4-02 asks a withholding's basis; 4-06 reads
+  // the seller's NIF beside its basis and waiver; 4-07 reads the payer's seat and establishment and its stated case.
   'OBT-ES-3-06': [ANNEX],
   'OBT-ES-3-08': [],
-  'OBT-ES-3-11': ['/seller/country'],
-  'OBT-ES-4-06': [ANNEX, '/withholding/applies', '/withholding/es/basis', '/seller/tax_id'],
+  'OBT-ES-3-11': ['/governing_state'],
+  'OBT-ES-3-13': [],
+  'OBT-ES-4-02': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/rate', ...PAYER],
+  'OBT-ES-4-06': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/es/waiver', '/seller/tax_id', ...PAYER],
+  'OBT-ES-4-07': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/es/payer_case', ...PAYER],
+  // Part 7-DE: where Germany governs (ANNEX), the blocks and 2-04's tax number; 3-02, 3-03, 3-08, 3-09 and 3-11 on every
+  // receipt (OBT-RCP-4-04), reading only the decision, and 3-11 the seller's State; 4-01 wherever a `de` block is
+  // (OBT-RCP-5.6-05: the block's State rules it).
+  'OBT-DE-2-01': (line) => [ANNEX, `/de/${/ de\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
+  // A payment document that Spain governs (OBT-RCP-5.3-25): no Spanish kind fits it.
+  'OBT-ES-2-02': [ANNEX, '/es/kind', '/document/type'],
+  'OBT-DE-2-02': [ANNEX, '/de/kind', '/document/type'],
+  'OBT-DE-2-03': [ANNEX, '/de/kind', '/document/simplified', '/document/currency', '/document/gross', '/decisions'],
+  'OBT-DE-2-04': [ANNEX, '/seller/tax_id', '/seller/vat_id_on_document'],
+  'OBT-DE-2-05': [ANNEX, '/seller/tax_representative'],
+  'OBT-DE-2-06': [ANNEX, '/de/kind', '/document/self_billed'],
+  'OBT-DE-3-01': [ANNEX],
+  'OBT-DE-3-02': [],
+  'OBT-DE-3-03': [],
+  'OBT-DE-3-07': [ANNEX],
+  'OBT-DE-3-08': [],
+  'OBT-DE-3-09': [],
+  'OBT-DE-3-11': ['/governing_state'],
+  'OBT-DE-4-01': (line) => ['/withholding/de', `/withholding/de/${/ withholding\.de\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
+  // Part 7-FR: the rules a vector fails. Clause 2, 3-01 and 3-07 hold where France governs; 3-02, 3-03, 3-08 and 3-11 on
+  // every receipt (OBT-RCP-4-04), 3-11 for a seller of another State; 4-01 on a `fr` withholding block wherever it is
+  // (OBT-RCP-5.6-05). 2-03 reads the document's net, currency, type and preceding documents, and every decision's scheme.
+  'OBT-FR-2-01': (line) => [ANNEX, `/fr/${/ fr\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
+  'OBT-FR-2-02': [ANNEX, '/document/type'],
+  'OBT-FR-2-03': [ANNEX, '/document/simplified', '/document/type', '/document/currency', '/document/net', '/document/preceding', '/decisions'],
+  'OBT-FR-2-04': [ANNEX],
+  'OBT-FR-3-01': [ANNEX],
+  'OBT-FR-3-02': [],
+  'OBT-FR-3-03': [],
+  // 3-05 reads the document's type; 3-09 and 3-11 the tax point, which decides the code (the CGI, or from 1 January 2027 the CIBS).
+  'OBT-FR-3-05': [ANNEX, '/document/type'],
+  'OBT-FR-3-07': [ANNEX],
+  'OBT-FR-3-08': [],
+  'OBT-FR-3-09': taxPointOf,
+  'OBT-FR-3-11': (line, claims) => ['/governing_state', ...taxPointOf(line, claims)],
+  'OBT-FR-4-01': (line) => ['/withholding/fr', `/withholding/fr/${/ withholding\.fr\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
 };
 const ENTRY: Readonly<Record<string, string>> = { decision: 'decisions', report: 'report', check: 'checks' };
 /** The members whose form the rule of a failure line needs. */

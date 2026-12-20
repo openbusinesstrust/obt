@@ -150,6 +150,17 @@ export async function makeSeal({ now, iss, orgId = 'VATPT-000000000', policy = '
     const tbs = seq(int([1]), ECDSA_SHA256, rootName, utcTime(new Date(at)), utcTime(new Date(at + day)), seq(entry));
     return seq(tbs, ECDSA_SHA256, bits(await derSign(rootKey.privateKey, tbs)));
   };
+  /**
+   * The root's revocation list issued at `thisUpdate` (its next update `nextUpdate`, a day later when left out), with an
+   * entry for each of `entries`: { serial, revokedAt, reason } (reason: a CRLReason code, RFC 5280 clause 5.3.1, as its
+   * reasonCode; none when left out).
+   */
+  const crlAt = async ({ thisUpdate, nextUpdate = new Date(thisUpdate.getTime() + day), entries = [] }) => {
+    const listed = entries.map(({ serial, revokedAt, reason }) => seq(int(serial), utcTime(revokedAt),
+      ...(reason === undefined ? [] : [seq(extension('2.5.29.21', der(0x0a, Uint8Array.from([reason]))))])));
+    const tbs = seq(int([1]), ECDSA_SHA256, rootName, utcTime(thisUpdate), utcTime(nextUpdate), ...(listed.length === 0 ? [] : [seq(...listed)]));
+    return seq(tbs, ECDSA_SHA256, bits(await derSign(rootKey.privateKey, tbs)));
+  };
   const x5c = [Buffer.from(seal).toString('base64')];
   /**
    * A standby certificate (Part 3 OBT-RCP-9.6-01): the certificate of `publicKey` that this seal's key signs, its
@@ -196,7 +207,7 @@ export async function makeSeal({ now, iss, orgId = 'VATPT-000000000', policy = '
     { alg: 'ES256', typ: 'statuslist+jwt', x5c },
     { sub: uri, iat, exp, ttl: 600, status_list: { bits: width, lst: b64u(deflateSync(new Uint8Array(64))) } },
   );
-  return { anchors: { trustAnchors: [root], trustAnchorIssuers: [[orgId]], trustAnchorPolicies: [{ [orgId]: [policy] }] }, crl, crlRevokingSeal, crlRevokingForKeyCompromise, x5c, privateKey: sealKey.privateKey, sign, sdJwt, statusList, standbyCertificate, reissue, newKey };
+  return { anchors: { trustAnchors: [root], trustAnchorIssuers: [[orgId]], trustAnchorPolicies: [{ [orgId]: [policy] }] }, crl, crlRevokingSeal, crlRevokingForKeyCompromise, crlAt, x5c, privateKey: sealKey.privateKey, sign, sdJwt, statusList, standbyCertificate, reissue, newKey };
 }
 
 /**

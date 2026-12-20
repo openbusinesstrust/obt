@@ -1,12 +1,13 @@
 // The test issuer list of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-02): "The runner checks with a test issuer
 // list that names that authority for that issuer and kind, in the form of [5] clause 4."
 // The runner makes one list for one run: one issuer, one service (receipts), the issuer's own test certification
-// authority. It signs the list with a key that it makes for that run and drops after it, and reads the list with the
+// authority, and the package's test standby key (7.5-09, testStandbyKey.mjs) as the list's OBT standby key. It signs the list with a key that it makes for that run and drops after it, and reads the list with the
 // reference checker's own reader, so the trust anchors of the test come out of the same code as the ones of a real
 // check. The list is never published, and it is no list of OBT: its operator is "OBT issuer test runner".
 import { ISSUER_LIST_ADDRESS, ISSUER_LIST_SERVICE_TYPES, ISSUER_LIST_TYPE, readIssuerList, trustAnchorsAt } from '@openbusinesstrust/checker/issuer-list';
 import { X509Certificate } from 'node:crypto';
 import { selfSignedCertificate } from './der.mjs';
+import { standbyKeyBytes } from './testStandbyKey.mjs';
 
 /** The name of the operator of a test list: the one organization of its certificate, and its SchemeOperatorName. */
 export const TEST_LIST_OPERATOR = 'OBT issuer test runner';
@@ -39,8 +40,10 @@ const grantedFrom = (authority, issued) => {
  * Makes the test issuer list of one run: `{ jws, anchor }`. `issuer` is `{ name, organizationIdentifier }`,
  * `authority` the DER certificate of the issuer's test certification authority, `territory` the State of the test
  * (the governing State of the set), `now` the time of the run. The list is issued at `now` (to the second), names
- * the service as granted from the start of the authority's certificate (no later than that second), and is due again
- * a day later. `anchor` is the certificate of the key that signed it; the key is not kept.
+ * the service as granted from the start of the authority's certificate (no later than that second), names the test
+ * standby key (TEST_STANDBY_KEY) as the OBT standby key, and is due again a day later. `anchor` is the certificate of
+ * the key that signed it; the key is not kept. An issuer reads this list to make its standby certificate for the test
+ * (makeStandbyCertificate of `@openbusinesstrust/checker/standby`, with testIssuerList).
  */
 export async function makeTestIssuerList({ issuer, authority, sealPolicies, territory, now, subtle = globalThis.crypto.subtle }) {
   if (!Array.isArray(sealPolicies) || sealPolicies.length === 0 || !sealPolicies.every((oid) => typeof oid === 'string')) throw new TypeError('makeTestIssuerList: sealPolicies is the list of the certificate policy OIDs of the issuer\'s seal certificates');
@@ -70,6 +73,8 @@ export async function makeTestIssuerList({ issuer, authority, sealPolicies, terr
       HistoricalInformationPeriod: 65535,
       ListIssueDateTime: second(issued), NextUpdate: second(new Date(issued.getTime() + DAY)),
       DistributionPoints: [ISSUER_LIST_ADDRESS],
+      // Part 5 Table 1: the OBT standby key. In a test list, the package's test standby key (OBT-CHK-7.5-09).
+      SchemeExtensions: [{ OBTStandbyKey: b64(standbyKeyBytes()) }],
     },
     TrustedEntitiesList: [{
       TrustedEntityInformation: {

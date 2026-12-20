@@ -17,6 +17,30 @@ export const RECAPITULATIVE_STATEMENT_PENDING: 'recapitulative_statement_pending
 export const RECAPITULATIVE_STATEMENT_ARTICLE: '138(1)';
 /** Whether a decision's `law` cites Directive Art. 138(1), so its exemption rests on the recapitulative statement (5.5-28). */
 export function owesRecapitulativeStatement(law: ReadonlyArray<{ act: string; article: string }>): boolean;
+/** The condition word of a credit note's decision that waits for the buyer's acknowledgement of the correction, or the refund of its tax (OBT-RCP-5.5-28; Directive Art. 90(1)). */
+export const BUYER_ACKNOWLEDGEMENT_PENDING: 'buyer_acknowledgement_pending';
+/** The check that the issuer held that proof at issue (OBT-RCP-5.7-19): `acknowledged` or `reimbursed`. */
+export const BUYER_ACKNOWLEDGED_CORRECTION: 'buyer_acknowledged_correction';
+/** The check that the issuer holds the prior self-billing agreement (OBT-RCP-5.7-20; Directive Art. 224): `valid`. */
+export const SELF_BILLING_AGREEMENT: 'self_billing_agreement';
+/** The check that the issuer held, at issue, the seller's acceptance of the self-billed document (OBT-RCP-5.7-21): `accepted`. */
+export const SELLER_ACCEPTED_INVOICE: 'seller_accepted_invoice';
+/** The one `document.type` that is no UNTDID 1001 code (OBT-RCP-5.3-24): a document that records only the payment of documents already issued, where the governing State's annex maps a kind to it (5.3-25). */
+export const PAYMENT_DOCUMENT: 'payment_document';
+/** Whether a decision may wait for the buyer's acknowledgement (5.5-28): a credit note (381) that is not self-billed, VAT not 0.00, the supplier liable. */
+export function correctionMayWaitForTheBuyer(documentType: unknown, d: { vat?: string; liability?: { who?: string } }, selfBilled?: boolean): boolean;
+/** Part 3 Annex A.4: the Member States, by their ISO 3166-1 alpha-2 codes (Greece GR). */
+export const UNION_MEMBER_STATES: ReadonlySet<string>;
+/** Part 3 Annex A.4: Northern Ireland, which the Union's VAT law treats as a Member State for goods (Directive Art. 215). */
+export const NORTHERN_IRELAND: 'XI';
+/** Annex A.4: a Member State, or Northern Ireland. */
+export function isUnionState(country: unknown): boolean;
+/** What OBT-RCP-4-02 reads of a decision. */
+export interface GoverningDecision { vat_category?: string; treatment?: string; scheme?: string; liability?: { who?: string }; place_of_supply?: { country?: string; rule?: string } }
+/** OBT-RCP-4-02: the State whose invoicing rules govern a decision (Directive Art. 219a), and why; undefined under a special scheme (the State of identification). `selfBilled` (5.3-23): a customer that owes the VAT and issues the invoice leaves it with the place (Art. 219a(2)(a)(i)); so does a seller established outside the Union (Annex A.4; Northern Ireland only for goods, by `place_of_supply.rule`). */
+export function governingStateOfDecision(sellerCountry: string, d: GoverningDecision, selfBilled?: boolean): { state: string; why: string } | undefined;
+/** OBT-RCP-4-02: the States whose invoicing rules the decisions name, each once. One document has one. */
+export function governingStatesOf(sellerCountry: string, decisions: readonly GoverningDecision[], selfBilled?: boolean): string[];
 /** OBT-RCP-5.5-36: the points of Directive Annex III, in the Annex's order (point 14 deleted). */
 export const ANNEX_III_POINTS: readonly string[];
 /** OBT-RCP-5.5-36: the Directive's articles that let a State reduce the rate of a supply outside Annex III. */
