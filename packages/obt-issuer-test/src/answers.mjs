@@ -6,7 +6,9 @@
 // its test status lists (7.5-09: the body that it would upload, Part 3 OBT-RCP-9.6-08), and for each sale its own
 // document, the receipt (an SD-JWT) and the receipt's time stamp; or `{ refused: { rule } }`.
 // validateAnswers checks the form against a set. loadAnswers reads the folder. Whether an answer is RIGHT is the
-// runner's matter (run.mjs): an answers file of the right form can fail every sale.
+// runner's matter (run.mjs): an answers file of the right form can fail every sale. The answers of Business Keys
+// (keyAnswers.mjs) take the same safe reader (readAnswersFolder) and the same standby files (standbyProblem,
+// readStandbyFiles).
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { repeatedJsonMember, strayMemberOf } from '@openbusinesstrust/vat-conformance';
@@ -17,22 +19,31 @@ export const ANSWERS_FILE = 'answers.json';
 /** The most bytes of one file of an answers folder, and the most time-stamp authorities. */
 export const MAX_ANSWER_FILE_BYTES = 16 * 1024 * 1024;
 export const MAX_TIME_STAMP_AUTHORITIES = 8;
-/** The most standby certificates of an answers folder: one for each seal that signs the issuer's test status lists (7.5-09). */
+/**
+ * The most standby certificates of an answers folder: one for each seal that signs the issuer's test status lists
+ * (7.5-09).
+ */
 export const MAX_STANDBY_FILES = 8;
 /** An answers file names at most this many certificate policies of the issuer's seals (Part 5 Table 3: 1 to 8). */
 export const MAX_SEAL_POLICIES = 8;
 /** A certificate policy OID in dotted decimal, as the issuer list takes one; never anyPolicy (2.5.29.32.0). */
 const POLICY_OID = /^(?:[01]\.(?:[0-9]|[1-3][0-9])|2\.(?:0|[1-9][0-9]{0,38}))(?:\.(?:0|[1-9][0-9]{0,38}))*$/u;
 const isPolicyOid = (v) => typeof v === 'string' && v.length <= 128 && POLICY_OID.test(v) && v !== '2.5.29.32.0';
-/** 1 to MAX_SEAL_POLICIES certificate policy OIDs, each once: the form of `seal_policies` in the answers and in a report. */
+/**
+ * 1 to MAX_SEAL_POLICIES certificate policy OIDs, each once: the form of `seal_policies` in the answers and in a
+ * report.
+ */
 export const isSealPolicies = (v) => Array.isArray(v) && v.length >= 1 && v.length <= MAX_SEAL_POLICIES && [...v].every(isPolicyOid) && new Set(v).size === v.length;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '' && v === v.trim();
 const hasOnly = (o, names) => isObject(o) && Object.keys(o).length === names.length && names.every((n) => Object.hasOwn(o, n));
-/** The name of a file of the folder: parts of letters, digits, `.`, `_` and `-` that start with a letter or a digit, joined by `/`. So no part is `..`, and no name starts at the root. */
+/**
+ * The name of a file of the folder: parts of letters, digits, `.`, `_` and `-` that start with a letter or a digit,
+ * joined by `/`. So no part is `..`, and no name starts at the root.
+ */
 const FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
-const isFile = (v) => typeof v === 'string' && v.length <= 200 && FILE.test(v);
+export const isFile = (v) => typeof v === 'string' && v.length <= 200 && FILE.test(v);
 const HEX = /^[0-9a-f]{64}$/;
 /** An SD-JWT as a text: the letters of base64url, `.` and `~`. */
 const SD_JWT = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:~[A-Za-z0-9_-]*)*$/;
@@ -57,10 +68,8 @@ export function validateAnswers(answers, set) {
   const roots = answers.time_stamp_authorities;
   // Each file once, also on a file system that does not tell a capital letter from a small one.
   if (!Array.isArray(roots) || roots.length < 1 || roots.length > MAX_TIME_STAMP_AUTHORITIES || ![...roots].every(isFile) || new Set(roots.map((r) => r.toLowerCase())).size !== roots.length) out.push(`time_stamp_authorities: 1 to ${MAX_TIME_STAMP_AUTHORITIES} files, each once`);
-  // OBT-CHK-7.5-09: a standby certificate for each seal that signs the issuer's test status lists, each in the body
-  // that it would upload to the OBT host (Part 3 OBT-RCP-9.6-08). What a file holds is the runner's matter.
-  const standby = answers.standby;
-  if (!Array.isArray(standby) || standby.length < 1 || standby.length > MAX_STANDBY_FILES || ![...standby].every(isFile) || new Set(standby.map((f) => f.toLowerCase())).size !== standby.length) out.push(`standby: 1 to ${MAX_STANDBY_FILES} files, each once: the standby certificate of each seal that signs the issuer's status lists, as the OBT host takes it`);
+  const standby = standbyProblem(answers.standby);
+  if (standby !== null) out.push(standby);
   if (!hasOnly(answers.set, ['version', 'sha256']) || !isText(answers.set.version) || typeof answers.set.sha256 !== 'string' || !HEX.test(answers.set.sha256)) out.push('set: the version of the test set and the SHA-256 of its file');
   else if (answers.set.version !== set.version || answers.set.sha256 !== set.sha256) out.push(`set: the answers are for the set ${answers.set.version} (SHA-256 ${answers.set.sha256}); the set in hand is ${set.version} (SHA-256 ${set.sha256})`);
   if (!isObject(answers.items)) { out.push('items: one answer for each sale of the set, by its id'); return out; }
@@ -88,10 +97,30 @@ export function validateAnswers(answers, set) {
 export function loadAnswers(folder, set) {
   if (typeof folder !== 'string' || folder === '') throw new TypeError('loadAnswers: folder is the path of the answers folder, a text');
   if (!isObject(set) || !Array.isArray(set.items) || typeof set.sha256 !== 'string') throw new TypeError('loadAnswers: set is a test set, as loadTestSet gives it');
+  const { read, answers } = readAnswersFolder(folder);
+  const problems = validateAnswers(answers, set);
+  if (problems.length > 0) throw new Error(`${ANSWERS_FILE}: ${problems.join('; ')}`);
+  const items = {};
+  for (const sale of set.items) {
+    const a = answers.items[sale.id];
+    if (Object.hasOwn(a, 'refused')) { items[sale.id] = { refused: { rule: a.refused.rule } }; continue; }
+    // The receipt as a text: an SD-JWT.
+    const receipt = sdJwtTextOf(read(a.receipt), a.receipt);
+    items[sale.id] = { document: read(a.document), documentFile: a.document, receipt, timeStamp: read(a.time_stamp) };
+  }
+  return { ...answers, authority: read(answers.test_authority), timeStampAuthorities: answers.time_stamp_authorities.map(read), standby: readStandbyFiles(read, answers.standby), items };
+}
+
+/**
+ * The safe reader of an answers folder, for both tests (receipts here, Business Keys in keyAnswers.mjs): `read(name)`
+ * gives the bytes of a file of the folder, and `answers` the parsed `answers.json`. A file is looked at before it is
+ * opened: a link (also one of the folders above it, below the answers folder), a folder, a pipe or a device is refused,
+ * and so is a file that is too large or empty; only then is it read. It throws an Error that names the file when
+ * `answers.json` is not there, is not UTF-8, not JSON, or not I-JSON.
+ */
+export function readAnswersFolder(folder) {
   let root;
   try { root = realpathSync(folder); } catch (e) { throw new Error(`${ANSWERS_FILE}: the answers folder cannot be read (${e?.code ?? 'error'})`); }
-  // A file is looked at before it is opened: a link (also one of the folders above it, below the answers folder), a
-  // folder, a pipe or a device is refused, and so is a file that is too large; only then is it read.
   const read = (name) => {
     const at = join(root, name);
     let real;
@@ -111,22 +140,38 @@ export function loadAnswers(folder, set) {
   if (twice !== null) throw new Error(`${ANSWERS_FILE}: the member "${twice}" is written twice in one object`);
   const stray = strayMemberOf(answers);
   if (stray !== null) throw new Error(`${ANSWERS_FILE}: ${stray.inName ? `a member name${stray.at === '' ? '' : ` of ${stray.at}`}` : stray.at} holds ${stray.holds} (not I-JSON, RFC 7493 clause 2.1)`);
-  const problems = validateAnswers(answers, set);
-  if (problems.length > 0) throw new Error(`${ANSWERS_FILE}: ${problems.join('; ')}`);
-  const items = {};
-  for (const sale of set.items) {
-    const a = answers.items[sale.id];
-    if (Object.hasOwn(a, 'refused')) { items[sale.id] = { refused: { rule: a.refused.rule } }; continue; }
-    // The receipt as a text: an SD-JWT. One line end after it (a line feed, or a carriage return and a line feed) is the file's.
-    const receipt = Buffer.from(read(a.receipt)).toString('latin1').replace(/\r?\n$/, '');
-    if (!SD_JWT.test(receipt)) throw new Error(`${a.receipt} is not an SD-JWT as a text`);
-    items[sale.id] = { document: read(a.document), documentFile: a.document, receipt, timeStamp: read(a.time_stamp) };
-  }
-  // Each standby file as a text (UTF-8), as the OBT host takes the body of an upload (Part 3 OBT-RCP-9.6-08).
-  // A byte order mark stays in the body: the host reads the bytes that it gets.
-  const standby = answers.standby.map((file) => {
+  return { read, answers };
+}
+
+/**
+ * OBT-CHK-7.5-09, for both tests: `standby` names a standby certificate for each seal that signs the issuer's test
+ * status lists, each in the body that it would upload to the OBT host (Part 3 OBT-RCP-9.6-08). What is wrong, as a
+ * text; null when it has its form. What a file holds is the runner's matter (standbyOf in run.mjs).
+ */
+export function standbyProblem(standby) {
+  // Each file once, also on a file system that does not tell a capital letter from a small one.
+  if (Array.isArray(standby) && standby.length >= 1 && standby.length <= MAX_STANDBY_FILES && [...standby].every(isFile) && new Set(standby.map((f) => f.toLowerCase())).size === standby.length) return null;
+  return `standby: 1 to ${MAX_STANDBY_FILES} files, each once: the standby certificate of each seal that signs the issuer's status lists, as the OBT host takes it`;
+}
+
+/**
+ * Each standby file of an answers folder as `{ file, body }`, the body as a text (UTF-8), as the OBT host takes the
+ * body of an upload (Part 3 OBT-RCP-9.6-08). A byte order mark stays in the body: the host reads the bytes that it
+ * gets. `read` is the reader of readAnswersFolder. It throws an Error that names a file that is not UTF-8.
+ */
+export function readStandbyFiles(read, names) {
+  return names.map((file) => {
     const bytes = read(file);
     try { return { file, body: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes) }; } catch { throw new Error(`${file} is not UTF-8`); }
   });
-  return { ...answers, authority: read(answers.test_authority), timeStampAuthorities: answers.time_stamp_authorities.map(read), standby, items };
+}
+
+/**
+ * An SD-JWT as a text: the letters of base64url, `.` and `~`. One line end after it (a line feed, or a carriage return
+ * and a line feed) is the file's.
+ */
+export function sdJwtTextOf(bytes, name) {
+  const text = Buffer.from(bytes).toString('latin1').replace(/\r?\n$/, '');
+  if (!SD_JWT.test(text)) throw new Error(`${name} is not an SD-JWT as a text`);
+  return text;
 }

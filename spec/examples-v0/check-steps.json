@@ -3,36 +3,36 @@
     "checked": "step-1-request.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:vPTP97kKnbhVY0A56WTIxPCQv5CUnCflMZKBtDgZPVg"
+    "step_digest": "sha256:27pxa4Kb2l8PgugbVV8H6sa_tno_CxsJms6T3G3YjeY"
   },
   {
     "checked": "step-2-quote.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:vo3rB1eK6-n4_yukwc3pnVBvFHJAUF_ANzdbve6pfHo"
+    "step_digest": "sha256:p38RVl0ZIdl3_06TwPAtza3WEgPVcD3MOL4bhO12YkY"
   },
   {
     "checked": "step-3-offer.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:CpOPK_mqoTMJS5klSu-7KDokjC8pB881S0VZl-zKt_M"
+    "step_digest": "sha256:rxoW4inxPc8x_dPpPutX16MIdSRpUPXsKH4SdGCNX1c"
   },
   {
     "checked": "step-4-quote.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:nQtO3RKrVueOzbejyhG5_n7R4enh5tanAcHqYevHxck"
+    "step_digest": "sha256:qm1nAk4SBHfCvnUrs9llxgkZ7J_xib_NJus8CK8zTGw"
   },
   {
     "checked": "step-5-order.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:tsWMOPZHfHfdslRXkp78Fsk8P26ugR1Af1azTNgja00"
+    "step_digest": "sha256:Qve2kUh3FeX_Us_VDB1tByP3bI1S82ghwxTszj5-hPg"
   },
   {
     "checked": "step-6-accept.jwt",
     "ok": true,
     "code": "ok",
-    "step_digest": "sha256:9tPTi-tE4zTmOYoXwuAZVTEEmEzYPG1qIp3Q4zIeCQ4"
+    "step_digest": "sha256:i8K09FND_UHFlXhOysi-pIRpvUTRxmcJt3Z-ps2b5ic"
   }
 ]

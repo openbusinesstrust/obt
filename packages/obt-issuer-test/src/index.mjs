@@ -322,6 +322,9 @@ export function loadTestSet(file = TEST_SET_FILE, options = {}) {
 
 export { ANSWERS_FILE, ANSWERS_FORMAT, MAX_ANSWER_FILE_BYTES, MAX_STANDBY_FILES, MAX_TIME_STAMP_AUTHORITIES, loadAnswers, validateAnswers } from './answers.mjs';
 export { RECEIPT_MEDIA_TYPE, REVOKED_STATUSES, STANDBY_TEST_FOLDER, TIME_STAMP_MEDIA_TYPE, claimDifferences, domainProblem, engineProblem, runFirst, runSecond, validateFirstRun, validateSecondRun } from './run.mjs';
-export { MAX_SEAL_CHAIN, REPORT_FORMAT, REPORT_JWS_TYPE, RUNNER, checkSealedReport, reportOf, sealReport, validateReport } from './report.mjs';
-export { TEST_LIST_OPERATOR, makeTestIssuerList, testIssuerList, testTrustAnchors } from './testList.mjs';
+export { MAX_SEAL_CHAIN, REPORT_FORMAT, REPORT_JWS_TYPE, REPORT_KINDS, RUNNER, checkSealedReport, keyReportOf, reportOf, sealReport, validateKeyReport, validateReport } from './report.mjs';
+export { TEST_KINDS, TEST_LIST_OPERATOR, makeTestIssuerList, testIssuerList, testTrustAnchors } from './testList.mjs';
 export { TEST_STANDBY_KEY, TEST_STANDBY_KEY_ENDS } from './testStandbyKey.mjs';
+// The Business Key test (Part 6 OBT-CHK-7.5-06).
+export { KEY_ANSWERS_FORMAT, KEY_COUNT, KEY_IDENTIFIERS, KEY_IDS, KEY_MEMBERS_STATED, identifiersProblem, loadKeyAnswers, ownBusinessProblem, validateKeyAnswers } from './keyAnswers.mjs';
+export { CANCELLED_KEY_STATUS, GLEIF_HOLDS, KEY_FIRST_CHECKS, KEY_ISSUED_WITHIN_S, runKeyFirst, runKeySecond, validateKeyFirstRun, validateKeySecondRun } from './keyRun.mjs';

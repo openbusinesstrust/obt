@@ -1,10 +1,12 @@
 // The test issuer list of the OBT issuer test (OBT Part 6 OBT-CHK-7.5-02): "The runner checks with a test issuer
 // list that names that authority for that issuer and kind, in the form of [5] clause 4."
-// The runner makes one list for one run: one issuer, one service (receipts), the issuer's own test certification
-// authority, and the package's test standby key (7.5-09, testStandbyKey.mjs) as the list's OBT standby key. It signs the list with a key that it makes for that run and drops after it, and reads the list with the
-// reference checker's own reader, so the trust anchors of the test come out of the same code as the ones of a real
-// check. The list is never published, and it is no list of OBT: its operator is "OBT issuer test runner".
-import { ISSUER_LIST_ADDRESS, ISSUER_LIST_SERVICE_TYPES, ISSUER_LIST_TYPE, readIssuerList, trustAnchorsAt } from '@openbusinesstrust/checker/issuer-list';
+// The runner makes one list for one run: one issuer, one service (receipts, or Business Keys with the facts that the
+// issuer asks to be listed for, 7.5-06), the issuer's own test certification authority, and the package's test standby
+// key (7.5-09, testStandbyKey.mjs) as the list's OBT standby key. It signs the list with a key that it makes for that
+// run and drops after it, and reads the list with the reference checker's own reader, so the trust anchors of the test
+// come out of the same code as the ones of a real check. The list is never published, and it is no list of OBT: its
+// operator is "OBT issuer test runner".
+import { ISSUER_LIST_ADDRESS, ISSUER_LIST_FACTS, ISSUER_LIST_SERVICE_TYPES, ISSUER_LIST_TYPE, readIssuerList, trustAnchorsAt } from '@openbusinesstrust/checker/issuer-list';
 import { X509Certificate } from 'node:crypto';
 import { selfSignedCertificate } from './der.mjs';
 import { standbyKeyBytes } from './testStandbyKey.mjs';
@@ -35,6 +37,13 @@ const grantedFrom = (authority, issued) => {
   if (Number.isNaN(from.getTime()) || from > issued) return issued;
   return new Date(Math.floor(from.getTime() / 1000) * 1000);
 };
+/** The kinds of credential of the test (OBT Part 6 7.5): receipts, and Business Keys. */
+export const TEST_KINDS = Object.freeze(['receipt', 'key']);
+const SERVICE_NAMES = Object.freeze({ receipt: 'Compliance Receipts (a test)', key: 'Business Keys (a test)' });
+/**
+ * The facts that a Business Key service names: 1 or more of ISSUER_LIST_FACTS, each once (Part 5 Table 3, `OBTFacts`).
+ */
+const isFacts = (facts) => Array.isArray(facts) && facts.length > 0 && facts.every((f) => ISSUER_LIST_FACTS.includes(f)) && new Set(facts).size === facts.length;
 
 /**
  * Makes the test issuer list of one run: `{ jws, anchor }`. `issuer` is `{ name, organizationIdentifier }`,
@@ -43,9 +52,13 @@ const grantedFrom = (authority, issued) => {
  * the service as granted from the start of the authority's certificate (no later than that second), names the test
  * standby key (TEST_STANDBY_KEY) as the OBT standby key, and is due again a day later. `anchor` is the certificate of
  * the key that signed it; the key is not kept. An issuer reads this list to make its standby certificate for the test
- * (makeStandbyCertificate of `@openbusinesstrust/checker/standby`, with testIssuerList).
+ * (makeStandbyCertificate of `@openbusinesstrust/checker/standby`, with testIssuerList). `kind` is `receipt` (the
+ * default) or `key`; for `key`, `facts` are the facts that the service names (OBT Part 6 OBT-CHK-7.5-06), and for
+ * `receipt` there are none.
  */
-export async function makeTestIssuerList({ issuer, authority, sealPolicies, territory, now, subtle = globalThis.crypto.subtle }) {
+export async function makeTestIssuerList({ issuer, authority, sealPolicies, territory, now, kind = 'receipt', facts, subtle = globalThis.crypto.subtle }) {
+  if (!TEST_KINDS.includes(kind)) throw new TypeError(`makeTestIssuerList: kind is ${TEST_KINDS.join(' or ')}`);
+  if (kind === 'key' ? !isFacts(facts) : facts !== undefined) throw new TypeError('makeTestIssuerList: facts are 1 or more names of ISSUER_LIST_FACTS, each once, for the kind key, and none for receipts');
   if (!Array.isArray(sealPolicies) || sealPolicies.length === 0 || !sealPolicies.every((oid) => typeof oid === 'string')) throw new TypeError('makeTestIssuerList: sealPolicies is the list of the certificate policy OIDs of the issuer\'s seal certificates');
   if (typeof issuer?.name !== 'string' || issuer.name === '' || typeof issuer.organizationIdentifier !== 'string' || issuer.organizationIdentifier === '') throw new TypeError('makeTestIssuerList: issuer is { name, organizationIdentifier }');
   if (!(authority instanceof Uint8Array) || authority.length === 0) throw new TypeError('makeTestIssuerList: authority is the DER certificate of the test authority');
@@ -63,7 +76,8 @@ export async function makeTestIssuerList({ issuer, authority, sealPolicies, terr
       LoTEVersionIdentifier: 1, LoTESequenceNumber: 1, LoTEType: ISSUER_LIST_TYPE,
       SchemeOperatorName: en(TEST_LIST_OPERATOR),
       SchemeOperatorAddress: { SchemeOperatorPostalAddress: postal, SchemeOperatorElectronicAddress: [uri('mailto:runner@issuer-test.example'), uri('https://issuer-test.example/')] },
-      // The reader takes one name of a list (Part 5): the list says that it is a test by its operator and its addresses.
+      // The reader takes one name of a list (Part 5): the list says that it is a test by its operator and its
+      // addresses.
       SchemeName: en(`${territory}:OBT issuer list`),
       SchemeInformationURI: [uri('https://openbusinesstrust.eu/spec/part-6'), uri('https://openbusinesstrust.eu/lists/archive/')],
       StatusDeterminationApproach: `${ISSUER_LIST_TYPE}/StatusDetn`,
@@ -83,11 +97,12 @@ export async function makeTestIssuerList({ issuer, authority, sealPolicies, terr
         TEInformationURI: [uri('https://issuer-test.example/terms'), uri('https://issuer-test.example/obt-issuer-test-report.jws')],
       },
       TrustedEntityServices: [{ ServiceInformation: {
-        ServiceTypeIdentifier: ISSUER_LIST_SERVICE_TYPES.receipt, ServiceName: en('Compliance Receipts (a test)'),
+        ServiceTypeIdentifier: ISSUER_LIST_SERVICE_TYPES[kind], ServiceName: en(SERVICE_NAMES[kind]),
         ServiceDigitalIdentity: { X509Certificates: [{ val: b64(authority) }] },
         ServiceStatus: 'https://openbusinesstrust.eu/ns/lote/v0/SvcStatus/granted', StatusStartingTime: second(grantedFrom(authority, issued)),
-        // Part 5 Table 3: the certificate policies of the issuer's seal certificates (Part 3 OBT-RCP-10-08).
-        ServiceInformationExtensions: [{ OBTSealPolicies: [...sealPolicies] }],
+        // Part 5 Table 3: the certificate policies of the issuer's seal certificates (Part 3 OBT-RCP-10-08), and for a
+        // Business Key service the facts that it names after them (Part 1 OBT-KEY-10-01).
+        ServiceInformationExtensions: kind === 'key' ? [{ OBTSealPolicies: [...sealPolicies] }, { OBTFacts: [...facts] }] : [{ OBTSealPolicies: [...sealPolicies] }],
       } }],
     }],
   } };
@@ -97,25 +112,26 @@ export async function makeTestIssuerList({ issuer, authority, sealPolicies, terr
 }
 
 /**
- * The test issuer list of one run, as the reference checker's reader read it: the `list` that `checkReceipt` takes as
- * its option `issuerList` (the checker then takes every anchor from it itself, Part 6 clause 5.5). It throws when the
- * checker's reader refuses the list: then the issuer's name, its organization identifier or its authority's
- * certificate is not one that an issuer list takes, and the message says the reader's code and its detail. It throws
- * too when the list names no anchor for receipts at `now`.
+ * The test issuer list of one run, as the reference checker's reader read it: the `list` that `checkReceipt` and
+ * `checkKey` take as their option `issuerList` (the checker then takes every anchor from it itself, Part 6 clause
+ * 5.5). `kind` and `facts` as makeTestIssuerList takes them. It throws when the checker's reader refuses the list: then
+ * the issuer's name, its organization identifier or its authority's certificate is not one that an issuer list takes,
+ * and the message says the reader's code and its detail. It throws too when the list names no anchor for the kind at
+ * `now`.
  */
-export async function testIssuerList({ issuer, authority, sealPolicies, territory, now, subtle = globalThis.crypto.subtle }) {
-  const { jws, anchor } = await makeTestIssuerList({ issuer, authority, sealPolicies, territory, now, subtle });
+export async function testIssuerList({ issuer, authority, sealPolicies, territory, now, kind = 'receipt', facts, subtle = globalThis.crypto.subtle }) {
+  const { jws, anchor } = await makeTestIssuerList({ issuer, authority, sealPolicies, territory, now, kind, facts, subtle });
   const read = await readIssuerList(jws, { anchor, fetchedFrom: ISSUER_LIST_ADDRESS, now, subtle });
   if (!read.ok) throw new Error(`the test issuer list is refused (${read.code}, ${read.rule}): ${read.detail}. The issuer's name, its organization identifier or its test authority's certificate is not one that an issuer list takes`);
-  const anchors = trustAnchorsAt(read.list, now, 'receipt', now);
+  const anchors = trustAnchorsAt(read.list, now, kind, now);
   if (anchors.trustAnchors.length !== 1 || anchors.trustAnchorIssuers[0]?.length !== 1 || anchors.trustAnchorIssuers[0][0] !== issuer.organizationIdentifier) throw new Error('the test issuer list names no authority for the issuer at the time of the run');
   return read.list;
 }
 /**
  * The trust anchors of one run, out of the test issuer list (testIssuerList): `{ trustAnchors, trustAnchorIssuers,
- * trustAnchorPolicies }`, the anchors of `now`, for a checker that takes one set of anchors. It throws as
- * testIssuerList does.
+ * trustAnchorPolicies }` (and for the kind `key`, `trustAnchorFacts`), the anchors of `now`, for a checker that takes
+ * one set of anchors. It throws as testIssuerList does.
  */
 export async function testTrustAnchors(options) {
-  return trustAnchorsAt(await testIssuerList(options), options.now, 'receipt', options.now);
+  return trustAnchorsAt(await testIssuerList(options), options.now, options.kind ?? 'receipt', options.now);
 }

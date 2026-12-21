@@ -5,9 +5,9 @@
 //   m          the module under test (src/index.mjs)
 //   optionsOf  the options of a key vector (test/vectorOptions.mjs keyOptionsOf, with the file's defaults and the rules)
 //   keyText    the text of a key file of the fixtures
-const PLACES = { step: 'beside a deal step', permit: 'beside an Agent Permit', part: 'in a parts file', standing_step: 'beside a standing deal step' };
+const PLACES = { step: 'beside a deal step', permit: 'beside an Agent Permit', part: 'in a parts file', standing_step: 'beside a standing deal step', copy: 'in a copy of a note', issued: 'as issued, in the issuer test' };
 /** The places where a key that carries a KB-JWT is refused. Beside a deal step OBT-KEY-8-04 is not applied to it. */
-const NO_KB = ['permit', 'part', 'standing_step'];
+const NO_KB = ['permit', 'part', 'standing_step', 'copy', 'issued'];
 const NONE = { audience: null, nonce: null };
 const notOk = (r) => Object.fromEntries(r.steps.filter((s) => s.ok !== true).map((s) => [s.id, s.code]));
 const text = (v) => JSON.stringify(v);
@@ -92,7 +92,7 @@ export async function runKeyBeside(m, optionsOf, keyText) {
   }
 
   // What the result says of the holder: no KB-JWT is `false`; one that 8-04 was not applied to is `null`. Never `true`.
-  for (const [file, place, bound] of [['key-valid.sd-jwt', 'step', false], ['key-valid.sd-jwt', 'permit', false], ['key-valid.sd-jwt', 'part', false], ['key-valid.sd-jwt', 'standing_step', false],
+  for (const [file, place, bound] of [['key-valid.sd-jwt', 'step', false], ['key-valid.sd-jwt', 'permit', false], ['key-valid.sd-jwt', 'part', false], ['key-valid.sd-jwt', 'standing_step', false], ['key-valid.sd-jwt', 'copy', false], ['key-valid.sd-jwt', 'issued', false],
     ['key-shown.sd-jwt', 'step', null], ['key-shown-by-another-key.sd-jwt', 'step', null]]) {
     let r;
     try { r = await m.checkKey(keyText(file), { ...optionsOf(NONE), beside: place }); } catch (e) { p(`${file}, ${place}: it threw ${String(e).slice(0, 120)}`); continue; }

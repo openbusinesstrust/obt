@@ -412,7 +412,7 @@
       "minLength": 1
     },
     "national": {
-      "description": "Members that only this State has, each defined in its annex's text (for Portugal: `cius_pt_bt118` and `cius_pt_source`, the CIUS-PT category words of Annex C, and `non_resident_withholding_rates` and `withholding_relief_bases`, its clause 4; for Spain: `regime_authorities`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`, `irpf_withholding_waivers` and `withholding_payer_cases`, its Annex C; for Germany: `steuernummer_pattern`, its Annex C). A checker that does not know the State reads them as data only.",
+      "description": "Members that only this State has, each defined in its annex's text (for Portugal: `cius_pt_bt118` and `cius_pt_source`, the CIUS-PT category words of Annex C, `fuel_reverse_charge_from` and `fuel_reverse_charge_mention`, the fuel chain of its clause 3, and `non_resident_withholding_rates` and `withholding_relief_bases`, its clause 4; for Spain: `regime_authorities`, `corporate_tax_nif_letters`, `rirpf_withholding_bases`, `irpf_withholding_waivers`, `withholding_payer_cases` and `withholding_administrations`, its Annex C; for Germany: `steuernummer_pattern`, its Annex C; for France: `term_letter_articles`, `term_places`, `places_without_path`, `franchise_mentions`, `vatex_fr_codes` and `recodification`, its Annex C). A checker that does not know the State reads them as data only.",
       "type": "object"
     }
   }

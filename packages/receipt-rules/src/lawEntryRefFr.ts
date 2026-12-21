@@ -9,13 +9,16 @@
  *   - the article: `art`, its label (`278-0 bis` is `art_278-0-bis`; a CIBS article loses the space after its part
  *     letter, `L. 215-5` is `art_l215-5`);
  *   - a level right under the article is a structure, `par` (`I`, `A`, `1`, the `a` of art. 279), unless it is a term:
- *     a number with `°` (`5°`, `1° bis`), or a small letter of an article of `term_letter_articles` (Annex C: the
- *     `a)` of art. 296 ter, whose bracket the form leaves out), `pnt`;
+ *     a number with `°` (`5°`, `1° bis`), a small letter of an article of `term_letter_articles` (Annex C: the `a)` of
+ *     art. 296 ter, whose bracket the form leaves out), or a place of `term_places` (Annex C: the «i» of art. 279, which
+ *     the code prints with no sign and the act that wrote it prints «i)»), `pnt`;
  *   - every level under another level: `pnt`.
  * So `297, I, 1, 5°, b` is `art_297/par_i/pnt_1/pnt_5/pnt_b`.
  *
- * A place of `places_without_path` (Annex C: the code prints its mark with no sign of its sort, as «1» of art. 269)
- * and every level under it read into no path: a reference names none, and the check refuses a `ref` on it.
+ * A place of `places_without_path` (Annex C: the code prints its mark with no sign of its sort and no act that wrote it
+ * gives one, as «1 ter» of art. 266) and every level under it read into no path: a reference names none, and the check
+ * refuses a `ref` on it. A mark the code prints with no sign that the act which wrote it signs has the act's sort
+ * (LexPin's register for France, «An article's parts»): «1» of art. 269 is a structure, «i» of art. 279 a term.
  *
  * WHY THIS FORM READS AND DOES NOT WRITE. The form drops the sign of a mark (the full stop of `a.`, the bracket of
  * `a)`), so it cannot be written from the path's label alone. The check reads the `article` into its path and holds
@@ -41,6 +44,7 @@ const ARTICLE = new RegExp(frAnnexJson.national_article_pattern, 'u');
 const CIBS_HEAD = /^([LRDA])\. /u;
 const TERM_LETTER = /^[a-z]{1,4}(?: |$)/u;
 const termLetterArticles: Readonly<Record<string, readonly string[]>> = frAnnexJson.national.term_letter_articles;
+const termPlaces: Readonly<Record<string, readonly string[]>> = frAnnexJson.national.term_places;
 const placesWithoutPath: Readonly<Record<string, readonly string[]>> = frAnnexJson.national.places_without_path;
 
 /** The path a French `article` names, read from it; null for a text not in the one form, or a place with no path. */
@@ -55,7 +59,8 @@ export function frPathOfArticle(actCode: string, article: string): readonly Lega
   for (const [i, level] of levels.entries()) {
     const label = legalRefLabel(level);
     if (label === null) return null;
-    const term = level.includes('°') || (termLetters && TERM_LETTER.test(level));
+    const term = level.includes('°') || (termLetters && TERM_LETTER.test(level))
+      || (termPlaces[actCode] ?? []).includes([head, ...levels.slice(0, i + 1)].join(', '));
     path.push({ kind: i === 0 && !term ? 'par' : 'pnt', label });
   }
   return path;

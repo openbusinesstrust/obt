@@ -465,11 +465,12 @@
   "patterns": {
     "atcud": "^[A-Z0-9]{8,}-[0-9]+$",
     "hash_chars": "^[A-Za-z0-9+/]{4}$",
-    "certified_program": "^[0-9]{1,6}$"
+    "certified_program": "^[0-9]{1,6}$",
+    "edic_date": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
   },
   "block_members": {
     "top": ["kind", "atcud", "hash_chars", "certified_program"],
-    "decision": ["saft_exemption_code", "mention"],
+    "decision": ["saft_exemption_code", "mention", "edic", "edic_date"],
     "withholding": ["basis", "waiver"]
   },
   "list_item_act": "PT-CIVA",
@@ -509,6 +510,8 @@
     "withholding_relief_bases": {
       "circ_98_1": ["circ_94_1_a", "circ_94_1_b", "circ_94_1_c_capital", "circ_94_1_c_property", "circ_94_1_d", "circ_94_1_f", "circ_94_1_g"],
       "cirs_101c_1": ["cirs_71_4_a", "cirs_71_4_b", "cirs_71_4_d"]
-    }
+    },
+    "fuel_reverse_charge_from": null,
+    "fuel_reverse_charge_mention": "IVA devido pelo adquirente - artigo 75.º-A do CIVA"
   }
 }

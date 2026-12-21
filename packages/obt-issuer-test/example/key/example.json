@@ -1,0 +1,33 @@
+{
+ "$comment": "The example answers of the OBT issuer test for Business Keys: an example issuer (not real), its test authority, its two keys of its own business, and what it serves. Made with keys that were thrown away.",
+ "issuer": {
+  "name": "Example Key Issuer, Lda. (not real)",
+  "organization_identifier": "VATPT-000000000",
+  "seal_qualified": false
+ },
+ "issuer_uri": "https://keys.issuer.example",
+ "issued_at": "2027-01-14T11:00:00.000Z",
+ "run_1": "2027-01-14T11:30:00.000Z",
+ "run_2": "2027-01-14T12:30:00.000Z",
+ "report_time": "2027-01-14T12:31:00.000Z",
+ "named": [
+  "key-1"
+ ],
+ "status_list": "https://keys.issuer.example/obt/status/keys-1",
+ "crl": "https://ca.example/crl/obt-example-key-test-authority.crl",
+ "lei": "9845000EXAMPLEKEY036",
+ "sources": {
+  "vies": {
+   "PT000000000": {
+    "valid": true
+   }
+  },
+  "gleif": {
+   "9845000EXAMPLEKEY036": {
+    "entity_status": "ACTIVE",
+    "registration_status": "ISSUED",
+    "jurisdiction": "PT"
+   }
+  }
+ }
+}

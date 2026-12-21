@@ -213,14 +213,15 @@ export interface KeyCheckResult {
 }
 
 /**
- * A place where the check does not read OBT-KEY-8-04 for a Business Key. `permit`, `part`, `standing_step`: the key
- * carries no KB-JWT there (OBT-KEY-6.1-01). `step`: beside a deal step, whose signature proves the key.
+ * A place where the check does not read OBT-KEY-8-04 for a Business Key. `permit`, `part`, `standing_step`, `copy` (a
+ * copy of a note, Part 4 OBT-PRS-5.1-12, version 1 draft), `issued` (as issued, in the issuer test, Part 6
+ * OBT-CHK-7.5-06): the key carries no KB-JWT there (OBT-KEY-6.1-01). `step`: beside a deal step, whose signature proves the key.
  */
-export type KeyBeside = 'step' | 'permit' | 'part' | 'standing_step';
+export type KeyBeside = 'step' | 'permit' | 'part' | 'standing_step' | 'copy' | 'issued';
 /** Each place of `beside`, with its words. */
 export const KEY_BESIDE: Readonly<Record<KeyBeside, string>>;
 /** The places where a key that carries a KB-JWT is refused at `parse` (`key_binding`). Beside a deal step 8-04 is not applied to it. */
-export const KEY_BESIDE_NO_KB: readonly ['permit', 'part', 'standing_step'];
+export const KEY_BESIDE_NO_KB: readonly ['permit', 'part', 'standing_step', 'copy', 'issued'];
 
 export interface KeyCheckOptions {
   /**

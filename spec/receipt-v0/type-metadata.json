@@ -2342,6 +2342,38 @@
     {
       "path": [
         "obt",
+        "decisions",
+        null,
+        "pt",
+        "edic"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "e-DIC number"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "decisions",
+        null,
+        "pt",
+        "edic_date"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "e-DIC date"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
         "withholding",
         "pt"
       ],
@@ -2526,6 +2558,21 @@
         {
           "locale": "en",
           "label": "Payer case"
+        }
+      ],
+      "sd": "never"
+    },
+    {
+      "path": [
+        "obt",
+        "withholding",
+        "es",
+        "administration"
+      ],
+      "display": [
+        {
+          "locale": "en",
+          "label": "Administration"
         }
       ],
       "sd": "never"

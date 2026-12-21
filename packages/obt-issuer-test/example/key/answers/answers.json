@@ -1,0 +1,39 @@
+{
+ "format": "obt-issuer-test-key-answers/v0",
+ "issuer": {
+  "name": "Example Key Issuer, Lda. (not real)",
+  "organization_identifier": "VATPT-000000000",
+  "seal_qualified": false
+ },
+ "identifiers": {
+  "tax_id": "PT000000000",
+  "vat_id": "PT000000000"
+ },
+ "build": {
+  "software": {
+   "name": "example-key-issuer",
+   "version": "2.3.0"
+  }
+ },
+ "test_authority": "authority.der",
+ "seal_policies": [
+  "2.999.1"
+ ],
+ "facts": [
+  "business.country",
+  "business.legal_form",
+  "business.name",
+  "business.tax_id",
+  "business.vat_id",
+  "facts.vat_number_valid",
+  "facts.activity_registered_at_least_years",
+  "facts.tax_portal_access_proven"
+ ],
+ "standby": [
+  "standby.json"
+ ],
+ "keys": [
+  "key-1.sd-jwt",
+  "key-2.sd-jwt"
+ ]
+}

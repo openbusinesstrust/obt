@@ -17,7 +17,7 @@ describe('🔴 a key in a place where OBT-KEY-8-04 is not read (the option besid
     expect(await runKeyBeside(index, (v) => keyOptionsOf(v, file.defaults, checkKeyClaims), (name) => keyOf({ key: name }))).toEqual([]);
   });
   it('the types: a place is one of the names of KEY_BESIDE', () => {
-    const places: KeyBeside[] = ['step', 'permit', 'part', 'standing_step'];
+    const places: KeyBeside[] = ['step', 'permit', 'part', 'standing_step', 'copy', 'issued'];
     const options: KeyCheckOptions = { beside: places[1] };
     expect(Object.keys(index.KEY_BESIDE)).toEqual(places);
     expect(options.beside).toBe('permit');

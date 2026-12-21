@@ -49,7 +49,7 @@ const LABELS = {
   proof_digest: 'Proof digest', report: 'Reports to tax authorities', to: 'Authority', regime: 'Reporting regime',
   assurance: 'Promise',
   treatment: 'Treatment', terms: 'Terms', 'terms#integrity': 'Terms integrity', code_lists: 'Code list editions',
-  en16931: 'EN 16931 code lists', pt: 'Portugal block (OBT Part 7-PT)', saft_exemption_code: 'AT exemption code',
+  en16931: 'EN 16931 code lists', pt: 'Portugal block (OBT Part 7-PT)', saft_exemption_code: 'AT exemption code', edic: 'e-DIC number', edic_date: 'e-DIC date',
   atcud: 'ATCUD', hash_chars: 'Signature characters', certified_program: 'Certified program number', kind: 'Document kind',
   basis: 'Withholding basis', waiver: 'Withholding waiver', mention: 'Mention on the document',
   es: 'Spain block (OBT Part 7-ES)', aeat_code: 'AEAT code', rectification: 'Rectification kind',

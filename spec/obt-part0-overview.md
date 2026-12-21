@@ -1,6 +1,6 @@
 # OBT Part 0: Overview and principles
 
-**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 20 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 **The mark of an open point.** A point of this specification that is still open is marked **[open: kind]**, in the
 Part that holds it. The kind is one of four:
@@ -216,7 +216,7 @@ means: a new version is a new name. A row marked "version 1 (draft)" is a draft 
 | `obt-door+jwt` | A door file | 4 | version 1 (draft) | v0, draft |
 | `obt-steps+json` | The answer that collects a deal's steps at a door | 4 | version 1 (draft) | v0, draft |
 | `https://openbusinesstrust.eu/ns/lote/v0` | The OBT issuer list's LoTE profile | 5 | 0 | v0 |
-| `obt-issuer-test-answers/v0`, `obt-issuer-test-report/v0` | The issuer test's answers folder and report | 6 | 0 | v0 |
+| `obt-issuer-test-answers/v0`, `obt-issuer-test-key-answers/v0`, `obt-issuer-test-report/v0` | The issuer test's answers folders (receipts, Business Keys) and its report | 6 | 0 | v0 |
 | `obt-vat-conformance-report/v0` | A VAT engine's test report | 6 | 0 | v0 |
 | `obt-step+jwt` | A deal step | 11 | 0 | v0 |
 | `obt-step-1+jwt` | A deal step | 11 | version 1 (draft) | v0, draft |
@@ -355,7 +355,7 @@ the domain `openbusinesstrust.eu`, or a `type` value inside an OBT document (suc
 
 | Name | Kind | Defined in | Registry, and its registration procedure | State |
 | --- | --- | --- | --- | --- |
-| `OBT-Key`, `OBT-Permit`, `OBT-Step`, `OBT-Deal`, `OBT-Nonce`, `OBT-Problem`, `OBT-Needs`, `OBT-Got`, `OBT-Step-Problem`, `OBT-Refused`, `OBT-Got-Problem`, `OBT-Cancel` | HTTP fields | Part 4 clause 5.1 (`OBT-Needs`: 4.4-01) | IANA HTTP Field Name Registry, on the advice of its experts. A provisional entry needs no specification; a permanent one is Specification Required (RFC 9110 [i.10] clause 16.3.1) | Not asked. The provisional entries are asked for at the public release |
+| `OBT-Key`, `OBT-Permit`, `OBT-Step`, `OBT-Deal`, `OBT-Nonce`, `OBT-Problem`, `OBT-Needs`, `OBT-Got`, `OBT-Step-Problem`, `OBT-Refused`, `OBT-Got-Problem`, `OBT-Cancel`, `OBT-Door` | HTTP fields | Part 4 clause 5.1 (`OBT-Needs`: 4.4-01) | IANA HTTP Field Name Registry, on the advice of its experts. A provisional entry needs no specification; a permanent one is Specification Required (RFC 9110 [i.10] clause 16.3.1) | Not asked. The provisional entries are asked for at the public release |
 | `OBT` | HTTP authentication scheme | Part 4 OBT-PRS-5.1-03 | IANA HTTP Authentication Scheme Registry: IETF Review, so an RFC of the IETF stream (RFC 9110 clause 16.4.1) | Not asked: the open point of Part 4 OBT-PRS-5.1-03 |
 | `obt-door` | Well-known URI | Part 4 clause 5.4 | IANA Well-Known URIs: Specification Required; status provisional for a text that is not an open standard (RFC 8615 [i.11] clauses 3.1 and 5.1) | Not asked |
 | `obt-key:`, `obt-permit:`, `obt-mandate:`, `obt-part:` | URI schemes | Clause 5.2 | IANA URI Schemes: a provisional registration (RFC 7595 [i.9]) | Not asked: the open point of clause 5.2 |
@@ -407,3 +407,6 @@ the domain `openbusinesstrust.eu`, or a `type` value inside an OBT document (suc
 | v0 working draft | 17 December 2026 | Annex D: a `type` value inside an OBT document needs no registry. The https row names Part 5's LoTE profile, `obt-door` cites RFC 8615 clauses 3.1 and 5.1, and the MCP row names where `needs` is defined. The opening sentence is in plain words. |
 | v0 working draft | 18 December 2026 | Annex A points to the examples page (`obt-examples.md`): one made-up sale with a file for each step. |
 | v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |
+| v0 working draft | 20 December 2026 | Annex D names the HTTP field `OBT-Door` too (Part 4 OBT-PRS-5.1-12, version 1 draft). |
+| v0 working draft | 20 December 2026 | The table of formats names `obt-issuer-test-key-answers/v0`, the answers folder of the Business Key test (Part 6 OBT-CHK-7.5-06). |
+| v0 working draft | 20 December 2026 | Editorial: plainer words in the text added since 18 December 2026; no rule changed. |

@@ -319,6 +319,8 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-3-12': ['/decisions', '/buyer/is_business', '/seller/country'],
   'OBT-PT-3-13': [ANNEX, '/document/type', '/checks', SELF_BILLED],
   'OBT-PT-3-14': [ANNEX],
+  // The e-DIC is asked only on a receipt Portugal governs; the day of the fuel chain is held to the tax point.
+  'OBT-PT-3-15': (line, claims) => (line.includes('so the decision\'s pt.edic') || line.includes('hold only on a receipt that Portugal governs') ? [ANNEX] : line.includes('applies to a tax point from') ? taxPointOf(line, claims) : []),
   // A withholding's rules are its block's State's, or with no block the payer's State's (OBT-RCP-5.6-05).
   'OBT-PT-4-01': (line) => ['/withholding/pt', `/withholding/pt/${/ withholding\.pt\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
   // 4-02 and 4-03 read the seller's State (a seller abroad has the rates of CIRC Art. 87.º n.º 4) and each other's member
@@ -330,7 +332,8 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-4-07': ['/withholding/pt', '/withholding/pt/basis', '/seller/country'],
   // Part 7-ES: the rules a vector fails. 3-06 holds where Spain governs; 3-08, 3-11 and 3-13 on every receipt (OBT-RCP-4-04),
   // 3-11 for a receipt another State governs, 3-13 reading only the decision; 4-02 asks a withholding's basis; 4-06 reads
-  // the seller's NIF beside its basis and waiver; 4-07 reads the payer's seat and establishment and its stated case.
+  // the seller's NIF beside its basis and waiver; 4-07 reads the payer's seat and establishment and its stated case; 4-08
+  // reads the stated administration beside the basis and waiver.
   'OBT-ES-3-06': [ANNEX],
   'OBT-ES-3-08': [],
   'OBT-ES-3-11': ['/governing_state'],
@@ -338,6 +341,7 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-ES-4-02': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/rate', ...PAYER],
   'OBT-ES-4-06': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/es/waiver', '/seller/tax_id', ...PAYER],
   'OBT-ES-4-07': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/es/payer_case', ...PAYER],
+  'OBT-ES-4-08': ['/withholding/es', '/withholding/applies', '/withholding/es/basis', '/withholding/es/waiver', '/withholding/es/administration'],
   // Part 7-DE: where Germany governs (ANNEX), the blocks and 2-04's tax number; 3-02, 3-03, 3-08, 3-09 and 3-11 on every
   // receipt (OBT-RCP-4-04), reading only the decision, and 3-11 the seller's State; 4-01 wherever a `de` block is
   // (OBT-RCP-5.6-05: the block's State rules it).

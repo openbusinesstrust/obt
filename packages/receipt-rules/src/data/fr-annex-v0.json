@@ -76,11 +76,14 @@
         "296 ter"
       ]
     },
+    "term_places": {
+      "FR-CGI": [
+        "279, i"
+      ]
+    },
     "places_without_path": {
       "FR-CGI": [
         "266, 1 ter",
-        "269, 1",
-        "279, i",
         "298, 4, 1°, e"
       ]
     },

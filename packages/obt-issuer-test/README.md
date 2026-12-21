@@ -1,15 +1,17 @@
 # @openbusinesstrust/issuer-test
 
-The OBT issuer test for receipts (OBT Part 6 clause 7.5). An issuer passes it before the OBT issuer list names it for
-receipts.
+The OBT issuer test (OBT Part 6 clause 7.5). An issuer passes it before the OBT issuer list names it for receipts or
+for Business Keys.
 
 The package holds:
 
-- the test set (OBT-CHK-7.5-03);
-- the reader of an issuer's answers;
-- the runner of the two runs (7.5-04, 7.5-05), with the standby check (7.5-09);
+- the test set of receipts (OBT-CHK-7.5-03);
+- the reader of an issuer's answers, for each kind;
+- the runner of the two runs of each test (7.5-04, 7.5-05, 7.5-06), each with the standby check (7.5-09);
 - the report (7.5-07);
-- an example of an issuer that passes.
+- an example of an issuer that passes, for each kind.
+
+The sections from "The test set" to "The example" are about receipts. "The Business Key test" is about keys.
 
 ## The test set
 
@@ -158,8 +160,14 @@ that this authority issues to the issuer names the issuer's own `organizationIde
 type metadata and the functions that read the network. The answer of the first run goes to the second run as plain
 data. So a run proves something only to the one who made it.
 
-An issuer runs it to find its own faults. Whoever lists the issuer runs it again on the issuer's answers, with its own
-clock, its own list of engines and the real network.
+An issuer runs it to find its own faults. Whoever lists the issuer runs both runs again, with its own clock, its own
+list of engines, its own type metadata and the real network. It runs them on a new answers folder that the issuer
+makes for that run: the issuer's own runs have revoked two receipts or cancelled a key, so their folder cannot pass a
+first run again.
+
+The issuer makes its own test authority, so the runner cannot tell whose the test seal is. The list operator checks
+the folder's issuer, build and facts (for keys, also its identifiers and whether its seal is qualified) against the
+application and the issuer's own seal certificate.
 
 **The first run** (`runFirst`) checks each answer against its sale:
 
@@ -306,6 +314,140 @@ The example issuer issues its own document for each sale. Each is a file with it
 and the address of its receipt. Its credit note has minus amounts. The package's tests run the runner on the example,
 then on the example with one fault at a time.
 
+## The Business Key test
+
+An issuer of Business Keys (OBT Part 1) has no test set. It makes two keys for its own business (7.5-06). Its own
+business is the one that the `organizationIdentifier` of its seal certificate names. That value is `VAT` or `NTR`, a
+country code, `-` and an identifier (OBT Part 5 Table 2). A seal that names an LEI (`LEIXG-`) does not take part: the
+test list is of the country that the seal names.
+
+The answers name the identifiers of that business that its keys state: one or more of `tax_id`, `vat_id`, `euid` and
+`lei`. Among them is the one that the seal names:
+
+- a `VAT` seal: `vat_id`, the country code and the identifier (for Greece, the seal writes `GR` or `EL` and the VAT
+  number `EL`; for Northern Ireland, `XI`);
+- an `NTR` seal: `euid`, whose identifier after the register's code is the seal's (in `DEK1101R.HRB12345`,
+  `HRB12345`).
+
+The others need not carry the seal's identifier: a German company's EUID carries its register number, not its VAT
+number. The list operator checks whose they are, against the application (OBT Part 5 OBT-REG-6-02).
+
+Each key states exactly the identifiers that the answers name, each as they name it. Its `business.country` is the
+seal's country, and its `business.name` the issuer's name in the answers. For `business.lei`, GLEIF gives a
+jurisdiction of the seal's country.
+
+A seal that is not qualified names the issuer in the VAT form, and each key then carries `iss_reg_id` with that value
+(OBT Part 1 clause 10.1, Part 3 OBT-RCP-5.2-02). The answers say whether the issuer's own seal is qualified
+(`seal_qualified`). If it is, the key carries no `iss_reg_id`, and the seal may be in the `NTR` form. The test seal is
+made in the same form as the issuer's own.
+
+Each key states each fact that the issuer asks to be listed for, and the issuer discloses no other member. The runner
+reads only what a key discloses. A member that the issuer holds back is no part of the test. A fact that the issuer
+asks to be listed for and holds back fails `facts`. The facts include `business.country`, `business.legal_form` and
+`business.name`, which every key states (OBT Part 1 Annex A.1).
+
+An issuer applies only for a fact that its own business can state today: a band of
+`facts.activity_registered_at_least_years` it has reached, `facts.invoiced_net_at_least_eur` from its own books,
+`business.lei` when it has an LEI.
+
+The issuer issues both keys at most one day before the first run. Each key has its own JWT, its own place on a status
+list and its own holder key. Each key states `iss`, the issuer's origin, and its status list is on that origin (7.5-02).
+
+**The answers.** The issuer hands the runner an answers folder (`obt-issuer-test-key-answers/v0`):
+
+```
+answers.json
+authority.der                  the certificate of the issuer's own TEST certification authority (7.5-02)
+key-1.sd-jwt                   the first key as issued, with every disclosure and no KB-JWT (any name)
+key-2.sd-jwt                   the second key, in the same way
+standby.json                   the standby certificate of the seal that signs its status lists of keys (7.5-09)
+```
+
+`answers.json` names:
+
+- the issuer: its legal name, its `organization_identifier`, and whether its own seal is qualified (`seal_qualified`);
+- the identifiers of its business that its keys state (`identifiers`): one or more of `tax_id`, `vat_id`, `euid` and
+  `lei`, as above;
+- the build (`build.software`): the name and the version of the software that issues the keys (7.5-01);
+- the certificate file of the test authority, and the `seal_policies`, as for receipts;
+- the `facts` that the issuer asks to be listed for: one or more of the facts of an issuer list (OBT Part 5 Table 3),
+  each once;
+- one to eight standby files (`standby`), as for receipts: for each seal that signs the issuer's status lists of keys,
+  the body that it would upload to the OBT host for it;
+- the two key files (`keys`).
+
+`loadKeyAnswers(folder)` reads the folder with the same safe reader as the answers of receipts.
+
+**The first run** (`runKeyFirst`) makes a test issuer list that names the test authority for that issuer, for Business
+Keys, with those facts. It checks each key at the time of the run, in the place of a key as issued (OBT-CHK-5.3-02,
+`issued`):
+
+| Check | It passes when |
+| --- | --- |
+| `checker` | the reference checker gives `valid` with `complete` true |
+| `issuer` | the seal names the issuer of the answers, and `iss_reg_id` is that `organizationIdentifier` (a seal that is not qualified) or absent (a qualified one) |
+| `facts` | the key states each fact of the answers, and the checker takes out no fact (`factsNotListed` is empty) |
+| `own` | the key states exactly the identifiers of the answers, the seal's country and the issuer's name; GLEIF gives a jurisdiction of that country for its LEI |
+| `domain` | the key states `iss`, and its status list is on that origin |
+| `sources` | each fact that a public source answers holds now: VIES for `facts.vat_number_valid` with `business.vat_id`; GLEIF for `business.lei`, with the entity status `ACTIVE` and the registration `ISSUED` |
+| `fresh` | the key's `iat` is at most one day before the run, and at most five minutes after it |
+| `apart` | the other key is not the same JWT, not on the same place of the same status list, and has another holder key (by its RFC 7638 thumbprint) |
+
+A source that gives no answer fails the key in that run. The runner reads each source once for a key: one answer of
+GLEIF serves both `own` and `sources`. It reads each status list once in a run, and holds every key that names that
+list to that single answer.
+
+A key that fails `checker` because the checker could not read its claims gets the checks `checker`, `issuer`, `claims`
+and `apart`. `claims` then fails: no claims were read.
+
+The first run names one of the two keys. It picks the key from the time of the run and the keys themselves, so nobody
+knows it before the run. The issuer cancels that key (OBT Part 1 OBT-KEY-7-04), and its status then reads `invalid`.
+
+The first run also holds the standby check (7.5-09), as for receipts, on the seals of the status lists of keys that it
+read. It passes only when both keys pass, one key is named and the standby check passes.
+
+**The second run** (`runKeySecond`) reads both keys again, each by the SHA-256 of its issuer-signed JWT. It reads them
+from a status list whose time (`iat`, in whole seconds) is after the time of the first run. The named key passes when
+it reads as cancelled, the other one when it reads as in the first run.
+
+The runner reads the network only through the functions that its caller gives:
+
+- `fetchStatusList(uri)` and `fetchCrl(uri)`, as the reference checker takes them;
+- `readVies(vatId)`, which answers `{ valid }`, and `readGleif(lei)`, which answers
+  `{ entity_status, registration_status, jurisdiction }` as the GLEIF API gives them (`jurisdiction` is a country
+  code, or a subdivision code with its country first). Anything else, a throw included, is no answer.
+
+**Who sets the times.** The issuer sets the `iat` of each key and of each status list itself. So `fresh` checks the
+time that the key states. A list whose `iat` is after the first run shows that the issuer cancels a key and serves the
+list that says so. Neither is proof of the time at which the issuer signed, and an issuer can sign such lists before
+the run.
+
+**The report.** `keyReportOf` writes the report of the two runs (`obt-issuer-test-report/v0`, with `kind` `key`).
+It holds:
+
+- the issuer, with its `seal_policies`;
+- the facts and the build;
+- the SHA-256 of the type metadata;
+- both runs, the first with its standby check;
+- the runner and its version, and the time.
+
+The report names no test set and no time-stamp root. `sealReport(report, { sign, x5c })` seals it with no set.
+`checkSealedReport(jws, { kind: 'key' })` reads it, and refuses a report of the other kind.
+
+**The example.** `example/key/` holds the files of an example issuer of keys (not real) that passes:
+
+| File | What it holds |
+| --- | --- |
+| `answers/` | the issuer's answers: its test authority, two keys of its own business with eight facts, and the standby certificate of its seal |
+| `served.json` | what the issuer and its authority serve |
+| `status-lists.json` | its status list for each run, two faulty ones (a list that is not signed again, and a list in which no key is cancelled), and the list of a first run one day later |
+| `other-keys/` | four more keys: one on the place of key-1 on the status list and one with the holder key of key-1 (each fails `apart`), and key-1 and key-2 that also state the issuer's LEI (they pass when the answers ask for `business.lei` and name the LEI) |
+| `report.jws` | its sealed report |
+| `example.json` | the issuer, the times of the runs, the named key, the issuer's LEI, and what VIES and GLEIF answer |
+
+The example's keys were thrown away when it was made. The package's tests run the runner on the example, then on the
+example with one fault at a time.
+
 ## Use
 
 ```js
@@ -331,7 +473,18 @@ const report = reportOf({ answers, set, first, second, now: new Date() });
 const sealed = await sealReport(report, { set, sign, x5c });   // sign: the issuer's own seal
 ```
 
-`typeMetadata` is the bytes of the receipt's type metadata file. `engines` is the checked list of tested engines (the
+```js
+import { loadKeyAnswers, runKeyFirst, runKeySecond, keyReportOf, sealReport } from '@openbusinesstrust/issuer-test';
+
+const answers = loadKeyAnswers('my-key-answers');
+const first = await runKeyFirst({ answers, now: new Date(), typeMetadata, fetchStatusList, fetchCrl, readVies, readGleif });
+// first.named: the key to cancel. Cancel it, sign the status list again, then:
+const second = await runKeySecond({ answers, first, now: new Date(), typeMetadata, fetchStatusList, fetchCrl });
+const report = keyReportOf({ answers, first, second, now: new Date() });
+const sealed = await sealReport(report, { sign, x5c });   // a report of keys names no set
+```
+
+`typeMetadata` is the bytes of the type metadata file of the receipt, or of the Business Key. `engines` is the checked list of tested engines (the
 `listing` of `checkImplementations` of `@openbusinesstrust/vat-conformance`).
 
 `loadTestSet(file, { packs })` reads a set and its instances. With no argument, it reads the set of this package.

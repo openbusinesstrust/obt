@@ -8,7 +8,10 @@ export declare const INSTANCE_FORMS: Readonly<{ 'ubl-2.1': '.xml' }>;
 export declare const RECEIPT_DOCUMENT_TYPES: readonly ['380', '381', '383', '386'];
 /** The status that a sale's receipt has when every sale of the set has its answer. */
 export declare const EXPECTED_STATUSES: readonly ['valid', 'corrected'];
-/** The limits of the receipt's own schema (OBT Part 3): the lines of a document, the decisions of a receipt, the line ranges of a decision. */
+/**
+ * The limits of the receipt's own schema (OBT Part 3): the lines of a document, the decisions of a receipt, the line
+ * ranges of a decision.
+ */
 export declare const MAX_LINES: 1000000;
 export declare const MAX_DECISIONS: 256;
 export declare const MAX_LINE_RANGES: 512;
@@ -67,7 +70,10 @@ export interface TestSetReceiptItem extends TestSetItemBase {
   expects: 'receipt';
   /** `corrected` for a sale that a later sale of the set corrects (OBT Part 3 OBT-RCP-5.3-14). */
   status: 'valid' | 'corrected';
-  /** For a credit or debit note: the id of the earlier sale that it corrects. Its receipt names that sale's receipt in `preceding`. */
+  /**
+   * For a credit or debit note: the id of the earlier sale that it corrects. Its receipt names that sale's receipt in
+   * `preceding`.
+   */
   corrects?: string;
   /**
    * `chargeable_date`: the day of a payment on account, when the VAT becomes chargeable before the supply (OBT Part 3
@@ -109,7 +115,10 @@ export interface TestSet {
   /** The State whose rules govern the documents: the seller's country (OBT Part 3 OBT-RCP-4-02). */
   governing_state: string;
   cen_validation: { artefacts: string; version: string; rule: string };
-  /** The OBT VAT test packs that the cases are of: each with its version, the SHA-256 of its file and the day its law was read. */
+  /**
+   * The OBT VAT test packs that the cases are of: each with its version, the SHA-256 of its file and the day its law
+   * was read.
+   */
   packs: Array<{ pack: string; version: string; sha256: string; law_read_on: string }>;
   /** The paths that this version of the set does not hold, each with the reason. */
   missing: Array<{ path: string; why: string }>;
@@ -161,7 +170,10 @@ export interface Answers {
   build: TestBuild;
   /** The certificate (DER) of the issuer's test certification authority (OBT-CHK-7.5-02). */
   test_authority: string;
-  /** The certificate policy OIDs of the seal certificates of that authority, in dotted decimal: 1 to 8 (Part 3 OBT-RCP-10-08). */
+  /**
+   * The certificate policy OIDs of the seal certificates of that authority, in dotted decimal: 1 to 8 (Part 3
+   * OBT-RCP-10-08).
+   */
   seal_policies: string[];
   /** The root certificates (DER) of the time-stamp provider that the issuer will use. */
   time_stamp_authorities: string[];
@@ -174,7 +186,10 @@ export interface Answers {
   standby: string[];
   /** The test set that the answers are for. */
   set: { version: string; sha256: string };
-  /** One answer for each sale, by its id: the issuer's own document, the receipt and its time stamp; or a refusal with the rule that it names. */
+  /**
+   * One answer for each sale, by its id: the issuer's own document, the receipt and its time stamp; or a refusal with
+   * the rule that it names.
+   */
   items: Record<string, { document: string; receipt: string; time_stamp: string } | { refused: { rule: string } }>;
 }
 
@@ -183,7 +198,9 @@ export type LoadedAnswer = { document: Uint8Array; documentFile: string; receipt
 /** The answers of an issuer, read: with the bytes of each file. */
 export type LoadedAnswers = Omit<Answers, 'items' | 'standby'> & { authority: Uint8Array; timeStampAuthorities: Uint8Array[]; standby: Array<{ file: string; body: string }>; items: Record<string, LoadedAnswer> };
 
-/** What breaks the form of an answers file for `set`, as texts: an empty list when it has its form. It reads no file. */
+/**
+ * What breaks the form of an answers file for `set`, as texts: an empty list when it has its form. It reads no file.
+ */
 export declare function validateAnswers(answers: unknown, set: LoadedTestSet): string[];
 /**
  * Reads an answers folder for `set`. A wrong argument is a TypeError. Else it throws an Error that names the file when
@@ -206,11 +223,24 @@ export declare const TEST_STANDBY_KEY: Uint8Array;
  * it, but the runner uses the key no longer: a first run after that last second fails its standby check.
  */
 export declare const TEST_STANDBY_KEY_ENDS: Date;
+/**
+ * The kinds of credential that a test list names the issuer for: receipts, or Business Keys with their facts ([5] Table
+ * 3).
+ */
+export declare const TEST_KINDS: readonly ['receipt', 'key'];
 export interface TestListOptions {
   issuer: { name: string; organizationIdentifier: string }; authority: Uint8Array;
-  /** The certificate policy OIDs of the seal certificates that the test authority issues to the issuer (Part 3 OBT-RCP-10-08). */
+  /**
+   * The certificate policy OIDs of the seal certificates that the test authority issues to the issuer (Part 3
+   * OBT-RCP-10-08).
+   */
   sealPolicies: string[];
   territory: string; now: Date; subtle?: SubtleCrypto;
+  /**
+   * `receipt` (the default) or `key`. For `key`, `facts` are the facts that the list names for the issuer (1 or more of
+   * the list's facts).
+   */
+  kind?: 'receipt' | 'key'; facts?: string[];
 }
 /**
  * Makes the test issuer list of one run, signed with a key that is made for it and not kept: the list, and the
@@ -234,14 +264,19 @@ export declare function testTrustAnchors(options: TestListOptions): Promise<{ tr
 export declare const REVOKED_STATUSES: readonly ['invalid', 'withdrawn'];
 export declare const RECEIPT_MEDIA_TYPE: 'application/dc+sd-jwt';
 export declare const TIME_STAMP_MEDIA_TYPE: 'application/timestamp-reply';
-/** OBT-CHK-7.5-09: the issuer's folder on the OBT host when the runner reads a standby certificate as the host would. */
+/**
+ * OBT-CHK-7.5-09: the issuer's folder on the OBT host when the runner reads a standby certificate as the host would.
+ */
 export declare const STANDBY_TEST_FOLDER: 'issuer-test';
 
 /** One check of one sale: its name, whether it passes, and what was found. */
 export interface RunCheck { name: string; pass: boolean; detail: string }
 /** What a run read of a receipt. `receipt_sha256` is the SHA-256 of the issuer-signed JWT. */
 export interface ReceiptRead { verdict: string; complete: boolean; status: string | null; status_list_iat: number | null; receipt_sha256: string }
-/** The result of one sale in the first run. What was read is there when the answer was a receipt of a sale that gets one. */
+/**
+ * The result of one sale in the first run. What was read is there when the answer was a receipt of a sale that gets
+ * one.
+ */
 export type FirstRunItem = { id: string; expects: 'receipt' | 'no_receipt'; pass: boolean; checks: RunCheck[] } & Partial<ReceiptRead & { address: string | null }>;
 export interface FirstRun {
   run: 1;
@@ -283,11 +318,19 @@ export interface RunOptions {
   fetchCrl?: (uri: string) => Promise<Uint8Array>;
   subtle?: SubtleCrypto;
 }
-/** Where the claims of a receipt do not hold what a sale of the set decides, as texts: an empty list when they hold it. */
+/**
+ * Where the claims of a receipt do not hold what a sale of the set decides, as texts: an empty list when they hold it.
+ */
 export declare function claimDifferences(sale: TestSetReceiptItem, claims: Record<string, unknown>): string[];
-/** What is wrong with the engine that a receipt's decisions name, for the build and the list of tested engines; null when nothing is. */
+/**
+ * What is wrong with the engine that a receipt's decisions name, for the build and the list of tested engines; null
+ * when nothing is.
+ */
 export declare function engineProblem(claims: Record<string, unknown>, build: TestBuild, engines: ReadonlyArray<ListedEngine> | undefined): string | null;
-/** What is wrong with where a receipt is served (OBT-CHK-7.5-02: its address and its status list on the origin of its `iss`); null when nothing is. */
+/**
+ * What is wrong with where a receipt is served (OBT-CHK-7.5-02: its address and its status list on the origin of its
+ * `iss`); null when nothing is.
+ */
 export declare function domainProblem(claims: Record<string, unknown>): string | null;
 /**
  * The first run (OBT-CHK-7.5-04): each answer against its sale, with the reference checker, a test issuer list and
@@ -300,7 +343,10 @@ export declare function runFirst(options: RunOptions & { engines?: ReadonlyArray
  * read as revoked, every other one when it reads as in the first run.
  */
 export declare function runSecond(options: RunOptions & { first: FirstRun }): Promise<SecondRun>;
-/** What breaks an answer of runFirst for `set`, as texts. It cannot hold that the run was made: the answer is plain data. */
+/**
+ * What breaks an answer of runFirst for `set`, as texts. It cannot hold that the run was made: the answer is plain
+ * data.
+ */
 export declare function validateFirstRun(first: unknown, set: LoadedTestSet): string[];
 /** What breaks an answer of runSecond after `first`, as texts. */
 export declare function validateSecondRun(second: unknown, first: FirstRun): string[];
@@ -313,6 +359,9 @@ export declare const REPORT_JWS_TYPE: 'obt-issuer-test-report+jws';
 export declare const RUNNER: Readonly<{ name: '@openbusinesstrust/issuer-test'; version: string }>;
 export declare const MAX_SEAL_CHAIN: 5;
 
+/** The kinds of credential that a report is of. */
+export declare const REPORT_KINDS: readonly ['receipt', 'key'];
+
 export interface TestReport {
   format: 'obt-issuer-test-report/v0';
   /** The issuer, with the certificate policy OIDs of its seals as its answers name them (OBT-CHK-7.5-07). */
@@ -323,7 +372,10 @@ export interface TestReport {
   test_set: { version: string; sha256: string };
   /** The SHA-256 of the receipt's type metadata file that the first run read. */
   type_metadata: { sha256: string };
-  /** Each root certificate of the time-stamp provider that the issuer named, with the number of receipts whose stamp ends at it. */
+  /**
+   * Each root certificate of the time-stamp provider that the issuer named, with the number of receipts whose stamp
+   * ends at it.
+   */
   time_stamp_authorities: Array<{ sha256: string; stamps: number }>;
   runner: { name: string; version: string };
   run_1: FirstRun;
@@ -332,18 +384,188 @@ export interface TestReport {
   /** true only when both runs pass. */
   pass: boolean;
 }
-/** The report of a test, from the two runs (`second` null when the second run was not made: the issuer then does not pass). */
+/**
+ * The report of a test, from the two runs (`second` null when the second run was not made: the issuer then does not
+ * pass).
+ */
 export declare function reportOf(options: { answers: LoadedAnswers; set: LoadedTestSet; first: FirstRun; second?: SecondRun | null; now: Date }): TestReport;
-/** What breaks a report for `set`, as texts: an empty list when it has its form, its runs are runs of this set and of its issuer, and its `pass` is what its runs say. */
+/**
+ * What breaks a report for `set`, as texts: an empty list when it has its form, its runs are runs of this set and of
+ * its issuer, and its `pass` is what its runs say.
+ */
 export declare function validateReport(report: unknown, set: LoadedTestSet): string[];
-/** Seals a report: a compact JWS (ES256, the `typ` of a report, `x5c`). `sign` is the issuer's own and answers 64 bytes; this package holds no key. */
+/**
+ * Seals a report: a compact JWS (ES256, the `typ` of a report, `x5c`). `sign` is the issuer's own and answers 64 bytes;
+ * this package holds no key.
+ */
 export declare function sealReport(report: TestReport, seal: { set: LoadedTestSet; sign: (bytes: Uint8Array) => Promise<Uint8Array> | Uint8Array; x5c: string[] }): Promise<string>;
 export type SealedReportCode = 'not_compact' | 'bad_header' | 'bad_signature' | 'not_a_report' | 'signer';
 /**
  * Reads a sealed report: its header, the signature of the first certificate of `x5c`, its form, and its signer vetted
  * now under the name of the report's own issuer. `ok` says that the holder of that seal states this report.
  */
-export declare function checkSealedReport(jws: unknown, options: {
-  set: LoadedTestSet; trustAnchors?: Uint8Array[]; trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>; revocationLists?: Uint8Array[];
-  fetchCrl?: (uri: string) => Promise<Uint8Array>; now?: Date; subtle?: SubtleCrypto;
-}): Promise<{ ok: true; report: TestReport; detail: string } | { ok: false; code: SealedReportCode; detail: string }>;
+export interface SealedReportReader {
+  trustAnchors?: Uint8Array[]; trustAnchorIssuers?: ReadonlyArray<readonly string[] | null | undefined>;
+  /**
+   * The seal policies of each issuer under each authority (Part 3 OBT-RCP-10-08): only those of the report's own issuer
+   * are read.
+   */
+  trustAnchorPolicies?: ReadonlyArray<Record<string, string[]> | null | undefined>;
+  revocationLists?: Uint8Array[]; fetchCrl?: (uri: string) => Promise<Uint8Array>; now?: Date; subtle?: SubtleCrypto;
+}
+export declare function checkSealedReport(jws: unknown, options: SealedReportReader & { kind?: 'receipt'; set: LoadedTestSet }): Promise<{ ok: true; report: TestReport; detail: string } | { ok: false; code: SealedReportCode; detail: string }>;
+/**
+ * The same, for a report of Business Keys: it names no test set. A report of receipts is `not_a_report` here, and the
+ * other way round.
+ */
+export declare function checkSealedReport(jws: unknown, options: SealedReportReader & { kind: 'key' }): Promise<{ ok: true; report: KeyTestReport; detail: string } | { ok: false; code: SealedReportCode; detail: string }>;
+
+// ---------------------------------------------------------------- the Business Key test (OBT-CHK-7.5-06)
+// The issuer makes two keys for its own business, each stating the facts that it asks to be listed for. The runner
+// checks each key as issued, reads the public sources of the facts that one answers (VIES, GLEIF), and names one key;
+// the issuer cancels it, and a second run reads both keys again from status lists signed after the first run.
+export declare const KEY_ANSWERS_FORMAT: 'obt-issuer-test-key-answers/v0';
+export declare const KEY_COUNT: 2;
+export declare const KEY_IDS: readonly ['key-1', 'key-2'];
+/** Part 1 OBT-KEY-9-01: a cancelled key reads `invalid`. */
+export declare const CANCELLED_KEY_STATUS: 'invalid';
+/** The GLEIF values of an LEI that holds (Part 1 Annex A.3). */
+export declare const GLEIF_HOLDS: Readonly<{ entity_status: 'ACTIVE'; registration_status: 'ISSUED' }>;
+/** 7.5-06: a key of the test is issued at most this many seconds (one day) before the first run. */
+export declare const KEY_ISSUED_WITHIN_S: 86400;
+/**
+ * The checks of a key in the first run, in their order (checker, issuer, claims and apart when no claims were read).
+ */
+export declare const KEY_FIRST_CHECKS: readonly ['checker', 'issuer', 'facts', 'own', 'domain', 'sources', 'fresh', 'apart'];
+/**
+ * The identifiers of a business that a key can state, each a member of `business`: the answers name those of the
+ * issuer's own business.
+ */
+export declare const KEY_IDENTIFIERS: readonly ['tax_id', 'vat_id', 'euid', 'lei'];
+/** The members that every key states (Part 1 OBT-KEY-5.3-01 to 5.3-03): the facts of the answers hold them. */
+export declare const KEY_MEMBERS_STATED: readonly ['business.country', 'business.legal_form', 'business.name'];
+/**
+ * What GLEIF answers for an LEI: its entity status, its registration status and its jurisdiction (ISO 3166-1, or ISO
+ * 3166-2).
+ */
+export interface GleifAnswer { entity_status: string; registration_status: string; jurisdiction: string }
+/** The identifiers of the issuer's own business that its keys state: 1 to 4, among them the one that its seal names. */
+export interface KeyIdentifiers { tax_id?: string; vat_id?: string; euid?: string; lei?: string }
+/**
+ * The issuer of a Business Key test: its legal name, its seal's organizationIdentifier, and whether its own seal is
+ * qualified.
+ */
+export interface KeyTestIssuer { name: string; organization_identifier: string; seal_qualified: boolean }
+
+/**
+ * The answers file of an issuer of Business Keys (`answers.json` in its answers folder). Each file is named by its path
+ * in the folder.
+ */
+export interface KeyAnswers {
+  format: 'obt-issuer-test-key-answers/v0';
+  issuer: KeyTestIssuer;
+  identifiers: KeyIdentifiers;
+  /** OBT-CHK-7.5-01: the software that issues the keys. */
+  build: { software: { name: string; version: string } };
+  test_authority: string;
+  seal_policies: string[];
+  /** The facts that the issuer asks to be listed for: names of the issuer list's facts, each once. */
+  facts: string[];
+  /**
+   * OBT-CHK-7.5-09: 1 to MAX_STANDBY_FILES files, each once, as for receipts (`Answers.standby`): for each seal that
+   * signs the issuer's test status lists of keys, the body that it would upload to the OBT host for it.
+   */
+  standby: string[];
+  /** The two keys as issued, each a file of an SD-JWT with every disclosure and no KB-JWT. */
+  keys: [string, string];
+}
+/**
+ * The answers of an issuer of Business Keys, read: `authority` the bytes of its test authority's certificate,
+ * `standby` each standby file with its text, `keys` the two keys as texts.
+ */
+export type LoadedKeyAnswers = Omit<KeyAnswers, 'keys' | 'standby'> & { authority: Uint8Array; standby: Array<{ file: string; body: string }>; keys: string[] };
+/**
+ * What breaks the form of a Business Key answers file, as texts: an empty list when it has its form. It reads no file.
+ */
+export declare function validateKeyAnswers(answers: unknown): string[];
+/**
+ * Reads a Business Key answers folder, with the safe reader of loadAnswers. A wrong argument is a TypeError; else an
+ * Error that names the file.
+ */
+export declare function loadKeyAnswers(folder: string): LoadedKeyAnswers;
+/**
+ * What is wrong with the identifiers of the answers, as a text: 1 to 4 texts, among them the one that the seal names
+ * (`vat_id` for `VAT`, `euid` for `NTR`); a seal that is not qualified is in the VAT form. null when they have their
+ * form.
+ */
+export declare function identifiersProblem(issuer: KeyTestIssuer, identifiers: unknown): string | null;
+/**
+ * What is wrong with the business that a key names, as a text; null when it states exactly the identifiers of the
+ * answers, each as they name it, the country of the seal and the issuer's name. For `business.lei`, `gleif` is what
+ * GLEIF answered for it: a jurisdiction of the seal's country.
+ */
+export declare function ownBusinessProblem(answers: { issuer: KeyTestIssuer; identifiers: KeyIdentifiers }, claims: Record<string, unknown> | null | undefined, gleif?: Partial<GleifAnswer> | null): string | null;
+
+/** What a run read of a key. `key_sha256` is the SHA-256 of the issuer-signed JWT. */
+export interface KeyRead { verdict: string; complete: boolean; status: string | null; status_list_iat: number | null; key_sha256: string }
+export type KeyFirstRunItem = { id: string; pass: boolean; checks: RunCheck[] } & KeyRead;
+export interface KeyFirstRun {
+  run: 1; kind: 'key'; time: string; issuer: string; type_metadata_sha256: string; facts: string[]; items: KeyFirstRunItem[]; named: string[];
+  /**
+   * OBT-CHK-7.5-09: the standby check, as in the first run of receipts (`FirstRun.standby`), on the seals of the status
+   * lists of keys that the run read.
+   */
+  standby: { pass: boolean; checks: RunCheck[] };
+  pass: boolean;
+}
+export type KeySecondRunItem = { id: string; named: boolean; pass: boolean; checks: RunCheck[] } & KeyRead;
+export interface KeySecondRun { run: 2; kind: 'key'; time: string; issuer: string; items: KeySecondRunItem[]; pass: boolean }
+export interface KeyRunOptions {
+  answers: LoadedKeyAnswers; now: Date;
+  /** The bytes of the Business Key's type metadata file. */
+  typeMetadata: Uint8Array;
+  fetchStatusList?: (uri: string) => Promise<string>; fetchCrl?: (uri: string) => Promise<Uint8Array>; subtle?: SubtleCrypto;
+}
+/**
+ * The first run: each key as issued, with the reference checker and a test list that names the issuer for Business
+ * Keys with its facts; then the public sources. `readVies(vatId)` answers `{ valid }`, `readGleif(lei)` answers a
+ * GleifAnswer; anything else, a throw included, is no answer and fails the key. Each status list is read once a run.
+ */
+export declare function runKeyFirst(options: KeyRunOptions & { readVies?: (vatId: string) => Promise<{ valid: boolean }>; readGleif?: (lei: string) => Promise<GleifAnswer> }): Promise<KeyFirstRun>;
+/**
+ * The second run, after the issuer cancelled the named key: both keys again, from status lists signed after the first
+ * run.
+ */
+export declare function runKeySecond(options: KeyRunOptions & { first: KeyFirstRun }): Promise<KeySecondRun>;
+export declare function validateKeyFirstRun(first: unknown): string[];
+export declare function validateKeySecondRun(second: unknown, first: KeyFirstRun): string[];
+
+export interface KeyTestReport {
+  format: 'obt-issuer-test-report/v0';
+  issuer: TestIssuer & { seal_policies: string[] };
+  kind: 'key';
+  facts: string[];
+  build: { software: { name: string; version: string } };
+  /** A key is tested on its own: no test set. */
+  test_set: null;
+  type_metadata: { sha256: string };
+  /** A key carries no time stamp. */
+  time_stamp_authorities: [];
+  runner: { name: string; version: string };
+  run_1: KeyFirstRun;
+  run_2: KeySecondRun | null;
+  time: string;
+  pass: boolean;
+}
+/**
+ * The report of the Business Key test, from the two runs (`second` null when it was not made: the issuer then does not
+ * pass).
+ */
+export declare function keyReportOf(options: { answers: LoadedKeyAnswers; first: KeyFirstRun; second?: KeySecondRun | null; now: Date }): KeyTestReport;
+/**
+ * What breaks a report of Business Keys, as texts: an empty list when it has its form and its `pass` is what its runs
+ * say.
+ */
+export declare function validateKeyReport(report: unknown): string[];
+/** Seals a report of Business Keys; it names no test set. */
+export declare function sealReport(report: KeyTestReport, seal: { sign: (bytes: Uint8Array) => Promise<Uint8Array> | Uint8Array; x5c: string[] }): Promise<string>;

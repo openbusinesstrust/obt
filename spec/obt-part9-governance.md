@@ -1,6 +1,6 @@
 # OBT Part 9: Governance
 
-**Version:** v0 working draft, 13 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 20 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -122,7 +122,7 @@ and governance.
 | --- | --- |
 | OBT-GOV-10-01 | Only a VAT engine version, or an issuer, that passes the published tests and lists its signed test report may say "OBT conformant". |
 | OBT-GOV-10-02 | A VAT engine version passes when the list of tested engines holds it at a level (Part 6 clause 7.4). Its claim shall state its level and the version of the packs it passed. At Level 1 it shall say "listed at Level 1 (the maker's own run)", never "tested" alone, because a Level 1 entry is only the maker's word that it ran the packs. |
-| OBT-GOV-10-03 | An issuer passes when it meets Part 6 OBT-CHK-8-03: its engine is listed, it passed the issuer test (Part 6 clause 7.5), and the OBT issuer list names it (Part 5). **[open: build]**: the runner of the Business Key test is not published yet (Part 6 OBT-CHK-7.5-08). Until it is, an issuer of Business Keys shall not say "OBT conformant" for them. |
+| OBT-GOV-10-03 | An issuer passes when it meets Part 6 OBT-CHK-8-03: for each kind it issues, it passed the issuer test (Part 6 clause 7.5) and the OBT issuer list names it (Part 5); for receipts, its engine is listed too. |
 | OBT-GOV-10-04 | A checker may say that it passes the OBT test vectors of a version, naming the version (Part 6 OBT-CHK-8-01). It shall not say "OBT conformant". |
 | OBT-GOV-10-05 | A claim names what it rests on: the part, the version, and the report or the test run. A claim that gives nothing to check is not allowed. |
 | OBT-GOV-10-06 | A checker of mandates, or a replay checker, may say that it passes the OBT mandate vectors of a version, naming the version (Part 6 OBT-CHK-6.10-01, 6.10-02). A software that signs for a business and is replayable may say the same when it meets Part 6 OBT-CHK-6.10-03. Neither shall say "OBT conformant". |
@@ -169,3 +169,4 @@ Part 5 gives the list's form and how a checker reads it. This clause gives the r
 | v0 working draft | 13 December 2026 | Editorial: requirements written as plain statements now use "shall"; no rule changed. |
 | v0 working draft | 13 December 2026 | OBT-GOV-7-04: an outline and a working minimum are working drafts (Parts 4 and 12 named statuses the rule did not list). |
 | v0 working draft | 13 December 2026 | Rows that stated a duty with no verb now use "shall" ("shall not" for "no issuer may"): 7-05, 7-06, 10-02, 10-03, 12-04, 12-06; 12-07 names its two cases as the only ones. No duty changed. |
+| v0 working draft | 20 December 2026 | 10-03: the runner of the Business Key test is built (Part 6 OBT-CHK-7.5-08), so its open point is closed. "Its engine is listed" is for receipts only: an issuer of Business Keys has no engine (Part 6 OBT-CHK-8-03). |

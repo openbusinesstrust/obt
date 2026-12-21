@@ -199,7 +199,7 @@ function namedFor(time, receipts) {
 /** The plain receipts of a first run, in the order of the set: what the two named ones are picked from. */
 const plainReceipts = (set, items) => set.items.flatMap((sale, i) => (sale.expects === 'receipt' && sale.status === 'valid' && sale.corrects === undefined && typeof items[i]?.receipt_sha256 === 'string' ? [{ id: sale.id, receipt_sha256: items[i].receipt_sha256 }] : []));
 /** The seal (its base64 DER, in one form) that signed a status list token: the first certificate of its `x5c`; or null. */
-const sealOfList = (token) => {
+export const sealOfList = (token) => {
   try {
     const header = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'));
     return Array.isArray(header?.x5c) && typeof header.x5c[0] === 'string' && header.x5c[0] !== '' ? Buffer.from(header.x5c[0], 'base64').toString('base64') : null;
@@ -213,9 +213,10 @@ const sealOfList = (token) => {
  * thought, to the address of its seal key under STANDBY_TEST_FOLDER, whose registry holds that key for the issuer of
  * the answers: so the host's check reads that the seal names the issuer, reaches the test issuer list, is a seal, is
  * not revoked, and that the standby certificate meets 9.6-01, holds the key that the test list names (the test standby
- * key) and is valid now and until the seal ends. Answers `{ pass, checks }`.
+ * key) and is valid now and until the seal ends. Answers `{ pass, checks }`. The Business Key test runs it too
+ * (keyRun.mjs), on the seals of its status lists of keys.
  */
-async function standbyOf(answers, { issuerList, seals, now, fetchCrl, subtle }) {
+export async function standbyOf(answers, { issuerList, seals, now, fetchCrl, subtle }) {
   // The runner's own end of the test standby key: the end of its certificate's last second. No reader reads it (a
   // checker reads only the key, Part 5 Table 1); the runner uses the key no longer, so that a test list never names a
   // key whose certificate has ended.
@@ -252,7 +253,7 @@ async function standbyOf(answers, { issuerList, seals, now, fetchCrl, subtle }) 
 }
 
 /** The checks of a standby check, in their order: `key` alone when it does not pass; else `key`, 1 to MAX_STANDBY_FILES `upload`, then `seals`. */
-const standbyNamesHold = (checks) => {
+export const standbyNamesHold = (checks) => {
   const names = checks.map((c) => c.name);
   if (names[0] !== 'key') return false;
   if (checks[0].pass === false) return names.length === 1;

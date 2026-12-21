@@ -73,7 +73,7 @@ describe('🔒 keySealOf: is the key sealed by a listed issuer? The first three 
     const r = await checkKey(keyOf(v), options);
     const step = (id: string) => r.steps.find((s) => s.id === id);
     // The key check refuses a key that carries a KB-JWT where it may carry none (beside a permit, in a parts file, beside a
-    // standing step), at its first step. That is no question of the seal: keySealOf reads the issuer's seal, and it holds.
+    // standing step, in a copy of a note, as issued in the issuer test), at its first step. That is no question of the seal: keySealOf reads the issuer's seal, and it holds.
     if (step('parse')?.code === 'key_binding') { expect(sealed.sealed).toBe(true); return; }
     // Sealed exactly when the header step (the chain to the list) and the signature step of the key check hold, and the
     // service that vouches for the key was not withdrawn after its seal certificate began (Part 5 OBT-REG-6-04: such a

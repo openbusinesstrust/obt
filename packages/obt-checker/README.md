@@ -572,13 +572,22 @@ before.
 
 ### A key shown with no presentation (`beside`)
 
-Beside a deal step, beside an Agent Permit, in a parts file and beside a standing deal step, 8-04 is not read (OBT
+The option `beside` names one of six places:
+
+- beside a deal step;
+- beside an Agent Permit;
+- in a parts file;
+- beside a standing deal step;
+- in a copy of a note (version 1, draft);
+- as issued, in the issuer test (Part 6 OBT-CHK-7.5-06).
+
+In each, 8-04 is not read (OBT
 Part 1 OBT-KEY-6.1-01; Part 6 OBT-CHK-5.3-02). Name the place, and the `holder` step is `not_run` without making the
 check not complete:
 
 ```js
 const key = await checkKey(keyCompact, { /* as above, with no audience, nonce or requireHolderBinding */ beside: 'permit' });
-// beside: 'step' | 'permit' | 'part' | 'standing_step' (KEY_BESIDE). With 'permit', 'part' or 'standing_step' a key
+// beside: 'step' | 'permit' | 'part' | 'standing_step' | 'copy' | 'issued' (KEY_BESIDE). With any place but 'step' a key
 // that carries a KB-JWT is refused at parse (key_binding); with 'step' a KB-JWT is read for its form only.
 // audience, nonce or requireHolderBinding with beside: a TypeError (they ask for 8-04).
 ```
@@ -1201,8 +1210,8 @@ except the five that Part 6 clause 6.2 names. The claim rules alone have their o
 `type-metadata.json` is a byte copy of the spec's `receipt-v0/type-metadata.json`. The receipts' `vct#integrity` names
 it, and the test checks that the copy is the file `vct#integrity` names.
 
-**The key vectors** (`fixtures/key-vectors.json`). There are 76 cases, each a Business Key of this folder (`key-*`)
-made under the same example authority. They are read the same way (`keyOptionsOf`), and `test/keyVectors.test.ts`
+**The key vectors** (`fixtures/key-vectors.json`). Each case is a Business Key of this folder (`key-*`) made
+under the same example authority. They are read the same way (`keyOptionsOf`), and `test/keyVectors.test.ts`
 holds the checker to them.
 
 A vector may also give the checker's `audience`, `nonce` and `require_holder_binding`, or `beside`. A null `audience`

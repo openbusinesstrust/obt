@@ -209,7 +209,14 @@
     "rirpf_100_urban_lease_ceuta_melilla": "7.6",
     "ris_66_a_urban_lease": "19",
     "ris_66_a_other": "19",
-    "ris_66_b_image_rights": "24"
+    "ris_66_b_image_rights": "24",
+    "ris_66_a_urban_lease_ceuta_melilla": "9.5",
+    "ris_66_a_intellectual_property": "19",
+    "ris_66_a_director_fees": "19",
+    "nav_rirpf_84_1_image_rights": "20",
+    "nav_lfirpf_da50_rural_lease": "5",
+    "nav_ris_47_2_image_rights": "20",
+    "nav_lfis_da15_rural_lease": "5"
   },
   "withholding_waivers": {
     "rirpf_75_3_a_exempt_income": null,
@@ -225,7 +232,9 @@
     "ris_61_j_aie_ute_members": null,
     "ris_61_m_treaty_exempt_entity": null,
     "ris_61_n_tax_group": null,
-    "ris_61_o_exempt_entity": null
+    "ris_61_o_exempt_entity": null,
+    "nav_lfirpf_da56_intermediated_housing": null,
+    "nav_lfis_da18_intermediated_housing": null
   },
   "patterns": {
     "rectification": "^I$"
@@ -242,7 +251,8 @@
     "withholding": [
       "basis",
       "waiver",
-      "payer_case"
+      "payer_case",
+      "administration"
     ]
   },
   "list_item_act": "ES-LIVA",
@@ -288,7 +298,9 @@
       "rirpf_101_2_author_advance",
       "rirpf_95_1_professional_ceuta_melilla",
       "rirpf_95_1_reduced_ceuta_melilla",
-      "rirpf_100_urban_lease_ceuta_melilla"
+      "rirpf_100_urban_lease_ceuta_melilla",
+      "nav_rirpf_84_1_image_rights",
+      "nav_lfirpf_da50_rural_lease"
     ],
     "irpf_withholding_waivers": [
       "rirpf_75_3_a_exempt_income",
@@ -296,7 +308,8 @@
       "rirpf_75_3_g_2_lease_max_900",
       "rirpf_75_3_g_3_lessor_without_zero_quota",
       "rirpf_95_6_3_direct_estimation",
-      "lirpf_99_2_diplomatic_mission"
+      "lirpf_99_2_diplomatic_mission",
+      "nav_lfirpf_da56_intermediated_housing"
     ],
     "withholding_payer_cases": {
       "rirpf_76_1_d": [
@@ -306,6 +319,49 @@
         "irpf",
         "corporate_income_tax"
       ]
+    },
+    "withholding_administrations": {
+      "ES-AEAT": {
+        "own": [],
+        "lacks": []
+      },
+      "ES-DFA": {
+        "own": [],
+        "lacks": []
+      },
+      "ES-DFB": {
+        "own": [],
+        "lacks": []
+      },
+      "ES-DFG": {
+        "own": [],
+        "lacks": []
+      },
+      "ES-HTN": {
+        "own": [
+          "nav_rirpf_84_1_image_rights",
+          "nav_lfirpf_da50_rural_lease",
+          "nav_ris_47_2_image_rights",
+          "nav_lfis_da15_rural_lease",
+          "nav_lfirpf_da56_intermediated_housing",
+          "nav_lfis_da18_intermediated_housing"
+        ],
+        "lacks": [
+          "rirpf_95_1_professional_start",
+          "rirpf_101_1_image_rights",
+          "rirpf_95_1_professional_ceuta_melilla",
+          "rirpf_95_1_reduced_ceuta_melilla",
+          "rirpf_100_urban_lease_ceuta_melilla",
+          "ris_66_a_urban_lease_ceuta_melilla",
+          "ris_66_b_image_rights",
+          "rirpf_75_3_g_2_lease_max_900",
+          "rirpf_75_3_g_3_lessor_without_zero_quota",
+          "lirpf_99_2_diplomatic_mission",
+          "ris_61_i_2_lease_max_900",
+          "ris_61_i_3_lessor_without_zero_quota",
+          "ris_61_m_treaty_exempt_entity"
+        ]
+      }
     }
   }
 }

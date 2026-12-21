@@ -920,10 +920,13 @@ test('loadTestSet: a wrong argument is a TypeError in the reader\'s own words', 
 
 test('the type file declares every export, and these members; the README has the row of each sale and each path that the set leaves out, word for word', () => {
   const declared = readFileSync(join(HERE, '../src/index.d.mts'), 'utf8');
-  assert.deepEqual(Object.keys(api).sort(), ['ANSWERS_FILE', 'ANSWERS_FORMAT', 'EXPECTED_STATUSES', 'INSTANCE_FORMS', 'MAX_ANSWER_FILE_BYTES', 'MAX_DECISIONS', 'MAX_LINES', 'MAX_LINE_RANGES', 'MAX_SEAL_CHAIN',
-    'MAX_STANDBY_FILES', 'MAX_TIME_STAMP_AUTHORITIES', 'RECEIPT_DOCUMENT_TYPES', 'RECEIPT_MEDIA_TYPE', 'REPORT_FORMAT', 'REPORT_JWS_TYPE', 'REVOKED_STATUSES', 'RUNNER', 'STANDBY_TEST_FOLDER', 'TEST_LIST_OPERATOR', 'TEST_SET_FILE', 'TEST_SET_FORMAT',
-    'TEST_STANDBY_KEY', 'TEST_STANDBY_KEY_ENDS', 'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem', 'loadAnswers', 'loadTestSet', 'makeTestIssuerList', 'reportOf', 'runFirst', 'runSecond', 'sealReport', 'testIssuerList', 'testTrustAnchors',
-    'validateAnswers', 'validateFirstRun', 'validateReport', 'validateSecondRun', 'validateTestSet']);
+  assert.deepEqual(Object.keys(api).sort(), ['ANSWERS_FILE', 'ANSWERS_FORMAT', 'CANCELLED_KEY_STATUS', 'EXPECTED_STATUSES', 'GLEIF_HOLDS', 'INSTANCE_FORMS', 'KEY_ANSWERS_FORMAT', 'KEY_COUNT', 'KEY_FIRST_CHECKS', 'KEY_IDENTIFIERS', 'KEY_IDS',
+    'KEY_ISSUED_WITHIN_S', 'KEY_MEMBERS_STATED', 'MAX_ANSWER_FILE_BYTES', 'MAX_DECISIONS', 'MAX_LINES', 'MAX_LINE_RANGES', 'MAX_SEAL_CHAIN', 'MAX_STANDBY_FILES', 'MAX_TIME_STAMP_AUTHORITIES',
+    'RECEIPT_DOCUMENT_TYPES', 'RECEIPT_MEDIA_TYPE', 'REPORT_FORMAT', 'REPORT_JWS_TYPE', 'REPORT_KINDS', 'REVOKED_STATUSES', 'RUNNER', 'STANDBY_TEST_FOLDER', 'TEST_KINDS', 'TEST_LIST_OPERATOR',
+    'TEST_SET_FILE', 'TEST_SET_FORMAT', 'TEST_STANDBY_KEY', 'TEST_STANDBY_KEY_ENDS', 'TIME_STAMP_MEDIA_TYPE', 'checkSealedReport', 'claimDifferences', 'domainProblem', 'engineProblem',
+    'identifiersProblem', 'keyReportOf', 'loadAnswers', 'loadKeyAnswers', 'loadTestSet', 'makeTestIssuerList', 'ownBusinessProblem', 'reportOf', 'runFirst', 'runKeyFirst', 'runKeySecond', 'runSecond',
+    'sealReport', 'testIssuerList', 'testTrustAnchors', 'validateAnswers', 'validateFirstRun', 'validateKeyAnswers', 'validateKeyFirstRun', 'validateKeyReport', 'validateKeySecondRun', 'validateReport',
+    'validateSecondRun', 'validateTestSet']);
   for (const name of Object.keys(api)) assert.match(declared, new RegExp(`^export (?:declare )?(?:function|const) ${name}\\b`, 'm'), `${name} has no declaration in src/index.d.mts`);
   for (const [member, times] of [["expects: 'receipt';", 1], ["expects: 'no_receipt';", 1], ["status: 'valid' | 'corrected';", 1], ['corrects?: string;', 1],
     ["type: '380' | '381' | '383' | '386'; self_billed?: true; supply_date: string; chargeable_date?: string; currency: string; net: string; vat: string; gross: string; line_count: number;", 1],
@@ -961,7 +964,9 @@ test('the type file declares every export, and these members; the README has the
     'What the test makes is no credential:',
     'The runner reads the network only through the functions that its caller gives:',
     'So a run proves something only to the one who made it.',
-    'Whoever lists the issuer runs it again on the issuer\'s answers, with its own clock, its own list of engines and the real network.',
+    'Whoever lists the issuer runs both runs again, with its own clock, its own list of engines, its own type metadata and the real network.',
+    'It runs them on a new answers folder that the issuer makes for that run: the issuer\'s own runs have revoked two receipts or cancelled a key, so their folder cannot pass a first run again.',
+    'The list operator checks the folder\'s issuer, build and facts (for keys, also its identifiers and whether its seal is qualified) against the application and the issuer\'s own seal certificate.',
     'It is no proof that the runs were made.',
     'An answer that is no receipt any more does not pass.',
     'A root that no stamp ends at fails the run.',

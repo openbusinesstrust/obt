@@ -1643,15 +1643,16 @@ export async function checkReceipt(compact, options = {}) {
 export const KEY_STEP_IDS = Object.freeze(['parse', 'header', 'signature', 'revocation', 'disclosures', 'claims', 'listed_facts', 'type', 'time', 'status', 'holder']);
 /**
  * The places where this check does not read OBT-KEY-8-04 for a Business Key, each with its words. Beside an Agent
- * Permit, in a parts file and beside a standing deal step the key carries no KB-JWT (Part 1 OBT-KEY-6.1-01). Beside
- * a deal step 6.1-01 names no rule: the signature of the step proves the key.
+ * Permit, in a parts file, beside a standing deal step, in a copy of a note (Part 4 OBT-PRS-5.1-12, version 1 draft)
+ * and as issued, in the issuer test (Part 6 OBT-CHK-7.5-06) the key carries no KB-JWT (Part 1 OBT-KEY-6.1-01). Beside a deal step 6.1-01 names no rule: the signature of
+ * the step proves the key.
  */
-export const KEY_BESIDE = Object.freeze({ step: 'beside a deal step', permit: 'beside an Agent Permit', part: 'in a parts file', standing_step: 'beside a standing deal step' });
+export const KEY_BESIDE = Object.freeze({ step: 'beside a deal step', permit: 'beside an Agent Permit', part: 'in a parts file', standing_step: 'beside a standing deal step', copy: 'in a copy of a note', issued: 'as issued, in the issuer test' });
 /**
  * The places of KEY_BESIDE where a key that carries a KB-JWT is refused at `parse` (`key_binding`): 6.1-01 says that
  * the key carries none there. Beside a deal step 6.1-01 has no such rule: a KB-JWT that is there is not read.
  */
-export const KEY_BESIDE_NO_KB = Object.freeze(['permit', 'part', 'standing_step']);
+export const KEY_BESIDE_NO_KB = Object.freeze(['permit', 'part', 'standing_step', 'copy', 'issued']);
 /** OBT-KEY-6.2-01: the members a key may hide, each with its `checked` entry; no other member. */
 const KEY_HIDDEN = { business: ['name', 'tax_id', 'vat_id', 'euid', 'lei'], facts: ['invoiced_net_at_least_eur', 'volume_period'] };
 /** OBT-KEY-6.2-02: the digests of `business`, `facts` and `checked` in every key, hidden members and decoys together. */
@@ -1922,7 +1923,8 @@ function withoutUnlistedFacts(claims, named) {
  * refused, HAIP 1.0 clause 6.1.1.1). The chain is checked at the time of the check (8-01): a key carries no time stamp.
  * beside (one name of KEY_BESIDE): the key is in a place where 8-04 is not read. The holder step is then `not_run`,
  * and it does not make `complete` false: the check left out no step that the place asks for. A key that carries a
- * KB-JWT beside an Agent Permit, in a parts file or beside a standing deal step (KEY_BESIDE_NO_KB) is refused at
+ * KB-JWT beside an Agent Permit, in a parts file, beside a standing deal step, in a copy of a note (Part 4
+ * OBT-PRS-5.1-12, version 1 draft) or as issued, in the issuer test (Part 6 OBT-CHK-7.5-06) (KEY_BESIDE_NO_KB) is refused at
  * `parse`. Beside a deal step the form of a KB-JWT is read at `parse`, as for every key, and 8-04 is not applied
  * to it: its signature, its times, its `sd_hash`, its `aud` and its `nonce` are not read. Not with audience, nonce
  * or requireHolderBinding (a TypeError): these ask for 8-04.
@@ -1984,7 +1986,7 @@ export async function checkKey(compact, options = {}) {
     disclosures = parts.slice(1, -1);
     jws = decodeJws(issuerJwt);
     if (parts[parts.length - 1] !== '') {
-      // 6.1-01: beside an Agent Permit, in a parts file and beside a standing deal step the key carries no KB-JWT.
+      // 6.1-01: beside an Agent Permit, in a parts file, beside a standing deal step, in a copy of a note and as issued in the issuer test the key carries no KB-JWT.
       if (KEY_BESIDE_NO_KB.includes(beside)) { step('parse', false, 'key_binding', `the key carries a key binding JWT; a key ${KEY_BESIDE[beside]} carries none (OBT-KEY-6.1-01)`); return result('not_valid'); }
       kbJws = decodeJws(parts[parts.length - 1]);
     }

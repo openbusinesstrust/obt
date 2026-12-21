@@ -798,6 +798,7 @@ function crossMemberRules(claims: Claims, inForm: InForm, refuse: (pointer: stri
     }
     if (checkList.filter((c) => c.what === SELLER_ACCEPTED_INVOICE).length > 1) fail('OBT-RCP-5.7-21', say`checks holds ${SELLER_ACCEPTED_INVOICE} more than once`);
   }
+  ptFuelRules(claims, RECEIPT_ANNEXES.PT, governing, decisions, inForm, fail);
   if (annex && annex.country === 'PT') ptAnnexRules(claims, annex, decisions, inForm, fail);
   if (annex && annex.country === 'ES') esAnnexRules(claims, annex, decisions, inForm, fail);
   if (annex && annex.country === 'DE') deAnnexRules(claims, annex, decisions, inForm, fail);
@@ -1033,6 +1034,77 @@ const PT_REGIONAL_RATE_ARTICLE = '18.º n.º 3';
 const PT_RATE_IN_TIME_ARTICLE = '18.º n.º 9';
 
 /**
+ * A `PT-CIVA` article of the fuel chain (OBT-PT-3-15): CIVA Art. 75.º-A, added by Lei n.º 65/2026 art. 3.º, without a
+ * número or with its n.º 1 or n.º 2. «São sujeitos passivos de IVA as pessoas singulares ou coletivas referidas na
+ * alínea a) do n.º 1 do artigo 2.º que pratiquem operações que confiram o direito à dedução total ou parcial do imposto,
+ * e que, no território nacional, sejam adquirentes de gasolina, gasóleo e petróleo carburante cuja introdução no
+ * consumo tenha sido efetuada por um operador com o estatuto de destinatário registado, de destinatário registado
+ * temporário ou de destinatário certificado [...]» (n.º 1), «desde a introdução no consumo até ao último operador da
+ * cadeia de transmissões» (n.º 2). Its n.º 3 and n.º 4 are the last operator's own sales, outside the chain: «o último
+ * operador da cadeia de transmissões não goza do direito à dedução do imposto suportado nas aquisições dos combustíveis
+ * abrangidos pelo presente artigo, devendo nas respetivas transmissões aplicar o regime previsto nesta subsecção» (n.º
+ * 3: the resellers' regime of Arts. 69.º to 75.º, whose seller charges the tax on its margin), the last operator being
+ * «a pessoa singular ou coletiva que adquira os respetivos combustíveis para os revender sem ser novamente para
+ * revenda» (n.º 4). Text: CIVA as DRE consolidates it on 5 November 2026.
+ */
+const PT_FUEL_ARTICLE = /^75\.º-A(?:$| n\.º [12](?:$| ))/u;
+
+/** Whether a decision placed in Portugal cites the fuel chain's article (OBT-PT-3-15). */
+function citesPtFuelArticle(d: Decision, annex: ReceiptAnnex): boolean {
+  return d.place_of_supply?.country === 'PT' && (Array.isArray(d.law) ? d.law : []).some((l) => l.act === annex.list_item_act && PT_FUEL_ARTICLE.test(String(l.article)));
+}
+
+/**
+ * OBT-PT-3-15, on every receipt (OBT-RCP-4-04): the fuel chain of CIVA Art. 75.º-A. Its customer is liable under a
+ * measure of Directive Art. 395. The law in force applies the article where the tax becomes chargeable from 1 January
+ * 2027: Lei n.º 65/2026 art. 12.º n.º 1, as Declaração de Retificação n.º 39-B/2026/1 reads it, «cuja exigibilidade do
+ * imposto ocorra a partir do trimestre seguinte à entrada em vigor» (in force on 6 November 2026). The Orçamento do
+ * Estado para 2027 would add an art. 12.º n.º 3, under which the article applies «às transmissões de combustíveis
+ * líquidos cuja exigibilidade do imposto ocorra a partir do primeiro dia do trimestre civil seguinte àquele em que
+ * ocorra a produção de efeitos da decisão de execução do Conselho da União Europeia que autorize a República
+ * Portuguesa, ao abrigo do artigo 395.º da Diretiva 2006/112/CE do Conselho, de 28 de novembro, a derrogar o artigo
+ * 193.º da mesma diretiva». That quote is from the decree, not from a law: Decreto da Assembleia da República n.º
+ * 124/XVII, Art. 105.º, approved on 24 November 2026 and printed in the Diário da Assembleia da República on 11
+ * December 2026, not yet promulgated nor printed in the Diário da República (its Art. 386.º: in force on 1 January
+ * 2027). The first day the article applies is the twin's `national.fuel_reverse_charge_from`: null while it is not
+ * known, and then no sale is of the fuel chain. If the Budget is not in force on 1 January 2027, that day is 1 January
+ * 2027 (art. 12.º n.º 1), and a later version of the annex sets it. On a receipt Portugal governs, the decision names
+ * the e-DIC the invoice names (Art. 75.º-B n.º 1: «O número e data da declaração de introdução no consumo eletrónica
+ * (e-DIC)»). Only a decision of the fuel chain on a receipt Portugal governs names one: on a receipt that another State
+ * governs, a decision carries that State's block, not Portugal's (Part 3 OBT-RCP-5.5-35). It runs before the annex's
+ * clause 3, so a fuel sale is refused for its own reason before AT's table is read (AT has no code for it yet).
+ */
+function ptFuelRules(claims: Claims, annex: ReceiptAnnex, governing: string | undefined, decisions: Decision[], inForm: InForm, fail: (id: string, text: string) => void): void {
+  const from = annex.national?.fuel_reverse_charge_from;
+  const edicDate = new RegExp(annex.patterns.edic_date, 'u');
+  const taxPoint = readTaxPoint(claims.document ?? {}, inForm);
+  for (const [i, d] of decisions.entries()) {
+    if (!inForm(`/decisions/${i}`)) continue;
+    const dp = (d.pt ?? {}) as Record<string, unknown>;
+    const fuelSale = citesPtFuelArticle(d, annex);
+    if (dp.edic !== undefined || dp.edic_date !== undefined) {
+      if (inForm('/governing_state') && governing !== undefined && governing !== 'PT') {
+        fail('OBT-PT-3-15', say`decision ${i}: pt.edic and pt.edic_date hold only on a receipt that Portugal governs; this receipt's governing_state is ${governing}`);
+      } else if (!fuelSale) {
+        fail('OBT-PT-3-15', say`decision ${i}: pt.edic and pt.edic_date name the e-DIC of a sale of the fuel chain (CIVA Art. 75.º-B n.º 1 b)), and this decision does not cite CIVA Art. 75.º-A, n.º 1 or n.º 2`);
+      }
+    }
+    if (!fuelSale) continue;
+    if (d.vat_category !== 'AE' || d.liability?.who !== 'customer' || d.liability?.basis !== 'art_395') {
+      fail('OBT-PT-3-15', say`decision ${i}: a sale of the fuel chain (CIVA Art. 75.º-A) has vat_category AE and its customer liable under a measure of Directive Art. 395 (liability.basis art_395)`);
+    }
+    if (inForm('/governing_state') && governing === 'PT' && (typeof dp.edic !== 'string' || typeof dp.edic_date !== 'string' || !edicDate.test(dp.edic_date))) {
+      fail('OBT-PT-3-15', say`decision ${i}: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision's pt.edic and pt.edic_date (YYYY-MM-DD) hold them`);
+    }
+    if (typeof from !== 'string') {
+      fail('OBT-PT-3-15', say`decision ${i}: the first day CIVA Art. 75.º-A applies is not known (national.fuel_reverse_charge_from, Annex B)`);
+    } else if (!taxPoint.waits && taxPoint.day !== undefined && taxPoint.day < from) {
+      fail('OBT-PT-3-15', say`decision ${i}: CIVA Art. 75.º-A applies to a tax point from ${from}; this one is ${taxPoint.day}`);
+    }
+  }
+}
+
+/**
  * The Portuguese annex's rules that hold on every receipt (OBT-RCP-4-04): a decision placed in Portugal names its
  * region (OBT-PT-3-02), and a Portuguese act is one of the annex's codes (3-03), its article in the annex's form (3-10);
  * a rate read from one of CIVA's lists cites its item (3-11); Portugal makes the customer liable for gold, or for a
@@ -1205,9 +1277,11 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
       if (!has(c.categories, category)) fail('OBT-PT-3-06', say`decision ${i}: ${code} goes with ${Object.keys(c.categories).join('/')}, not ${d.vat_category}`);
       else if (c.categories[category] && d.vatex !== undefined && d.vatex !== c.categories[category]) fail('OBT-PT-3-06', say`decision ${i}: ${code} with ${category} goes with ${c.categories[category]}, not ${d.vatex}`);
       if (c.applies_from && inForm('/document/issue_date') && typeof doc.issue_date === 'string' && doc.issue_date < c.applies_from) fail('OBT-PT-3-07', say`decision ${i}: ${code} applies from ${c.applies_from}`);
-      // A decision whose customer is liable carries the words for it, whatever the code (CIVA Art. 36.º n.º 13).
+      // A decision whose customer is liable carries the words for it, whatever the code (CIVA Art. 36.º n.º 13). One of
+      // the fuel chain may carry the words of CIVA Art. 75.º-B n.º 1 a) instead (OBT-PT-3-15): the invoice carries both.
       const liable = d.vat_category === 'AE' ? annex.customer_liable_mention : undefined;
-      const words = liable !== undefined ? [liable] : c.mentions;
+      const fuelWords = annex.national?.fuel_reverse_charge_mention;
+      const words = liable !== undefined ? [liable, ...(typeof fuelWords === 'string' && citesPtFuelArticle(d, annex) ? [fuelWords] : [])] : c.mentions;
       const whose = liable !== undefined && !c.mentions.includes(liable) ? 'the words for a customer who is liable' : 'AT\'s';
       if (!mentionHolds(dp.mention, words, d, liable === undefined)) fail('OBT-PT-3-08', say`decision ${i}: the mention of ${code} must be ${whose} (${words.join(' / ')}) ${liable === undefined ? 'alone, or followed by " - " and a citation, or a sentence "Isento ..." with a citation' : 'alone, or followed by " - " and a citation'}, of a provision the decision cites and nothing after it`);
     }
@@ -1433,7 +1507,7 @@ function esAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
  */
 function esWithholdingRules(claims: Claims, annex: ReceiptAnnex, inForm: InForm, fail: (id: string, text: string) => void): void {
   // Clause 4: the block of `withholding` (an individual seller's IRPF, RIRPF arts. 95, 100 and 101; a seller that pays
-  // the corporate income tax, RIS art. 66).
+  // the corporate income tax, RIS art. 66; with `ES-HTN`, the law of Navarra, OBT-ES-4-08).
   const w = claims.withholding;
   if (w) {
     const we = w.es ?? {};
@@ -1446,12 +1520,12 @@ function esWithholdingRules(claims: Claims, annex: ReceiptAnnex, inForm: InForm,
     const companyLetter = typeof taxId === 'string' && taxId.slice(0, 2) === 'ES' && Array.isArray(letters) && letters.includes(taxId.charAt(2))
       ? taxId.charAt(2) : undefined;
     if (!inForm('/withholding/applies')) { /* 5.1-12: whether it applies is not known */ } else if (w.applies === true) {
-      if (!inForm('/withholding/es/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, we.basis)) fail('OBT-ES-4-02', 'a withholding that applies names its basis (RIRPF arts. 95, 100 and 101; RIS art. 66)');
+      if (!inForm('/withholding/es/basis')) { /* 5.1-12 */ } else if (!has(annex.withholding_bases, we.basis)) fail('OBT-ES-4-02', 'a withholding that applies names its basis (RIRPF arts. 95, 100 and 101; RIS art. 66; with ES-HTN, the law of Navarra)');
       else if (inForm('/withholding/rate') && annex.withholding_bases[we.basis as string] !== w.rate) fail('OBT-ES-4-02', say`${we.basis} is ${annex.withholding_bases[we.basis as string]} %, not ${w.rate} %`);
       if (we.waiver && inForm('/withholding/es/waiver')) fail('OBT-ES-4-04', 'a withholding that applies has no exception');
       const rirpf = annex.national?.rirpf_withholding_bases;
       if (companyLetter && inForm('/withholding/es/basis') && Array.isArray(rirpf) && rirpf.includes(we.basis)) {
-        fail('OBT-ES-4-06', say`a seller whose NIF starts with ${companyLetter} pays the corporate income tax, so ${we.basis} of the RIRPF is not its basis (Orden EHA/451/2008 art. 3; LIS art. 7.1 a))`);
+        fail('OBT-ES-4-06', say`a seller whose NIF starts with ${companyLetter} pays the corporate income tax, so ${we.basis}, a head of the IRPF, is not its basis (Orden EHA/451/2008 art. 3; LIS art. 7.1 a))`);
       }
     } else if (we.waiver !== undefined && inForm('/withholding/es/waiver')) {
       const irpf = annex.national?.irpf_withholding_waivers;
@@ -1484,6 +1558,32 @@ function esWithholdingRules(claims: Claims, annex: ReceiptAnnex, inForm: InForm,
     if (inForm('/withholding/applies') && w.applies === true && inForm('/withholding/es/basis') && we.basis !== undefined
       && payerKnown && !payerInSpain && payerCase === undefined) {
       fail('OBT-ES-4-07', say`a Spanish withholding needs a payer in Spain, not in ${payerCountry}, or the case of the law that makes a payer abroad withhold (payer_case)`);
+    }
+    // 4-08: `administration` names the administration whose law governs the withholding: the State, a Diputación Foral
+    // or the Comunidad Foral de Navarra, as the buyer's facts or the place of leased goods decide (Concierto Económico
+    // arts. 8.Uno, 9.Uno and 11.Uno; Convenio Económico arts. 11 to 13). A withholding that a buyer splits between the
+    // State and Navarra is made under one law, that of the buyer's corporate income tax (Convenio Económico art. 12.1),
+    // and names that law's administration. The annex's `national.withholding_administrations` gives each one the heads
+    // and exceptions only its law has (`own`) and those of the State's that its law lacks (`lacks`). A head or an
+    // exception that is one administration's own comes only with that administration; an administration takes none
+    // that its law lacks. The check takes the administration as stated; it does not judge the facts that decide it.
+    const administrations = (annex.national?.withholding_administrations ?? {}) as Record<string, { own: string[]; lacks: string[] }>;
+    const administration = inForm('/withholding/es/administration') ? we.administration : undefined;
+    const named = [
+      ...(inForm('/withholding/es/basis') && typeof we.basis === 'string' ? [we.basis] : []),
+      ...(inForm('/withholding/es/waiver') && typeof we.waiver === 'string' ? [we.waiver] : []),
+    ];
+    if (administration !== undefined) {
+      if (!has(administrations, administration)) fail('OBT-ES-4-08', say`${administration} is not an administration of the annex (${Object.keys(administrations).join(', ')})`);
+      else {
+        if (inForm('/withholding/applies') && w.applies === false && inForm('/withholding/es/waiver') && we.waiver === undefined) fail('OBT-ES-4-08', 'no withholding and no exception, no administration');
+        for (const code of named) if (administrations[administration as string].lacks.includes(code)) fail('OBT-ES-4-08', say`the law of ${administration} has no ${code}`);
+      }
+    }
+    for (const code of named) {
+      for (const [own, a] of Object.entries(administrations)) {
+        if (a.own.includes(code) && administration !== own) fail('OBT-ES-4-08', say`${code} is in the law of ${own} only, so the withholding names ${own} as its administration`);
+      }
     }
   }
 }

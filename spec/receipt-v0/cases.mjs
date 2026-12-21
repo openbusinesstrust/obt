@@ -452,6 +452,11 @@ export const cases = [
   ['goods in Portugal under Art. 194 sold by a seller seated in Portugal (OBT-PT-3-12: CIVA Art. 2.º n.º 1 g) needs a seller «que aqui não tenham sede»)', (c) => { Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' }); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' }, liability: { who: 'customer', basis: 'art_194' }, law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '31' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '194' }, { act: 'PT-CIVA', article: '2.º n.º 1 g)' }], pt: { saft_exemption_code: 'M99', mention: 'IVA - autoliquidação' } }); }],
   ['electricity in Portugal under Art. 195 for a legal person identified for VAT that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 h) names only persons of n.º 1 a))', (c) => { germanArt195InPortugal(c, true); Object.assign(c.buyer, { tax_id: 'PT500000001', vat_id_on_document: true }); }],
   ['cork in Portugal under Art. 395 for a buyer that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 m) names only persons of n.º 1 a))', (c) => { ptCork(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A while no Council decision under Directive Art. 395 has taken effect (OBT-PT-3-15: national.fuel_reverse_charge_from is null, so no sale is of the fuel chain yet)', (c) => { ptFuel(c); }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with no e-DIC (OBT-PT-3-15: CIVA Art. 75.º-B n.º 1 b) asks for its number and date)', (c) => { ptFuel(c); delete c.decisions[0].pt.edic; delete c.decisions[0].pt.edic_date; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its customer liable under Art. 199 (OBT-PT-3-15: a measure of Directive Art. 395, art_395)', (c) => { ptFuel(c); c.decisions[0].liability = { who: 'customer', basis: 'art_199' }; }],
+  ['an e-DIC on a decision that does not cite CIVA Art. 75.º-A (OBT-PT-3-15: only a sale of the fuel chain names one)', (c) => { Object.assign(c.decisions[0].pt, { edic: '000123', edic_date: '2027-01-12' }); }],
+  ['an e-DIC on a sale of the fuel chain on a receipt Italy governs (OBT-PT-3-15: on a receipt another State governs, a decision carries that State\'s block, not Portugal\'s, Part 3 OBT-RCP-5.5-35)', (c) => { ptFuel(c); c.governing_state = 'IT'; Object.assign(c.seller, { country: 'IT', tax_id: 'IT12345678901' }); delete c.pt; delete c.report; c.iss_reg_id = 'VATIT-12345678901'; for (const ch of c.checks) ch.by = 'VATIT-12345678901'; c.decisions[0].pt = { edic: '000123', edic_date: '2027-01-12' }; }],
   ['M34 under Art. 199a(1)(e) for a buyer that is not a taxable person (OBT-RCP-5.4-04: Art. 199a names "the taxable person to whom")', (c) => { ptSelfConsumptionPower(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
   ['a debit note that states a chargeable date (OBT-RCP-5.3-15)', (c) => { c.document.type = '383'; c.pt.kind = 'ND'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = '2027-01-12'; }],
   ['a German payer withholds IRC on a service it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 g))', (c) => { asCompany(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_g' } }; }],
@@ -531,6 +536,15 @@ export const cases = [
   ['a payer case on a withholding that does not apply (OBT-ES-4-07)', (c) => { spainOfficeRentWaived(c, 'ris_61_i_3_lessor_without_zero_quota'); c.buyer.country = 'DE'; c.withholding.es.payer_case = 'eea_insurer_free_services'; }],
   ['a Spanish sociedad anónima\'s office rent, not withheld under the IRPF\'s exception for a lessor whose quota is not zero (OBT-ES-4-06: a company pays the corporate income tax, RIS art. 61 i) 3.º)', (c) => { spainOfficeRentWaived(c, 'rirpf_75_3_g_3_lessor_without_zero_quota'); }],
   ['a Spanish sociedad anónima\'s office rent, not withheld under the IRPF\'s exception for a diplomatic mission (OBT-ES-4-06: LIRPF art. 99.2 is the IRPF\'s)', (c) => { spainOfficeRentWaived(c, 'lirpf_99_2_diplomatic_mission'); }],
+  ['Navarra\'s head for image rights, 20 %, with no administration (OBT-ES-4-08: the Comunidad Foral\'s own, Decreto Foral 174/1999 art. 84.1)', (c) => { spainDomesticService(c, 'nav_rirpf_84_1_image_rights', '20', 'ES12345678A'); }],
+  ['Navarra\'s exception for a home let through the public company, with the State as administration (OBT-ES-4-08: Ley Foral del IRPF, disposición adicional quincuagésima sexta)', (c) => { spainDomesticService(c, 'rirpf_95_1_professional', '15', 'ES12345678A'); c.withholding = { applies: false, known_at: 'issue', es: { waiver: 'nav_lfirpf_da56_intermediated_housing', administration: 'ES-AEAT' } }; }],
+  ['the State\'s 7 % for a professional\'s first years, the Comunidad Foral taking the withholding (OBT-ES-4-08: Decreto Foral 174/1999 art. 78.1 has no such rate)', (c) => { spainDomesticService(c, 'rirpf_95_1_professional_start', '7', 'ES12345678A'); c.withholding.es.administration = 'ES-HTN'; }],
+  ['the State\'s 24 % on image rights, the Comunidad Foral taking the withholding (OBT-ES-4-08: Navarra withholds 20 %, Decreto Foral 174/1999 art. 84.1)', (c) => { spainDomesticService(c, 'rirpf_101_1_image_rights', '24', 'ES12345678A'); c.withholding.es.administration = 'ES-HTN'; }],
+  ['an administration the annex does not know (OBT-ES-4-08)', (c) => { spainDomesticService(c, 'rirpf_95_1_professional', '15', 'ES12345678A'); c.withholding.es.administration = 'ES-ATC'; }],
+  ['an administration on a withholding that does not apply and has no exception (OBT-ES-4-08)', (c) => { spainDomesticService(c, 'rirpf_95_1_professional', '15', 'ES12345678A'); c.withholding = { applies: false, known_at: 'issue', es: { administration: 'ES-AEAT' } }; }],
+  ['a Spanish publisher\'s licence of translation rights, withheld at the IRPF\'s 15 % under the corporate income tax\'s head (OBT-ES-4-02: RIS art. 66 a), 19 %)', (c) => { spainDomesticService(c, 'ris_66_a_intellectual_property', '15', 'ESB12345675'); }],
+  ['a Spanish publisher\'s licence of translation rights, withheld at 15 % under the IRPF\'s head for intellectual property (OBT-ES-4-06: a company pays the corporate income tax)', (c) => { spainDomesticService(c, 'rirpf_101_2_intellectual_property', '15', 'ESB12345675'); }],
+  ['Navarra\'s IRPF head for image rights named by a sociedad limitada (OBT-ES-4-06: a company pays the corporate income tax, whose head in Navarra is Decreto Foral 114/2017 art. 47.2)', (c) => { spainDomesticService(c, 'nav_rirpf_84_1_image_rights', '20', 'ESB12345675'); c.withholding.es.administration = 'ES-HTN'; }],
   ['a credit note that lowers Portuguese VAT with neither the condition nor the check (OBT-PT-3-13; CIVA Art. 78.º n.º 5)', (c) => { ptCreditNote(c); }],
   ['buyer_acknowledgement_pending on an invoice (OBT-RCP-5.5-28: only a credit note waits for it)', (c) => { Object.assign(c.decisions[0], S23(), { conditions: ['buyer_acknowledgement_pending'] }); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); ptTaxPointAtInvoice(c); }],
   ['buyer_acknowledgement_pending on a credit note of a reverse charge (OBT-RCP-5.5-28: the seller charged no VAT)', (c) => { Object.assign(c.document, { type: '381', preceding: [{ number: 'FT 2027/117', issue_date: '2027-01-10' }] }); c.pt.kind = 'NC'; c.decisions[0].conditions = ['buyer_acknowledgement_pending']; }],
@@ -923,6 +937,18 @@ function spainOfficeRent(c, basis, rate) {
 }
 
 /**
+ * spainOfficeRent's parties and amounts, the supply a service instead: its place is where the business that buys it is
+ * established (Directive Art. 44; LIVA art. 69.Uno.1.º), at the general 21 % (LIVA art. 90.Uno), the supplier liable.
+ * The buyer withholds under `basis` at `rate` % of the 1000.00 net, and the seller's NIF is `sellerTaxId` (OBT-ES-4-06).
+ */
+function spainDomesticService(c, basis, rate, sellerTaxId) {
+  spainOfficeRent(c, basis, rate);
+  c.seller.tax_id = sellerTaxId;
+  Object.assign(c.decisions[0], { place_of_supply: { country: 'ES', rule: 'general_service' },
+    law: [{ act: DIRECTIVE, article: '44' }, { act: 'ES-LIVA', article: '69.Uno.1.º' }, { act: 'ES-LIVA', article: '90.Uno' }] });
+}
+
+/**
  * Spain's example receipt (a service to a German business, the customer liable in Germany), sold by an individual
  * (the NIF fails its check: 12345678 gives Z) to a payer with no seat and no establishment in Spain, who withholds
  * under `basis` at `rate` % of the 1000.00 net and states `payerCase`, the case of the law that makes such a payer
@@ -1162,6 +1188,23 @@ const ptCork = (c) => {
   ptTaxPointAtInvoice(c);
 };
 
+// Diesel bought by a Portuguese business in the fuel chain, the customer liable (CIVA Art. 75.º-A n.º 1: «São sujeitos
+// passivos de IVA as pessoas singulares ou coletivas referidas na alínea a) do n.º 1 do artigo 2.º [...] adquirentes de
+// gasolina, gasóleo e petróleo carburante [...]»): a measure of Directive Art. 395, category AE. The invoice carries «IVA
+// devido pelo adquirente - artigo 75.º-A do CIVA» and the e-DIC's number and date (Art. 75.º-B n.º 1); 000123 is a
+// placeholder. AT's table has no code for the chain yet, so the decision carries none, and the first day the article
+// applies is not known yet (OBT-PT-3-15, Annex B): every receipt built here is refused for now.
+const ptFuel = (c) => {
+  Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' });
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' },
+    liability: { who: 'customer', basis: 'art_395' },
+    law: [{ act: 'PT-CIVA', article: '75.º-A n.º 1' }],
+    pt: { mention: 'IVA devido pelo adquirente - artigo 75.º-A do CIVA', edic: '000123', edic_date: '2027-01-12' },
+  });
+  ptTaxPointAtInvoice(c);
+};
+
 // Electricity from a self-consumption unit sold to a Portuguese dealer, the dealer liable (CIVA Art. 2.º n.º 1 n): «As
 // pessoas singulares ou coletivas referidas na alínea i) do artigo 1.º», the «Sujeito passivo revendedor de gás, de
 // electricidade, de calor ou de frio»): Directive Art. 199a(1)(e), category AE, AT's code M34.
@@ -1298,6 +1341,7 @@ const m26WithZ = (c) => {
 };
 
 export const good = [
+  ['the last operator\'s own sale of diesel, citing CIVA Art. 75.º-A n.º 3: outside the fuel chain, its seller charges the tax on its margin (OBT-PT-3-15; CIVA Arts. 69.º and 70.º)', (c) => { toPtPayer(c); c.decisions[0].place_of_supply.rule = 'goods'; c.decisions[0].law.push({ act: 'PT-CIVA', article: '75.º-A n.º 3' }); }],
   ['a self-billed Portuguese invoice: a Portuguese business draws it up under the prior agreement, its supplier\'s acceptance after issue (OBT-RCP-5.3-23, 5.7-20; CIVA Art. 36.º n.º 11)', (c) => { ptSelfBilled(c); }],
   ['a self-billed Portuguese invoice with the supplier\'s acceptance held at issue (OBT-RCP-5.7-21)', (c) => { ptSelfBilled(c); c.checks.push(sellerAccepted()); }],
   ['a self-billed Portuguese invoice that the supplier reports to AT itself, so the receipt has no report (OBT-PT-1-03; DL 198/2012 Art. 3.º n.º 10)', (c) => { ptSelfBilled(c); delete c.report; }],
@@ -1346,6 +1390,9 @@ export const good = [
   ['a Spanish carpenter\'s window frames for a building that a German company puts up in Spain with no permanent establishment there, 1 % withheld: materials for its works (OBT-ES-4-07: RIRPF art. 76.1 d), art. 95.6; Ley del Impuesto sobre la Renta de no Residentes art. 24.2)', (c) => { spainWindowFrames(c); }],
   ['a Spanish lawyer\'s fee for the claims in Spain of a German insurer that works there under the freedom to provide services, 15 % withheld (OBT-ES-4-07: RIRPF art. 76.2 e))', (c) => { spainPayerAbroad(c, 'rirpf_95_1_professional', '15', 'eea_insurer_free_services'); }],
   ['a Spanish sociedad anónima\'s office rent, not withheld under the corporate income tax\'s exception for a lessor whose quota is not zero (RIS art. 61 i) 3.º; OBT-ES-4-04, 4-06)', (c) => { spainOfficeRentWaived(c, 'ris_61_i_3_lessor_without_zero_quota'); }],
+  ['a business in Pamplona pays an individual for the use of their image, 20 % withheld, the Comunidad Foral de Navarra taking the withholding (Decreto Foral 174/1999 art. 84.1; OBT-ES-4-08)', (c) => { spainDomesticService(c, 'nav_rirpf_84_1_image_rights', '20', 'ES12345678A'); c.withholding.es.administration = 'ES-HTN'; }],
+  ['a business in Bilbao pays a professional\'s fee, 15 % withheld at the State\'s rate, the Diputación Foral de Bizkaia taking the withholding (Concierto Económico art. 8.Uno; OBT-ES-4-08)', (c) => { spainDomesticService(c, 'rirpf_95_1_professional', '15', 'ES12345678A'); c.withholding.es.administration = 'ES-DFB'; }],
+  ['a Spanish publisher\'s licence of translation rights, 19 % withheld under the corporate income tax: it is not the author (RIS arts. 60.1 a) and 66 a); LIRPF art. 25.4 a); OBT-ES-4-02)', (c) => { spainDomesticService(c, 'ris_66_a_intellectual_property', '19', 'ESB12345675'); }],
   ['France governs: a French seller\'s service to a German business, the CIBS\'s place article with its ref (Part 7, Annex FR)', (c) => { franceGoverns(c); }],
   ['a French service whose customer is liable, its mention «AUTOLIQUIDATION» in capital letters (OBT-FR-3-07)', (c) => { franceGoverns(c); c.decisions[0].fr = { mention: 'AUTOLIQUIDATION - TVA due par le preneur' }; }],
   ['a simplified French invoice of €150.00 net (OBT-FR-2-03)', (c) => { franceGoverns(c); c.document.simplified = true; Object.assign(c.document, { net: '150.00', gross: '150.00' }); c.decisions[0].net = '150.00'; }],

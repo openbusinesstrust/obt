@@ -2,7 +2,7 @@
   "name": "@openbusinesstrust/issuer-test",
   "version": "0.1.0",
   "private": true,
-  "description": "The OBT issuer test for receipts (OBT Part 6 clause 7.5): the published test set of sales, the reader of an issuer's answers, the runner of the two runs, and the report. ESM.",
+  "description": "The OBT issuer test (OBT Part 6 clause 7.5), for receipts and for Business Keys: the published test set of sales, the readers of an issuer's answers, the runners of the two runs of each test, the standby check, and the report. ESM.",
   "type": "module",
   "main": "src/index.mjs",
   "types": "src/index.d.mts",
@@ -20,7 +20,7 @@
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && node --test test/set.test.mjs test/run.test.mjs"
+    "test": "npm run typecheck && node --test test/set.test.mjs test/run.test.mjs test/keyRun.test.mjs"
   },
   "dependencies": {
     "@openbusinesstrust/checker": "file:../obt-checker",

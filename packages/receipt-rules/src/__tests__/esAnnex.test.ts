@@ -1,5 +1,5 @@
 /**
- * OBT Part 7, Annex ES (obt-part7-es-annex.md): the rules of the Spanish annex, OBT-ES-2-01 to 4-07. The example is
+ * OBT Part 7, Annex ES (obt-part7-es-annex.md): the rules of the Spanish annex, OBT-ES-2-01 to 4-08. The example is
  * Spain's example receipt (`receipt-v0/example-claims-es.json`, Annex E): a Spanish seller, a German business buyer, a
  * service whose customer is liable in Germany (LIVA art. 69.Uno.1.º read a contrario, with its `ref`; Directive Arts. 44
  * and 196), the AEAT's code N2, an F1 reported to the AEAT under VERI*FACTU. Each broken copy changes one thing and is refused by its rule; each other form the law
@@ -386,8 +386,7 @@ describe('clause 4: the `es` block of `withholding`', () => {
     expect(fails(withholding({ applies: true, rate: '2.8', es: { basis: 'rirpf_95_1_reduced_ceuta_melilla' } }))).toEqual([]);
     expect(ids(fails(withholding({ applies: true, rate: '7', es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
     expect(ids(fails(withholding({ applies: true, rate: '23', es: { basis: 'cirs_101_1_b' } })))).toEqual(['OBT-ES-4-02']);
-    // OBT-ES-4-05: version 0 has no head for a rate of Navarra's that differs from the State's (no member names the
-    // territory, so such a head would let any buyer pass): Navarra's 20 % on image rights fails under the State's head.
+    // Navarra's 20 % on image rights fails under the State's head; it passes only under Navarra's own (OBT-ES-4-08).
     expect(ids(fails(withholding({ applies: true, rate: '20', es: { basis: 'rirpf_101_1_image_rights' } })))).toEqual(['OBT-ES-4-02']);
     // A seller that pays the corporate income tax (RIS art. 66): each head at the RIRPF's rate for the same income.
     expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }))).toEqual([]);
@@ -395,11 +394,16 @@ describe('clause 4: the `es` block of `withholding`', () => {
     expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_other' } }))).toEqual([]);
     expect(ids(fails(withholding({ applies: true, rate: '15', es: { basis: 'ris_66_a_other' } })))).toEqual(['OBT-ES-4-02']);
     expect(ids(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_b_image_rights' } })))).toEqual(['OBT-ES-4-02']);
-    // OBT-ES-4-05: no RIS head where its rate differs from the RIRPF's: no head is at 9.5 %, so a company's Ceuta lease
-    // (LIS art. 128.6 a)) is refused under every urban-lease head.
-    expect(Object.values(RECEIPT_ANNEXES.ES.withholding_bases)).not.toContain('9.5');
+    // OBT-ES-4-05: a RIS head of its own where its rate differs from the RIRPF's. A company's Ceuta lease (RIS art. 66 a);
+    // LIS art. 128.6 a)) is 9.5 % under its own head and under no other urban-lease head; a non-author's intellectual
+    // property and a company's fees as director of another (RIS art. 60.1 a) and c)) are 19 %, not the RIRPF's 15 %.
+    expect(fails(withholding({ applies: true, rate: '9.5', es: { basis: 'ris_66_a_urban_lease_ceuta_melilla' } }, 'ESB12345675'))).toEqual([]);
     for (const basis of ['ris_66_a_urban_lease', 'rirpf_100_urban_lease', 'rirpf_100_urban_lease_ceuta_melilla']) {
       expect(ids(fails(withholding({ applies: true, rate: '9.5', es: { basis } })))).toEqual(['OBT-ES-4-02']);
+    }
+    for (const basis of ['ris_66_a_intellectual_property', 'ris_66_a_director_fees']) {
+      expect(fails(withholding({ applies: true, rate: '19', es: { basis } }, 'ESB12345675'))).toEqual([]);
+      expect(ids(fails(withholding({ applies: true, rate: '15', es: { basis } }, 'ESB12345675')))).toEqual(['OBT-ES-4-02']);
     }
     expect(ids(fails(withholding({ applies: false, es: { basis: 'rirpf_95_1_professional' } })))).toEqual(['OBT-ES-4-02']);
   });
@@ -424,10 +428,12 @@ describe('clause 4: the `es` block of `withholding`', () => {
     // The company's own heads, and its own waiver, pass.
     expect(fails(withholding({ applies: true, rate: '19', es: { basis: 'ris_66_a_urban_lease' } }, 'ESB12345675'))).toEqual([]);
     expect(fails(withholding({ applies: false, es: { waiver: 'ris_61_i_2_lease_max_900' } }, 'ESB12345675'))).toEqual([]);
-    // Every exception of the IRPF is refused from such a seller, the diplomatic mission's included (LIRPF art. 99.2).
+    // Every exception of the IRPF is refused from such a seller, the diplomatic mission's included (LIRPF art. 99.2), and
+    // Navarra's with its administration (OBT-ES-4-08).
     for (const waiver of RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers as string[]) {
-      expect(ids(fails(withholding({ applies: false, es: { waiver } }, 'ESB12345675'))), waiver).toEqual(['OBT-ES-4-06']);
-      expect(ids(fails(withholding({ applies: false, es: { waiver } }, 'ESA12345675'))), waiver).toEqual(['OBT-ES-4-06']);
+      const es = waiver.startsWith('nav_') ? { waiver, administration: 'ES-HTN' } : { waiver };
+      expect(ids(fails(withholding({ applies: false, es }, 'ESB12345675'))), waiver).toEqual(['OBT-ES-4-06']);
+      expect(ids(fails(withholding({ applies: false, es }, 'ESA12345675'))), waiver).toEqual(['OBT-ES-4-06']);
     }
     // A company with no withholding and no exception passes (a buyer who is not a withholder, OBT-ES-4-04).
     expect(fails(withholding({ applies: false }, 'ESB12345675'))).toEqual([]);
@@ -442,7 +448,11 @@ describe('clause 4: the `es` block of `withholding`', () => {
   it('Annex C: the RIRPF heads and the RIS heads split withholding_bases, with no head in both or in neither', () => {
     const bases = Object.keys(RECEIPT_ANNEXES.ES.withholding_bases);
     const rirpf = RECEIPT_ANNEXES.ES.national?.rirpf_withholding_bases as string[];
-    const ris = ['ris_66_a_urban_lease', 'ris_66_a_other', 'ris_66_b_image_rights'];
+    // The heads of the corporate income tax: the RIS's (art. 66) and Navarra's (Decreto Foral 114/2017 art. 47.2; Ley
+    // Foral 26/2016, disposición adicional decimoquinta). Navarra's IRPF heads are in the IRPF's list.
+    const ris = ['ris_66_a_urban_lease', 'ris_66_a_other', 'ris_66_b_image_rights', 'ris_66_a_urban_lease_ceuta_melilla',
+      'ris_66_a_intellectual_property', 'ris_66_a_director_fees', 'nav_ris_47_2_image_rights', 'nav_lfis_da15_rural_lease'];
+    expect(rirpf).toEqual(expect.arrayContaining(['nav_rirpf_84_1_image_rights', 'nav_lfirpf_da50_rural_lease']));
     expect(new Set(rirpf).size).toBe(rirpf.length);
     expect(rirpf.filter((k) => !bases.includes(k))).toEqual([]);
     expect(rirpf.filter((k) => ris.includes(k))).toEqual([]);
@@ -451,13 +461,14 @@ describe('clause 4: the `es` block of `withholding`', () => {
   });
   it('Annex C: the exceptions of the IRPF are every exception of withholding_waivers but the RIS\'s', () => {
     expect(RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers).toEqual(['rirpf_75_3_a_exempt_income', 'rirpf_75_3_g_1_employee_housing',
-      'rirpf_75_3_g_2_lease_max_900', 'rirpf_75_3_g_3_lessor_without_zero_quota', 'rirpf_95_6_3_direct_estimation', 'lirpf_99_2_diplomatic_mission']);
+      'rirpf_75_3_g_2_lease_max_900', 'rirpf_75_3_g_3_lessor_without_zero_quota', 'rirpf_95_6_3_direct_estimation', 'lirpf_99_2_diplomatic_mission',
+      'nav_lfirpf_da56_intermediated_housing']);
     const ris = ['ris_61_i_1_employee_housing', 'ris_61_i_2_lease_max_900', 'ris_61_i_3_lessor_without_zero_quota', 'ris_61_i_4_financial_lease',
-      'ris_61_j_aie_ute_members', 'ris_61_m_treaty_exempt_entity', 'ris_61_n_tax_group', 'ris_61_o_exempt_entity'];
+      'ris_61_j_aie_ute_members', 'ris_61_m_treaty_exempt_entity', 'ris_61_n_tax_group', 'ris_61_o_exempt_entity', 'nav_lfis_da18_intermediated_housing'];
     const irpf = RECEIPT_ANNEXES.ES.national?.irpf_withholding_waivers as string[];
     expect([...irpf, ...ris].sort()).toEqual(Object.keys(RECEIPT_ANNEXES.ES.withholding_waivers).sort());
   });
-  it('OBT-ES-4-01: no member but basis, waiver and payer_case', () => {
+  it('OBT-ES-4-01: no member but basis, waiver, payer_case and administration', () => {
     expect(ids(fails(withholding({ applies: false, es: { base: '1000.00' } })))).toEqual(['OBT-ES-4-01']);
   });
   it('OBT-ES-4-07: a Spanish withholding needs a payer with its seat or its establishment in Spain', () => {
@@ -504,6 +515,63 @@ describe('clause 4: the `es` block of `withholding`', () => {
   });
   it('Annex C: each payer case names the taxes it reaches', () => {
     expect(RECEIPT_ANNEXES.ES.national?.withholding_payer_cases).toEqual({ rirpf_76_1_d: ['irpf'], eea_insurer_free_services: ['irpf', 'corporate_income_tax'] });
-    expect(RECEIPT_ANNEXES.ES.block_members.withholding).toEqual(['basis', 'waiver', 'payer_case']);
+    expect(RECEIPT_ANNEXES.ES.block_members.withholding).toEqual(['basis', 'waiver', 'payer_case', 'administration']);
+  });
+  it('OBT-ES-4-08: the administration whose law governs the withholding, and the heads and exceptions of that law', () => {
+    const at = (es: Record<string, unknown>, rate: string | null, sellerTaxId: string = PERSON) =>
+      withholding(rate === null ? { applies: false, es } : { applies: true, rate, es }, sellerTaxId);
+    // No administration: today's receipt, the State's heads (OBT-ES-4-02).
+    expect(fails(at({ basis: 'rirpf_95_1_professional' }, '15'))).toEqual([]);
+    // Each administration of the annex takes the State's heads that its law has: a Diputación Foral applies the State's
+    // rates (Concierto Económico arts. 8.Uno and 9.Dos), and Navarra has the State's 15 %.
+    for (const administration of ['ES-AEAT', 'ES-DFA', 'ES-DFB', 'ES-DFG', 'ES-HTN']) {
+      expect(fails(at({ basis: 'rirpf_95_1_professional', administration }, '15')), administration).toEqual([]);
+    }
+    // Navarra's own heads and exceptions, with Navarra: image rights 20 % (Decreto Foral 174/1999 art. 84.1; Decreto Foral
+    // 114/2017 art. 47.2), a rural lease 5 % (Ley Foral del IRPF, disposición adicional quincuagésima; Ley Foral 26/2016,
+    // disposición adicional decimoquinta), a home let through the public company (quincuagésima sexta; decimoctava).
+    expect(fails(at({ basis: 'nav_rirpf_84_1_image_rights', administration: 'ES-HTN' }, '20'))).toEqual([]);
+    expect(fails(at({ basis: 'nav_lfirpf_da50_rural_lease', administration: 'ES-HTN' }, '5'))).toEqual([]);
+    expect(fails(at({ basis: 'nav_ris_47_2_image_rights', administration: 'ES-HTN' }, '20', 'ESB12345675'))).toEqual([]);
+    expect(fails(at({ basis: 'nav_lfis_da15_rural_lease', administration: 'ES-HTN' }, '5', 'ESB12345675'))).toEqual([]);
+    expect(fails(at({ waiver: 'nav_lfirpf_da56_intermediated_housing', administration: 'ES-HTN' }, null))).toEqual([]);
+    expect(fails(at({ waiver: 'nav_lfis_da18_intermediated_housing', administration: 'ES-HTN' }, null, 'ESB12345675'))).toEqual([]);
+    // ... and without it: no administration, or another.
+    expect(fails(at({ basis: 'nav_rirpf_84_1_image_rights' }, '20'))).toEqual([
+      'OBT-ES-4-08: nav_rirpf_84_1_image_rights is in the law of ES-HTN only, so the withholding names ES-HTN as its administration']);
+    expect(ids(fails(at({ basis: 'nav_lfis_da15_rural_lease', administration: 'ES-DFB' }, '5', 'ESB12345675')))).toEqual(['OBT-ES-4-08']);
+    expect(ids(fails(at({ waiver: 'nav_lfirpf_da56_intermediated_housing', administration: 'ES-AEAT' }, null)))).toEqual(['OBT-ES-4-08']);
+    // The State's heads and exceptions Navarra's law lacks, with Navarra: each refused.
+    const navarra = (RECEIPT_ANNEXES.ES.national?.withholding_administrations as Record<string, { own: string[]; lacks: string[] }>)['ES-HTN'];
+    for (const code of navarra.lacks) {
+      const rate = RECEIPT_ANNEXES.ES.withholding_bases[code];
+      const change = rate === undefined ? at({ waiver: code, administration: 'ES-HTN' }, null, code.startsWith('ris_') ? 'ESB12345675' : PERSON)
+        : at({ basis: code, administration: 'ES-HTN' }, rate, code.startsWith('ris_') ? 'ESB12345675' : PERSON);
+      expect(fails(change), code).toEqual([`OBT-ES-4-08: the law of ES-HTN has no ${code}`]);
+      // ... and each taken where the State's law governs the withholding.
+      const asState = rate === undefined ? at({ waiver: code, administration: 'ES-AEAT' }, null, code.startsWith('ris_') ? 'ESB12345675' : PERSON)
+        : at({ basis: code, administration: 'ES-AEAT' }, rate, code.startsWith('ris_') ? 'ESB12345675' : PERSON);
+      expect(fails(asState), code).toEqual([]);
+    }
+    // An administration the annex does not know, or no administration to name.
+    expect(fails(at({ basis: 'rirpf_95_1_professional', administration: 'ES-ATC' }, '15'))).toEqual([
+      'OBT-ES-4-08: ES-ATC is not an administration of the annex (ES-AEAT, ES-DFA, ES-DFB, ES-DFG, ES-HTN)']);
+    expect(fails(at({ administration: 'ES-AEAT' }, null))).toEqual(['OBT-ES-4-08: no withholding and no exception, no administration']);
+    // Navarra's IRPF head from a sociedad limitada is OBT-ES-4-06's: a company pays the corporate income tax.
+    expect(ids(fails(at({ basis: 'nav_rirpf_84_1_image_rights', administration: 'ES-HTN' }, '20', 'ESB12345675')))).toEqual(['OBT-ES-4-06']);
+  });
+  it('Annex C: each administration\'s own heads and lacks are heads or exceptions of the annex, and one is in no two lists', () => {
+    const administrations = RECEIPT_ANNEXES.ES.national?.withholding_administrations as Record<string, { own: string[]; lacks: string[] }>;
+    expect(Object.keys(administrations)).toEqual(['ES-AEAT', 'ES-DFA', 'ES-DFB', 'ES-DFG', 'ES-HTN']);
+    const codes = [...Object.keys(RECEIPT_ANNEXES.ES.withholding_bases), ...Object.keys(RECEIPT_ANNEXES.ES.withholding_waivers)];
+    const owned = Object.values(administrations).flatMap((a) => a.own);
+    expect(new Set(owned).size).toBe(owned.length);
+    for (const a of Object.values(administrations)) {
+      expect([...a.own, ...a.lacks].filter((c) => !codes.includes(c))).toEqual([]);
+      expect(a.lacks.filter((c) => owned.includes(c))).toEqual([]);
+    }
+    // Every head and exception of an administration's own is Navarra's (`nav_`), and every Navarra code is Navarra's own.
+    expect(owned.every((c) => c.startsWith('nav_'))).toBe(true);
+    expect(codes.filter((c) => c.startsWith('nav_')).sort()).toEqual([...owned].sort());
   });
 });
