@@ -430,6 +430,25 @@ test('the fact word underlying_supply_rule: one of Part 3\'s place-of-supply rul
   assert.match(validatePack(q).join(' '), /underlying_supply_rule belongs to the rule intermediary \(Art\. 46\)/);
 });
 
+test('the fact word goods_exported: true or false, on a transport of goods or an activity ancillary to it only', () => {
+  // Art. 146(1)(e): a transport "directly connected with the exportation" of goods is exempt, and an arrival in a Member
+  // State does not rule it out, so a case states the word; eu-core-017 states that the goods stay in the Community.
+  const p = structuredClone(packs.find((pk) => pk.pack === 'eu-core'));
+  assert.equal(p.cases.find((c) => c.id === 'eu-core-017').facts.supply.goods_exported, false);
+  const at = p.cases.findIndex((c) => c.facts.supply.rule === 'goods_transport_intra_eu');
+  for (const rule of ['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport']) for (const word of [true, false]) {
+    const q = structuredClone(p); q.cases[at].facts.supply.rule = rule; q.cases[at].facts.supply.goods_exported = word;
+    assert.deepEqual(validatePack(q).filter((m) => m.includes('goods_exported')), [], `${rule} ${word}`);
+  }
+  for (const word of ['false', 'no', 0, null]) {
+    const q = structuredClone(p); q.cases[at].facts.supply.goods_exported = word;
+    assert.match(validatePack(q).join(' '), /goods_exported is true or false/);
+  }
+  const elsewhere = p.cases.findIndex((c) => !['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport'].includes(c.facts.supply.rule));
+  const q = structuredClone(p); q.cases[elsewhere].facts.supply.goods_exported = false;
+  assert.match(validatePack(q).join(' '), /goods_exported belongs to a transport of goods or an activity ancillary to it/);
+});
+
 test('the fact word underlying_supply_postal_code: text, on the rule intermediary only, beside underlying_supply_country', () => {
   const p = structuredClone(packs.find((pk) => pk.pack === 'eu-commission'));
   const at = p.cases.findIndex((c) => c.facts.supply.rule === 'intermediary');
@@ -918,7 +937,7 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
 
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.6 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.6 45', 'fr@2026.6 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.6 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.7 45', 'fr@2026.6 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
   assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 324);
 });
 
@@ -930,5 +949,8 @@ test('🔒 a published pack file never changes: a change after a release is a ne
     ['eu-commission@2026.5', 'fae2c25da03db97dde92b7b2d77ac82df9e1eac52b5376d66f4a8b5a19c8abb5'],
     ['eu-core@2026.5', 'e394e36d53ccd74113bc185f8e4bb5804b1b7fbad25646e8b72c5c1f3f58bca3'],
     ['pt@2026.4', 'cdd95e515085c68db15a61583b2dcc83b79f930da2b63f9cf15d85b952c89d1e'],
+    // eu-core 2026.6 changed after the release of 20 December 2026 (eu-core-007 and eu-core-017 state one more fact
+    // each): the change is version 2026.7.
+    ['eu-core@2026.6', 'b193a8e7773cd2f3d367589b1de71ddb726890b0bf1cc51e3b36918ac8149d80'],
   ]) assert.equal(EARLIER_VERSIONS[key], sha, key);
 });

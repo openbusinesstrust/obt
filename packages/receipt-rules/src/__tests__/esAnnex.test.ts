@@ -502,6 +502,16 @@ describe('clause 4: the `es` block of `withholding`', () => {
     expect(fails(german({ ...professional, payer_case: 'rirpf_76_1_d' }, '15'))).toEqual([]);
     expect(fails(german({ ...professional, payer_case: 'eea_insurer_free_services' }, '15'))).toEqual([]);
     expect(fails(german({ ...lease, payer_case: 'eea_insurer_free_services' }, '19', 'ESB12345675'))).toEqual([]);
+    // The foral regulations of the IRPF list both cases (Navarra: Decreto Foral 174/1999 art. 65.1 d) and 65.2 e);
+    // Bizkaia: Decreto Foral 47/2014 art. 83.1 d) and 83.2 e)), so for the IRPF a case names the same case with any
+    // administration.
+    expect(fails(german({ ...professional, payer_case: 'rirpf_76_1_d', administration: 'ES-DFB' }, '15'))).toEqual([]);
+    expect(fails(german({ basis: 'nav_rirpf_84_1_image_rights', payer_case: 'eea_insurer_free_services', administration: 'ES-HTN' }, '20'))).toEqual([]);
+    // For the corporate income tax, Navarra has the insurer's case (Ley Foral 26/2016 art. 79.1; Decreto Foral 114/2017
+    // art. 43.8). The Basque rules of that tax are not read, so with a Diputación Foral the check takes the State's case,
+    // as it takes the RIS heads (OBT-ES-4-05).
+    expect(fails(german({ basis: 'nav_ris_47_2_image_rights', payer_case: 'eea_insurer_free_services', administration: 'ES-HTN' }, '20', 'ESB12345675'))).toEqual([]);
+    expect(fails(german({ ...lease, payer_case: 'eea_insurer_free_services', administration: 'ES-DFB' }, '19', 'ESB12345675'))).toEqual([]);
     // RIS art. 62.1 has no case d): a payer abroad does not withhold the corporate income tax under it.
     expect(fails(german({ ...lease, payer_case: 'rirpf_76_1_d' }, '19', 'ESB12345675'))).toEqual([
       'OBT-ES-4-07: rirpf_76_1_d is a case of the IRPF only (RIS art. 62.1 has none), and ris_66_a_urban_lease is a head of the corporate income tax']);

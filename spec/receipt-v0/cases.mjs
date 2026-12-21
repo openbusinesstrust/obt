@@ -453,10 +453,13 @@ export const cases = [
   ['electricity in Portugal under Art. 195 for a legal person identified for VAT that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 h) names only persons of n.º 1 a))', (c) => { germanArt195InPortugal(c, true); Object.assign(c.buyer, { tax_id: 'PT500000001', vat_id_on_document: true }); }],
   ['cork in Portugal under Art. 395 for a buyer that is not a taxable person (OBT-PT-3-12: CIVA Art. 2.º n.º 1 m) names only persons of n.º 1 a))', (c) => { ptCork(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A while no Council decision under Directive Art. 395 has taken effect (OBT-PT-3-15: national.fuel_reverse_charge_from is null, so no sale is of the fuel chain yet)', (c) => { ptFuel(c); }],
-  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with no e-DIC (OBT-PT-3-15: CIVA Art. 75.º-B n.º 1 b) asks for its number and date)', (c) => { ptFuel(c); delete c.decisions[0].pt.edic; delete c.decisions[0].pt.edic_date; }],
-  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its customer liable under Art. 199 (OBT-PT-3-15: a measure of Directive Art. 395, art_395)', (c) => { ptFuel(c); c.decisions[0].liability = { who: 'customer', basis: 'art_199' }; }],
-  ['an e-DIC on a decision that does not cite CIVA Art. 75.º-A (OBT-PT-3-15: only a sale of the fuel chain names one)', (c) => { Object.assign(c.decisions[0].pt, { edic: '000123', edic_date: '2027-01-12' }); }],
-  ['an e-DIC on a sale of the fuel chain on a receipt Italy governs (OBT-PT-3-15: on a receipt another State governs, a decision carries that State\'s block, not Portugal\'s, Part 3 OBT-RCP-5.5-35)', (c) => { ptFuel(c); c.governing_state = 'IT'; Object.assign(c.seller, { country: 'IT', tax_id: 'IT12345678901' }); delete c.pt; delete c.report; c.iss_reg_id = 'VATIT-12345678901'; for (const ch of c.checks) ch.by = 'VATIT-12345678901'; c.decisions[0].pt = { edic: '000123', edic_date: '2027-01-12' }; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with no e-DIC (OBT-PT-3-15: CIVA Art. 75.º-B n.º 1 b) asks for its number and date)', (c) => { ptFuel(c); delete c.decisions[0].pt.edic; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its e-DIC a bare number (OBT-PT-3-15: pt.edic lists each e-DIC as a number and a date)', (c) => { ptFuel(c); c.decisions[0].pt.edic = '000123'; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with AT\'s code for cork (OBT-PT-3-15: AT\'s table has no code for the fuel chain yet, national.fuel_reverse_charge_code)', (c) => { ptFuel(c); c.decisions[0].pt.saft_exemption_code = 'M33'; }],
+  ['a decision placed in Portugal with the basis art_395 that cites no rule of the Code the annex names for it, only the construction rule of CIVA Art. 2.º n.º 1 j) (OBT-PT-3-15: art_395 is for the rules national.art_395_articles names)', (c) => { ptCork(c); c.decisions[0].law = [{ act: DIRECTIVE, article: '395' }, { act: 'PT-CIVA', article: '2.º n.º 1 j)' }]; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its customer liable under Art. 199 (OBT-PT-3-15: its basis is art_395, Annex B)', (c) => { ptFuel(c); c.decisions[0].liability = { who: 'customer', basis: 'art_199' }; }],
+  ['an e-DIC on a decision that does not cite CIVA Art. 75.º-A (OBT-PT-3-15: only a sale of the fuel chain names one)', (c) => { Object.assign(c.decisions[0].pt, { edic: '000123 2027-01-12' }); }],
+  ['an e-DIC on a sale of the fuel chain on a receipt Italy governs (OBT-PT-3-15: on a receipt another State governs, a decision carries that State\'s block, not Portugal\'s, Part 3 OBT-RCP-5.5-35)', (c) => { ptFuel(c); c.governing_state = 'IT'; Object.assign(c.seller, { country: 'IT', tax_id: 'IT12345678901' }); delete c.pt; delete c.report; c.iss_reg_id = 'VATIT-12345678901'; for (const ch of c.checks) ch.by = 'VATIT-12345678901'; c.decisions[0].pt = { edic: '000123 2027-01-12' }; }],
   ['M34 under Art. 199a(1)(e) for a buyer that is not a taxable person (OBT-RCP-5.4-04: Art. 199a names "the taxable person to whom")', (c) => { ptSelfConsumptionPower(c); toConsumer(c, 'PT'); c.decisions[0].basis = statedFacts(); }],
   ['a debit note that states a chargeable date (OBT-RCP-5.3-15)', (c) => { c.document.type = '383'; c.pt.kind = 'ND'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = '2027-01-12'; }],
   ['a German payer withholds IRC on a service it buys from a Portuguese company (OBT-PT-4-05: no payer in Portugal, CIRC Art. 94.º n.º 1 g))', (c) => { asCompany(c); c.withholding = { applies: true, known_at: 'issue', rate: '25', base: '1000.00', amount: '250.00', by: 'customer', pt: { basis: 'circ_94_1_g' } }; }],
@@ -581,6 +584,7 @@ export const cases = [
   ['an RC with no cash accounting mention (OBT-PT-2-09: «IVA - regime de caixa»)', (c) => { ptRg(c); c.pt.kind = 'RC'; }],
   ['an RG with the cash accounting mention (OBT-PT-2-09: an RG is not a receipt of the cash VAT regime)', (c) => { ptRc(c); c.pt.kind = 'RG'; }],
   ['an RC to a buyer that is not a business (OBT-PT-2-09: the cash VAT regime is between taxable persons)', (c) => { ptRc(c); c.buyer = { country: 'PT', is_business: false, vat_id_on_document: false }; }],
+  ['an RC whose decision has the customer liable, cork (OBT-PT-2-09: an RC holds only the shares under the cash VAT regime, none whose buyer owes the tax, DL 71/2013, Anexo, Art. 1.º n.º 3 d), Art. 3.º n.º 4)', (c) => { ptRc(c); Object.assign(c.decisions[0], { vat_category: 'AE', rate: '0', vat: '0.00', vatex: 'VATEX-EU-AE' }); Object.assign(c.document, { vat: '0.00', gross: c.document.net }); delete c.decisions[0].basis.rate; ptCork(c); }],
   ['the kind of an invoice on a payment document (OBT-PT-2-02: FT is no payment document)', (c) => { ptRg(c); c.pt.kind = 'FT'; }],
   ['the kind of a receipt on an invoice (OBT-PT-2-02: RG is no invoice)', (c) => { c.pt.kind = 'RG'; }],
   ['a condition the schema does not know, buyer_acknowledgement_missing (OBT-RCP-5.5-28)', (c) => { ptCreditNote(c); c.decisions[0].conditions = ['buyer_acknowledgement_missing']; }],
@@ -628,6 +632,10 @@ export const cases = [
   ['a French credit note net of tax (VATEX-FR-CNWVAT) on an invoice, 380 (OBT-FR-3-05: the DGFiP\'s rule G6.21)', (c) => { frenchDiscountNetOfTax(c); c.document.type = '380'; delete c.document.preceding; }],
   ['a simplified French invoice of €100.00 net for an intra-Community supply of goods (OBT-FR-2-03: CGI annexe II, art. 242 nonies A, II, b)', (c) => { frenchIntraCommunitySupply(c); Object.assign(c.document, { simplified: true }); }],
   ['a French receipt whose withholding block holds a member (OBT-FR-4-01: no withholding in version 0)', (c) => { franceGoverns(c); c.withholding.fr = { basis: 'cgi_182_b' }; }],
+  ['a member of an assujetti unique whose receipt names the group as its tax representative, as the e-invoice\'s block BG-11 holds the group (OBT-RCP-5.4-08: seller.country is the governing State; DGFiP use case 29)', (c) => { frenchGroupMemberService(c); c.seller.tax_representative = { tax_id: 'FR00555666777' }; }],
+  ['a French book sold with a toy, the book at 5,5 % with no item cited (OBT-FR-3-09; DGFiP use case 31)', (c) => { frenchBookWithAToy(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '278-0 bis, A, 3°'); }],
+  ['a French travel agency\'s margin, its mention that of second-hand goods (OBT-FR-3-07: VATEX-EU-D asks «Régime particulier-Agences de voyages»; DGFiP use case 33)', (c) => { frenchTravelAgencyMargin(c); c.decisions[0].fr.mention = "Régime particulier-Biens d'occasion"; }],
+  ['a self-billed French invoice of the franchise en base, its decision of category Z, as the e-invoice may carry it (OBT-RCP-5.5-16, OBT-FR-3-06: the DGFiP\'s rule G1.47; DGFiP use case 23)', (c) => { frenchSelfBilledFranchise(c); c.decisions[0].vat_category = 'Z'; delete c.decisions[0].vatex; delete c.decisions[0].fr; }],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -1063,11 +1071,10 @@ function corsicaTheatre(c) {
 /**
  * A French seller's credit note net of tax to a French business (VATEX-FR-CNWVAT, «avoir net de taxe»): a discount the
  * seller grants after the invoice, which carries no VAT (BOI-TVA-DECLA-30-20-20, §§ 260 to 290). Its type is 381 (rule
- * G6.21, OBT-FR-3-05).
+ * G6.21, OBT-FR-3-05). Both are established in France, so the credit note is an e-invoice (OBT-FR-1-03).
  */
 function frenchDiscountNetOfTax(c) {
-  franceGoverns(c);
-  Object.assign(c.buyer, { country: 'FR', tax_id: 'FR00987654321' });
+  frenchToFrenchBusiness(c);
   Object.assign(c.document, { type: '381', preceding: [{ number: '2027-A/117', issue_date: '2027-01-10' }] });
   Object.assign(c.decisions[0], {
     place_of_supply: { country: 'FR', region: 'mainland', rule: 'general_service' }, vat_category: 'E', treatment: 'exempt_no_credit',
@@ -1105,6 +1112,193 @@ function germanSellerInFrance(c) {
   c.exp = Date.UTC(2038, 0, 1) / 1000;
   c.report = [{ to: 'FR-DGFIP', regime: 'FR-EREPORTING', by: 'issuer', result: 'accepted', time: '2027-01-14T10:01:58Z' }];
   c.decisions[0].law = c.decisions[0].law.filter((l) => !l.act.startsWith('DE-'));
+}
+
+// The French cases below follow the use cases of the DGFiP's external specifications of the e-invoice: «External
+// specification file for electronic invoicing», «Use cases», version 2.4 of 19 June 2024, whose cover names the Agence
+// pour l'informatique financière de l'État (AIFE), published on impots.gouv.fr under the Licence Ouverte / Etalab 2.0.
+// Each helper names its use case and its pages. The goods, the amounts and the numbers are made up: each SIREN fails its
+// Luhn check, and each VAT number its key.
+
+/**
+ * A French seller's supply to a French business, both established in France, so the invoice is an e-invoice
+ * (OBT-FR-1-03: `FR-EINVOICING`, CGI art. 289 bis, I).
+ */
+function frenchToFrenchBusiness(c) {
+  franceGoverns(c);
+  Object.assign(c.buyer, { country: 'FR', tax_id: 'FR00987654321' });
+  c.report[0].regime = 'FR-EINVOICING';
+}
+
+/**
+ * A French seller's machine sent to a French business, at 20 %: the place is France (Directive Art. 32; CGI art. 258,
+ * I, a), the rate CIBS art. L. 213-151 from 1 January 2027 (`net` and its VAT on the one line).
+ */
+function frenchGoodsToAFrenchBusiness(c, net, vat) {
+  frenchToFrenchBusiness(c);
+  const gross = (Number(net) + Number(vat)).toFixed(2);
+  Object.assign(c.document, { net, vat, gross });
+  const d = c.decisions[0];
+  delete d.vatex;
+  Object.assign(d, {
+    net, vat, place_of_supply: { country: 'FR', region: 'mainland', rule: 'goods' }, vat_category: 'S', rate: '20', treatment: 'taxable', liability: { who: 'supplier' },
+    law: [{ act: DIRECTIVE, article: '32' }, FRANCE_GENERAL_RATE],
+    basis: { rate: 'standard_default', facts: ['seller_establishment', 'buyer_taxable_status', 'supply_location', 'supply_nature']
+      .map((kind) => ({ kind, source: kind === 'buyer_taxable_status' ? 'checked' : 'seller_stated' })) },
+  });
+}
+
+/**
+ * Use cases 20 and 21 (§ 2.2.18, pp. 44 to 46): the prepayment invoice. The buyer pays €360.00 of the €1,200.00 price
+ * on 4 January 2027, before the machine is delivered on 13 January. The seller issues a prepayment invoice («Facture
+ * d'acompte», 386) for €300.00 and its VAT (CGI art. 289, I, 1, c; from 1 January 2027 CIBS art. L. 216-32,
+ * OBT-FR-2-02). For goods the VAT is chargeable when the payment is received: «Lors de toute perception par le
+ * fournisseur, avant le fait générateur, d'une contrepartie de l'opération au sens de l'article L. 211-12» (CIBS art.
+ * L. 214-2, 1°, in force from 1 January 2027; before, CGI art. 269, 2, a, OBT-FR-1-06). So `chargeable_date` is the
+ * day of the payment (Part 3 OBT-RCP-5.3-15).
+ */
+function frenchPrepaymentInvoice(c) {
+  frenchGoodsToAFrenchBusiness(c, '300.00', '60.00');
+  Object.assign(c.document, { type: '386', number: '2027-A/090', issue_date: '2027-01-05', chargeable_date: '2027-01-04' });
+}
+
+/**
+ * Use case 21: the invoice after the prepayment (380), issued on delivery. It names the prepayment invoice (BT-25,
+ * BT-26; Part 3 `document.preceding`), and «The total tax base excluding VAT and the VAT amount should correspond to the
+ * tax base and the related VAT still due, i.e. less the prepayment and the related VAT, in order to avoid increasing
+ * the tax base» (p. 46). The deduction is a line of its own («It is advisable to create down-payment transfer lines
+ * referencing prepayment invoices»), decided alike with the machine's line, so one entry covers both (OBT-RCP-5.5-01)
+ * with the net still due (5.5-03): €1,000.00 less €300.00.
+ */
+function frenchInvoiceAfterPrepayment(c) {
+  frenchGoodsToAFrenchBusiness(c, '700.00', '140.00');
+  Object.assign(c.document, { line_count: 2, preceding: [{ number: '2027-A/090', issue_date: '2027-01-05' }] });
+}
+
+/**
+ * Use case 29 (§ 2.2.27, p. 55): a member of an «assujetti unique» (CGI art. 256 C) sells a service to a French
+ * business outside the group. The member is no longer a taxable person of its own: «Tout membre d'un assujetti unique
+ * n'est plus un assujetti au sens de l'article 256 A. Il en constitue un secteur d'activité» (art. 256 C, III, 3). The
+ * invoice states the number «attribué à l'assujetti ... et sous lequel il a effectué la livraison de biens ou la
+ * prestation de services» (CGI annexe II, art. 242 nonies A, I, 2°): the group's, so `seller.tax_id` is the group's
+ * number (OBT-FR-1-08; Directive Art. 226(3)). The e-invoice puts the member's data in the seller's block (BG-4), its
+ * number in BT-31, and the group's data, other than its SIREN, in the block of the seller's tax representative (BG-11),
+ * its number in BT-63 (the DGFiP's rules G1.76 and G6.13): `seller.tax_id` takes BT-63. The group has no représentant
+ * fiscal: it is made of persons established in France (art. 256 C, I), so art. 289 A does not apply, and the receipt
+ * names none (OBT-FR-1-08; Part 3 OBT-RCP-5.4-08).
+ */
+function frenchGroupMemberService(c) {
+  frenchToFrenchBusiness(c);
+  c.seller.tax_id = 'FR00555666777';
+  const d = c.decisions[0];
+  delete d.vatex;
+  Object.assign(d, {
+    place_of_supply: { country: 'FR', region: 'mainland', rule: 'general_service' }, vat_category: 'S', rate: '20', vat: '200.00', treatment: 'taxable', liability: { who: 'supplier' },
+    law: [{ act: DIRECTIVE, article: '44' }, { act: 'FR-CIBS', article: 'L. 211-92', ref: 'fr:cibs@2027-01-01/art_l211-92' }, FRANCE_GENERAL_RATE],
+  });
+  d.basis = { ...d.basis, rate: 'standard_default' };
+  Object.assign(c.document, { vat: '200.00', gross: '1200.00' });
+}
+
+/**
+ * Use case 31 (§ 2.2.29, pp. 56 to 58), its «Important (2)»: in a package of items under VAT treatments of their own,
+ * «each item will have to be treated separately in the invoice (e.g. in the case of the sale of a toy-book, one invoice
+ * line will have to be used for the book and one line for the toy)» (p. 58). A French bookshop sends a book with a toy to a French nursery on 13 December 2026 (Directive
+ * Art. 32; CGI art. 258, I, a). The book is at 5,5 %, an item of a list of reduced rates (OBT-RCP-5.5-19; CGI art.
+ * 278-0 bis, A, 3°: «Les livres, y compris leur location»; Directive Annex III(6)), cited as OBT-FR-3-09 asks. The toy
+ * is at 20 % (CGI art. 278: «Le taux normal de la taxe sur la valeur ajoutée est fixé à 20 %»). So the receipt has two
+ * decisions, one for each line.
+ */
+function frenchBookWithAToy(c) {
+  frenchGoodsToAFrenchBusiness(c, '30.00', '6.00');
+  inDecember2026(c);
+  const toy = c.decisions[0];
+  Object.assign(toy, { lines: [[2, 2]], law: [{ act: DIRECTIVE, article: '32' }, { act: 'FR-CGI', article: '258, I, a' }, { act: 'FR-CGI', article: '278' }] });
+  const book = { ...structuredClone(toy), lines: [[1, 1]], net: '20.00', vat: '1.10', rate: '5.5',
+    law: [{ act: DIRECTIVE, article: '32' }, { act: DIRECTIVE, article: 'Annex III(6)' }, { act: 'FR-CGI', article: '258, I, a' }, { act: 'FR-CGI', article: '278-0 bis, A, 3°' }] };
+  book.basis = { ...book.basis, rate: 'national_list_item' };
+  c.decisions = [book, toy];
+  Object.assign(c.document, { line_count: 2, net: '50.00', vat: '7.10', gross: '57.10' });
+}
+
+/**
+ * Use case 33 (§ 2.2.31, pp. 62 and 63): a French travel agency bills a seminar (flights, hotels, meeting rooms) to a
+ * business as one service, on 13 December 2026: «constituent une prestation de services unique suivant son régime
+ * propre les différents éléments fournis pour la réalisation d'un voyage par une agence de voyages» (CGI art. 257 ter,
+ * III), taxed on its margin (art. 266, 1, e; Directive Arts. 306 and 307). The e-invoice shows the price with no VAT:
+ * BT-118 «E», BT-116 «the selling price including VAT», BT-110 «nil» (p. 63). The use case gives the codes
+ * «VATEX-FR-F/VATEX-FR-I/VATEX-FR-J» (BT-121). The DGFiP's table of codes (Annex 7 V1.9) has none of them, and the
+ * receipt carries the EU's code of the travel agents, VATEX-EU-D (Part 3 OBT-RCP-5.5-15).
+ * The document carries «Régime particulier-Agences de voyages» (CGI annexe II, art. 242 nonies A, I, 15°; OBT-FR-3-07).
+ */
+function frenchTravelAgencyMargin(c) {
+  frenchToFrenchBusiness(c);
+  inDecember2026(c);
+  Object.assign(c.document, { net: '5000.00', vat: '0.00', gross: '5000.00' });
+  Object.assign(c.decisions[0], {
+    net: '5000.00', vat: '0.00', rate: '0', place_of_supply: { country: 'FR', region: 'mainland', rule: 'travel_agent_margin' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' },
+    scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-D', fr: { mention: 'Régime particulier-Agences de voyages' },
+    law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: 'FR-CGI', article: '257 ter, III' }, { act: 'FR-CGI', article: '266, 1, e' }],
+  });
+}
+
+/**
+ * Use case 23 (§ 2.2.21, p. 49): a private individual who sells to a professional again and again is a taxable
+ * person. «They may not be subject to VAT if they are covered by the basic exemption scheme (Article 293 B of the
+ * General Tax Code), but are nevertheless covered by electronic invoicing. In most cases, it is the recipient (energy
+ * supplier) who invoices.» The next paragraph leaves out a small solar installation: «There is an exception for sales
+ * of solar power by private individuals when the power of the installation does not exceed 3 kWp (see BOI BIC CHAMP 80
+ * 30 and BOI-TVA-LIQ-30-20-90-20, § 260). These operators are not entities subject to VAT and do not therefore fall
+ * within the scope of e-invoicing or e-reporting.» The BOFiP in force puts that limit at 9 kWc: «il est présumé que
+ * n’agit pas comme un assujetti la personne, d’une part, qui n’est pas assujettie au titre d’autres activités et, d’autre
+ * part, qui se borne à vendre toute ou partie de l’électricité issue d’une ou plusieurs installations dont la puissance
+ * installée cumulée n’excède pas 9 kilowatts-crête (kWc)» (BOI-TVA-CHAMP-10-10-20, § 325, version of 22 October 2025).
+ * Here the installations are 12 kWc together, as in that paragraph's example (two of 6 kWc), so their owner is a
+ * taxable person, in the franchise en base. A French energy supplier draws up, on 13 December 2026, that person's
+ * invoice for the electricity it buys, in that person's name (OBT-FR-2-05; CGI art. 289, I, 2). The place is where the
+ * supplier, a taxable dealer, is established (Directive Art. 38(1); CGI art. 258, III, b). The supplier would owe the
+ * VAT, «y compris lorsque son fournisseur est établi en France» (CGI art. 283, 2 quinquies, second paragraph; Directive
+ * Art. 199a(1)(e)), but not under the franchise: «Le dispositif d’autoliquidation de TVA ne s’applique pas aux
+ * livraisons de gaz naturel ou d’électricité réalisées par un fournisseur bénéficiant de la franchise en base prévue par
+ * l’article 293 B du CGI et suivants» (BOI-TVA-DECLA-10-10-20, § 310, version of 9 September 2026), when the invoice
+ * carries the mention «TVA non applicable, article 293 B du CGI», as this one does. So the decision is the franchise,
+ * not AE: an `sme`
+ * decision of category E (OBT-FR-3-06; Directive Art. 284(1)), with the code VATEX-FR-FRANCHISE (Annex B) and that
+ * mention (OBT-FR-3-07).
+ */
+function frenchSelfBilledFranchise(c) {
+  frenchToFrenchBusiness(c);
+  inDecember2026(c);
+  c.seller.tax_id = 'FR00222333444';
+  c.document.self_billed = true;
+  c.checks.push(selfBillingAgreement());
+  const d = c.decisions[0];
+  Object.assign(d, {
+    place_of_supply: { country: 'FR', region: 'mainland', rule: 'energy_via_network' }, scheme: 'sme', vat_category: 'E', vatex: 'VATEX-FR-FRANCHISE', treatment: 'exempt_no_credit',
+    rate: '0', vat: '0.00', liability: { who: 'supplier' }, fr: { mention: 'TVA non applicable, article 293 B du CGI' },
+    law: [{ act: DIRECTIVE, article: '38(1)' }, { act: DIRECTIVE, article: '284(1)' }, { act: 'FR-CGI', article: '258, III, b' }, { act: 'FR-CGI', article: '293 B, I' }],
+  });
+}
+
+/**
+ * Use case 13 (§§ 2.2.10.1 and 2.2.10.2, pp. 24 to 29): a subcontractor's invoice (F1) to the main contractor, which the
+ * end buyer pays by delegation (loi n° 75-1334 du 31 décembre 1975, art. 14). «If the transaction qualifies for reverse
+ * charge of VAT, the subcontractor must include the words "reverse charge of VAT by the contractor" on his invoice»
+ * (p. 24). A French roofer repairs a roof in Lyon for a French main contractor on 13 December 2026: the place is where
+ * the building is (Directive Art. 47; CGI art. 259 A, 2°), and the main contractor owes the VAT: «Pour les travaux de
+ * construction, y compris ceux de réparation ... effectués en relation avec un bien immobilier par une entreprise
+ * sous-traitante ... pour le compte d'un preneur assujetti, la taxe est acquittée par le preneur» (CGI art. 283,
+ * 2 nonies; Directive Art. 199(1)(a)). So the decision is AE, and the words the law fixes are «Autoliquidation» (CGI
+ * annexe II, art. 242 nonies A, I, 13°; OBT-FR-3-07). The receipt names no payer: who pays is not a fact of the VAT.
+ */
+function frenchSubcontractorReverseCharge(c) {
+  frenchToFrenchBusiness(c);
+  inDecember2026(c);
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'FR', region: 'mainland', rule: 'immovable_property' }, liability: { who: 'customer', basis: 'art_199' },
+    vat_category: 'AE', vatex: 'VATEX-EU-AE', rate: '0', vat: '0.00', treatment: 'taxable', fr: { mention: 'Autoliquidation' },
+    law: [{ act: DIRECTIVE, article: '47' }, { act: DIRECTIVE, article: '199(1)(a)' }, { act: 'FR-CGI', article: '259 A, 2°' }, { act: 'FR-CGI', article: '283, 2 nonies' }],
+  });
 }
 
 // A Portuguese seller's admission to an event in Spain (Directive Art. 54(1); CIVA Art. 6.º n.º 7 e): not taxed in
@@ -1190,17 +1384,18 @@ const ptCork = (c) => {
 
 // Diesel bought by a Portuguese business in the fuel chain, the customer liable (CIVA Art. 75.º-A n.º 1: «São sujeitos
 // passivos de IVA as pessoas singulares ou coletivas referidas na alínea a) do n.º 1 do artigo 2.º [...] adquirentes de
-// gasolina, gasóleo e petróleo carburante [...]»): a measure of Directive Art. 395, category AE. The invoice carries «IVA
+// gasolina, gasóleo e petróleo carburante [...]»): the basis art_395 (Annex B), category AE. The invoice carries «IVA
 // devido pelo adquirente - artigo 75.º-A do CIVA» and the e-DIC's number and date (Art. 75.º-B n.º 1); 000123 is a
-// placeholder. AT's table has no code for the chain yet, so the decision carries none, and the first day the article
-// applies is not known yet (OBT-PT-3-15, Annex B): every receipt built here is refused for now.
+// placeholder. AT's table has no code for the chain yet (`national.fuel_reverse_charge_code` is null), so the decision
+// carries none, and the first day the article applies is not known yet (OBT-PT-3-15, Annex B): every receipt built here
+// is refused for now.
 const ptFuel = (c) => {
   Object.assign(c.buyer, { country: 'PT', tax_id: 'PT500000001' });
   Object.assign(c.decisions[0], {
     place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' },
     liability: { who: 'customer', basis: 'art_395' },
     law: [{ act: 'PT-CIVA', article: '75.º-A n.º 1' }],
-    pt: { mention: 'IVA devido pelo adquirente - artigo 75.º-A do CIVA', edic: '000123', edic_date: '2027-01-12' },
+    pt: { mention: 'IVA devido pelo adquirente - artigo 75.º-A do CIVA', edic: '000123 2027-01-12' },
   });
   ptTaxPointAtInvoice(c);
 };
@@ -1406,6 +1601,13 @@ export const good = [
   ['a simplified French prepayment invoice, 386, of €100.00 net (OBT-FR-2-03)', (c) => { franceGoverns(c); Object.assign(c.document, { type: '386', simplified: true, net: '100.00', gross: '100.00' }); c.decisions[0].net = '100.00'; }],
   ['a German seller\'s electronic service to a consumer in France outside the OSS: France governs the receipt (Art. 219a(1)), so OBT-FR-3-11 asks no rate article', (c) => { germanSellerInFrance(c); }],
   ['an OSS sale into France by a German seller, in Corsica, whose standard rate is the mainland\'s 20 % (OBT-FR-3-02)', (c) => { germanyOssIntoFrance(c, [FRANCE_GENERAL_RATE], { country: 'FR', region: 'corsica', rule: 'electronic_service' }); }],
+  ['a French prepayment invoice, 386, for goods, its VAT chargeable on the payment (OBT-FR-2-02, 1-06; DGFiP use cases 20 and 21)', (c) => { frenchPrepaymentInvoice(c); }],
+  ['the French invoice after the prepayment, 380, naming the prepayment invoice, its net and VAT those still due (OBT-RCP-5.5-03; DGFiP use case 21)', (c) => { frenchInvoiceAfterPrepayment(c); }],
+  ['a member of an assujetti unique sells a service under the group\'s VAT number, with no tax representative (CGI annexe II, art. 242 nonies A, I, 2°; DGFiP use case 29)', (c) => { frenchGroupMemberService(c); }],
+  ['a French book sold with a toy, one decision each: the book at 5,5 % citing its item, the toy at 20 % (OBT-FR-3-09; DGFiP use case 31)', (c) => { frenchBookWithAToy(c); }],
+  ['a French travel agency\'s seminar taxed on the margin: E, VATEX-EU-D and the mention «Régime particulier-Agences de voyages» (OBT-RCP-5.5-15, OBT-FR-3-07; DGFiP use case 33)', (c) => { frenchTravelAgencyMargin(c); }],
+  ['a French energy supplier draws up the invoice of a person in the franchise en base who sells it electricity: sme, E, VATEX-FR-FRANCHISE (OBT-FR-2-05, 3-06; DGFiP use case 23)', (c) => { frenchSelfBilledFranchise(c); }],
+  ['a French roofer\'s work as a subcontractor, the main contractor liable: AE, VATEX-EU-AE, the mention «Autoliquidation» (CGI art. 283, 2 nonies; OBT-FR-3-07; DGFiP use case 13)', (c) => { frenchSubcontractorReverseCharge(c); }],
   ['a receipt Germany governs, its place in the Azores (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
   ['a withholding of 23 % under CIRS Art. 101.º n.º 1 b)', (c) => { toPtPayer(c); c.withholding = { applies: true, known_at: 'issue', rate: '23', base: '1000.00', amount: '230.00', by: 'customer', pt: { basis: 'cirs_101_1_b' } }; }],
   ['no withholding, waived under CIRS Art. 101.º-B n.º 1 a)', (c) => { toPtPayer(c); c.withholding = { applies: false, known_at: 'issue', pt: { waiver: 'cirs_101b_1_a' } }; }],

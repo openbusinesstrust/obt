@@ -1,6 +1,6 @@
 # OBT Part 7, Annex DE: Germany
 
-**Version:** v0 working draft, 19 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 20 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Executive summary
 

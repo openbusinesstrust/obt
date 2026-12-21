@@ -136,7 +136,7 @@ engine-neutral.
 | --- | --- |
 | `seller` | `country`, `region`, `oss_registered`, `union_threshold_exceeded`, `small_enterprise_exempt`, `small_enterprise_exempt_in`, `union_turnover_within_limit`, `tbe_supplies_within_limit`, `ioss_registered` |
 | `buyer` | `country`, `postal_code`, `taxable_person`, `vat_number`, `vat_number_valid`, `business_proof`, `location_evidence`, `acquisitions_taxed`, `location_presumption`, `legal_form` |
-| `supply` | `rule`, the place words, `underlying_supply_rule`, `underlying_supply_postal_code`, `art59_point`, `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`, `transported_by`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words, `deemed_supplier` |
+| `supply` | `rule`, the place words, `underlying_supply_rule`, `underlying_supply_postal_code`, `art59_point`, `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`, `transported_by`, `goods_exported`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words, `deemed_supplier` |
 
 In `seller`:
 
@@ -188,6 +188,11 @@ In `supply`:
   Art. 283(1)(a).
 - `transported_by`: `supplier` or `customer`, the one who dispatches or transports the goods, itself or through
   someone on its behalf. For an export, this is the point of Art. 146(1), (a) or (b).
+- `goods_exported`: for the rules `goods_transport`, `goods_transport_intra_eu` and `ancillary_transport` only. `true`
+  or `false`: the goods the service carries or handles are dispatched or transported out of the Community. This is a
+  plain fact. Whether the service is directly connected with the exportation, which Art. 146(1)(e) exempts, is the
+  engine's reading of the law. The transport itself may end in a Member State, such as at a port where the goods leave
+  on a ship, so a case states this word where an engine asks it.
 - `call_off_stock`: `{ event, seller_identified_in_arrival_state }` (Art. 17a). `event` is `transfer_out`,
   `call_off`, `twelve_months_passed`, `returned`, `customer_substituted` or `condition_ended`. The second word, true
   or false, is stated on `twelve_months_passed` and `condition_ended` only. The transfer of Art. 17a(4) and (7) is

@@ -1,12 +1,12 @@
 /**
  * OBT Part 7, Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A (Lei n.º 65/2026), whose customer is liable
- * under a measure of Directive Art. 395. The vectors hold the cases a checker must agree on while the twin's
+ * with the basis `art_395` (Annex B). The vectors hold the cases a checker must agree on while the twin's
  * `national.fuel_reverse_charge_from` is null (the first day the article applies is not known, Annex B, so every such
  * sale is refused).
- * This file holds what they cannot: the rule with a day in that slot, and the words of Art. 75.º-B n.º 1 a) as a
- * mention (3-08). AT's table has no code for the chain yet; M33 (also AE, also a measure of Art. 395) stands in for it
- * where the mention is read. The example is the Portuguese example receipt, sold to a Portuguese business; 000123 is a
- * placeholder e-DIC number.
+ * This file holds what they cannot: the rule with a day in that slot, AT's code for the chain in
+ * `national.fuel_reverse_charge_code` (AT's table has none yet, so the tests add a stand-in, M90, to a copy of the table
+ * and name it there), and the words of Art. 75.º-B n.º 1 a) as a mention (3-08). The example is the Portuguese example
+ * receipt, sold to a Portuguese business; 000123 and 000124 are placeholder e-DIC numbers.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +35,13 @@ type Members = Record<string, unknown>;
 type Claims = Members & { obt: Members & { buyer: Members; document: Members; decisions: Array<Members & { pt?: Members }> } };
 
 const NATIONAL = RECEIPT_ANNEXES.PT.national as Record<string, unknown>;
+const CODES = RECEIPT_ANNEXES.PT.exemption_codes as Record<string, unknown>;
 const FUEL_WORDS = NATIONAL.fuel_reverse_charge_mention as string;
+/** A stand-in for the code AT will add for the chain: in the table (3-05) and named as the chain's code (3-15). */
+function withStandInCode(): void {
+  CODES.M90 = { mentions: ['IVA - autoliquidação'], legal_basis: 'Artigo 75.º-A do CIVA (stand-in)', categories: { AE: 'VATEX-EU-AE' }, category_source: 'law' };
+  NATIONAL.fuel_reverse_charge_code = 'M90';
+}
 
 /** Diesel sold to a Portuguese business in the fuel chain, the customer liable (CIVA Art. 75.º-A n.º 1), with its e-DIC. */
 function fuel(): Claims {
@@ -46,7 +52,7 @@ function fuel(): Claims {
     place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' },
     liability: { who: 'customer', basis: 'art_395' },
     law: [{ act: 'PT-CIVA', article: '75.º-A n.º 1' }],
-    pt: { mention: FUEL_WORDS, edic: '000123', edic_date: '2027-01-12' },
+    pt: { mention: FUEL_WORDS, edic: '000123 2027-01-12' },
   });
   // The tax point is the invoice's (CIVA Art. 8.º n.º 1 a)).
   if (o.document.supply_date !== undefined && o.document.issue_date !== o.document.supply_date) o.document.chargeable_date = o.document.issue_date;
@@ -83,7 +89,7 @@ function fuelAbroad(): Claims {
   return c;
 }
 
-afterEach(() => { NATIONAL.fuel_reverse_charge_from = null; });
+afterEach(() => { NATIONAL.fuel_reverse_charge_from = null; NATIONAL.fuel_reverse_charge_code = null; delete CODES.M90; });
 
 describe('Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A', () => {
   it('the twin holds no day yet: the first day the article applies is not known (Annex B), so every sale of the chain is refused (and 3-04 asks for AT\'s code, which AT has not made yet)', () => {
@@ -98,12 +104,35 @@ describe('Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A', () => {
     expect(failuresOf(fuel())).toEqual(['OBT-PT-3-04: decision 0: a decision with no VAT needs pt.saft_exemption_code']);
   });
 
-  it('with a day and a code of AT\'s table, the sale passes, its mention the words of CIVA Art. 75.º-B n.º 1 a) or «IVA - autoliquidação» (Art. 36.º n.º 13)', () => {
+  it('with a day and AT\'s code for the chain, the sale passes, its mention the words of CIVA Art. 75.º-B n.º 1 a) or «IVA - autoliquidação» (Art. 36.º n.º 13)', () => {
     NATIONAL.fuel_reverse_charge_from = '2027-01-01';
+    withStandInCode();
     const c = fuel();
-    c.obt.decisions[0].pt!.saft_exemption_code = 'M33';
+    c.obt.decisions[0].pt!.saft_exemption_code = 'M90';
     expect(failuresOf(c)).toEqual([]);
     c.obt.decisions[0].pt!.mention = 'IVA - autoliquidação';
+    expect(failuresOf(c)).toEqual([]);
+  });
+
+  it('while AT\'s table has no code for the chain, a sale of the chain that carries a code is refused; once it has one, any other code is', () => {
+    NATIONAL.fuel_reverse_charge_from = '2027-01-01';
+    expect(NATIONAL.fuel_reverse_charge_code).toBeNull();
+    const c = fuel();
+    c.obt.decisions[0].pt!.saft_exemption_code = 'M33';
+    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: AT\'s table has no code for a sale of the fuel chain yet (national.fuel_reverse_charge_code, Annex B)']);
+    withStandInCode();
+    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: a sale of the fuel chain carries AT\'s code for it, M90 (national.fuel_reverse_charge_code); this decision carries M33']);
+  });
+
+  it('a decision placed in Portugal with the basis art_395 cites a rule of the Code that the twin names for it (national.art_395_articles)', () => {
+    NATIONAL.fuel_reverse_charge_from = '2027-01-01';
+    withStandInCode();
+    const c = fuel();
+    // A rule of the Code that is no measure of Art. 395: Art. 2.º n.º 1 j), construction work (Directive Art. 199).
+    Object.assign(c.obt.decisions[0], { law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '395' }, { act: 'PT-CIVA', article: '2.º n.º 1 j)' }], pt: { saft_exemption_code: 'M90', mention: 'IVA - autoliquidação' } });
+    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: the basis art_395 is for the rules of the Code that national.art_395_articles names (Annex B), and this decision cites none of them under PT-CIVA']);
+    // Cork, wood, pine cones and pine nuts in the shell: CIVA Art. 2.º n.º 1 m), AT's M33.
+    Object.assign(c.obt.decisions[0], { law: [{ act: 'PT-CIVA', article: '2.º n.º 1 m)' }], pt: { saft_exemption_code: 'M33', mention: 'IVA - autoliquidação' } });
     expect(failuresOf(c)).toEqual([]);
   });
 
@@ -115,7 +144,7 @@ describe('Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A', () => {
 
   it('a citation of Art. 75.º-A without its número, or with its n.º 2, is of the chain too', () => {
     for (const article of ['75.º-A', '75.º-A n.º 2']) {
-      expect(failuresOf(lastOperator(article))).toContain('OBT-PT-3-15: decision 0: a sale of the fuel chain (CIVA Art. 75.º-A) has vat_category AE and its customer liable under a measure of Directive Art. 395 (liability.basis art_395)');
+      expect(failuresOf(lastOperator(article))).toContain('OBT-PT-3-15: decision 0: a sale of the fuel chain (CIVA Art. 75.º-A) has vat_category AE and its customer liable with liability.basis art_395 (Annex B)');
     }
   });
 
@@ -123,19 +152,45 @@ describe('Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A', () => {
     for (const article of ['75.º-A n.º 3', '75.º-A n.º 4']) expect(failuresOf(lastOperator(article))).toEqual([]);
   });
 
-  it('the e-DIC members hold only on a receipt that Portugal governs: on a receipt another State governs, the decision carries no pt block (Part 3 OBT-RCP-5.5-35)', () => {
+  it('pt.edic holds only on a receipt that Portugal governs: on a receipt another State governs, the decision carries no pt block (Part 3 OBT-RCP-5.5-35)', () => {
     NATIONAL.fuel_reverse_charge_from = '2027-01-01';
     const c = fuelAbroad();
     expect(failuresOf(c)).toEqual([]);
-    c.obt.decisions[0].pt = { edic: '000123', edic_date: '2027-01-12' };
-    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: pt.edic and pt.edic_date hold only on a receipt that Portugal governs; this receipt\'s governing_state is IT']);
+    c.obt.decisions[0].pt = { edic: '000123 2027-01-12' };
+    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: pt.edic holds only on a receipt that Portugal governs; this receipt\'s governing_state is IT']);
   });
 
-  it('the e-DIC is a date and a number; a malformed date is refused', () => {
+  it('pt.edic lists in one text each e-DIC whose fuel the lines hold, its number and its date; two e-DICs on one line pass, and every other form is refused', () => {
     NATIONAL.fuel_reverse_charge_from = '2027-01-01';
+    withStandInCode();
     const c = fuel();
-    c.obt.decisions[0].pt!.saft_exemption_code = 'M33';
-    c.obt.decisions[0].pt!.edic_date = '12-01-2027';
-    expect(failuresOf(c)).toEqual(['OBT-PT-3-15: decision 0: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision\'s pt.edic and pt.edic_date (YYYY-MM-DD) hold them']);
+    const dp = c.obt.decisions[0].pt!;
+    dp.saft_exemption_code = 'M90';
+    // A reseller's tank holds fuel of more than one release for consumption (Art. 75.º-B n.º 2: «a correspondência entre a e-DIC e as faturas»).
+    // No act fixes the form of the number: one with inner spaces passes, its date the last word of its entry.
+    for (const edic of ['000123 2027-01-12; 000124 2027-01-13', 'PT000100 2027 000123 2027-01-12']) {
+      dp.edic = edic;
+      expect(failuresOf(c)).toEqual([]);
+    }
+    const refusal = 'OBT-PT-3-15: decision 0: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision\'s pt.edic lists each e-DIC of its lines as its number, a space and its date (YYYY-MM-DD), two joined by "; " (patterns.edic)';
+    // No date; a date in another order; a day the calendar does not hold (in the second entry); a space at the start;
+    // two spaces before the date; another separator; a separator at the end; a ";" in a number.
+    for (const edic of ['000123', '000123 12-01-2027', '000123 2027-01-12; 000124 2027-02-30', ' 000123 2027-01-12', '000123  2027-01-12', '000123 2027-01-12;000124 2027-01-13', '000123 2027-01-12; ', '0001;23 2027-01-12']) {
+      dp.edic = edic;
+      expect(failuresOf(c)).toEqual([refusal]);
+    }
+    // A country block holds only flat members (Part 3, Annex A.1): the schema refuses a list or an object.
+    for (const edic of [['000123 2027-01-12'], { number: '000123', date: '2027-01-12' }]) {
+      dp.edic = edic;
+      expect(failuresOf(c).some((f) => f.startsWith('schema: /obt/decisions/0/pt/edic'))).toBe(true);
+    }
+  });
+
+  it('the e-DIC\'s date is a part of the text pt.edic, never a member of its own (OBT-PT-3-01)', () => {
+    NATIONAL.fuel_reverse_charge_from = '2027-01-01';
+    withStandInCode();
+    const c = fuel();
+    Object.assign(c.obt.decisions[0].pt!, { saft_exemption_code: 'M90', edic_date: '2027-01-12' });
+    expect(failuresOf(c)).toEqual(['OBT-PT-3-01: decision 0: pt.edic_date is not a member']);
   });
 });

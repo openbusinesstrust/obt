@@ -320,7 +320,7 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   'OBT-PT-3-13': [ANNEX, '/document/type', '/checks', SELF_BILLED],
   'OBT-PT-3-14': [ANNEX],
   // The e-DIC is asked only on a receipt Portugal governs; the day of the fuel chain is held to the tax point.
-  'OBT-PT-3-15': (line, claims) => (line.includes('so the decision\'s pt.edic') || line.includes('hold only on a receipt that Portugal governs') ? [ANNEX] : line.includes('applies to a tax point from') ? taxPointOf(line, claims) : []),
+  'OBT-PT-3-15': (line, claims) => (line.includes('so the decision\'s pt.edic') || line.includes('only on a receipt that Portugal governs') ? [ANNEX] : line.includes('applies to a tax point from') ? taxPointOf(line, claims) : []),
   // A withholding's rules are its block's State's, or with no block the payer's State's (OBT-RCP-5.6-05).
   'OBT-PT-4-01': (line) => ['/withholding/pt', `/withholding/pt/${/ withholding\.pt\.(\S+) is not a member/.exec(line)?.[1] ?? ''}`],
   // 4-02 and 4-03 read the seller's State (a seller abroad has the rates of CIRC Art. 87.º n.º 4) and each other's member

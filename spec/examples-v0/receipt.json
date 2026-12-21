@@ -3,7 +3,7 @@
     "typ": "dc+sd-jwt",
     "alg": "ES256",
     "x5c": [
-      "MIICbDCCAhGgAwIBAgIQAZxLJ28XfChonF9/PLhLKTAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABPgAm/jW+iMourI8/Dsaq9v99LspvYodbkb/bVCbi8ia78IE2dKrkiNqtd0DDSM2WgVOvfCE7LLHz22msUJiSOmjgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0kAMEYCIQDFSTYRkZzyFnZADtnqKOQISmtqbokdxnG+K7lBJj37mwIhAKMACYU/39krAThcmOOg/KPeTnEQGKLWsWC4iGAFP6tX"
+      "MIICazCCAhGgAwIBAgIQASUEQ72JCyK5MrsO1uWY4zAKBggqhkjOPQQDAjBhMQswCQYDVQQGEwJQVDEpMCcGA1UECgwgT0JUIEV4YW1wbGUgQXV0aG9yaXR5IChub3QgcmVhbCkxJzAlBgNVBAMMHk9CVCBFeGFtcGxlIFJvb3QgQ0EgKG5vdCByZWFsKTAeFw0yNjExMDEwMDAwMDBaFw00MTAxMDEwMDAwMDBaMHcxCzAJBgNVBAYTAlBUMSgwJgYDVQQKDB9FeGFtcGxlIElzc3VlciwgTGRhLiAobm90IHJlYWwpMRgwFgYDVQRhEw9WQVRQVC0wMDAwMDAwMDAxJDAiBgNVBAMMG09CVCBFeGFtcGxlIFNlYWwgKG5vdCByZWFsKTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABOQln06n0RPv973Z9gNp+ntLo2fWNRvG95df82tvqmULRvFeEI1tv/CAQvIukl/gQjmpj27e+c8l1YewL6ma0bijgZQwgZEwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCAMAwIQYDVR0RBBowGIYWaHR0cHM6Ly9pc3N1ZXIuZXhhbXBsZTA8BgNVHR8ENTAzMDGgL6AthitodHRwczovL2NhLmV4YW1wbGUvY3JsL29idC1leGFtcGxlLXJvb3QuY3JsMBAGA1UdIAQJMAcwBQYDiDcBMAoGCCqGSM49BAMCA0gAMEUCIHPZfc0eSO+rsL8weKhkpBPRu4rkQgHd4SlWa4ColEMfAiEA6X174vzS4H44WMZDRjvdWM4/AuChoSP9iurvc4zkHDs="
     ],
     "iat": 1799924400
   },
@@ -11,19 +11,19 @@
     "iss": "https://issuer.example",
     "iss_reg_id": "VATPT-000000000",
     "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
-    "vct#integrity": "sha256-NPr5igF0o72K7oH9/n6qNDNmZge+4F9642Ww7MC3roo=",
-    "jti": "iSDcwfw8rulzjCmPOoNktA",
+    "vct#integrity": "sha256-VhQCRs5Omw1xqMA73nCw3kxqCveX/JzOxrYIg1RSzI8=",
+    "jti": "aMpTSaqJclOZzSwiB288ow",
     "iat": 1799924400,
     "nbf": 1799924400,
     "exp": 2145916800,
     "status": {
       "status_list": {
-        "idx": 1,
+        "idx": 37,
         "uri": "https://openbusinesstrust.eu/status/issuer-example/receipts/1"
       }
     },
     "obt": {
-      "rev_id": "1465120714179534993",
+      "rev_id": "3832716486307448682",
       "governing_state": "PT",
       "code_lists": {
         "en16931": "v17b"
@@ -37,21 +37,21 @@
         "net": "1000.00",
         "vat": "0.00",
         "gross": "1000.00",
-        "file_sha256": "dc1f78e7f94f58b19794ae4f9520859964edfbbc35fd8af29c6bb7564a98d4b4",
+        "file_sha256": "b6d0a7851319cf872f71223005d87aa29a3c375f815d0e9a479790288f8989d1",
         "source": "issued_by_issuer",
-        "address": "https://issuer.example/obt/r/wgUC34UHd-aA0_v6K9afwA",
+        "address": "https://issuer.example/obt/r/p0yWnzgczFt93lyhs5b-6A",
         "line_count": 1,
         "deal_steps": [
-          "sha256:i8K09FND_UHFlXhOysi-pIRpvUTRxmcJt3Z-ps2b5ic"
+          "sha256:ZOlcSjgvr411LJrc0ffBdfcevxUEZJpn-nN2ZHCziT0"
         ]
       },
       "seller": {
         "country": "PT",
         "vat_id_on_document": true,
         "_sd": [
-          "M4rot9-Pdchn2XLNs-2UUhgtOghz0_J-UhrbP1mPQqo",
-          "PrT_OQtCSlHTg67N_MfJpaobrpeIzG90l--rrwEyftU",
-          "zkKZLMQkmnMF32YuKIAG0Xx36bl01SMZGsv9NgWiVgM"
+          "-6kJDubCU6kgTuVtD21IdLQf75HM0aQkzMH6FLuX9pU",
+          "Uee0hnxVvUVrhP8AHaKiVLtU4KDBj7uMJeAhV6JQNq0",
+          "mdMiYsloLyqBu0qzZl2vdY2Ni3WZXp4BhLepyCtYlOA"
         ]
       },
       "buyer": {
@@ -60,9 +60,9 @@
         "business_proof": "vies_number_valid",
         "vat_id_on_document": true,
         "_sd": [
-          "44quAU0nWTKMmd-mBm7nKe3PLj4q1o29Ne89csyrzi4",
-          "PjDamFvhu5DqshRwH0ZFcK2hukhnx0Y3iMPh3STy4cc",
-          "nURl-WbBigheIDs8MsuWQ39zAuuRD_uQHKBnJggvsRM"
+          "gY8fXYRNzdvt-bR7KNRu94riMeaOeKEkEdnOoeTbs0M",
+          "tCJrVJcgcAQAuIbSCq2J-ePyfimGEV2WK4dC_rScUR4",
+          "zCycn2dWIoJQETmccuhjOVxWb9KrgZ04ohYrwsfvf70"
         ]
       },
       "made_by": {
@@ -149,7 +149,7 @@
           },
           "time": "2027-01-14T10:01:03Z",
           "by": "VATPT-000000000",
-          "proof_digest": "blinded-sha256:gZEhVxxXoTBzbGDv36T8IMCiY2TauOnKujUNoYn8jQo",
+          "proof_digest": "blinded-sha256:KlLuc5k6EcWZqfr7bPFGs7SJPafdLOFLd9BtCQkw_Iw",
           "reference": "WAPIAAAAX7qPm2Lc"
         },
         {
@@ -185,14 +185,14 @@
   },
   "disclosures": [
     {
-      "digest": "zkKZLMQkmnMF32YuKIAG0Xx36bl01SMZGsv9NgWiVgM",
-      "salt": "BzZ8zYFvu1bQqFOVQKVsOQ",
+      "digest": "Uee0hnxVvUVrhP8AHaKiVLtU4KDBj7uMJeAhV6JQNq0",
+      "salt": "D2wK09GtpQvfLeG4TQ4sOA",
       "name": "tax_id",
       "value": "PT123456780"
     },
     {
-      "digest": "44quAU0nWTKMmd-mBm7nKe3PLj4q1o29Ne89csyrzi4",
-      "salt": "rCvUqudZahhlR-88_kouOQ",
+      "digest": "zCycn2dWIoJQETmccuhjOVxWb9KrgZ04ohYrwsfvf70",
+      "salt": "DlyRkjSlcWWz11WdPgmJvA",
       "name": "tax_id",
       "value": "DE123456789"
     }

@@ -1034,67 +1034,109 @@ const PT_REGIONAL_RATE_ARTICLE = '18.º n.º 3';
 const PT_RATE_IN_TIME_ARTICLE = '18.º n.º 9';
 
 /**
- * A `PT-CIVA` article of the fuel chain (OBT-PT-3-15): CIVA Art. 75.º-A, added by Lei n.º 65/2026 art. 3.º, without a
- * número or with its n.º 1 or n.º 2. «São sujeitos passivos de IVA as pessoas singulares ou coletivas referidas na
- * alínea a) do n.º 1 do artigo 2.º que pratiquem operações que confiram o direito à dedução total ou parcial do imposto,
- * e que, no território nacional, sejam adquirentes de gasolina, gasóleo e petróleo carburante cuja introdução no
- * consumo tenha sido efetuada por um operador com o estatuto de destinatário registado, de destinatário registado
- * temporário ou de destinatário certificado [...]» (n.º 1), «desde a introdução no consumo até ao último operador da
- * cadeia de transmissões» (n.º 2). Its n.º 3 and n.º 4 are the last operator's own sales, outside the chain: «o último
- * operador da cadeia de transmissões não goza do direito à dedução do imposto suportado nas aquisições dos combustíveis
- * abrangidos pelo presente artigo, devendo nas respetivas transmissões aplicar o regime previsto nesta subsecção» (n.º
- * 3: the resellers' regime of Arts. 69.º to 75.º, whose seller charges the tax on its margin), the last operator being
- * «a pessoa singular ou coletiva que adquira os respetivos combustíveis para os revender sem ser novamente para
- * revenda» (n.º 4). Text: CIVA as DRE consolidates it on 5 November 2026.
+ * The `PT-CIVA` articles the basis `art_395` is for (OBT-PT-3-15): the rules of the Code that Portugal enacted under
+ * Directive Art. 395 to make the customer liable, whether or not a Council decision is in force (a convention, Annex
+ * B), by name: the twin's `national.art_395_articles`, each an ECMA-262 pattern of the article as OBT-PT-3-10 writes
+ * it. `forestry` is CIVA Art. 2.º n.º 1 m) (cork, wood, pine cones and pine nuts in the shell; Council Implementing
+ * Decision (EU) 2019/1592, Art. 1: «Portugal is authorised to designate the taxable person to whom supplies of cork,
+ * wood, pine cones or pine nut kernels in their shell are made as the person liable to pay VAT», Art. 2: «It shall
+ * apply from 1 January 2020 and shall expire on 31 December 2022»; the annex has found no later decision, Annex B).
+ * `fuel` is the fuel chain: CIVA Art. 75.º-A, added by Lei n.º 65/2026 art. 3.º, without a número or with its n.º 1 or
+ * n.º 2. «São sujeitos passivos de IVA as pessoas singulares ou coletivas referidas na alínea a) do n.º 1 do artigo 2.º
+ * que pratiquem operações que confiram o direito à dedução total ou parcial do imposto, e que, no território nacional,
+ * sejam adquirentes de gasolina, gasóleo e petróleo carburante cuja introdução no consumo tenha sido efetuada por um
+ * operador com o estatuto de destinatário registado, de destinatário registado temporário ou de destinatário
+ * certificado [...]» (n.º 1), «desde a introdução no consumo até ao último operador da cadeia de transmissões» (n.º 2).
+ * Its n.º 3 and n.º 4 are the last operator's own sales, outside the chain: «o último operador da cadeia de
+ * transmissões não goza do direito à dedução do imposto suportado nas aquisições dos combustíveis abrangidos pelo
+ * presente artigo, devendo nas respetivas transmissões aplicar o regime previsto nesta subsecção» (n.º 3: the
+ * resellers' regime of Arts. 69.º to 75.º, whose seller charges the tax on its margin), the last operator being «a
+ * pessoa singular ou coletiva que adquira os respetivos combustíveis para os revender sem ser novamente para revenda»
+ * (n.º 4). Text: CIVA as DRE consolidates it on 5 November 2026.
  */
-const PT_FUEL_ARTICLE = /^75\.º-A(?:$| n\.º [12](?:$| ))/u;
+function ptArt395Articles(annex: ReceiptAnnex): Record<string, RegExp> {
+  const named = annex.national?.art_395_articles;
+  if (named === null || typeof named !== 'object') return {};
+  return Object.fromEntries(Object.entries(named as Record<string, unknown>).flatMap(([k, v]) => (typeof v === 'string' ? [[k, new RegExp(v, 'u')]] : [])));
+}
+
+/** Whether a decision placed in Portugal cites, under `PT-CIVA`, an article that one of these patterns matches. */
+function citesPtArticle(d: Decision, annex: ReceiptAnnex, patterns: RegExp[]): boolean {
+  return d.place_of_supply?.country === 'PT' && (Array.isArray(d.law) ? d.law : []).some((l) => l.act === annex.list_item_act && patterns.some((p) => p.test(String(l.article))));
+}
 
 /** Whether a decision placed in Portugal cites the fuel chain's article (OBT-PT-3-15). */
 function citesPtFuelArticle(d: Decision, annex: ReceiptAnnex): boolean {
-  return d.place_of_supply?.country === 'PT' && (Array.isArray(d.law) ? d.law : []).some((l) => l.act === annex.list_item_act && PT_FUEL_ARTICLE.test(String(l.article)));
+  const fuel = ptArt395Articles(annex).fuel;
+  return fuel !== undefined && citesPtArticle(d, annex, [fuel]);
 }
 
 /**
- * OBT-PT-3-15, on every receipt (OBT-RCP-4-04): the fuel chain of CIVA Art. 75.º-A. Its customer is liable under a
- * measure of Directive Art. 395. The law in force applies the article where the tax becomes chargeable from 1 January
- * 2027: Lei n.º 65/2026 art. 12.º n.º 1, as Declaração de Retificação n.º 39-B/2026/1 reads it, «cuja exigibilidade do
- * imposto ocorra a partir do trimestre seguinte à entrada em vigor» (in force on 6 November 2026). The Orçamento do
- * Estado para 2027 would add an art. 12.º n.º 3, under which the article applies «às transmissões de combustíveis
- * líquidos cuja exigibilidade do imposto ocorra a partir do primeiro dia do trimestre civil seguinte àquele em que
- * ocorra a produção de efeitos da decisão de execução do Conselho da União Europeia que autorize a República
- * Portuguesa, ao abrigo do artigo 395.º da Diretiva 2006/112/CE do Conselho, de 28 de novembro, a derrogar o artigo
- * 193.º da mesma diretiva». That quote is from the decree, not from a law: Decreto da Assembleia da República n.º
- * 124/XVII, Art. 105.º, approved on 24 November 2026 and printed in the Diário da Assembleia da República on 11
- * December 2026, not yet promulgated nor printed in the Diário da República (its Art. 386.º: in force on 1 January
- * 2027). The first day the article applies is the twin's `national.fuel_reverse_charge_from`: null while it is not
- * known, and then no sale is of the fuel chain. If the Budget is not in force on 1 January 2027, that day is 1 January
- * 2027 (art. 12.º n.º 1), and a later version of the annex sets it. On a receipt Portugal governs, the decision names
- * the e-DIC the invoice names (Art. 75.º-B n.º 1: «O número e data da declaração de introdução no consumo eletrónica
- * (e-DIC)»). Only a decision of the fuel chain on a receipt Portugal governs names one: on a receipt that another State
- * governs, a decision carries that State's block, not Portugal's (Part 3 OBT-RCP-5.5-35). It runs before the annex's
- * clause 3, so a fuel sale is refused for its own reason before AT's table is read (AT has no code for it yet).
+ * OBT-PT-3-15, on every receipt (OBT-RCP-4-04): the fuel chain of CIVA Art. 75.º-A. Its customer is liable, with the
+ * basis `art_395` (Annex B: no Council decision has authorised it yet). The law in force applies the article where the
+ * tax becomes chargeable from 1 January 2027: Lei n.º 65/2026 art. 12.º n.º 1, as Declaração de Retificação n.º
+ * 39-B/2026/1 reads it, «cuja exigibilidade do imposto ocorra a partir do trimestre seguinte à entrada em vigor» (in
+ * force on 6 November 2026). The Orçamento do Estado para 2027 would add an art. 12.º n.º 3, under which the article
+ * applies «às transmissões de combustíveis líquidos cuja exigibilidade do imposto ocorra a partir do primeiro dia do
+ * trimestre civil seguinte àquele em que ocorra a produção de efeitos da decisão de execução do Conselho da União
+ * Europeia que autorize a República Portuguesa, ao abrigo do artigo 395.º da Diretiva 2006/112/CE do Conselho, de 28 de
+ * novembro, a derrogar o artigo 193.º da mesma diretiva». That quote is from the decree, not from a law: Decreto da
+ * Assembleia da República n.º 124/XVII, Art. 105.º, approved on 24 November 2026 and printed in the Diário da
+ * Assembleia da República on 11 December 2026, not yet promulgated nor printed in the Diário da República (its Art.
+ * 386.º: in force on 1 January 2027). The first day the article applies is the twin's
+ * `national.fuel_reverse_charge_from`: null while it is not known, and then no sale is of the fuel chain. If the Budget
+ * is not in force on 1 January 2027, that day is 1 January 2027 (art. 12.º n.º 1), and a later version of the annex
+ * sets it. The day is the receipt's tax point (Part 3 OBT-RCP-5.5-38). Only a payment document states none of its
+ * dates, and none holds a decision of the chain: an RG has no decision, and an RC holds only the paid shares under the
+ * cash VAT regime, none whose buyer owes the tax (OBT-PT-2-09). AT's code for the chain is the twin's
+ * `national.fuel_reverse_charge_code`: null while AT's table has none, and then a decision of the chain that carries a
+ * code is refused (with none, 3-04 refuses it). On a receipt Portugal governs, the decision lists the e-DICs the
+ * invoice names (Art. 75.º-B n.º 1: «O número e data da declaração de introdução no consumo eletrónica (e-DIC)»): the
+ * fuel of one line can come from more than one release for consumption («a correspondência entre a e-DIC e as faturas
+ * emitidas no âmbito da respetiva cadeia de comercialização», n.º 2). A country block holds only flat members (Part 3,
+ * Annex A.1), so `edic` is one text: each e-DIC as its number, a space and its date, two joined by "; "
+ * (`patterns.edic`), each date a real day. Lines share a decision only when their e-DICs are the same (Part 3
+ * OBT-RCP-5.5-01); one line whose e-DICs pass 120 characters is an open point of the annex. No act fixes the form of
+ * the number, so the annex asks only that it has no space at either end and no ";". Only a decision of the fuel chain
+ * on a receipt Portugal governs names one: on a receipt that another State governs, a decision carries that State's
+ * block, not Portugal's (Part 3 OBT-RCP-5.5-35). A decision placed in Portugal under `art_395` cites the rule of the
+ * Code that makes its customer liable (`national.art_395_articles`): else a checker could not tell a sale of the chain
+ * from another. It runs before the annex's clause 3, so a fuel sale is refused for its own reason before AT's table is
+ * read.
  */
 function ptFuelRules(claims: Claims, annex: ReceiptAnnex, governing: string | undefined, decisions: Decision[], inForm: InForm, fail: (id: string, text: string) => void): void {
   const from = annex.national?.fuel_reverse_charge_from;
-  const edicDate = new RegExp(annex.patterns.edic_date, 'u');
+  const code = annex.national?.fuel_reverse_charge_code;
+  const art395 = Object.values(ptArt395Articles(annex));
+  const edicList = new RegExp(annex.patterns.edic, 'u');
+  // One text: each e-DIC as its number, a space and its date, two joined by "; ". The date is the last word of an entry.
+  const isEdicList = (e: unknown): boolean => typeof e === 'string' && edicList.test(e)
+    && e.split('; ').every((entry) => utcSecondsOf(`${entry.slice(-10)}T00:00:00Z`) !== null);
   const taxPoint = readTaxPoint(claims.document ?? {}, inForm);
   for (const [i, d] of decisions.entries()) {
     if (!inForm(`/decisions/${i}`)) continue;
     const dp = (d.pt ?? {}) as Record<string, unknown>;
     const fuelSale = citesPtFuelArticle(d, annex);
-    if (dp.edic !== undefined || dp.edic_date !== undefined) {
+    if (dp.edic !== undefined) {
       if (inForm('/governing_state') && governing !== undefined && governing !== 'PT') {
-        fail('OBT-PT-3-15', say`decision ${i}: pt.edic and pt.edic_date hold only on a receipt that Portugal governs; this receipt's governing_state is ${governing}`);
+        fail('OBT-PT-3-15', say`decision ${i}: pt.edic holds only on a receipt that Portugal governs; this receipt's governing_state is ${governing}`);
       } else if (!fuelSale) {
-        fail('OBT-PT-3-15', say`decision ${i}: pt.edic and pt.edic_date name the e-DIC of a sale of the fuel chain (CIVA Art. 75.º-B n.º 1 b)), and this decision does not cite CIVA Art. 75.º-A, n.º 1 or n.º 2`);
+        fail('OBT-PT-3-15', say`decision ${i}: pt.edic names the e-DICs of a sale of the fuel chain (CIVA Art. 75.º-B n.º 1 b)), and this decision does not cite CIVA Art. 75.º-A, n.º 1 or n.º 2`);
       }
+    }
+    if (d.place_of_supply?.country === 'PT' && d.liability?.basis === 'art_395' && !citesPtArticle(d, annex, art395)) {
+      fail('OBT-PT-3-15', say`decision ${i}: the basis art_395 is for the rules of the Code that national.art_395_articles names (Annex B), and this decision cites none of them under PT-CIVA`);
     }
     if (!fuelSale) continue;
     if (d.vat_category !== 'AE' || d.liability?.who !== 'customer' || d.liability?.basis !== 'art_395') {
-      fail('OBT-PT-3-15', say`decision ${i}: a sale of the fuel chain (CIVA Art. 75.º-A) has vat_category AE and its customer liable under a measure of Directive Art. 395 (liability.basis art_395)`);
+      fail('OBT-PT-3-15', say`decision ${i}: a sale of the fuel chain (CIVA Art. 75.º-A) has vat_category AE and its customer liable with liability.basis art_395 (Annex B)`);
     }
-    if (inForm('/governing_state') && governing === 'PT' && (typeof dp.edic !== 'string' || typeof dp.edic_date !== 'string' || !edicDate.test(dp.edic_date))) {
-      fail('OBT-PT-3-15', say`decision ${i}: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision's pt.edic and pt.edic_date (YYYY-MM-DD) hold them`);
+    if (inForm('/governing_state') && governing === 'PT' && !isEdicList(dp.edic)) {
+      fail('OBT-PT-3-15', say`decision ${i}: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision's pt.edic lists each e-DIC of its lines as its number, a space and its date (YYYY-MM-DD), two joined by "; " (patterns.edic)`);
+    }
+    if (dp.saft_exemption_code !== undefined) {
+      if (typeof code !== 'string') fail('OBT-PT-3-15', say`decision ${i}: AT's table has no code for a sale of the fuel chain yet (national.fuel_reverse_charge_code, Annex B)`);
+      else if (dp.saft_exemption_code !== code) fail('OBT-PT-3-15', say`decision ${i}: a sale of the fuel chain carries AT's code for it, ${code} (national.fuel_reverse_charge_code); this decision carries ${dp.saft_exemption_code}`);
     }
     if (typeof from !== 'string') {
       fail('OBT-PT-3-15', say`decision ${i}: the first day CIVA Art. 75.º-A applies is not known (national.fuel_reverse_charge_from, Annex B)`);
@@ -1252,6 +1294,18 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
     if (rc !== (doc.cash_accounting === true)) fail('OBT-PT-2-09', rc ? 'an RC carries the mention «IVA - regime de caixa»: document.cash_accounting is true' : 'an RG is not a receipt of the cash VAT regime: document.cash_accounting is absent (an RC is)');
     if (rc && inForm('/buyer/is_business') && claims.buyer?.is_business !== true) fail('OBT-PT-2-09', 'an RC is for a buyer that is a taxable person (DL 71/2013, Anexo, Art. 1.º n.º 3): buyer.is_business is true');
     if (!rc && inForm('/report') && (Array.isArray(claims.report) ? claims.report : []).length > 0) fail('OBT-PT-2-09', 'an RG is not communicated to AT (DL 198/2012 Art. 1.º n.º 2): report is absent');
+    // An RC holds only the paid shares under the regime (SAF-T, Portaria n.º 302/2016, 4.4.4.6: «Recibo emitido no
+    // âmbito do regime de IVA de Caixa»). A supplier in it has none whose buyer owes the tax: the regime leaves out
+    // «Operações em que o adquirente seja o devedor do imposto» (Anexo, Art. 1.º n.º 3 d)). A supplier outside it
+    // issues an RC for its buyer in the regime to deduct (Art. 3.º n.º 1), and that buyer needs none for the tax it
+    // owes itself: «O disposto no n.º 1 não se aplica às operações em que a obrigação de liquidação do imposto compete
+    // ao adquirente dos bens e serviços» (Art. 3.º n.º 4). So such a share, paid with others, is not part of the RC:
+    // its invoice records it.
+    if (rc) {
+      for (const [i, d] of decisions.entries()) {
+        if (inForm(`/decisions/${i}`) && d.liability?.who === 'customer') fail('OBT-PT-2-09', say`decision ${i}: an RC holds only the paid shares under the cash VAT regime, and none of them has its buyer owe the tax (DL 71/2013, Anexo, Art. 1.º n.º 3 d), Art. 3.º n.º 4): liability.who is supplier`);
+      }
+    }
   }
   for (const [i, d] of decisions.entries()) {
     if (!inForm(`/decisions/${i}`)) continue;
@@ -1278,7 +1332,7 @@ function ptAnnexRules(claims: Claims, annex: ReceiptAnnex, decisions: Decision[]
       else if (c.categories[category] && d.vatex !== undefined && d.vatex !== c.categories[category]) fail('OBT-PT-3-06', say`decision ${i}: ${code} with ${category} goes with ${c.categories[category]}, not ${d.vatex}`);
       if (c.applies_from && inForm('/document/issue_date') && typeof doc.issue_date === 'string' && doc.issue_date < c.applies_from) fail('OBT-PT-3-07', say`decision ${i}: ${code} applies from ${c.applies_from}`);
       // A decision whose customer is liable carries the words for it, whatever the code (CIVA Art. 36.º n.º 13). One of
-      // the fuel chain may carry the words of CIVA Art. 75.º-B n.º 1 a) instead (OBT-PT-3-15): the invoice carries both.
+      // the fuel chain may carry the words of CIVA Art. 75.º-B n.º 1 a) instead (OBT-PT-3-15): the invoice can carry both.
       const liable = d.vat_category === 'AE' ? annex.customer_liable_mention : undefined;
       const fuelWords = annex.national?.fuel_reverse_charge_mention;
       const words = liable !== undefined ? [liable, ...(typeof fuelWords === 'string' && citesPtFuelArticle(d, annex) ? [fuelWords] : [])] : c.mentions;
@@ -1539,7 +1593,11 @@ function esWithholdingRules(claims: Claims, annex: ReceiptAnnex, inForm: InForm,
     // establishment in Spain. A payer with neither withholds only in a case `payer_case` names, from the annex's
     // `national.withholding_payer_cases`, each with the taxes it reaches: RIRPF art. 76.1 d) (the IRPF only: RIS art.
     // 62.1 has no such case), and an insurer of another EEA State under the freedom to provide services (RIRPF art.
-    // 76.2 e); RIS art. 62.8; LIS art. 128.1). The check takes the case as stated; it does not judge its facts.
+    // 76.2 e); RIS art. 62.8; LIS art. 128.1). The foral regulations of the IRPF list both cases, and Navarra's corporate
+    // income tax the insurer's, so a case holds with any `administration` (4-08) for the IRPF, and with ES-AEAT or
+    // ES-HTN for the corporate income tax. With a Diputación Foral the check takes the State's insurer case for that
+    // tax, as it takes the RIS heads (4-05: the Basque rules of that tax are not read). The check takes the case as
+    // stated; it does not judge its facts.
     const payerCountry = claims.buyer?.establishment_country ?? claims.buyer?.country;
     const payerInSpain = claims.buyer?.country === 'ES' || claims.buyer?.establishment_country === 'ES';
     const payerKnown = inForm('/buyer/country') && inForm('/buyer/establishment_country');

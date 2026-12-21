@@ -874,7 +874,7 @@ is the sale's receipt, sealed with its time stamp and decoded: [Examples, the Co
   "iss": "https://issuer.example",
   "iss_reg_id": "VATPT-000000000",
   "vct": "https://openbusinesstrust.eu/vct/receipt/v0",
-  "vct#integrity": "sha256-NPr5igF0o72K7oH9/n6qNDNmZge+4F9642Ww7MC3roo=",
+  "vct#integrity": "sha256-VhQCRs5Omw1xqMA73nCw3kxqCveX/JzOxrYIg1RSzI8=",
   "jti": "5QK2V8M3XJ7TFA9W4N6PB1HDQ7",
   "iat": 1799920920,
   "nbf": 1799920920,

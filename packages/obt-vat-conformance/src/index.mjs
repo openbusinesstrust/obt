@@ -117,8 +117,17 @@ const FACT_KEYS = {
     // it names the point of Art. 146(1): `supplier` is (a), "by or on behalf of the vendor"; `customer` is (b), "by or
     // on behalf of a customer not established within their respective territory".
     'transported_by',
+    // goods_exported: for a transport of goods or an activity ancillary to it (the rules goods_transport,
+    // goods_transport_intra_eu and ancillary_transport), true or false: the goods it carries or handles are dispatched
+    // or transported out of the Community. A plain fact: whether the service is "directly connected with the
+    // exportation" of the goods, which Art. 146(1)(e) exempts, is the engine's reading of the law. The transport itself
+    // may end in a Member State (Madrid to the port of Lisbon, where the goods leave on a ship), so no adapter derives
+    // the fact from the place words: a case states it where an engine asks it.
+    'goods_exported',
   ],
 };
+/** The rules of a transport of goods and of an activity ancillary to it (Arts. 49, 50, 54(2)(a)): `goods_exported` is theirs. */
+const GOODS_TRANSPORT_RULES = new Set(['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport']);
 /** OBT Part 3's place-of-supply rule words (Part 3 clause 5.5), the words a case's `supply.rule` and expected `rule` may use. */
 export const PLACE_OF_SUPPLY_RULES = Object.freeze([
   'ancillary_transport', 'cultural_activity', 'deemed_supplier', 'electronic_service', 'energy_via_network',
@@ -325,6 +334,10 @@ export function validatePack(pack) {
       if (!RULES.has(sup.underlying_supply_rule)) bad.push(`${at}: facts.supply.underlying_supply_rule is not an OBT place-of-supply rule`);
       if (sup.rule !== 'intermediary') bad.push(`${at}: facts.supply.underlying_supply_rule belongs to the rule intermediary (Art. 46)`);
     }
+    if (sup.goods_exported !== undefined) {
+      if (typeof sup.goods_exported !== 'boolean') bad.push(`${at}: facts.supply.goods_exported is true or false`);
+      if (!GOODS_TRANSPORT_RULES.has(sup.rule)) bad.push(`${at}: facts.supply.goods_exported belongs to a transport of goods or an activity ancillary to it (${[...GOODS_TRANSPORT_RULES].join(', ')}; Art. 146(1)(e))`);
+    }
     if (sup.underlying_supply_postal_code !== undefined) {
       if (typeof sup.underlying_supply_postal_code !== 'string' || sup.underlying_supply_postal_code.trim() === '') bad.push(`${at}: facts.supply.underlying_supply_postal_code is a postal code, as text`);
       if (sup.rule !== 'intermediary') bad.push(`${at}: facts.supply.underlying_supply_postal_code belongs to the rule intermediary (Art. 46)`);
@@ -498,6 +511,7 @@ export const EARLIER_VERSIONS = Object.freeze({
   'eu-core@2026.3': 'c58c9f819b8416f569abe938986982ba666a8e138926f3d01663849c6fdbe1d0',
   'eu-core@2026.4': '87169b3030dd5f1b33ab7b4fc00092a62dfba891e3e64b027c69dc189b6191aa',
   'eu-core@2026.5': 'e394e36d53ccd74113bc185f8e4bb5804b1b7fbad25646e8b72c5c1f3f58bca3',
+  'eu-core@2026.6': 'b193a8e7773cd2f3d367589b1de71ddb726890b0bf1cc51e3b36918ac8149d80',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
   'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',
