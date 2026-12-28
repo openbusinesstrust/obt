@@ -16,6 +16,7 @@ import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { AUDIT_TRY_WORDS, type AuditTryWords, type AuditVerdictWord } from './tryAuditWords.js';
 import { PART2_ADDRESS } from './tryPermitFlow.js';
+import { stepsHtml, type ShownStep } from './stepsView.js';
 
 /** The breaks, in the order the page lists them. Each one changes one thing. */
 export const AUDIT_BREAKS = [
@@ -166,7 +167,7 @@ const VERDICT_WORD: Readonly<Record<AuditReplay['verdict'], AuditVerdictWord>> =
 /** The verdicts of a replay that read the steps (OBT-PMT-11.3-09); any other is a refusal of the export (11.3-08). */
 const READ_VERDICTS: readonly AuditReplay['verdict'][] = ['ok', 'breach', 'not_checked'];
 const STEP_TONE: Readonly<Record<ReplayStepCode, 'ok' | 'bad' | 'skip'>> = {
-  ok: 'ok', approved: 'ok', breach: 'bad', fact_mismatch: 'bad', answer_mismatch: 'bad', version_not_in_force: 'bad', not_checked: 'skip',
+  ok: 'ok', approved: 'ok', breach: 'bad', fact_mismatch: 'bad', answer_mismatch: 'bad', version_not_in_force: 'bad', bad_entry: 'bad', not_checked: 'skip',
 };
 const STEP_MARK = { ok: '✓', bad: '✗', skip: '!' } as const;
 
@@ -206,7 +207,7 @@ function auditRowsOf(W: AuditTryWords, o: AuditTry): string {
 /** The steps that the replay read, each with what it is, what the replay says of it, what it rests on, and its codes. */
 function auditStepsOf(W: AuditTryWords, o: AuditTry, lang: SiteLang): string {
   const list = new Intl.ListFormat(SITE_WORDS[lang].flow.dateLocale, { style: 'long', type: 'conjunction' });
-  const items = o.result.steps.map((s, i) => {
+  const items = o.result.steps.map((s, i): ShownStep => {
     const shown = o.shown[i];
     const label = shown.kind === 'request' ? W.step.request
       : shown.kind === 'accept' ? (shown.price ? fillWord(W.step.accept, { price: priceOf(lang, shown.price.amount, shown.price.currency) }) : W.step.acceptNoPrice)
@@ -228,11 +229,11 @@ function auditStepsOf(W: AuditTryWords, o: AuditTry, lang: SiteLang): string {
     }
     const tone = STEP_TONE[s.code];
     const codes = `${ruleLink(W, s.code, REPLAY_CODES_ROW)}; ${ruleLink(W, rests.on === 'own_word' ? `${rests.on}, ${rests.why}` : rests.on, REPLAY_RESTS_ROW)}`;
-    return `<li class="${tone}"><span class="m" aria-hidden="true">${STEP_MARK[tone]}</span><span><b>${escapeHtmlValue(label)}</b>`
+    return { tone, mark: STEP_MARK[tone], html: `<b>${escapeHtmlValue(label)}</b>`
       + lines.map((l) => `<br><span class="d">${escapeHtmlValue(l)}</span>`).join('')
-      + `<br><span class="c">${codes}</span></span></li>`;
+      + `<br><span class="c">${codes}</span>` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
 
 /**

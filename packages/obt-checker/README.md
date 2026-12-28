@@ -3,11 +3,11 @@
 This package is the check a relying party runs on an Open Business Trust (OBT) compliance receipt before it relies on
 it. It runs OBT Part 3 clause 8.2, in its order, and also checks a Business Key by OBT Part 1 clause 8.2 (below).
 
-It is plain ES modules with no dependency, on WebCrypto, and runs in Node 20+ and in a browser. The landing page's
+It is plain ES modules with no dependency, on WebCrypto, and runs in Node 20.19+ and in a browser. The landing page's
 checker runs it in a browser and sends nothing anywhere.
 
 Its npm name is `@openbusinesstrust/checker`. Each version is published from one tagged commit of the public
-repository, together with `@openbusinesstrust/spec-data` and `@openbusinesstrust/test-kit` of the same version.
+repository, together with the five other OBT packages of the same version.
 Version 0.1.0 is a draft of version 0 of the standard. Licence: Apache 2.0 (`LICENSE`). The specification is in the
 `spec/` folder of that repository (https://github.com/openbusinesstrust/obt).
 
@@ -16,6 +16,9 @@ Version 0.1.0 is a draft of version 0 of the standard. Licence: Apache 2.0 (`LIC
 ```sh
 npm install @openbusinesstrust/checker
 ```
+
+New here? The start guide checks a receipt in ten minutes, with a program to copy:
+https://github.com/openbusinesstrust/obt/blob/main/START.md
 
 The package is ES modules only, so `import` it. Node's `require` loads it from Node 20.19 and 22.12 (require of an ES
 module).
@@ -33,7 +36,7 @@ lists and sets. So a caller that changes what it got changes no check.
 
 ## Try it in a minute
 
-After a clone, with Node 20 or newer and no install:
+After a clone, with Node 20.19 or newer and no install:
 
 ```sh
 node packages/obt-checker/demo.mjs                                  # a tour: twelve example cases, one line each
@@ -59,6 +62,13 @@ Fourteen entry points are drafts of the next version of the standard. Their expo
 release of this package, and their types carry the tag `@experimental`. They are `./got`, `./refused`, `./deal`,
 `./door`, `./present`, `./receive`, `./collect`, `./cancel`, `./invoice`, `./payment`, `./pay-to`, `./preceding`,
 `./replay` and `./authzen`.
+
+Some parts of the finished entry points are drafts too, for a version 1 deal step or for the cancel note. Their types
+carry the same tag, so an editor shows them as experimental: the options `currentTime` and `cancelledAt` of `./permit`,
+the record's members for a version 1 step of `./step` (`dealDeclined`, `answeredRefused`, `delivered`, `followsHeld` and
+the ones beside them) with its `STEP_TYP_1`, `STEP_AGAIN` and `version1OnlyOf`, what a replay of `./mandate-replay` says
+a step rests on (`signerOf`, `rests`, `totals`, `notes`), the forms of a payment note in `./step-rules` (`stepFormHolds`),
+and the place `copy` of a key that is shown beside something else (`beside` of `checkKey`). Leave them out, and a check of a receipt, a key, a permit or a version 0 step is the finished one.
 
 ## The naming rule (OBT Part 0 clause 9.1)
 
@@ -666,26 +676,27 @@ TypeError. A receiver that does not give a fact a rule needs gets `no_record`, a
 `STEP_AGAIN` lists the refusals that can pass when the same step comes again later. `againOrFinal(code)` gives the
 word.
 
-The draft modules, each with its vectors in `fixtures/` (made by its maker with every expectation written by hand):
+The modules around a step, each with its vectors in `fixtures/` (made by its maker with every expectation written by
+hand). "Draft" marks an entry point of "Experimental modules" above:
 
 | Module | What it checks | Vectors |
 | --- | --- | --- |
-| `@openbusinesstrust/checker/got` | A got note (`obt-got+jwt`, `checkGot`) | `got-vectors.json` |
-| `@openbusinesstrust/checker/refused` | A refusal note (`obt-refused+jwt`, `checkRefused`) | `refused-vectors.json` |
+| `@openbusinesstrust/checker/got` | Draft: a got note (`obt-got+jwt`, `checkGot`) | `got-vectors.json` |
+| `@openbusinesstrust/checker/refused` | Draft: a refusal note (`obt-refused+jwt`, `checkRefused`) | `refused-vectors.json` |
 | `@openbusinesstrust/checker/payment` | Draft: a payment note (`obt-payment+jwt`) | `payment-vectors.json` |
 | `@openbusinesstrust/checker/preceding` | Draft: a credit or debit note's receipt | `preceding-vectors.json` |
-| `@openbusinesstrust/checker/issuer-list` | Draft: the signed OBT issuer list (Part 5) | `fixtures/issuer-list-vectors.json` |
+| `@openbusinesstrust/checker/issuer-list` | The signed OBT issuer list (Part 5) | `fixtures/issuer-list-vectors.json` |
 | `@openbusinesstrust/checker/certificate` | The package's reader of certificates | the example certificates |
-| `@openbusinesstrust/checker/standing` | Draft: a standing step's status entry | `deal-file-vectors.json` |
-| `@openbusinesstrust/checker/deal` | The state of a version 1 deal | `deal-vectors.json` |
-| `@openbusinesstrust/checker/invoice` | An invoice's receipt against the agreed terms | `invoice-vectors.json` |
-| `@openbusinesstrust/checker/pay-to` | The token accounts of the agreed terms | `pay-to-vectors.json` |
-| `@openbusinesstrust/checker/replay` | A deal file, read by a third party | `deal-file-vectors.json` |
+| `@openbusinesstrust/checker/standing` | A standing step's status entry | `deal-file-vectors.json` |
+| `@openbusinesstrust/checker/deal` | Draft: the state of a version 1 deal | `deal-vectors.json` |
+| `@openbusinesstrust/checker/invoice` | Draft: an invoice's receipt against the agreed terms | `invoice-vectors.json` |
+| `@openbusinesstrust/checker/pay-to` | Draft: the token accounts of the agreed terms | `pay-to-vectors.json` |
+| `@openbusinesstrust/checker/replay` | Draft: a deal file, read by a third party | `deal-file-vectors.json` |
 | `@openbusinesstrust/checker/mandate` | A signed mandate version, and one step | `mandate-vectors.json`, `mandate-step-vectors.json` |
 | `@openbusinesstrust/checker/mandate-replay` | A mandate record export, replayed | `mandate-replay-vectors.json` |
 | `@openbusinesstrust/checker/authzen` | Draft: the mandate check as an AuthZEN decision point | `authzen-vectors.json` |
 | `@openbusinesstrust/checker/part` | The parts of a delivery | `part-vectors.json` |
-| `@openbusinesstrust/checker/door` | A door file (`obt-door+jwt`) | `door-vectors.json` |
+| `@openbusinesstrust/checker/door` | Draft: a door file (`obt-door+jwt`) | `door-vectors.json` |
 
 - `./got` checks a got note: the signed word of a receiver that it got a step, and when.
 - `./refused` checks a refusal note: the signed word of a receiver that it refused a step, with the code and the time
@@ -959,10 +970,14 @@ business. A receiver takes a note from no other.
 
 `makeCancelStore()` is what a receiver remembers:
 
-- `take(checked)` gives the time it first took a note for that permit. The store takes at most 64 notes of one
-  business. Past that, `take` answers `busy`, and `keptListsUsable(from)` is false.
-- `cancelledAt(permit, from)` is the hook that `checkPermit` asks (its option `cancelledAt`). While the store holds a
-  note, the status step fails with `permit_cancelled` and no list is read.
+- `take(checked)` gives the time it first took THIS note: the same note again gives the same time and changes nothing. A
+  further note for the same permit gets the time of its own take, and holds the permit's refusal for the longest life of
+  a list from it (Part 2 OBT-PMT-9.1-04, Part 11 OBT-TRM-7-25). The store holds the notes of at most 64 permits of one
+  business, and at most 8 notes of one permit still in force. Past either, `take` answers `busy`, and
+  `keptListsUsable(from)` is false for the longest life of a list after the last `busy`.
+- `cancelledAt(permit, from)` is the hook that `checkPermit` asks (its option `cancelledAt`): the time of the first
+  note for that permit. While the store holds a note, the status step fails with `permit_cancelled` and no list is
+  read.
 
 The hook is for the check of a call or a step as it arrives. A check for a past time is given none. A note counts
 only for a permit of the business that signed it.

@@ -22,6 +22,7 @@ import { validateFirstRun, validateSecondRun } from './run.mjs';
 import { isSealPolicies } from './answers.mjs';
 import { isKeyFacts, territoryOfIdentifier } from './keyAnswers.mjs';
 import { validateKeyFirstRun, validateKeySecondRun } from './keyRun.mjs';
+import { isObject } from './basics.mjs';
 
 export const REPORT_FORMAT = 'obt-issuer-test-report/v0';
 export const REPORT_JWS_TYPE = 'obt-issuer-test-report+jws';
@@ -30,7 +31,6 @@ export const RUNNER = Object.freeze({ name: '@openbusinesstrust/issuer-test', ve
 /** The most certificates of `x5c`: a seal and a few intermediates. */
 export const MAX_SEAL_CHAIN = 5;
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '';
 const utf8 = new TextEncoder();
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');

@@ -76,6 +76,7 @@ import { signerOf, MANDATE_OWN, checkMandateStep, inWindowOf, mandateDigestOf } 
 import { failuresOfRules } from './obtClaim.mjs';
 import { readRecordParts, readEntry, recordWalker, questionOf, approverOf, TOTALS, constraintsOf } from './mandateRecord.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject, strictText } from './basics.mjs';
 
 export const AUTHZEN_SUBJECT_TYPE = 'obt_signer';
 export const AUTHZEN_RESOURCE_TYPE = 'obt_step';
@@ -113,7 +114,6 @@ const AFTER_UNTIL = Object.freeze(['decline', 'deliver', 'confirm']);
 const ENTRY_MEMBERS = Object.freeze(['seq', 'prev', 'at', 'event', 'step']);
 /** The steps that 8.2-02 can close before their `until`. A standing step is a proposal too (Part 11 clause 3), but it is open to any number of orders until its own `until` (8.2-04). */
 const CLOSED_BY_ANSWER = Object.freeze(['quote', 'offer', 'order']);
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => Object.hasOwn(o, k);
 const refused = (code, detail) => ({ ok: false, code, detail });
 
@@ -123,7 +123,6 @@ export function rfc3339Of(time) {
   return new Date(time * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const jsonOf = (part) => { try { return parseIJson(strictText.decode(b64urlToBytes(part))); } catch { return undefined; } };
 
 /**

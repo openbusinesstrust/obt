@@ -19,6 +19,7 @@
 //   `own`     the members of `obt` alone (a copy)
 // A WRITER:  claimsOf(top, own) -> the payload: the standard claims, and `obt` with the document's own members.
 import { parseIJson } from './iJson.mjs';
+import { isObject, strictText } from './basics.mjs';
 
 /** The one claim that holds every name of OBT's own. */
 export const OBT_CLAIM = 'obt';
@@ -40,7 +41,6 @@ export const EAA_NAMES = Object.freeze(['iss_reg_id', 'adm_nbf', 'adm_exp', 'sub
 /** Every name that may stand at a top level: the two lists together. */
 const AT_TOP = Object.freeze([...TOP_NAMES, ...EAA_NAMES]);
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => Object.hasOwn(o, k);
 /** The caller's own list of top-level names: each one of TOP_NAMES or of EAA_NAMES, each once. */
 function topOf(top) {
@@ -82,7 +82,7 @@ export function readClaimsOfCompact(compact, top = []) {
   const part = compact.split('.')[1];
   if (typeof part !== 'string' || !/^[A-Za-z0-9_-]+$/.test(part) || part.length % 4 === 1) return { ok: false, detail: 'the document has no payload in base64url' };
   let payload;
-  try { payload = parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { return { ok: false, detail: 'the payload is not I-JSON' }; }
+  try { payload = parseIJson(strictText.decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { return { ok: false, detail: 'the payload is not I-JSON' }; }
   return readClaims(payload, top);
 }
 

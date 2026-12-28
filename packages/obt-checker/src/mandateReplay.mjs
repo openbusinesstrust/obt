@@ -73,6 +73,7 @@ import { checkMandateStep, inWindowOf } from './mandate.mjs';
 import { readRecordParts, recordWalker, questionOf, approverOf as approverOfRecords, TOTALS, constraintsOf } from './mandateRecord.mjs';
 import { notesOf } from './deal.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject } from './basics.mjs';
 
 /** OBT-PMT-11.3-08 (3): the seconds a step's `iat` may be from the logged time of its check. */
 export const IAT_TOLERANCE = 300;
@@ -89,7 +90,6 @@ export const REPLAY_RESTS = Object.freeze(['got_note', 'refusal_note', 'own_word
 export const REPLAY_NOTES_PER_STEP = 8;
 
 const refuse = (code, detail) => ({ verdict: code, code, detail, steps: [], setAside: [], start: null, firstApprovers: [], rests: { steps: 0, gotNote: 0, refusalNote: 0, ownWord: 0 }, notes: { given: 0, problems: [] } });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** Had the key or the permit that signed a note ended at the time that the note states (Part 11 9-03, 9-04)? */
 const endedAt = (signer, at) => isObject(signer) && ((Number.isSafeInteger(signer.exp) && !(at < signer.exp)) || (Number.isSafeInteger(signer.admExp) && !(at < signer.admExp)));
 

@@ -66,6 +66,7 @@ import { b64urlToBytes, bytesToB64url, keyDigestOf, keyStepsNotMade } from './in
 import { checkPartNoteClaims, checkPartsFile } from '../rules/part-rules.mjs';
 import { readClaims } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { sha256, strictText } from './basics.mjs';
 
 export const PART_TYP = 'obt-part+jwt';
 export const PARTS_FILE_MEDIA_TYPE = 'application/obt-parts+json';
@@ -89,7 +90,6 @@ const IDS = ['tax_id', 'vat_id', 'euid', 'lei'];
 const LAST_MOMENT = 253402300799;
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const isBytes = (v) => ArrayBuffer.isView(v) || Object.prototype.toString.call(v) === '[object ArrayBuffer]';
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && !isBytes(v);
 /** An object as JSON gives one: no Map, no Set, no Date. */
@@ -97,7 +97,6 @@ const isPlain = (v) => isObject(v) && Object.prototype.toString.call(v) === '[ob
 const isMoment = (v) => Number.isSafeInteger(v) && v >= 0 && v <= LAST_MOMENT;
 /** The verdicts of a key's check (Part 1 clause 8.2). */
 const KEY_VERDICTS = ['valid', 'unknown_issuer', 'do_not_rely', 'not_valid'];
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 const digestOf = async (subtle, prefix, ascii) => `${prefix}${bytesToB64url(await sha256(subtle, enc.encode(ascii)))}`;
 
 /** The part digest (OBT-TRM-8.8-03): over the ASCII of the note's signing input, so it is one for either form of the signature. */

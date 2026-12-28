@@ -1,7 +1,8 @@
 name: publish
 
-# Publishes the three packages of one version to npm: the reference checker, the data of the specification, the test
-# kit. It runs when a version tag is pushed (v0.1.0; no other form of tag starts it).
+# Publishes the six packages of one version to npm: the reference checker, the data of the specification, the receipt
+# rules, the VAT test sets, the test kit and the issuer test. It runs when a version tag is pushed (v0.1.0; no other form
+# of tag starts it). A package goes out after the packages that it depends on.
 #
 # WHO MAY PUBLISH is set in the settings of the repository, not in this file. GitHub runs the workflow file of the
 # tag's own commit, so a person who can push a tag can push a changed copy of this file with it. These settings stop
@@ -9,20 +10,31 @@ name: publish
 #   1. a tag ruleset: only the owner creates, moves or deletes a tag `v*`;
 #   2. the environment `npm`: a required reviewer (the owner) approves each run, and only tags `v*` may use it;
 #   3. the token, while there is one, is the secret NPM_TOKEN of that environment and not of the repository: no other
-#      workflow and no other job reads it.
+#      workflow and no other job reads it. The run stages with it (see THE FIRST VERSION below).
 #
 # What this file checks stops a mistake:
 #   - the whole test workflow passes on the tag's commit, before the publish job starts;
 #   - the tag's commit is the commit that is checked out, and it is on the main branch;
-#   - the tag is the version of the three packages, and each folder holds the package that its step names.
+#   - the tag is the version of the six packages, and each folder holds the package that its step names.
 #
-# The first version of a new package is published with a token: npm sets a trusted publisher only on a package that
-# exists. After the first version: set this workflow, with the environment `npm`, as the trusted publisher of each of
-# the three packages on npmjs.com, and delete the secret and the token. npm asks for the trusted publisher first, so a
-# run with no secret needs no token.
+# The receipt rules are TypeScript, so their package holds built files. The job `build` makes them from the tag's commit.
+# It installs the compiler and has no right to publish: it reads no secret and cannot ask for the proof (`id-token`).
+# The job `publish` takes the built files from it, installs nothing but npm itself, and runs no script of a package.
 #
-# A run can be made again: a package whose version is on npm from this commit is left as it is. A version that is on
-# npm from another commit stops the run (publish-one.mjs).
+# THE FIRST VERSION of a new package goes out with a token, since npm sets a trusted publisher only on a package that
+# exists. The run stages it (`npm stage publish`), and the owner approves each staged version on npmjs.com with a second
+# factor: @openbusinesstrust/checker and @openbusinesstrust/vat-conformance first, since two of the others use them. The
+# token needs no more than npm's "Read and write (stage only)".
+#
+# EACH LATER VERSION goes out with no token. On npmjs.com, set this workflow (publish.yml, with the environment `npm`) as
+# the trusted publisher of each of the six packages, with `npm publish` as an allowed action. Then delete the secret and
+# the token: a run with no secret publishes by the trusted publisher. npm drops a new trusted publisher that has published
+# nothing within 2 days, so set it when the next version is ready.
+#
+# All six packages are checked before the first one goes out: the built files, the files that each package names, and what
+# npm holds of its version. A run can be made again: a package whose version is on npm from this commit is left as it is. A
+# version that is on npm from another commit stops the run (publish-one.mjs). So does a version that waits for an approval
+# with other files: when a tag moves to a new commit, reject the versions that wait, then run again.
 
 on:
   push:
@@ -40,8 +52,29 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  publish:
+  build:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: The receipt rules, built from the tag's commit
+        working-directory: packages/receipt-rules
+        run: npm ci --ignore-scripts && npm run build
+      # The run waits for the owner's approval after this job: the built files are kept as long as GitHub lets it wait.
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: receipt-rules-dist
+          path: packages/receipt-rules/dist
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -64,18 +97,43 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: The npm of this workflow (trusted publishing needs 11.5.1 or later)
-        run: npm install -g npm@11.11.0
-      - name: The tag is the version of the three packages
+      - name: The npm of this workflow (trusted publishing needs 11.5.1 or later, staging 11.15.0)
+        run: npm install -g npm@11.21.3
+      - name: The tag is the version of the six packages
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for folder in obt-checker obt-spec-data obt-test-kit; do
+          for folder in obt-checker obt-spec-data receipt-rules obt-vat-conformance obt-test-kit obt-issuer-test; do
             have="$(node -p "require('./packages/$folder/package.json').version")"
             if [ "$have" != "$version" ]; then echo "packages/$folder is version $have; the tag is $version"; exit 1; fi
           done
           echo "VERSION=$version" >> "$GITHUB_ENV"
       # The one install of this job is npm itself. No step installs a dependency of a package: what is published is
-      # the files of the commit, and the data that packages/obt-spec-data builds from them (with no install).
+      # the files of the commit, the data that packages/obt-spec-data builds from them (with no install), and the built
+      # files of the receipt rules, from the job `build`.
+      # Everything that a package needs is made or taken here, before the first one goes out.
+      - name: The data of the specification, built
+        working-directory: packages/obt-spec-data
+        run: node build.mjs
+      - name: The built files of the receipt rules
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: receipt-rules-dist
+          path: packages/receipt-rules/dist
+      - name: The test kit and the issuer test name that version of the packages they use
+        run: |
+          (cd packages/obt-test-kit && npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION")
+          (cd packages/obt-issuer-test && npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION" "dependencies.@openbusinesstrust/vat-conformance=$VERSION")
+      # A fault of the last package stops the run here, not after five of them went out.
+      - name: Each of the six packages is ready, before the first one goes out
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          (cd packages/obt-checker && node ../../.github/publish-one.mjs @openbusinesstrust/checker --check)
+          (cd packages/obt-spec-data && node ../../.github/publish-one.mjs @openbusinesstrust/spec-data --check)
+          (cd packages/receipt-rules && node ../../.github/publish-one.mjs @openbusinesstrust/receipt-rules --check)
+          (cd packages/obt-vat-conformance && node ../../.github/publish-one.mjs @openbusinesstrust/vat-conformance --check)
+          (cd packages/obt-test-kit && node ../../.github/publish-one.mjs @openbusinesstrust/test-kit --check)
+          (cd packages/obt-issuer-test && node ../../.github/publish-one.mjs @openbusinesstrust/issuer-test --check)
       - name: Publish the checker
         working-directory: packages/obt-checker
         env:
@@ -85,15 +143,24 @@ jobs:
         working-directory: packages/obt-spec-data
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          # The build runs here by name: the data is in the folder whatever npm's settings say of a package's scripts.
-          node build.mjs
-          node ../../.github/publish-one.mjs @openbusinesstrust/spec-data
-      - name: Publish the test kit, with that version of the checker
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/spec-data
+      - name: Publish the receipt rules
+        working-directory: packages/receipt-rules
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/receipt-rules
+      - name: Publish the VAT test sets
+        working-directory: packages/obt-vat-conformance
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/vat-conformance
+      - name: Publish the test kit
         working-directory: packages/obt-test-kit
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          # In the repository the kit uses the checker of the tree (a folder). The package on npm names the version.
-          npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION"
-          node ../../.github/publish-one.mjs @openbusinesstrust/test-kit
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/test-kit
+      - name: Publish the issuer test
+        working-directory: packages/obt-issuer-test
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node ../../.github/publish-one.mjs @openbusinesstrust/issuer-test

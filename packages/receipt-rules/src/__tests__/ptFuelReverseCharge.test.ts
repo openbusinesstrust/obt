@@ -172,12 +172,22 @@ describe('Annex PT, OBT-PT-3-15: the fuel chain of CIVA Art. 75.º-A', () => {
       dp.edic = edic;
       expect(failuresOf(c)).toEqual([]);
     }
-    const refusal = 'OBT-PT-3-15: decision 0: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision\'s pt.edic lists each e-DIC of its lines as its number, a space and its date (YYYY-MM-DD), two joined by "; " (patterns.edic)';
+    const refusal = 'OBT-PT-3-15: decision 0: an invoice of the fuel chain names the number and date of the e-DIC (CIVA Art. 75.º-B n.º 1 b)), so the decision\'s pt.edic lists each e-DIC of its lines as its number, a space and its date (YYYY-MM-DD), two joined by "; " (patterns.edic), and no word of a number has the form of a date';
     // No date; a date in another order; a day the calendar does not hold (in the second entry); a space at the start;
-    // two spaces before the date; another separator; a separator at the end; a ";" in a number.
-    for (const edic of ['000123', '000123 12-01-2027', '000123 2027-01-12; 000124 2027-02-30', ' 000123 2027-01-12', '000123  2027-01-12', '000123 2027-01-12;000124 2027-01-13', '000123 2027-01-12; ', '0001;23 2027-01-12']) {
+    // two spaces before the date; another separator; a separator at the end; a ";" in a number; a number whose last
+    // word is a date (two dates); a number with a date inside it (two e-DICs with no "; " between them).
+    for (const edic of ['000123', '000123 12-01-2027', '000123 2027-01-12; 000124 2027-02-30', ' 000123 2027-01-12', '000123  2027-01-12', '000123 2027-01-12;000124 2027-01-13', '000123 2027-01-12; ', '0001;23 2027-01-12',
+      '000123 2027-01-12 2027-01-13', '000123 2027-01-12 000124 2027-01-13']) {
       dp.edic = edic;
       expect(failuresOf(c)).toEqual([refusal]);
+    }
+    // The twin's pattern alone holds the form: no white space in a number but the space (U+0020). Part 3's text of a
+    // country block (Annex A.1) refuses a tab or a no-break space too, but a checker that reads only patterns.edic must
+    // not take one as a word of the number (the words split at a space).
+    const edicPattern = new RegExp(RECEIPT_ANNEXES.PT.patterns.edic, 'u');
+    for (const edic of ['000123 2027-01-12', 'PT000100 2027 000123 2027-01-12; 000124 2027-01-13']) expect(edicPattern.test(edic)).toBe(true);
+    for (const edic of ['000123\t2027-01-12 000124 2027-01-13', '000123\u00a02027-01-12 000124 2027-01-13', 'PT000100\t2027 000123 2027-01-12']) {
+      expect(edicPattern.test(edic)).toBe(false);
     }
     // A country block holds only flat members (Part 3, Annex A.1): the schema refuses a list or an object.
     for (const edic of [['000123 2027-01-12'], { number: '000123', date: '2027-01-12' }]) {

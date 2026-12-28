@@ -21,6 +21,7 @@ import { MAX_STANDBY_FILES } from './answers.mjs';
 import { KEY_COUNT, KEY_IDS, identifiersProblem, isKeyFacts, ownBusinessProblem, territoryOfIdentifier } from './keyAnswers.mjs';
 import { sealOfList, standbyNamesHold, standbyOf } from './run.mjs';
 import { testIssuerList } from './testList.mjs';
+import { isObject } from './basics.mjs';
 
 /** OBT Part 1 OBT-KEY-9-01: a key has one bit, and a cancelled key reads `invalid`. */
 export const CANCELLED_KEY_STATUS = 'invalid';
@@ -32,10 +33,10 @@ export const GLEIF_HOLDS = Object.freeze({ entity_status: 'ACTIVE', registration
 /** 7.5-06: "Each key shall be issued at most one day before the first run" (`iat`, in seconds). */
 export const KEY_ISSUED_WITHIN_S = 86400;
 /**
- * The checks of a key in the first run, in their order; `claims` in the place of the five after `issuer` when no claims
+ * The checks of a key in the first run, in their order; `claims` in the place of the six after `issuer` when no claims
  * were read.
  */
-export const KEY_FIRST_CHECKS = Object.freeze(['checker', 'issuer', 'facts', 'own', 'domain', 'sources', 'fresh', 'apart']);
+export const KEY_FIRST_CHECKS = Object.freeze(['checker', 'issuer', 'facts', 'own', 'domain', 'answered', 'sources', 'fresh', 'apart']);
 const KEY_FIRST_CHECKS_NO_CLAIMS = Object.freeze(['checker', 'issuer', 'claims', 'apart']);
 /**
  * The members of a JWK that make its RFC 7638 thumbprint, by its `kty`: two holder keys are one when these are equal.
@@ -43,7 +44,6 @@ const KEY_FIRST_CHECKS_NO_CLAIMS = Object.freeze(['checker', 'issuer', 'claims',
 const THUMBPRINT_MEMBERS = Object.freeze({ EC: ['crv', 'kty', 'x', 'y'], OKP: ['crv', 'kty', 'x'], RSA: ['e', 'kty', 'n'] });
 const CLOCK_SKEW_MS = 300000;
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '';
 const HEX = /^[0-9a-f]{64}$/;
 const sha256Hex = (text) => createHash('sha256').update(text).digest('hex');
@@ -115,25 +115,67 @@ const said = (result) => `${result.verdict}, ${result.complete ? 'complete' : 'n
 const onlyTheStatus = (result) => result.verdict === 'do_not_rely' && result.complete === true && result.steps.every((s) => s.ok === true || s.id === 'status' || (s.id === 'holder' && s.code === 'not_run'));
 
 /**
- * What a public source answers, read with its own function: only the members named, each read inside the `try`. Null
- * for no answer: no function, a throw (also of a member that is read), or anything but an object.
+ * 7.5-06: the runner reads a public source once for a key, "and up to 3 times more, at least 60 seconds apart, while
+ * that source gives no answer".
  */
-async function answerOf(read, value, members) {
+const SOURCE_READS = 4;
+const SOURCE_READ_GAP_MS = 60_000;
+const waitMs = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/**
+ * Whether VIES gave an answer, and whether GLEIF did (7.5-06 (6)): VIES, whether the number is valid; GLEIF, the LEI's
+ * entity status and its registration status, or that it holds no such LEI (`found` false).
+ */
+const viesAnswered = (vies) => vies !== null && typeof vies.valid === 'boolean';
+const gleifAnswered = (gleif) => gleif !== null && (gleif.found === false || (typeof gleif.entity_status === 'string' && typeof gleif.registration_status === 'string'));
+
+/**
+ * What a public source answers, read with its own function: only the members named, each read inside the `try`. A read
+ * that gives no answer (`answered` false: no function, a throw, also of a member that is read, or anything but an
+ * object) is made again, SOURCE_READ_GAP_MS after the last (`wait`), up to SOURCE_READS reads in all. Null when no read
+ * answered.
+ */
+async function answerOf(read, value, members, answered, wait) {
   if (typeof read !== 'function' || typeof value !== 'string') return null;
-  try {
-    const answer = await read(value);
-    if (!isObject(answer)) return null;
-    return Object.fromEntries(members.map((m) => [m, answer[m]]));
-  } catch {
-    return null;
+  for (let n = 0; n < SOURCE_READS; n += 1) {
+    if (n > 0) await wait(SOURCE_READ_GAP_MS);
+    try {
+      const answer = await read(value);
+      if (!isObject(answer)) continue;
+      const picked = Object.fromEntries(members.map((m) => [m, answer[m]]));
+      if (answered(picked)) return picked;
+    } catch {
+      // no answer: read again
+    }
   }
+  return null;
 }
 
 /**
- * 7.5-06: "each fact that a public source answers holds when the runner reads that source (VIES for
- * `facts.vat_number_valid` with `business.vat_id`; GLEIF for `business.lei`, with the entity status active and the
- * registration issued). A source that gives no answer fails the key in that run." `vies` and `gleif` are what
- * `readVies(vatId)` and `readGleif(lei)` answered for this key (answerOf), or null.
+ * 7.5-06 (6): "each public source that answers a fact of the key gives an answer when the runner reads it (VIES, for
+ * `facts.vat_number_valid`, whether `business.vat_id` is valid; GLEIF, for `business.lei`, its entity status and its
+ * registration status, or that it holds no such LEI)". "A source that gives no answer fails the key in that run by (6)
+ * alone": a report shows a run that failed only for want of an answer (Part 5 OBT-REG-6-05, 7.5-07). `vies` and `gleif`
+ * are what `readVies(vatId)` and `readGleif(lei)` answered for this key (answerOf), or null.
+ */
+function answeredCheck(claims, { vies, gleif }) {
+  const said = [];
+  let pass = true;
+  if (valueOf(claims, 'facts.vat_number_valid') !== undefined) {
+    const vatId = JSON.stringify(valueOf(claims, 'business.vat_id') ?? null);
+    if (viesAnswered(vies)) said.push(`VIES answered for ${vatId}`); else { pass = false; said.push(`VIES gave no answer for ${vatId}`); }
+  }
+  const lei = valueOf(claims, 'business.lei');
+  if (lei !== undefined) {
+    if (gleifAnswered(gleif)) said.push(`GLEIF answered for ${JSON.stringify(lei)}`); else { pass = false; said.push(`GLEIF gave no answer for ${JSON.stringify(lei)}`); }
+  }
+  return check('answered', pass, said.length === 0 ? 'no fact of the key is one that a public source answers' : said.join('; '));
+}
+
+/**
+ * 7.5-06 (7): "each such fact holds as that source answers it (for GLEIF, an LEI that it holds, with the entity status
+ * active and the registration issued)". A source that gave no answer fails `answered` (6), not this check: "(4) and (7)
+ * then leave out what that source would answer".
  */
 function sourcesCheck(claims, { vies, gleif }) {
   const said = [];
@@ -141,13 +183,14 @@ function sourcesCheck(claims, { vies, gleif }) {
   const vatValid = valueOf(claims, 'facts.vat_number_valid');
   if (vatValid !== undefined) {
     const vatId = valueOf(claims, 'business.vat_id');
-    if (vies === null || typeof vies.valid !== 'boolean') { pass = false; said.push(`VIES gave no answer for ${JSON.stringify(vatId ?? null)}`); }
+    if (!viesAnswered(vies)) said.push(`VIES gave no answer for ${JSON.stringify(vatId ?? null)} (the check answered)`);
     else if (vies.valid !== vatValid) { pass = false; said.push(`VIES answers ${vies.valid ? 'valid' : 'invalid'} for ${vatId}; the key states facts.vat_number_valid ${JSON.stringify(vatValid)}`); }
     else said.push(`VIES answers ${vies.valid ? 'valid' : 'invalid'} for ${vatId}, as the key states`);
   }
   const lei = valueOf(claims, 'business.lei');
   if (lei !== undefined) {
-    if (gleif === null || typeof gleif.entity_status !== 'string' || typeof gleif.registration_status !== 'string') { pass = false; said.push(`GLEIF gave no answer for ${JSON.stringify(lei)}`); }
+    if (!gleifAnswered(gleif)) said.push(`GLEIF gave no answer for ${JSON.stringify(lei)} (the check answered)`);
+    else if (gleif.found === false) { pass = false; said.push(`GLEIF holds no LEI ${lei}`); }
     else if (gleif.entity_status !== GLEIF_HOLDS.entity_status || gleif.registration_status !== GLEIF_HOLDS.registration_status) { pass = false; said.push(`GLEIF answers ${gleif.entity_status}, ${gleif.registration_status} for ${lei}; the LEI holds when it is ${GLEIF_HOLDS.entity_status}, ${GLEIF_HOLDS.registration_status}`); }
     else said.push(`GLEIF answers ${gleif.entity_status}, ${gleif.registration_status} for ${lei}`);
   }
@@ -225,8 +268,9 @@ const readKeys = (items) => items.filter((i) => typeof i.key_sha256 === 'string'
  * check (7.5-09: `{ pass, checks }`, standbyOf of run.mjs, on the seals of the status lists that the run read). `pass`
  * is true when both keys pass, one is named and the standby check passes.
  */
-export async function runKeyFirst({ answers, now, typeMetadata, fetchStatusList, fetchCrl, readVies, readGleif, subtle = globalThis.crypto.subtle }) {
+export async function runKeyFirst({ answers, now, typeMetadata, fetchStatusList, fetchCrl, readVies, readGleif, wait = waitMs, subtle = globalThis.crypto.subtle }) {
   argumentsOf('runKeyFirst', { answers, now, typeMetadata });
+  if (typeof wait !== 'function') throw new TypeError('runKeyFirst: wait is a function (ms) => a promise');
   const anchors = await anchorsOf(answers, now, subtle);
   const organizationIdentifier = answers.issuer.organization_identifier;
   // Each status list that the checker reads in this run, for its seal (7.5-09). A read that fails is the checker's.
@@ -253,16 +297,19 @@ export async function runKeyFirst({ answers, now, typeMetadata, fetchStatusList,
       checks.push(check('facts', missing.length === 0 && notListed !== null && notListed.length === 0,
         notListed === null ? 'the checker did not reach the facts that the list names'
           : [missing.length > 0 ? `the key does not state ${missing.join(', ')}` : '', notListed.length > 0 ? `the key states ${notListed.join(', ')}, which the issuer does not ask to be listed for` : ''].filter((t) => t !== '').join('; ') || `the key states each of the ${answers.facts.length} facts, and no other`));
-      // Each public source is read once for the key: GLEIF answers both whether its LEI holds and whose it is.
-      const vies = valueOf(result.claims, 'facts.vat_number_valid') === undefined ? null : await answerOf(readVies, valueOf(result.claims, 'business.vat_id'), ['valid']);
-      const gleif = valueOf(result.claims, 'business.lei') === undefined ? null : await answerOf(readGleif, valueOf(result.claims, 'business.lei'), ['entity_status', 'registration_status', 'jurisdiction']);
-      const own = ownBusinessProblem(answers, result.claims, gleif);
+      // Each public source is read once for the key, and again while it gives no answer (answerOf): one answer of GLEIF
+      // says both whether its LEI holds and whose it is.
+      const vies = valueOf(result.claims, 'facts.vat_number_valid') === undefined ? null : await answerOf(readVies, valueOf(result.claims, 'business.vat_id'), ['valid'], viesAnswered, wait);
+      const gleif = valueOf(result.claims, 'business.lei') === undefined ? null : await answerOf(readGleif, valueOf(result.claims, 'business.lei'), ['found', 'entity_status', 'registration_status', 'jurisdiction'], gleifAnswered, wait);
+      // 7.5-06: with no answer of GLEIF, (4) leaves out its jurisdiction: the key fails `answered` (6) alone.
+      const own = ownBusinessProblem(answers, result.claims, gleif, { gleifAnswered: valueOf(result.claims, 'business.lei') === undefined || gleifAnswered(gleif) });
       checks.push(check('own', own === null, own ?? 'the key states the identifiers of the answers, the country of the seal and the issuer\'s name'));
       // 7.5-02: "serve its status lists ... from its own domain (the origin of its `iss`)".
       const issOrigin = typeof result.claims.iss === 'string' ? originOf(result.claims.iss) : null;
       const listOrigin = typeof result.claims.status?.status_list?.uri === 'string' ? originOf(result.claims.status.status_list.uri) : null;
       checks.push(check('domain', issOrigin !== null && listOrigin === issOrigin, issOrigin === null ? 'the key states no iss: a key of the test names the issuer\'s origin, and its status list is there (7.5-02)'
         : listOrigin === issOrigin ? 'the status list is on the issuer\'s own domain' : `the issuer is at ${issOrigin}; the key's status list is at ${listOrigin}`));
+      checks.push(answeredCheck(result.claims, { vies, gleif }));
       checks.push(sourcesCheck(result.claims, { vies, gleif }));
       checks.push(freshCheck(result.claims, now));
     } else checks.push(check('claims', false, 'no claims were read'));

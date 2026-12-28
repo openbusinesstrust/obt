@@ -37,3 +37,9 @@ SOFTWARE.
 
 <https://github.com/lexpin-standard/lexpin>, under the Apache License, Version 2.0, the licence of this package
 (`LICENSE`). The receipt rules bundle holds LexPin's parser and checks of a legal reference.
+
+## In the repository only: the ODRL test files
+
+The npm package does not hold the folder `fixtures/`. In the repository, `fixtures/odrl/` holds two files of other
+authors: `odrl.jsonld` (World Wide Web Consortium, the W3C Document License) and `odrl-shapes.ttl` (imec, the MIT
+License). `fixtures/odrl/README.md` gives their sources and licences.

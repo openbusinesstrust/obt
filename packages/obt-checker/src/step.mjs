@@ -84,7 +84,7 @@
 //   subtle       a SubtleCrypto (default: globalThis.crypto.subtle)
 import { subtleOf } from './webCrypto.mjs';
 import { parseIJson } from './iJson.mjs';
-import { b64urlToBytes, bytesToB64url, IAT_TOLERANCE } from './basics.mjs';
+import { b64urlToBytes, bytesToB64url, IAT_TOLERANCE, isObject, sameBytes, sha256, strictText } from './basics.mjs';
 import { checkStepClaims } from '../rules/step-rules.mjs';
 import { readClaims, readClaimsOfCompact, notAsSigned, failuresOfRules } from './obtClaim.mjs';
 
@@ -153,8 +153,6 @@ const REPEATED = ['terms', 'terms_form', 'unit_price', 'unit', 'currency', 'paym
 const AFTER_UNTIL = ['decline', 'deliver', 'confirm'];
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** Equal JSON values: an object's members in any order (a JSON object has none), a list's entries in their order. */
 const same = (a, b) => {
   if (a === b) return true;
@@ -170,8 +168,6 @@ const QUANTITY = /^(0|[1-9][0-9]{0,12})\.[0-9]{6}$/u;
 export const isQuantity = (value) => typeof value === 'string' && QUANTITY.test(value);
 export const quantityUnits = (quantity) => BigInt(quantity.replace('.', ''));
 export const quantityText = (units) => { const t = units.toString().padStart(7, '0'); return `${t.slice(0, -6)}.${t.slice(-6)}`; };
-const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 const fail = (code, rule, detail) => ({ ok: false, code, rule: `OBT-TRM-${rule}`, detail });
 const coded = (code, detail) => Object.assign(new Error(detail), { code });
 

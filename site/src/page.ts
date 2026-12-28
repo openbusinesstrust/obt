@@ -8,6 +8,7 @@ import {
   classifyFile, fromBase64, renderOutcome, renderProblem, resolvePasted, runCheck, EXAMPLE_NAMES,
   type ExampleName, type Net, type SiteData, bodyOf, FETCH_TEXT_MAX, FETCH_BYTES_MAX } from './checkerFlow.js';
 import { SITE_LANGS, SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
+import { shutGateOf, startLock } from './lockFlow.js';
 import { startSaleFlow } from './saleFlow.js';
 import { saleWordsOf } from './saleWords.js';
 import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt } from './tryFlow.js';
@@ -237,19 +238,35 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
   if (linked()) showLinked();
   document.defaultView?.addEventListener('hashchange', showLinked);
   if (typeof IntersectionObserver !== 'function') return;
+  // Only for a visitor who sees it and stays: an answer that opens under the top bar, or while a link scrolls past,
+  // would push away the place the visitor asked for.
+  let stay: ReturnType<typeof setTimeout> | undefined;
+  const placeOf = (): number => Math.round(section.getBoundingClientRect().top);
   const view = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    view.disconnect();
-    seen = true;
-    const panel = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.getAttribute('aria-controls');
-    if (panel && !ran.has(panel)) run(panel);
-  });
+    clearTimeout(stay);
+    if (!entries[entries.length - 1].isIntersecting) return;
+    const look = (from: number): void => { stay = setTimeout(() => (placeOf() === from ? first() : look(placeOf())), 300); };
+    const first = (): void => {
+      view.disconnect();
+      seen = true;
+      const panel = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.getAttribute('aria-controls');
+      if (panel && !ran.has(panel)) run(panel);
+    };
+    look(placeOf());
+  }, { rootMargin: '-120px 0px -15% 0px' });
   view.observe(section);
 }
 
 function start(): void {
   const { data, tryKeyRaw, tryPermitRaw, tryAuditRaw } = pageData();
   const lang: SiteLang = data.lang ?? 'en';
+  // The lock in the header (lockFlow.ts) runs the real checks on the page's own examples, offline.
+  try {
+    if (tryKeyRaw && tryPermitRaw) {
+      const [keyData, permitData] = [tryKeyDataOf(tryKeyRaw), tryPermitDataOf(tryPermitRaw)];
+      startLock(lang, (what) => shutGateOf(what, data, keyData, permitData, net));
+    }
+  } catch (err) { console.error(err); }
   // The drawing of one sale (saleFlow.ts) is its own part of the page: a fault there never stops the checker.
   try { startSaleFlow(saleWordsOf(lang)); } catch (err) { console.error(err); }
   const F = SITE_WORDS[lang].flow;

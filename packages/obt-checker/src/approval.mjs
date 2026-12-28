@@ -22,6 +22,7 @@
 import { parseIJson } from './iJson.mjs';
 import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject, sameBytes, sha256, strictText } from './basics.mjs';
 
 export const APPROVAL_TYPE = 'obt-approval-1';
 const PART_TYP = 'obt-part+jwt';
@@ -39,8 +40,6 @@ const concat = (...parts) => {
   for (const p of parts) { out.set(p, at); at += p.length; }
   return out;
 };
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
-const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
  * The exact form of an approval object (OBT-PMT-12-02): its JCS serialization (RFC 8785). Its members are integers and
@@ -91,8 +90,7 @@ async function signedOf(subtle, compact) {
   const parts = compact.split('.');
   if (parts.length !== 3 && parts.length !== 2) return null;
   // A byte order mark is no JSON: the payload and the header are read as the step check and the part check read them.
-  const json = (part) => { try { return parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b64urlToBytes(part))); } catch { return null; } };
-  const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+  const json = (part) => { try { return parseIJson(strictText.decode(b64urlToBytes(part))); } catch { return null; } };
   const payload = json(parts[1]);
   if (!isObject(payload)) return null;
   const hash = bytesToB64url(await sha256(subtle, enc.encode(`${parts[0]}.${parts[1]}`)));

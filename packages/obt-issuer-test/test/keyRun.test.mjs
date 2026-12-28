@@ -34,7 +34,9 @@ const network = (list, sources = example.sources) => ({
 const RUN_1 = new Date(example.run_1);
 const RUN_2 = new Date(example.run_2);
 const REPORT_TIME = new Date(example.report_time);
-const first = (over = {}) => runKeyFirst({ answers: loaded(), now: RUN_1, typeMetadata, ...network('run-1'), ...over });
+// A silent source is read again after `wait(60000)`: the tests count the waits, and never sleep.
+const waits = [];
+const first = (over = {}) => runKeyFirst({ answers: loaded(), now: RUN_1, typeMetadata, ...network('run-1'), wait: async (ms) => { waits.push(ms); }, ...over });
 const second = (firstRun, over = {}) => runKeySecond({ answers: loaded(), first: firstRun, now: RUN_2, typeMetadata, ...network('run-2'), ...over });
 const FIRST = await first();
 const SECOND = await second(FIRST);
@@ -68,8 +70,8 @@ test('the example issuer passes the first run: both keys of its own business, ea
   assert.deepEqual([FIRST.standby.pass, FIRST.standby.checks.map((c) => [c.name, c.pass])], [true, [['key', true], ['upload', true], ['seals', true]]]);
   assert.deepEqual([FIRST.run, FIRST.kind, FIRST.time, FIRST.issuer, FIRST.type_metadata_sha256], [1, 'key', example.run_1, ID, createHash('sha256').update(typeMetadata).digest('hex')]);
   assert.deepEqual(FIRST.facts, loaded().facts);
-  assert.deepEqual(FIRST.items.map((i) => [i.id, i.checks.map((c) => c.name), i.verdict, i.complete, i.status]), KEY_IDS.map((id) => [id, ['checker', 'issuer', 'facts', 'own', 'domain', 'sources', 'fresh', 'apart'], 'valid', true, 'valid']));
-  assert.deepEqual(KEY_FIRST_CHECKS, ['checker', 'issuer', 'facts', 'own', 'domain', 'sources', 'fresh', 'apart']);
+  assert.deepEqual(FIRST.items.map((i) => [i.id, i.checks.map((c) => c.name), i.verdict, i.complete, i.status]), KEY_IDS.map((id) => [id, ['checker', 'issuer', 'facts', 'own', 'domain', 'answered', 'sources', 'fresh', 'apart'], 'valid', true, 'valid']));
+  assert.deepEqual(KEY_FIRST_CHECKS, ['checker', 'issuer', 'facts', 'own', 'domain', 'answered', 'sources', 'fresh', 'apart']);
   assert.deepEqual([KEY_IDENTIFIERS, KEY_MEMBERS_STATED, KEY_ISSUED_WITHIN_S], [['tax_id', 'vat_id', 'euid', 'lei'], ['business.country', 'business.legal_form', 'business.name'], 86400]);
   assert.match(detailOf(FIRST, 'key-1', 'own'), /^the key states the identifiers of the answers, the country of the seal and the issuer's name$/);
   assert.match(detailOf(FIRST, 'key-1', 'issuer'), /^the seal names VATPT-000000000, and so does iss_reg_id$/);
@@ -77,6 +79,7 @@ test('the example issuer passes the first run: both keys of its own business, ea
   assert.match(detailOf(FIRST, 'key-2', 'apart'), /^the other key \(key-1\) is another key, with its own place on a status list and its own holder key$/);
   assert.deepEqual(FIRST.named, example.named);
   assert.equal(FIRST.named.length, 1);
+  assert.match(detailOf(FIRST, 'key-1', 'answered'), /^VIES answered for "PT000000000"$/);
   assert.match(detailOf(FIRST, 'key-1', 'sources'), /^VIES answers valid for PT000000000, as the key states$/);
   assert.match(detailOf(FIRST, 'key-1', 'facts'), /^the key states each of the 8 facts, and no other$/);
   assert.deepEqual(validateKeyFirstRun(FIRST), []);
@@ -113,17 +116,28 @@ test('the second run: the named key reads as cancelled and the other as before, 
   assert.ok(other);
 });
 
-test('a source that answers otherwise, or not at all, fails the key in that run', async () => {
+test('a source that answers otherwise fails sources; one that gives no answer fails the key in that run by answered alone (Part 5 OBT-REG-6-05)', async () => {
   const invalid = await first(network('run-1', { vies: { PT000000000: { valid: false } }, gleif: {} }));
   assert.deepEqual(failed(invalid), KEY_IDS.map((id) => `${id}: sources`));
   assert.match(detailOf(invalid, 'key-1', 'sources'), /^VIES answers invalid for PT000000000; the key states facts\.vat_number_valid true$/);
   // An answer whose member throws when it is read is no answer either: the key fails, the run goes on.
   for (const readVies of [async () => null, async () => { throw new Error('VIES is down'); }, async () => ({ valid: 'yes' }), undefined, async () => ({ get valid() { throw new Error('boom'); } })]) {
     const out = await first({ readVies });
-    assert.deepEqual(failed(out), KEY_IDS.map((id) => `${id}: sources`));
-    assert.match(detailOf(out, 'key-2', 'sources'), /^VIES gave no answer for "PT000000000"$/);
+    assert.deepEqual(failed(out), KEY_IDS.map((id) => `${id}: answered`));
+    assert.match(detailOf(out, 'key-2', 'answered'), /^VIES gave no answer for "PT000000000"$/);
+    assert.match(detailOf(out, 'key-2', 'sources'), /^VIES gave no answer for "PT000000000" \(the check answered\)$/);
     assert.equal(out.pass, false);
   }
+  // A source that gives no answer is read again, up to 4 reads in all: a dropped answer fails nothing.
+  const reads = [];
+  const late = await first({ readVies: async (vatId) => { reads.push(vatId); if (reads.length % 3 !== 0) throw new Error('VIES dropped the call'); return { valid: true }; } });
+  assert.equal(late.pass, true, failed(late).join('; '));
+  assert.equal(reads.length, 6); // two keys, three reads each
+  waits.length = 0;
+  const never = []; await first({ readVies: async (vatId) => { never.push(vatId); return null; } });
+  assert.equal(never.length, 8); // two keys, four reads each
+  assert.deepEqual(waits, Array(6).fill(60000)); // three waits of 60 seconds for each key
+  await assert.rejects(() => first({ wait: 60 }), (e) => e instanceof TypeError && /wait is a function/.test(e.message));
 });
 
 test('the facts: the issuer asks to be listed for exactly the facts that each key states', async () => {
@@ -288,6 +302,17 @@ test('keys that also state the issuer\'s LEI: the answers name it, GLEIF gives a
   // GLEIF that gives no jurisdiction: the LEI may hold, and still names no business of the seal's country.
   const bare = { ...example.sources, gleif: { [example.lei]: GLEIF_HOLDS } };
   assert.deepEqual(failed(await first({ answers, ...network('run-1', bare) })), KEY_IDS.map((id) => `${id}: own`));
+  // GLEIF that gives no answer, or half of one: answered alone fails; own leaves out the jurisdiction, sources the LEI.
+  for (const gleif of [{}, { [example.lei]: { entity_status: 'ACTIVE', jurisdiction: 'PT' } }]) {
+    const silent = await first({ answers, ...network('run-1', { ...example.sources, gleif }) });
+    assert.deepEqual(failed(silent), KEY_IDS.map((id) => `${id}: answered`));
+    assert.match(detailOf(silent, 'key-1', 'answered'), new RegExp(`GLEIF gave no answer for "${example.lei}"$`));
+  }
+  // GLEIF holds no such LEI: an answer, so answered passes; the LEI fails sources, and gives own no jurisdiction.
+  const none = await first({ answers, ...network('run-1', { ...example.sources, gleif: { [example.lei]: { found: false } } }) });
+  assert.deepEqual(failed(none), KEY_IDS.flatMap((id) => [`${id}: own`, `${id}: sources`]));
+  assert.match(detailOf(none, 'key-1', 'sources'), new RegExp(`GLEIF holds no LEI ${example.lei}$`));
+  assert.match(detailOf(none, 'key-1', 'own'), new RegExp(`GLEIF holds no LEI ${example.lei}$`));
   // Not listed for business.lei: the checker takes it out (so own does not see it), and the facts check says so.
   assert.deepEqual(failed(await first({ answers: withKeys(keys) })), KEY_IDS.map((id) => `${id}: facts`));
   // Listed, and the answers do not name it: the key names an identifier of no business that the answers name.
@@ -364,7 +389,7 @@ test('a run is held to its own form: the named key, each item\'s pass, and the l
     ['the keys in the other order', (r) => { r.items.reverse(); }, ['items: one item for each of the 2 keys, in the order of the answers']],
     ['a run of receipts', (r) => { r.kind = 'receipt'; }, [FIRST_RUN_FORM]],
     ['no standby check', (r) => { delete r.standby; }, [FIRST_RUN_FORM]],
-    ['a key that passes with checks of its own', (r) => { r.items[0].checks = [{ name: 'anything', pass: true, detail: '' }]; }, ['key-1: the checks checker, issuer, facts, own, domain, sources, fresh, apart; or checker, issuer, claims and apart when no claims were read']],
+    ['a key that passes with checks of its own', (r) => { r.items[0].checks = [{ name: 'anything', pass: true, detail: '' }]; }, ['key-1: the checks checker, issuer, facts, own, domain, answered, sources, fresh, apart; or checker, issuer, claims and apart when no claims were read']],
     ['a key that passes and reads not valid', (r) => { r.items[0].verdict = 'not_valid'; r.items[0].status = 'invalid'; }, ['key-1: it passes, and what was read does not say so']],
     ['a key that passes with no list read', (r) => { r.items[1].status_list_iat = null; }, ['key-2: it passes, and what was read does not say so']],
     ['one key twice, and both pass', (r) => { r.items[1].key_sha256 = r.items[0].key_sha256; }, ['the two keys are one key (the same SHA-256), and a key passes']],
@@ -449,4 +474,34 @@ test('the standby check of keys (7.5-09): the seal that signs the status list of
   try { assert.throws(() => loadKeyAnswers(dir), (e) => e instanceof Error && e.message === 'standby.json is not UTF-8'); } finally { rmSync(dir, { recursive: true, force: true }); }
   // The runner takes answers only with their standby files.
   await assert.rejects(first({ answers: (() => { const a = loaded(); delete a.standby; return a; })() }), (e) => e instanceof TypeError);
+});
+
+test('the standby check of keys with two seals: each seal that signs a status list that the first run read needs its own standby certificate (7.5-09)', async () => {
+  // key-1 on the first list, which the example seal signs; a key of the same issuer on a second list, which a second
+  // seal of that issuer signs. The run reads both lists.
+  const [key1] = loaded().keys;
+  const onTheOther = otherKey('key-2-on-the-list-of-another-seal.sd-jwt');
+  const bothLists = { fetchStatusList: async (url) => {
+    if (url === LISTS.address) return LISTS.lists['run-1'];
+    if (url === LISTS.another_seal.address) return LISTS.another_seal.lists['run-1'];
+    throw new Error(`not served: ${url}`);
+  } };
+  const ofTheOther = readFileSync(join(EXAMPLE, 'standby-of-another-seal.json'), 'utf8');
+  const withStandby = (files) => withKeys([key1, onTheOther], (a) => { a.standby = [...a.standby.filter((f) => files.includes(f.file)), ...(files.includes('other-seal.json') ? [{ file: 'other-seal.json', body: ofTheOther }] : [])]; });
+  // The standby certificate of the example seal only: both keys pass, the second seal has none, and the run fails.
+  const oneOfTwo = await first({ answers: withStandby(['standby.json']), ...bothLists });
+  assert.deepEqual([oneOfTwo.items.every((i) => i.pass), oneOfTwo.standby.pass, oneOfTwo.pass], [true, false, false]);
+  assert.deepEqual(oneOfTwo.standby.checks.map((c) => [c.name, c.pass]), [['key', true], ['upload', true], ['seals', false]]);
+  assert.equal(oneOfTwo.standby.checks[2].detail, '1 of the 2 seals that sign a status list that the first run read have no standby certificate that the host would keep (Part 3 OBT-RCP-9.6-01)');
+  assert.deepEqual(validateKeyFirstRun(oneOfTwo), []);
+  // The second seal's file only: the example seal has none.
+  const otherOnly = await first({ answers: withStandby(['other-seal.json']), ...bothLists });
+  assert.deepEqual([otherOnly.standby.checks.map((c) => [c.name, c.pass]), otherOnly.pass], [[['key', true], ['upload', true], ['seals', false]], false]);
+  // A file for each seal: the run passes.
+  const twoOfTwo = await first({ answers: withStandby(['standby.json', 'other-seal.json']), ...bothLists });
+  assert.deepEqual([twoOfTwo.pass, twoOfTwo.standby.checks.map((c) => [c.name, c.pass])], [true, [['key', true], ['upload', true], ['upload', true], ['seals', true]]]);
+  assert.equal(twoOfTwo.standby.checks[3].detail, 'each seal that signs a status list that the first run read has a standby certificate that the host would keep (2)');
+  // The second seal's file beside the example keys, whose one list the example seal signs: it does no harm.
+  const extra = await first({ answers: (() => { const a = loaded(); a.standby = [...a.standby, { file: 'other-seal.json', body: ofTheOther }]; return a; })() });
+  assert.deepEqual([extra.pass, extra.standby.checks.at(-1).detail], [true, 'each seal that signs a status list that the first run read has a standby certificate that the host would keep (1)']);
 });

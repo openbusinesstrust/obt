@@ -113,6 +113,18 @@ describe('Annex FR: the annex, its twin and the receipt', () => {
     expect(FR_ACT_KEYS).toEqual({ 'FR-CGI': 'fr:cgi', 'FR-CIBS': 'fr:cibs' });
     expect(frPathOfArticle('FR-CIBS', 'L. 211-92')?.map((s) => `${s.kind}_${s.label}`)).toEqual(['art_l211-92']);
   });
+  it('no place is in both term_places and places_without_path, or under a place with no path (Annex C)', () => {
+    const twin = JSON.parse(fs.readFileSync(path.join(SPEC, 'fr-annex-v0.json'), 'utf8')) as {
+      national: { term_places: Record<string, string[]>; places_without_path: Record<string, string[]> };
+    };
+    const { term_places: terms, places_without_path: noPath } = twin.national;
+    expect(Object.values(terms).flat().length).toBeGreaterThan(0);
+    expect(Object.values(noPath).flat().length).toBeGreaterThan(0);
+    const clash = Object.entries(terms).flatMap(([act, places]) => places
+      .filter((p) => (noPath[act] ?? []).some((q) => p === q || p.startsWith(`${q}, `)))
+      .map((p) => `${act} ${p}`));
+    expect(clash).toEqual([]);
+  });
 });
 
 describe('Annex FR, clause 2: the receipt\'s fr block and the document', () => {
@@ -217,13 +229,22 @@ describe('Annex FR, clause 3: a decision', () => {
     expect(failuresOf(mention('TVA due par le preneur'), 'OBT-FR-3-07')).toEqual(['OBT-FR-3-07: decision 0: the mention holds "Autoliquidation"']);
     expect(failuresOf(mention('AUTOLIQUIDATION - TVA due par le preneur'), 'OBT-FR-3-07')).toEqual([]);
     expect(failuresOf(mention('autoliquidation'), 'OBT-FR-3-07')).toEqual([]);
-    // A margin scheme, by its VATEX code (CGI annexe II, art. 242 nonies A, I, 15° and 16°): its category is E.
+    // A margin scheme, by its VATEX code (CGI annexe II, art. 242 nonies A, I, 15° and 16°): its category is E, its
+    // treatment `taxable` and its scheme `margin_scheme` (Part 3 OBT-RCP-5.5-15).
     const margin = (m: string) => (c: Claims): void => {
       mention(m, 'VATEX-EU-F')(c);
-      Object.assign(c.obt.decisions[0], { vat_category: 'E', liability: { who: 'supplier' } });
+      Object.assign(c.obt.decisions[0], { vat_category: 'E', treatment: 'taxable', scheme: 'margin_scheme', liability: { who: 'supplier' } });
     };
     expect(failuresOf(margin('Biens d\'occasion'), 'OBT-FR-3-07')).toEqual(['OBT-FR-3-07: decision 0: the mention holds "Régime particulier-Biens d\'occasion"']);
     expect(failuresOf(margin('régime particulier-biens d\'occasion'), 'OBT-FR-3-07')).toEqual([]);
+    // The share a travel agents' scheme exempts outside the Union (VATEX-EU-309, CGI art. 262 bis) takes the travel
+    // agents' words: 15° asks for them whenever the scheme applies.
+    const outsideTheUnion = (m: string) => (c: Claims): void => {
+      mention(m, 'VATEX-EU-309')(c);
+      Object.assign(c.obt.decisions[0], { vat_category: 'E', treatment: 'zero_rated_credit', scheme: 'margin_scheme', liability: { who: 'supplier' } });
+    };
+    expect(failuresOf(outsideTheUnion('Régime particulier-Biens d\'occasion'), 'OBT-FR-3-07')).toEqual(['OBT-FR-3-07: decision 0: the mention holds "Régime particulier-Agences de voyages"']);
+    expect(failuresOf(outsideTheUnion('Régime particulier-Agences de voyages'), 'OBT-FR-3-07')).toEqual([]);
     // A typographic apostrophe (U+2019): Part 3's text form takes the straight one only, so the schema refuses the
     // mention before the rule reads it (OBT-RCP-5.1-12). The rule folds U+2019 to the straight apostrophe all the same.
     const curly = french();

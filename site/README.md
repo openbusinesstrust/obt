@@ -6,23 +6,33 @@ in the page. It is served at https://openbusinesstrust.eu, built by the public r
 | File | What |
 | --- | --- |
 | `src/index.template.html` | The page: every section; each word is a `{{t:<key>}}` slot |
-| `src/siteWords.ts` | Every word of the page and of the checker's answers |
+| `src/pageWords.ts` | Every word of the page |
+| `src/siteWords.ts` | Every word of the page's script: the checker's answers and the header's lock |
 | `src/checkerFlow.ts` | What the checker does with an input, and how its answer reads |
 | `src/page.ts` | The page's script: the paste box, the drop zone, the examples, the result |
+| `src/lockFlow.ts` | The lock in the header: three real checks and how they show |
+| `src/lockLight.ts` | The light behind the lock: one small shader |
+| `src/stepsView.ts` | The list of checks in every answer, with its folds |
 | `src/saleData.ts`, `src/saleFlow.ts`, `src/saleWords.ts` | The drawing "One sale, start to end" |
 | `src/tryAuditData.json`, `build/make-try-audit-data.mjs` | The example of the Audit tab of "Try a part" |
 | `issuers.json` | The OBT issuer list the page checks against (Part 3 clause 10) |
 | `implementations.json` | The VAT engine versions tested against the OBT VAT test sets |
 | `index.html`, `pt/index.html`, `es/index.html` | BUILT: one file per language |
 | `build/obtSite.ts`, `build/build.ts` | The build |
+| `build/design.ts` | THE ONE DESIGN: the colours, the letters, the logo, the top bar, the buttons |
+| `build/art.ts` | The logo and the three rings, drawn from their formulas |
+| `fonts/` | The two fonts, and their licence (SIL Open Font License 1.1) |
 | `obt.md`, `llms.txt`, `robots.txt` | The Markdown twin, the index for agents, and the crawlers' file |
 | `build/specSite.ts`, `build/specMarkdown.ts`, `build/pages.ts` | The whole site |
+| `build/countries.ts` | THE ONE COUNTRY LIST: a new country is one entry in it |
+| `build/countriesPage.ts` | The Countries page, and the links on each annex's page |
+| `build/packs.ts`, `build/testsSite.ts` | The VAT test sets, read, and their pages |
 | `build/make-open-points.mjs` | The open points page (`spec/obt-open-points.md`), made from the Parts |
 | `build/make-examples-page.mjs`, `build/zipFiles.ts` | The examples page (`spec/obt-examples.md`), its decoded files and the zip of its folder |
 
 Notes on the files:
 
-- `src/siteWords.ts` holds them in English, Portuguese (pt-PT) and Spanish. The build refuses a slot with no word and
+- The two word files hold them in English, Portuguese (pt-PT) and Spanish. The build refuses a slot with no word and
   a word no page uses. The editors' tests, outside this repository, hold the three lists to the same keys.
 - The checker flow has no DOM, and it is tested in Node.
 - The sale files hold the drawing's steps and documents (data), the engine that plays them, and their words in
@@ -40,6 +50,8 @@ Notes on the files:
 - The build bundles the page script with the checker and the receipt rules, read as source. It checks the tested
   engine versions from `implementations.json` and hashes the inputs.
 - `llms.txt` lists every part's Markdown twin. Under `robots.txt`, every crawler may read everything.
+- `llms.txt`, `obt.md` and the words of the landing page name no country by hand. `{countries}`, `{countries:annexes}`,
+  `{countries:data}` and `{tests}` are places that the build fills.
 - The whole site is a page and a Markdown twin for each part of the spec. It also holds the spec's machine-readable
   files, the receipt's type metadata at its `vct` address, `llms-full.txt`, `sitemap.xml` and
   `/.well-known/security.txt`. `pages.ts --out <empty folder>` writes it. The public repository's Pages workflow runs
@@ -58,7 +70,8 @@ input from anywhere else, and an entry of `implementations.json` that the confor
 
 Each page names the sha256 of its inputs on its second line, so a stale page can be seen. The editors' tests, outside
 this repository, also run the checker flow over the examples. They check the page's own rules too: one script, its
-hash in the CSP, no external script, font or style, and no long dash.
+hash in the CSP, no external script, font or style, and no long dash. They hold the design too: no page source writes a
+colour or a font of its own, and each text can be read on its ground.
 
 ## The whole site
 
@@ -67,6 +80,7 @@ hash in the CSP, no external script, font or style, and no long dash.
 | `/`, `/pt/`, `/es/` | The landing page with the checker, in English, Portuguese and Spanish |
 | `/spec/` | The spec's start page: every part, its version, the machine-readable files |
 | `/tests/`, `/tests/pt` (one per VAT test set) | The VAT test sets of `packages/obt-vat-conformance` |
+| `/spec/countries` | Every country with an annex: its annex, its data file, its example and its VAT test set |
 | `/spec/part-3` (one per part, the glossary and the receipt's rulebook) | The part, with a menu of the parts and of its clauses |
 | `/spec/part-3.md` | Its Markdown twin: the part's own text |
 | `/spec/receipt-v0/...` | The spec's machine-readable files, as they are |
@@ -91,7 +105,15 @@ Notes on the addresses:
 
 The build refuses a part that holds a note for the editors.
 
-Each spec page loads nothing from anywhere: its one style block by its hash and one script by its hash (the search
+### A new country
+
+Add its annex (`spec/obt-part7-<cc>-annex.md`), its data file (`spec/receipt-v0/<cc>-annex-v0.json`) and its VAT test set
+(a pack named `<cc>`). Then add ONE entry to `build/countries.ts`: its code, its name in three languages, and what its
+annex holds. The site then shows it everywhere: its page, the Countries page, the test sets, the sentences that name the
+countries, the search, the sitemap and `llms.txt`. The build stops, and says what is missing, when an entry has not all
+its files or an annex has no entry. Build the landing page again after it (`build/build.ts`).
+
+Each spec page loads nothing from anywhere else: its one style block by its hash and one script by its hash (the search
 box). It fetches only this site. Its JSON-LD is schema.org `TechArticle`. On a narrow screen the menu folds into one
 "The parts and clauses" button.
 
@@ -101,27 +123,34 @@ the query must match. Enter opens the first match. Without scripts the box stays
 
 ```
 openbusinesstrust.eu/spec/part-3
-+--------------------------------------------------------------------------+
-| Open Business Trust  Checker Spec Tests GitHub For agents [Search: ...]  |
-|--------------------------------------------------------------------------|
-| The specification         | OBT Part 3: Compliance Receipt               |
-| Part 0 · Overview and ... | Version: v0 working draft, 28 November 2026  |
-| Part 1 · Business Key     |                                              |
-| Part 2 · Agent Permit ... | 5.2 The receipt                              |
-|>Part 3 · Compliance Rec.. |  vct, vct#integrity | M | OBT-RCP-5.2-03 |   |
-|   1 Scope                 |   vct shall be https://openbusinesstrust.eu/ |
-|   5 Data model            |   vct/receipt/v0 ...                         |
-|   ...                     |                                              |
-| Glossary                  | For agents and programs: this page in        |
-| EU rulebook · Compliance  | Markdown · llms.txt · the whole spec in one  |
-|                           | file                                         |
-+--------------------------------------------------------------------------+
++--------------------------------------------------------------------------------+
+| (rings) Open Business Trust     Spec  Countries  Tests  GitHub  [ Search ... ]  |  black
+|--------------------------------------------------------------------------------|
+| The specification         | OBT Part 3: Compliance Receipt                     |
+|                           | [ Print or save as PDF ]                           |
+| The parts an agent uses   | +------------------------------------------------+ |
+| 1   Business Key          | | In short ...                                   | |
+| 2   Agent Permit          | +------------------------------------------------+ |
+|[3   Compliance Receipt  ] |        VAT decided by        seals                 |
+|     1 Scope               | [Invoice] ---------> [Issuer] ------> [Receipt] ... |
+|     5 Data model ...      |                                                    |
+| 4   Present (minimum)     | Terms used on this page (46)                       |
+|                           |                                                    |
+| The rules they share      | 5.2 The receipt                                    |
+| 0   Overview ...          |   vct, vct#integrity | M | OBT-RCP-5.2-03          |
+|                           |                                                    |
+| Look things up            | For agents and programs:  this page in Markdown    |
+| Countries, Glossary ...   |   llms.txt   the whole spec in one file            |
++--------------------------------------------------------------------------------+
 ```
+
+On a phone the drawing's boxes stand one under the other, at full size, and the menu folds into "The parts".
 
 ## What the page promises, and why it holds
 
-The receipt and the files never leave the browser. The page loads no font, no script and no style from anywhere.
-Everything is in the one file, and its Content Security Policy allows only that script (by its hash). The only network
+The receipt and the files never leave the browser. The page loads no script and no style: they are in the one file, and
+its Content Security Policy allows only that script (by its hash). The two fonts come from this site (`/fonts/`), and
+the policy allows no other place; a page opened from disk shows the system's letters. The only other network
 the checker uses is the one OBT-RCP-8-01 allows:
 
 - the issuer's public status list;
@@ -138,57 +167,77 @@ The receipt in words is the receipt page's. The card under the verdict is the re
 
 ## The screens
 
-The desktop first view has less information, only the essentials, and lots of space. It has no label above a title and
-no dots between words. Its four sections are the four parts an agent uses, one sale from start to end (a drawing), the
-checker and the test sets.
+One design holds for every page (`build/design.ts`): near-black and near-white. A colour always means an answer: green for
+yes, coral for no, yellow for "do not rely on it". The bar, the header, the countries and the foot of the page are
+black; every long text is black on white. Titles are in Geist Mono, text in Geist, both thin. No label stands above a
+title, and no dots stand between words.
+
+The header is a lock with three rings, one for each answer. Each ring has one gate. A gate opens only when the real check
+of the example says yes; the money then goes to the middle, turns into a green circle that says "Paid", and a green
+light comes up behind the lock. A visitor can break one thing and see which gate stays shut, and why. A "no" tears the picture for a
+short moment. The light is one small shader (`src/lockLight.ts`). A browser that cannot draw it shows a plain light. A short intro
+(rings and words that fly in) plays once, when the page opens: a press, a key or a scroll ends it. It does not play for
+a visitor who asked for less motion, or who follows a link to a place on the page.
 
 ```
 openbusinesstrust.eu
-+----------------------------------------------------------------------------+
-| Open Business Trust                       Spec  Tests  GitHub    EN PT ES  |
-|----------------------------------------------------------------------------|
-|                                                                            |
-|  Open proof that a business,                                               |
-|  its AI agent and its invoice                                              |
-|  are what they claim.                                                      |
-|                                                                            |
-|  An open specification, built on the EU wallet standards.                  |
-|  Free to use, free to check.                                               |
-|                                                                            |
-|  [ Read the spec ]  [ Check a receipt ]                                    |
-|                                                                            |
-|                                                                            |
-|  ---------------  ---------------  ------------------  ---------------     |
-|  Business Key     Agent Permit     Compliance Receipt  Present             |
-|  Who the          How its AI       The VAT decision    How its key is      |
-|  business is,     agent acts for   on an invoice, and  shown inside a      |
-|  with proof.      it, with its     the law behind it.  call.               |
-|                   limits private.                                          |
-|  v0 draft         v0 draft         v0 draft            v0 minimum          |
-|  (each column links to its part: /spec/part-1 to /spec/part-4)             |
-|                                                                            |
-|  Check a receipt                                                           |
-|  See whether a receipt is sealed by a listed issuer, unchanged, and still  |
-|  in force.                                                                 |
-|  +----------------------------------------------------------------------+  |
-|  | (lock) It runs in your browser. The receipt and your files stay here.|  |
-|  | Paste a receipt (it starts with eyJ) or its address (https://...)    |  |
-|  | Or drop the receipt here ...                        [ Choose files ] |  |
-|  | Try: (A valid receipt) (A cancelled invoice) (A changed receipt)     |  |
-|  |      (A forged seal)                                    [ Check -> ] |  |
-|  +----------------------------------------------------------------------+  |
-|                                                                            |
-|  Tested in the open                                                        |
-|  Public test sets for VAT engines. Each case cites the law it comes from.  |
-|  See the test sets ->                                                      |
-|                                                                            |
-|  Free to use. Text CC BY 4.0, code Apache 2.0. For agents: obt.md llms.txt |
-|  Started by Tytle.                                                         |
-|  OBT is not an EU initiative, and no EU body endorses it.                  |
-+----------------------------------------------------------------------------+
++----------------------------------------------------------------------------------+
+| (rings) Open Business Trust       Spec  Countries  Tests  GitHub   EN PT ES      |  black
+|                                                                                  |
+|  Before an AI agent                                    . - ~ ~ ~ - .             |
+|  pays, it needs                                    .  ~  . - ~ - .  ~  .         |
+|  three answers.                                   ~   .  ~  . - .  ~ .   ~       |
+|                                                   ======  ====  === .-------.    |
+|  Example: an agent pays invoice FT 2027/118                         |€1,000 |    |  green
+|  ------------------------------------------                         | Paid  |    |
+|  ✓  Who is this business?       [Break it]        ======  ====  === '-------'    |
+|  ✓  May this agent act for it?  [Break it]        ~   .  ~  . - .  ~ .   ~       |
+|  ✓  Is the VAT right?           [Break it]          .  ~  . - ~ - .  ~  .        |
+|                                                        ' - ~ ~ ~ - '             |
+|  [ Read the spec ] [ Check a receipt ]                                           |
+|----------------------------------------------------------------------------------|
+|  One proof for each answer                                                       |
+|  (ring 8)            (ring 5)             (ring 3)                               |
+|  Business Key        Agent Permit         Compliance Receipt                     |
+|  Who the business    How its AI agent     The VAT decision on an invoice, and    |
+|  is, with proof.     acts for it ...      the law behind it.                     |
+|  Present  How its key is shown inside a call.                                    |
+|  (each links to its part: /spec/part-1 to /spec/part-4)                          |
+|----------------------------------------------------------------------------------|
+|  One sale, start to end   (four situations)   (three outcomes)                   |  light
+|  The procurer orders ...     what happens in this step         See its file      |
+|  [Seller]                                                      [Buyer]           |
+|     :                    - - Public sources - -                   :              |
+|  [Seller's software] ===[Registers] [OBT lists]=== [Buyer's software]            |
+|  (>) Key  Mandate  Order  Accept  Invoice  Receipt ... Later             Skip    |
+|----------------------------------------------------------------------------------|
+|  Try a part            six tabs: make an example, break it, see the check        |
+|  Check a receipt       the checker, on a warm grey                               |
+|----------------------------------------------------------------------------------|
+|  Portugal               One spec, country by country                             |  black
+|  Spain                  The rules name no country. Each country has its own ...  |
+|  Germany                [ See the countries ] [ See the test sets ]              |
+|  France                                                                          |
+|----------------------------------------------------------------------------------|
+|  Questions              What OBT is not, and seven answers, each folded          |
+|----------------------------------------------------------------------------------|
+|  Free to use. Text CC BY 4.0 ...   For agents: obt.md llms.txt   Play the intro  |  black
++----------------------------------------------------------------------------------+
+
+After "Break it" in the third row:
+|  ✗  Is the VAT right?           [ Fix it ]        the third ring turns away, in coral
+|     The receipt says €1,000.                      the block of money says €9,000
 ```
 
-A tested engine shows under "Tested in the open" once `implementations.json` lists one. With none, nothing shows there
+"One sale" starts with the fixed price, the simplest flow. It stays on the screen while the page scrolls past it, and the scroll moves its time: down goes on, up goes back.
+The bar, a step, a dot and the play button go to the same moments. It stays only where all of it fits (a window of about
+1000 by 640 or more, and a tall tablet). On a phone, and for a visitor who asked for less motion, it is a drawing in the
+page, as before.
+
+An answer's list of checks (`src/stepsView.ts`) shows the first check, each one that failed or was not made, and the last. The
+others are folded into one line, "⋮ 9 more checks passed". A press opens it.
+
+A tested engine shows under "One spec, country by country" once `implementations.json` lists one. With none, nothing shows there
 (the test sets' page says so).
 
 The roadmap, the standards, who runs it, the code sample and how it is run are not on the page. They are in the
@@ -208,7 +257,7 @@ view.
 |   list.                          |       |----------------------------------|
 |----------------------------------|       | > How we checked (the steps of   |
 | Sealed by  Example Issuer, Lda.  |       |   Part 3, clause 8.2)            |
-|            (not real) ·          |       +----------------------------------+
+|            (not real),           |       +----------------------------------+
 |            VATPT-000000000       |
 | Chain      to the example        |       "A forged seal"
 |            authority (not real) ✓|       +----------------------------------+

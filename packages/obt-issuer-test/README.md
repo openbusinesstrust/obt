@@ -11,6 +11,15 @@ The package holds:
 - the report (7.5-07);
 - an example of an issuer that passes, for each kind.
 
+```sh
+npm install @openbusinesstrust/issuer-test
+```
+
+The package is ES modules with types, and needs Node 20.19 or newer. It uses the reference checker
+(`@openbusinesstrust/checker`) and the VAT test sets (`@openbusinesstrust/vat-conformance`) of its own version. It has no
+command: a program of yours calls it. Version 0.1.0 is a draft of version 0 of the standard. Licence: Apache 2.0
+(`LICENSE`).
+
 The sections from "The test set" to "The example" are about receipts. "The Business Key test" is about keys.
 
 ## The test set
@@ -387,15 +396,18 @@ Keys, with those facts. It checks each key at the time of the run, in the place 
 | `checker` | the reference checker gives `valid` with `complete` true |
 | `issuer` | the seal names the issuer of the answers, and `iss_reg_id` is that `organizationIdentifier` (a seal that is not qualified) or absent (a qualified one) |
 | `facts` | the key states each fact of the answers, and the checker takes out no fact (`factsNotListed` is empty) |
-| `own` | the key states exactly the identifiers of the answers, the seal's country and the issuer's name; GLEIF gives a jurisdiction of that country for its LEI |
+| `own` | the key states exactly the identifiers of the answers, the seal's country and the issuer's name; GLEIF gives a jurisdiction of that country for its LEI, when it answers |
 | `domain` | the key states `iss`, and its status list is on that origin |
+| `answered` | each public source that answers a fact of the key gives an answer: VIES, whether `business.vat_id` is valid, for `facts.vat_number_valid`; GLEIF, for `business.lei`, its entity status and registration status, or that it holds no such LEI (`{ found: false }`) |
 | `sources` | each fact that a public source answers holds now: VIES for `facts.vat_number_valid` with `business.vat_id`; GLEIF for `business.lei`, with the entity status `ACTIVE` and the registration `ISSUED` |
 | `fresh` | the key's `iat` is at most one day before the run, and at most five minutes after it |
 | `apart` | the other key is not the same JWT, not on the same place of the same status list, and has another holder key (by its RFC 7638 thumbprint) |
 
-A source that gives no answer fails the key in that run. The runner reads each source once for a key: one answer of
-GLEIF serves both `own` and `sources`. It reads each status list once in a run, and holds every key that names that
-list to that single answer.
+A source that gives no answer fails the key in that run, by the check `answered` alone: `own` then leaves out GLEIF's
+jurisdiction, and `sources` the fact. A run that fails only `answered` fails for want of an answer (OBT Part 5
+OBT-REG-6-05). The runner reads each source once for a key, and up to 3 times more, at least 60 seconds apart (`wait`),
+while it gives no answer: one answer of GLEIF serves both `own` and `sources`. It reads each status list once in a run,
+and holds every key that names that list to that single answer.
 
 A key that fails `checker` because the checker could not read its claims gets the checks `checker`, `issuer`, `claims`
 and `apart`. `claims` then fails: no claims were read.
@@ -440,8 +452,9 @@ The report names no test set and no time-stamp root. `sealReport(report, { sign,
 | --- | --- |
 | `answers/` | the issuer's answers: its test authority, two keys of its own business with eight facts, and the standby certificate of its seal |
 | `served.json` | what the issuer and its authority serve |
-| `status-lists.json` | its status list for each run, two faulty ones (a list that is not signed again, and a list in which no key is cancelled), and the list of a first run one day later |
-| `other-keys/` | four more keys: one on the place of key-1 on the status list and one with the holder key of key-1 (each fails `apart`), and key-1 and key-2 that also state the issuer's LEI (they pass when the answers ask for `business.lei` and name the LEI) |
+| `status-lists.json` | its status list for each run; two faulty ones (a list that is not signed again, and a list in which no key is cancelled); the list of a first run one day later; and a second list of the first run, which a second seal of the issuer signs (`another_seal`) |
+| `other-keys/` | five more keys: one on the place of key-1 on the status list and one with the holder key of key-1 (each fails `apart`); key-1 and key-2 that also state the issuer's LEI (they pass when the answers ask for `business.lei` and name the LEI); and a key on the second list (with key-1, a run reads the lists of two seals) |
+| `standby-of-another-seal.json` | the standby certificate of that second seal, which the answers do not hold: with key-1 and the key on the second list, the run passes only when the answers hold this certificate too |
 | `report.jws` | its sealed report |
 | `example.json` | the issuer, the times of the runs, the named key, the issuer's LEI, and what VIES and GLEIF answer |
 

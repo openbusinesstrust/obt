@@ -155,6 +155,7 @@ import { checkRefused } from './refused.mjs';
 import { newDeal, applyStep, notesOf, recordFor, recordForSent, summaryOf, LATE_CODES } from './deal.mjs';
 import { standingStatusAt } from './standing.mjs';
 import { FORM_ROWS } from './receive.mjs';
+import { isObject, strictText } from './basics.mjs';
 
 export const DEAL_FILE_FORM = 'obt-deal-file-draft-1';
 export const REPLAY_PROBLEMS = Object.freeze(['bad_file', 'step_refused', 'step_twice', 'signer_ended', 'late_not_marked', 'marked_late', 'note_on_got_step', 'note_refused', 'refusal_note_refused', 'got_after_final_refusal', 'reached_before_send', 'reached_not_as_note', 'not_recorded', 'standing_status_refused', 'kept_list_out_of_place', 'cancel_refused', 'cancel_word_refused', 'after_cancel_note']);
@@ -164,7 +165,6 @@ export const REPLAY_PROBLEMS = Object.freeze(['bad_file', 'step_refused', 'step_
  */
 export const DEAL_FILE_LIMITS = Object.freeze({ entries: 1024, own: 16, stepChars: 65536, keys: 64, permits: 64, cancels: 64 });
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isTime = (n) => Number.isSafeInteger(n) && n >= 0;
 const isFlag = (v) => v === undefined || typeof v === 'boolean';
 const isGroups = (v) => Array.isArray(v) && v.every((g) => Array.isArray(g) && g.every((d) => typeof d === 'string'));
@@ -178,7 +178,6 @@ const HELD = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+~(?:[A-Za-z0-9_-]+~
  * that is no compact form with an object as its payload.
  */
 const NO_MEMBERS = Object.freeze({});
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const payloadOf = (compact) => {
   const members = stepMembersOf(compact);
   if (members !== null) return members;

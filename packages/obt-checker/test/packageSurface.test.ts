@@ -100,3 +100,58 @@ describe('🔴 the declarations read in a Node project and in a browser project'
 describe('🔴 the package exports its package.json', () => {
   it('"./package.json" is in the exports map', () => expect(pkg.exports['./package.json']).toBe('./package.json'));
 });
+
+describe('🔴 one copy of each small helper that the modules share', () => {
+  // A second copy is a second rule: one is corrected and the other is not. The helpers are in basics.mjs, and the two
+  // rules about certificates in x509.mjs. A module imports them.
+  const BODIES: ReadonlyArray<readonly [string, string, RegExp]> = [
+    ['isObject', 'basics.mjs', /=> (?:v !== null && typeof v === 'object'|typeof v === 'object' && v !== null) && !Array\.isArray\(v\);/g],
+    ['isDate', 'basics.mjs', /Number\.isSafeInteger\(n\) && n >= 0 && n <= 253402300799/g],
+    ['strictText', 'basics.mjs', /new TextDecoder\('utf-8', \{ fatal: true, ignoreBOM: true \}\)/g],
+    ['sameBytes', 'basics.mjs', /a\.length === b\.length && a\.every\(\(x, i\) => x === b\[i\]\)/g],
+    ['sha256', 'basics.mjs', /new Uint8Array\(await subtle\.digest\('SHA-256', bytes\)\)/g],
+    ['maySignCertificates', 'x509.mjs', /c\.isCa && \(c\.keyUsage === null \|\| c\.keyUsage\.has\(5\)\)/g],
+    ['sameAuthority', 'x509.mjs', /sameBytes\(a\.subjectRaw, b\.subjectRaw\) && sameBytes\(a\.spki, b\.spki\)/g],
+  ];
+  const sources = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.mjs')).map((f) => [f, fs.readFileSync(path.join(root, 'src', f), 'utf8')] as const);
+  it.each(BODIES)('%s is written once, in %s', (_name, home, body) => {
+    expect(sources.flatMap(([f, text]) => [...text.matchAll(body)].map(() => f))).toEqual([home]);
+  });
+});
+
+describe('🔴 no draft part looks finished', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const listed = [...(/## Experimental modules\n\n([\s\S]*?)\n\n/.exec(readme)?.[1] ?? '').matchAll(/`(\.\/[a-z-]+)`/g)].map((m) => m[1]).sort();
+  const declared = (file: string) => {
+    const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+    // Each statement that exports a name of its own (not a list that gives on names of another module).
+    return source.statements.filter((s) => !ts.isExportDeclaration(s) && ts.canHaveModifiers(s) && ts.getModifiers(s)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
+  };
+  const tagged = (node: ts.Node): boolean => ts.getJSDocTags(node).some((tag) => tag.tagName.text === 'experimental');
+  const says = /\bEXPERIMENTAL\b|^\/\/ DRAFT\b/;
+
+  it('the README lists each entry point whose code says that it is a draft, and only those', () => {
+    const drafts = subpaths.filter(({ js }) => says.test(fs.readFileSync(js, 'utf8').split('\n', 1)[0])).map(({ sub }) => sub);
+    expect(drafts.length).toBeGreaterThanOrEqual(14);
+    expect(drafts.sort()).toEqual(listed);
+  });
+
+  it('each export of a draft entry point carries @experimental in its types, so an editor shows it', () => {
+    const open = subpaths.filter(({ sub }) => listed.includes(sub)).flatMap(({ sub, types }) => declared(types).filter((s) => !tagged(s)).map((s) => `${sub}: ${s.getText().slice(0, 60)}`));
+    expect(open).toEqual([]);
+  });
+
+  it('in every other type file, each comment that says "draft" carries the tag too', () => {
+    const open = subpaths.filter(({ sub }) => !listed.includes(sub)).flatMap(({ sub, types }) =>
+      [...fs.readFileSync(types, 'utf8').matchAll(/\/\*\*(?:(?!\*\/)[\s\S])*\*\//g)].map((m) => m[0])
+        .filter((c) => /\bdrafts?\b/i.test(c) && !c.includes('@experimental')).map((c) => `${sub}: ${/^export type (\w+)/m.exec(fs.readFileSync(types, 'utf8').split(c)[1])?.[1] ?? c.slice(0, 80)}`));
+    // One reviewed: the type KeyBeside is finished, and its one draft value (`copy`) carries the tag at the value.
+    expect(open).toEqual(['.: KeyBeside']);
+  });
+
+  it('the README\'s table of modules says "Draft" of the listed entry points, and of no other', () => {
+    const rows = [...readme.matchAll(/^\| `@openbusinesstrust\/checker\/([a-z-]+)` \| (Draft: )?/gm)].map((m) => ({ sub: `./${m[1]}`, draft: m[2] !== undefined }));
+    expect(rows.length).toBeGreaterThanOrEqual(15);
+    expect(rows.filter((r) => r.draft !== listed.includes(r.sub))).toEqual([]);
+  });
+});

@@ -28,4 +28,6 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 ## `odrl.jsonld`
 
 The ODRL 2.2 JSON-LD context, as the World Wide Web Consortium (W3C) serves it at http://www.w3.org/ns/odrl.jsonld.
-Copyright © World Wide Web Consortium. The file carries no licence line of its own.
+The file states no licence of its own, so W3C's general rule holds: the W3C Document License. The copy is not changed.
+
+Copyright © 2025 World Wide Web Consortium. https://www.w3.org/copyright/document-license-2023/

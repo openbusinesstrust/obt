@@ -23,6 +23,7 @@ import { REFERENCE_RECEIPT_FORMAT } from '@openbusinesstrust/receipt-rules/view-
 import { RECEIPT_PAGE_WORDS, type ReceiptStatusWord } from '@openbusinesstrust/receipt-rules/page-words';
 import type { EngineListingEntry } from '@openbusinesstrust/receipt-rules/engine-test';
 import { SITE_WORDS, fillWord, type FlowWords, type SiteLang } from './siteWords.js';
+import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
 
 export const EXAMPLE_NAMES = ['valid', 'cancelled', 'changed', 'forged'] as const;
 /**
@@ -252,7 +253,7 @@ export async function runCheck(req: CheckRequest, data: SiteData, net: Net, now:
     // And only a certificate that is a seal of that issuer (OBT-RCP-10-08): with no policies for it, none is.
     trustAnchorPolicies: example ? [EXAMPLE_POLICIES] : data.issuers.map((i) => i.policies ?? {}),
     now: at,
-    checkClaims: checkReceiptClaims as unknown as (claims: Record<string, unknown>) => { failures: string[] },
+    checkClaims: checkReceiptClaims as unknown as (claims: Record<string, unknown>) => { ok: boolean; failures: string[] },
     typeMetadata: data.typeMetadata,
     fetchStatusList: example
       ? async () => exampleStatus
@@ -372,7 +373,7 @@ function factsOf(F: FlowWords, W: (typeof RECEIPT_PAGE_WORDS)[SiteLang], o: Chec
   const r = o.result;
   const A = F.facts;
   const rows: [string, string][] = [];
-  if (r.issuer) rows.push([A.sealedBy, [r.issuer.name, r.issuer.id].filter(Boolean).join(' · ') || A.noOrgName]);
+  if (r.issuer) rows.push([A.sealedBy, [r.issuer.name, r.issuer.id].filter(Boolean).join(', ') || A.noOrgName]);
   const header = stepOf(r, 'header');
   // A tick only when the header step passed: a seal that expired since, with no time stamp at hand, was not checked.
   if (header) rows.push([A.chain, o.anchorName ? `${fillWord(A.chainTo, { name: o.anchorName })}${header.ok ? ' ✓' : ''}` : header.code === 'unknown_issuer' ? A.chainNone : header.ok ? header.detail : `${header.detail} ✗`]);
@@ -414,13 +415,13 @@ export const PART3_CHECK_ADDRESS = '/spec/part-3#clause-8.2';
 
 /** The steps, each with its answer; with `codes`, each also with its code and a link to its step in Part 3 clause 8.2. */
 function stepsOf(F: FlowWords, r: CheckResult, codes = false): string {
-  const items = STEP_IDS.map((id) => {
+  const items = STEP_IDS.map((id): ShownStep => {
     const s = stepOf(r, id);
-    const [mark, cls, detail] = !s ? ['·', 'skip', F.render.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', F.render.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
     const more = !codes ? '' : `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART3_CHECK_ADDRESS}">${escapeHtmlValue(fillWord(F.render.rule, { n: String(STEP_IN_PART3[id]) }))}</a></span>`;
-    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}</span></li>`;
+    return { tone, mark, html: `<b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, F.fold);
 }
 
 /** The answer card: the verdict, the facts, what was not checked, the receipt in words, how it was checked, the JSON. */

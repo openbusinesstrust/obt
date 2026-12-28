@@ -20,10 +20,10 @@
 // the caller's own error.
 
 import { notAsSigned } from './obtClaim.mjs';
+import { isObject } from './basics.mjs';
 
 export const PRECEDING_CODES = Object.freeze(['ok', 'preceding_absent', 'preceding_mismatch']);
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const fail = (code, detail) => ({ ok: false, code, detail });
 
 export function checkPreceding(note, preceding) {

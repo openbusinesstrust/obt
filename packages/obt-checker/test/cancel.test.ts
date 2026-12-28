@@ -73,15 +73,46 @@ describe('🔴 a cancel note: each vector gets its answer', () => {
 describe('🔒 what a receiver remembers of the cancel notes it took', () => {
   const A = KEY(1); const B = KEY(2);
   const LIFE = STATUS_LIST_MAX_LIFE_S;
-  it('from the time it took the note: the same answer for the same note again, and for another note for the same permit', () => {
+  it('from the time it took the note: the same answer for the same note again; another note for the same permit has its own time, and the permit keeps the first', () => {
     let t = 10000;
     const store = makeCancelStore({ now: () => t });
     expect(store.cancelledAt(PERMIT(1), A)).toBe(null);
     expect(store.take(checked(A, PERMIT(1), 9990))).toEqual({ took: true, at: 10000, again: false, kept: true });
     t = 10500;
     expect(store.take(checked(A, PERMIT(1), 9990))).toEqual({ took: true, at: 10000, again: true, kept: true });
-    expect(store.take(checked(A, PERMIT(1), 10400, 9))).toEqual({ took: true, at: 10000, again: true, kept: true }); // a later note for the same permit moves nothing
+    expect(store.take(checked(A, PERMIT(1), 10400, 9))).toEqual({ took: true, at: 10500, again: false, kept: true }); // a later note: its own time (Part 11 OBT-TRM-7-25)
+    t = 10600;
+    expect(store.take(checked(A, PERMIT(1), 10400, 9))).toEqual({ took: true, at: 10500, again: true, kept: true }); // that note again: nothing moves
     expect([store.cancelledAt(PERMIT(1), A), store.size, LIFE]).toEqual([10000, 1, 7200]);
+  });
+  it('🔴 a later note for the same permit holds it one life of a list from its own take (Part 2 OBT-PMT-9.1-04): one note per permit, past the first one\'s life', () => {
+    let t = 10000;
+    const store = makeCancelStore({ now: () => t, perBusiness: 2 });
+    expect(store.take(checked(A, PERMIT(1), 9990))).toEqual({ took: true, at: 10000, again: false, kept: true }); // held until 10000 + the life
+    t = 10000 + LIFE - 400;
+    expect(store.take(checked(A, PERMIT(1), t - 10, 9))).toEqual({ took: true, at: t, again: false, kept: true }); // the new note of 5.8-03, at its own time
+    t = 10000 + LIFE + 100; // the first note's life has passed; the second's has not
+    expect(store.take(checked(A, PERMIT(2), t - 10))).toEqual({ took: true, at: t, again: false, kept: true });
+    expect(store.take(checked(A, PERMIT(3), t - 10))).toEqual({ took: false, code: 'busy' }); // no room is made of permit 1
+    expect([store.cancelledAt(PERMIT(1), A), store.size]).toEqual([10000, 2]);
+    // An old note for the permit changes nothing: once the second note's life has passed, permit 1 makes room.
+    t = 10000 + 2 * LIFE;
+    expect(store.take(checked(A, PERMIT(1), t - LIFE - 1, 8))).toEqual({ took: true, at: t, again: false, kept: false });
+    expect(store.take(checked(A, PERMIT(4), t - 10))).toEqual({ took: true, at: t, again: false, kept: true });
+    expect(store.cancelledAt(PERMIT(1), A)).toBe(null);
+  });
+  it('at most 8 notes of one permit still in force: a ninth is busy (Part 2 OBT-PMT-9.1-04), and each note taken keeps its own time', () => {
+    let t = 10000;
+    const store = makeCancelStore({ now: () => t });
+    for (let n = 1; n <= 8; n += 1) { t = 10000 + n; expect(store.take(checked(A, PERMIT(1), 9990, n))).toEqual({ took: true, at: t, again: false, kept: true }); }
+    t = 10100;
+    expect(store.take(checked(A, PERMIT(1), 9990, 9))).toEqual({ took: false, code: 'busy' }); // a ninth in force
+    expect(store.keptListsUsable(A)).toBe(false); // busy, as past the 64 permits
+    expect(store.take(checked(A, PERMIT(1), 9990, 1))).toEqual({ took: true, at: 10001, again: true, kept: true }); // the first again: its own time
+    expect([store.cancelledAt(PERMIT(1), A), store.size]).toEqual([10001, 1]);
+    // Once those notes are no longer in force, a new note is taken.
+    t = 9990 + LIFE;
+    expect(store.take(checked(A, PERMIT(1), t - 10, 9))).toEqual({ took: true, at: t, again: false, kept: true });
   });
   it('🔴 a note counts for the permit of the business that signed it, and for no other: B cancels no permit of A', () => {
     const store = makeCancelStore({ now: () => 10000 });
@@ -321,6 +352,35 @@ describe('🔒 the door: a receiver\'s whole word on one cancel note', () => {
   it('the constants: the field, the value of takes.kinds, each code with its word', () => {
     expect([CANCEL_FIELD, DOOR_CANCEL]).toEqual(['OBT-Cancel', 'cancel']);
     expect(CANCEL_DOOR_CODES).toEqual({ ok: null, not_taken: 'final', not_compact: 'final', bad_base64url: 'final', not_json: 'final', bad_header: 'final', bad_payload: 'final', not_verified: 'final', not_yet: 'again', busy: 'again' });
+  });
+  it('🔴 a further note for the same permit (Part 2 OBT-PMT-5.8-03): its word states the time of its own take, so the note checks at that time (Part 11 OBT-TRM-7-25)', async () => {
+    const biz = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const bj = await webcrypto.subtle.exportKey('jwk', biz.publicKey) as { x: string; y: string };
+    const FROM = KEY(55); const PERM = PERMIT(55);
+    const signer = { keyDigest: FROM, publicKey: { kty: 'EC', crv: 'P-256', x: bj.x, y: bj.y } };
+    const noteAt = async (iat: number) => {
+      const input = `${b64u({ alg: 'ES256', typ: CANCEL_TYP })}.${b64u({ iat, obt: { from: FROM, permit: PERM } })}`;
+      return `${input}.${Buffer.from(await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, biz.privateKey, new TextEncoder().encode(input))).toString('base64url')}`;
+    };
+    let t = T;
+    const store = makeCancelStore({ now: () => t });
+    const take = (note: string) => takeCancel(note, { now: new Date(t * 1000), takes: true, own: OWN, store, signGot, keyOf: async () => signer } as never);
+    const n1 = await noteAt(T - 5);
+    const r1 = await take(n1);
+    t = T + STATUS_LIST_MAX_LIFE_S - 600; // the business signs a new note before the last one is too old
+    const n2 = await noteAt(t);
+    const r2 = await take(n2);
+    if (!r1.ok || !r2.ok) throw new Error('refused');
+    expect([r1.at, r2.at, r2.again]).toEqual([T, t, false]);
+    expect(store.cancelledAt(PERM, FROM)).toBe(T); // the permit is refused from the first note
+    // The word for the second note: its time is that of its take, so the note is no note "not yet" at that time.
+    expect(await checkCancelGot(r2.got, { cancel: n2, signer: receiver as never, sentAt: t - 1, answeredAt: t + 1 })).toMatchObject({ ok: true, at: t });
+    expect((await checkCancelNote(n2, { now: new Date(r2.at * 1000), signer })).ok).toBe(true);
+    // The same note again, later: nothing moves (Part 4 OBT-PRS-5.1-10).
+    t += 60;
+    const r3 = await take(n2);
+    if (!r3.ok) throw new Error('refused');
+    expect([r3.at, r3.again]).toEqual([r2.at, true]);
   });
   it('a note that passes: the store holds it, and the business can check the receiver\'s signed word', async () => {
     const { result, asked, store } = door(good);

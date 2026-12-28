@@ -19,7 +19,7 @@ export interface AuditTryWords {
   /** What the replay says of a step, by its code (Part 2 OBT-PMT-11.3-09). `breachAsk`: a breach of a step that the rules sent to the owner. */
   code: {
     ok: string; approved: string; breach: string; breachAsk: string; not_checked: string;
-    fact_mismatch: string; answer_mismatch: string; version_not_in_force: string;
+    fact_mismatch: string; answer_mismatch: string; version_not_in_force: string; bad_entry: string;
   };
   /** A step that the rules sent to the owner. `{why}`: the limits that it is over, from `because`. `askedPlain`: no limit is named. */
   asked: string;
@@ -75,6 +75,7 @@ export const AUDIT_TRY_WORDS: Readonly<Record<SiteLang, AuditTryWords>> = {
       fact_mismatch: 'A fact of the record does not agree with the kept steps: a breach.',
       answer_mismatch: 'The replay gives another answer than the record states: a breach.',
       version_not_in_force: 'The rules that the record names were not in force at that time: a breach.',
+      bad_entry: 'An entry of the record for this step breaks the rules of the record, so it does not count: a breach.',
     },
     asked: 'The rules sent it to the owner: it is {why}.',
     askedPlain: 'The rules sent it to the owner.',
@@ -137,6 +138,7 @@ export const AUDIT_TRY_WORDS: Readonly<Record<SiteLang, AuditTryWords>> = {
       fact_mismatch: 'Um facto do registo não concorda com os passos guardados: uma violação.',
       answer_mismatch: 'A revisão dá outra resposta que não a que o registo indica: uma violação.',
       version_not_in_force: 'As regras que o registo indica não estavam em vigor nesse momento: uma violação.',
+      bad_entry: 'Uma entrada do registo para este passo não cumpre as regras do registo, por isso não conta: uma violação.',
     },
     asked: 'As regras enviaram-no ao dono: está {why}.',
     askedPlain: 'As regras enviaram-no ao dono.',
@@ -199,6 +201,7 @@ export const AUDIT_TRY_WORDS: Readonly<Record<SiteLang, AuditTryWords>> = {
       fact_mismatch: 'Un hecho del registro no concuerda con los pasos guardados: un incumplimiento.',
       answer_mismatch: 'La revisión da otra respuesta que la que indica el registro: un incumplimiento.',
       version_not_in_force: 'Las reglas que indica el registro no estaban en vigor en ese momento: un incumplimiento.',
+      bad_entry: 'Una entrada del registro para este paso no cumple las reglas del registro, por eso no cuenta: un incumplimiento.',
     },
     asked: 'Las reglas lo enviaron al dueño: está {why}.',
     askedPlain: 'Las reglas lo enviaron al dueño.',

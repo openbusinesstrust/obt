@@ -70,7 +70,7 @@
       "mentions": [
         "Operación Sujeta y No exenta - Sin inversión del sujeto pasivo."
       ],
-      "legal_basis": "Ley 37/1992: a supply placed in Spain, taxed, the seller liable; here only a line with no VAT: the 0 % rate on goods given to a non-profit entity (art. 91.Cuatro) or a margin scheme (arts. 135 to 139, bienes usados, objetos de arte, antigüedades y objetos de colección; arts. 141 to 147, agencias de viajes)",
+      "legal_basis": "Ley 37/1992: a supply placed in Spain, taxed, the seller liable; here only a line with no VAT: the 0 % rate on goods given to a non-profit entity (art. 91.Cuatro) or a margin scheme (arts. 135 to 139, bienes usados, objetos de arte, antigüedades y objetos de colección; arts. 141 to 147, agencias de viajes, but not the share art. 143 exempts, which is E6), with VATEX-EU-D, F, I or J (OBT-ES-3-06)",
       "categories": {
         "Z": null,
         "E": null
@@ -164,7 +164,7 @@
       "mentions": [
         "Exenta por otros"
       ],
-      "legal_basis": "Ley 37/1992, another article: art. 20 bis (goods a platform facilitates), art. 140 bis (investment gold, and an agent in it), art. 143 (travel agents, journeys outside the EU), and others",
+      "legal_basis": "Ley 37/1992, another article: art. 20 bis (goods a platform facilitates), art. 140 bis (investment gold, and an agent in it), art. 143 (travel agents, journeys outside the EU: VATEX-EU-309, in the margin scheme, OBT-ES-3-06), and others",
       "categories": {
         "E": null
       },

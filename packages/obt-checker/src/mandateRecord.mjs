@@ -41,15 +41,15 @@ import { b64urlToBytes, bytesToB64url } from './index.mjs';
 import { checkApproval } from './approval.mjs';
 import { stepDigestOf, STEP_TYPS, version1OnlyOf, stepClaimsOf, IAT_TOLERANCE } from './step.mjs';
 import { checkMandate, inWindowOf, isHalt, payCommitmentOf, signerOf as stepSignerOf, wideningFaultOf } from './mandate.mjs';
+import { sha256, strictText } from './basics.mjs';
 
 /** The operands that read a total or a count of the steps that count (11.2-22). */
 export const TOTALS = new Set(['obt:monthTotal', 'obt:dayTotal', 'obt:monthCount', 'obt:dayCount', 'obt:hourCount']);
 export const constraintsOf = (m) => [...(m.permission ?? []), ...(m.prohibition ?? [])].flatMap((r) => r.constraint ?? []);
 
 const enc = new TextEncoder();
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 const no = (code, detail) => ({ ok: false, code, detail });
-const json = (bytes) => parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+const json = (bytes) => parseIJson(strictText.decode(bytes));
 const bytesOf = (b64) => { try { return b64urlToBytes(b64); } catch { return null; } };
 /**
  * Does the header of a step (the first part of its compact form, or of its signing input) name version 1? Only such a

@@ -2,8 +2,8 @@
  * The data package. The build holds each file to its source, at the path that the file has in the public repository,
  * and the index to the files. The list of files follows Part 6 of the specification. In its out folder the build
  * follows no link, takes away only what a build wrote, and stops before any change on a file that is not its own.
- * npm packs the data, the index, the README and the licence only. The three packages of a version (the checker, this
- * data, the test kit) carry one version, and a packed kit names that version of the checker, never a folder.
+ * npm packs the data, the index, the README and the licence only. The six packages of a version carry one version, and a
+ * packed package names that version of another OBT package, never a folder.
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -398,19 +398,32 @@ test('started as a program: it builds, also through a linked folder; it says why
   assert.deepEqual(made(), before);
 });
 
-test('one version for the checker, the data and the test kit; none is private; each names the public repository; none runs a script of its own at a publish', () => {
-  const three = ['obt-checker', 'obt-spec-data', 'obt-test-kit'].map((folder) => [folder, json(path.join(PACKAGES, folder, 'package.json'))]);
-  assert.deepEqual(three.map(([, pkg]) => pkg.name), ['@openbusinesstrust/checker', '@openbusinesstrust/spec-data', '@openbusinesstrust/test-kit']);
-  assert.equal(new Set(three.map(([, pkg]) => pkg.version)).size, 1, three.map(([folder, pkg]) => `${folder} ${pkg.version}`).join(', '));
+/** The six packages of a version: each folder with its package's name, in the order that they are published in. */
+const SIX = { 'obt-checker': 'checker', 'obt-spec-data': 'spec-data', 'receipt-rules': 'receipt-rules', 'obt-vat-conformance': 'vat-conformance', 'obt-test-kit': 'test-kit', 'obt-issuer-test': 'issuer-test' };
+
+test('one version and one oldest Node for the six packages; none is private; each names the public repository; none runs a script of its own at a publish', () => {
+  const six = Object.keys(SIX).map((folder) => [folder, json(path.join(PACKAGES, folder, 'package.json'))]);
+  assert.deepEqual(six.map(([, pkg]) => pkg.name), Object.values(SIX).map((name) => `@openbusinesstrust/${name}`));
+  assert.equal(new Set(six.map(([, pkg]) => pkg.version)).size, 1, six.map(([folder, pkg]) => `${folder} ${pkg.version}`).join(', '));
   // The scripts that npm runs by itself at an install, a pack or a publish.
   const BY_ITSELF = ['preinstall', 'install', 'postinstall', 'prepublish', 'preprepare', 'prepare', 'postprepare', 'prepublishOnly', 'prepack', 'postpack', 'publish', 'postpublish'];
-  for (const [folder, pkg] of three) {
+  // The two packages whose files a build makes: the data, and the receipt rules (TypeScript).
+  const BUILD = { 'obt-spec-data': [['prepack', 'node build.mjs']], 'receipt-rules': [['prepack', 'npm run build']] };
+  for (const [folder, pkg] of six) {
     assert.notEqual(pkg.private, true, `${folder} is private: npm refuses it`);
     assert.equal(pkg.license, 'Apache-2.0', folder);
+    // The oldest Node that LexPin takes (the receipt rules use it). The test workflow tries the packages on it.
+    assert.equal(pkg.engines?.node, '>=20.19.0', folder);
     assert.deepEqual([pkg.repository?.url, pkg.repository?.directory, pkg.publishConfig?.access], ['git+https://github.com/openbusinesstrust/obt.git', `packages/${folder}`, 'public'], folder);
     assert.ok(fs.existsSync(path.join(PACKAGES, folder, 'LICENSE')), `${folder} has no LICENSE file`);
-    // Only the data package runs one: its build, before the pack. npm writes the commit of a publish itself: no package states one.
-    assert.deepEqual(Object.entries(pkg.scripts ?? {}).filter(([name]) => BY_ITSELF.includes(name)), folder === 'obt-spec-data' ? [['prepack', 'node build.mjs']] : [], folder);
+    // Only those two run one: the build, before the pack (the publish step runs no script: it builds first). npm writes
+    // the commit of a publish itself: no package states one.
+    assert.deepEqual(Object.entries(pkg.scripts ?? {}).filter(([name]) => BY_ITSELF.includes(name)), BUILD[folder] ?? [], folder);
+    // A package that uses another one of the six names its folder here, and the publish step writes the version in its place.
+    for (const [dep, range] of Object.entries(pkg.dependencies ?? {})) {
+      const of = Object.keys(SIX).find((other) => dep === `@openbusinesstrust/${SIX[other]}`);
+      if (of !== undefined) assert.deepEqual([range, Object.keys(SIX).indexOf(of) < Object.keys(SIX).indexOf(folder)], [`file:../${of}`, true], `${folder} uses ${dep}: published before it`);
+    }
     assert.equal('gitHead' in pkg, false, folder);
   }
 });

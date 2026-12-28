@@ -82,6 +82,7 @@ import { checkGot, GOT_CODES , noteClaimsOf } from './got.mjs';
 import { subtleOf } from './webCrypto.mjs';
 import { NOT_TAKEN, checkRefused, isRefusalCode, refusalWordOf } from './refused.mjs';
 import { DOOR_KINDS, DOOR_VERSIONS } from './door.mjs';
+import { isObject } from './basics.mjs';
 
 /** The codes of a refused call: those of present.mjs, and `bad_step` for row (5). */
 export const RECEIVE_CODES = Object.freeze({ ...CALL_CODES, bad_step: '6-01 (5)' });
@@ -94,7 +95,6 @@ export const WORD_META = 'eu.openbusinesstrust/word';
 export const A2A_ERROR_TYPE = 'type.googleapis.com/google.rpc.ErrorInfo';
 export const A2A_ERROR_DOMAIN = 'openbusinesstrust.eu';
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const NONCE = /^[A-Za-z0-9_-]{22,}$/u;
 /** The rows of Part 11 that hold the form of a step. A step that fails one is read no further: not its `from` either. */

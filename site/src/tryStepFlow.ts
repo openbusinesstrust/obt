@@ -16,6 +16,7 @@ import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { STEP_TRY_WORDS, type StepTryWords } from './tryStepWords.js';
+import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
 
 /** The deal's steps, in their order (Annex A.8). */
 export const DEAL_STEPS = ['quote', 'accept', 'deliver', 'confirm'] as const;
@@ -265,9 +266,9 @@ function dealStepsOf(W: StepTryWords, o: StepTry, lang: SiteLang): string {
   const timeOf = (s: number): string => new Intl.DateTimeFormat(SITE_WORDS[lang].flow.dateLocale, {
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC', timeZoneName: 'short',
   } as Intl.DateTimeFormatOptions).format(new Date(s * 1000));
-  const items = o.steps.map((s) => {
+  const items = o.steps.map((s): ShownStep => {
     const r = s.result;
-    const [mark, cls, detail] = !r ? ['·', 'skip', W.notMade]
+    const [mark, tone, detail]: [string, StepTone, string] = !r ? [NOT_REACHED, 'skip', W.notMade]
       : r.ok ? (r.complete ? ['✓', 'ok', W.passed] : ['!', 'skip', W.verdict.notChecked])
         : ['✗', 'bad', refusalOf(W, r)];
     const sides = { from: W.sides[s.from], to: W.sides[s.to] };
@@ -275,9 +276,9 @@ function dealStepsOf(W: StepTryWords, o: StepTry, lang: SiteLang): string {
     const row = r && !r.ok ? r.rule : CLAUSE9_ANCHOR;
     const label = r && !r.ok ? fillWord(W.rule, { id: r.rule }) : W.clause9;
     const more = r ? `<br><span class="c"><code>${escapeHtmlValue(r.code)}</code>, <a href="${PART11_ADDRESS}#${row}">${escapeHtmlValue(label)}</a></span>` : '';
-    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(W.kinds[s.step])}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(detail)}</span>${more}</span></li>`;
+    return { tone, mark, html: `<b>${escapeHtmlValue(W.kinds[s.step])}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
 
 /**

@@ -23,6 +23,7 @@
 // A TypeError is for the caller's own parts only (`at`). A token, a `status` and a key from outside never make one.
 import { readHolderStatusList } from './permit.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject } from './basics.mjs';
 
 /** Part 11 OBT-TRM-10-02: a standing step's status list has 4 bits per entry (Part 3 OBT-RCP-9.3-01). */
 export const STANDING_STATUS_BITS = 4;
@@ -33,7 +34,6 @@ const WORDS = Object.freeze({
   rule: 'Part 11 OBT-TRM-10-02', bitsRule: 'Part 11 OBT-TRM-10-02',
   signer: 'the holder key of the Business Key that the standing step\'s `from` names', entry: 'the standing step\'s index',
 });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const none = (detail, times = {}) => ({ inForce: null, value: null, iat: times.iat ?? null, exp: times.exp ?? null, ttl: times.ttl ?? null, detail });
 const iso = (seconds) => new Date(seconds * 1000).toISOString();
 

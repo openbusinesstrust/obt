@@ -15,7 +15,7 @@
 //   timeStamp: { at, tsa } when a time stamp from a trusted authority holds: the chain was checked at `at` (OBT-RCP-10-04).
 //   steps: [{ id, ok: true | false | null, code, detail }] in Part 3's order; null = not run.
 
-import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue, anchorsRead, base64Bytes } from './x509.mjs';
+import { parseCertificate, parseCrl, issuedBy, importKey, rawEcdsa, sameBytes, nameValue, anchorsRead, base64Bytes, maySignCertificates, sameAuthority } from './x509.mjs';
 // For a caller's start-up: its lists of certificates read strictly (a TypeError names the entry that is no certificate).
 export { anchorsOf } from './x509.mjs';
 import { readTimeStamp } from './timestamp.mjs';
@@ -23,7 +23,7 @@ import { readEinvoice, fileBytesOf } from './xmlCanonical.mjs';
 import { parseIJson } from './iJson.mjs';
 import { ruledClaims } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
-import { b64urlToBytes, bytesToB64url, nowOf } from './basics.mjs';
+import { b64urlToBytes, bytesToB64url, nowOf, isDate, isObject, sha256, strictText } from './basics.mjs';
 import { trustAnchorsAt, standbyAt, withdrawnAt, servicesOf } from './issuerList.mjs';
 import { standbyCertificateFault } from './standbyCertificate.mjs';
 
@@ -48,17 +48,9 @@ const unreadStepOf = (steps, mayNotRun) => steps.find((s) => s.ok === null && !m
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
-/** A JOSE part's text: UTF-8 only (RFC 7493 clause 2.1). Bytes that are not UTF-8 are refused, never replaced, and a
- * byte order mark is kept, so JSON.parse refuses it too. */
-const joseText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 const bytesToB64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
 const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-
-async function sha256(subtle, bytes) {
-  return new Uint8Array(await subtle.digest('SHA-256', bytes));
-}
 
 /**
  * A value of a document as words in a detail, never a throw: a text as it is; a number, true, false or null as JSON
@@ -111,8 +103,8 @@ export function decodeJws(jws) {
   const segs = jws.split('.');
   if (segs.length !== 3) throw new RangeError('a JWS has three parts');
   // OBT-RCP-5.1-09: a JOSE header and a payload are I-JSON; a member name twice is refused, never read.
-  const header = parseIJson(joseText.decode(b64urlToBytes(segs[0])));
-  const payload = parseIJson(joseText.decode(b64urlToBytes(segs[1])));
+  const header = parseIJson(strictText.decode(b64urlToBytes(segs[0])));
+  const payload = parseIJson(strictText.decode(b64urlToBytes(segs[1])));
   if (!isObject(header) || !isObject(payload)) throw new RangeError('the header and the payload are JSON objects');
   return { header, payload, signingInput: enc.encode(`${segs[0]}.${segs[1]}`), signature: b64urlToBytes(segs[2]) };
 }
@@ -127,9 +119,6 @@ export async function verifyEs256(subtle, cert, jws) {
 
 /** At most this many certificates in x5c: a seal and a few intermediates (a longer list is refused, not walked). */
 const MAX_CHAIN = 5;
-
-/** Whether a certificate may sign other certificates: a CA, and keyCertSign when it states its key usage. */
-const maySignCertificates = (c) => c.isCa && (c.keyUsage === null || c.keyUsage.has(5));
 
 /** Whether a certificate may sign CRLs: cRLSign when it states its key usage. */
 const maySignCrls = (c) => c.keyUsage === null || c.keyUsage.has(6);
@@ -448,8 +437,6 @@ export async function checkSignerNow(x5c, options = {}) {
   return { ok: true, detail: `${a.chain.detail}; ${rev.detail}` };
 }
 
-/** One authority as another: the same subject and the same key (a certificate renewed for it is the same authority). */
-const sameAuthority = (a, b) => sameBytes(a.subjectRaw, b.subjectRaw) && sameBytes(a.spki, b.spki);
 /** The words of a kind of service, in an answer's detail. */
 const SERVICE_WORDS = Object.freeze({ receipt: 'receipt service', key: 'Business Key service' });
 /**
@@ -691,7 +678,7 @@ async function discloseClaims(subtle, payload, disclosures, hooks = {}) {
   for (const d of disclosures) {
     const digest = bytesToB64url(await sha256(subtle, enc.encode(d)));
     if (byDigest.has(digest)) throw new RangeError('a disclosure is given twice');
-    const parts = parseIJson(joseText.decode(b64urlToBytes(d)));
+    const parts = parseIJson(strictText.decode(b64urlToBytes(d)));
     if (!Array.isArray(parts) || (parts.length !== 3 && parts.length !== 2) || typeof parts[0] !== 'string') throw new RangeError('a disclosure is not [salt, name, value] or [salt, value]');
     byDigest.set(digest, parts);
   }
@@ -825,8 +812,6 @@ function otherIssuerOf(listChain, receiptChain, iss, noun) {
 export const STATUS_LIST_MAX_LIFE_S = 7200;
 /** A receipt's or a key's status list is not read when its `iat` is more than this after the check: the room for two clocks. */
 export const STATUS_LIST_MAX_AHEAD_S = 300;
-/** A NumericDate that a calendar holds: a whole number of seconds from 0 to the last second of the year 9999. */
-const isNumericDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 
 /**
  * May a receiver still rely on a status list that it read before? A list is relied on until its `exp`, and for at
@@ -838,7 +823,6 @@ const isNumericDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300
  * it counts only in the second in which it was read. A clock that went back gives no answer of "yes".
  */
 export function statusListUsable(list, readAt, now) {
-  const isDate = isNumericDate;
   if (!isDate(readAt) || !isDate(now)) throw new TypeError('readAt and now are NumericDates');
   if (!isObject(list) || !isDate(list.exp)) return false;
   if (now < readAt || now >= list.exp) return false;
@@ -1096,7 +1080,7 @@ async function readStatus(subtle, token, uri, idx, receiptChain, source, now, bi
   if (typeof p.iat !== 'number' || typeof p.exp !== 'number') return { ok: false, detail: 'the status list token has no iat or no exp' };
   // iat and exp: whole numbers of seconds that a calendar holds (9.3-02), as a permit's list has them (Part 2
   // OBT-PMT-9-03). A fraction or a year past 9999 is no date: the list is refused, never read with a rounded time.
-  if (!isNumericDate(p.iat) || !isNumericDate(p.exp)) return { ok: false, detail: 'the status list token\'s iat and exp are not both whole numbers from 0 to 253402300799 (9.3-02)' };
+  if (!isDate(p.iat) || !isDate(p.exp)) return { ok: false, detail: 'the status list token\'s iat and exp are not both whole numbers from 0 to 253402300799 (9.3-02)' };
   // The token's times, read before the expiry and before the certificate, as the header is (9.3-01, 9.3-02): a list
   // that breaks one of these rules is a broken list, also when it has expired. `ttl` is how long a receiver may keep
   // the list after it read it (statusListUsable), so it is never more than the list's own life.
@@ -1218,7 +1202,7 @@ export async function bindingOf(document, given, subtle = subtleOf()) {
   // binding is not confirmed (clause 8.2 step 9), never that it holds.
   let notIJson = false;
   if (isObject(d.gobl)) {
-    try { env = parseIJson(joseText.decode(bytes)); } catch {
+    try { env = parseIJson(strictText.decode(bytes)); } catch {
       env = null;
       try { const loose = JSON.parse(dec.decode(bytes)); notIJson = isObject(loose) && isObject(loose.head) && loose.head.uuid === d.gobl.uuid; } catch { notIJson = false; }
     }

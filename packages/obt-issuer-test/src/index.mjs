@@ -19,6 +19,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { loadPublishedPacks, repeatedJsonMember, strayMemberOf } from '@openbusinesstrust/vat-conformance';
+import { isObject } from './basics.mjs';
 
 export const TEST_SET_FORMAT = 'obt-issuer-test-set/v0';
 /** The test set that this package publishes. */
@@ -34,7 +35,6 @@ export const MAX_LINES = 1000000;
 export const MAX_DECISIONS = 256;
 export const MAX_LINE_RANGES = 512;
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '' && v === v.trim();
 const hasOnly = (o, names, required = names) => isObject(o) && Object.keys(o).every((n) => names.includes(n)) && required.every((n) => Object.hasOwn(o, n));
 const isList = (v) => Array.isArray(v) && v.length > 0;

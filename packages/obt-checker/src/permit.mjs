@@ -54,6 +54,7 @@ import { parseIJson } from './iJson.mjs';
 import { ruledClaims, notAsSigned } from './obtClaim.mjs';
 import { asSent, b64urlToBytes, bytesToB64url, CLAIMS_MAX_DEPTH, decodeJws, headerProblemOf, holderBindingOf, inflate, keyCheckGaps, messageOf, nowOf, shownValue, STATUS_LIST_MAX_AHEAD_S, STATUS_LIST_MAX_LIFE_S } from './index.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isDate, isObject, sameBytes, sha256, strictText } from './basics.mjs';
 
 /**
  * The names that may stand at the top level of a permit as it is signed (OBT Part 0 clause 9.1): the registered names
@@ -82,9 +83,6 @@ export const PERMIT_CODES = Object.freeze(Object.fromEntries(Object.entries({
 }).map(([k, v]) => [k, Object.freeze(v)])));
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 const base64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
 const bad = (detail) => ({ ok: false, detail });
 /**
@@ -96,9 +94,6 @@ const coordinateOf = (v) => {
   const bytes = b64urlToBytes(v);
   return bytes.length === 32 && bytesToB64url(bytes) === v ? bytes : null;
 };
-const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-/** A date of a permit (5.1-03, Annex A.1 `numericDate`): a whole number of seconds, from 0, before 10000-01-01. */
-const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 /** A public key of exactly kty, crv, x and y, P-256, each coordinate in its one spelling (OBT-PMT-5.2-06, Part 1 OBT-KEY-5.2-05). */
 const isP256Jwk = (jwk) => isObject(jwk) && jwk.kty === 'EC' && jwk.crv === 'P-256' && coordinateOf(jwk.x) !== null && coordinateOf(jwk.y) !== null && Object.keys(jwk).length === 4;
 

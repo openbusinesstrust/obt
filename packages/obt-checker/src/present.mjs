@@ -78,6 +78,7 @@ import { KEY_BINDING_MAX_AGE_S, b64urlToBytes, bytesToB64url, decodeJws, holderB
 import { permitDigestOf } from './permit.mjs';
 import { claimsOf, notAsSigned, readClaims } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject, sha256, strictText } from './basics.mjs';
 
 /** The key of Present in an MCP request's `_meta` (5.2-01). */
 export const PRESENT_META = 'eu.openbusinesstrust/present';
@@ -197,8 +198,6 @@ export function askWithinDoor(ask, doorNeeds) {
 }
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const has = (o, k) => Object.hasOwn(o, k);
 /** A refusal. `rule`: the row that refused; left out for a code that comes from one row. */
 const fail = (code, detail, word = 'final', rule = CALL_CODES[code]) => ({ ok: false, code, rule, word, detail });
@@ -216,7 +215,6 @@ const NEVER_PASS = Object.freeze({ status: Object.freeze(['status_invalid', 'can
 const wordOf = (verdict, steps) => (verdict === 'do_not_rely' && !stepsShow(steps, NEVER_PASS) ? 'again' : 'final');
 /** The verdicts of the key check and the permit check that a detail may name: a result's own text never goes into a detail. */
 const VERDICTS = ['not_valid', 'do_not_rely', 'unknown_issuer'];
-const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));
 /** An object without some of its members. Each member stays an own member, `__proto__` too. */
 const without = (o, names) => Object.fromEntries(Object.entries(o).filter(([k]) => !names.includes(k)));
 

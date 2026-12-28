@@ -86,6 +86,21 @@ function smallBusiness(c: Claims): void {
   delete (d.basis as Record<string, unknown>).rate;
   Object.assign(c.obt.document, { vat: '0.00', gross: '1000.00' });
 }
+/**
+ * A German travel agency's trip whose travel services bought in are all supplied outside the Community, to a consumer:
+ * placed where the agency has its business (UStG § 25 Abs. 1 Satz 4 with § 3a Abs. 1; Directive Art. 307), exempt with
+ * the right to deduct (§ 25 Abs. 2 Satz 1, § 15 Abs. 3 Nr. 1 Buchst. a; Directive Arts. 309, 153, 169(b)). Part 3
+ * OBT-RCP-5.5-15 makes it a `margin_scheme` decision, `zero_rated_credit` with VATEX-EU-309.
+ */
+function travelOutsideTheUnion(c: Claims): void {
+  domestic(c);
+  const d = c.obt.decisions[0];
+  Object.assign(d, { place_of_supply: { country: 'DE', rule: 'travel_agent_margin' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-309', treatment: 'zero_rated_credit', rate: '0', vat: '0.00',
+    law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: DIRECTIVE, article: '309' }, { act: 'DE-USTG', article: '25 Abs. 1 Satz 4' }, { act: 'DE-USTG', article: '25 Abs. 2 Satz 1' }],
+    de: { mention: 'Sonderregelung für Reisebüros' } });
+  delete (d.basis as Record<string, unknown>).rate;
+  Object.assign(c.obt.document, { vat: '0.00', gross: '1000.00' });
+}
 
 /** The failures of a changed example: the schema takes it (OBT-RCP-5.1-12: no rule reads what it refuses). */
 function failuresOf(change: (c: Claims) => void, prefix = 'OBT-DE-'): string[] {
@@ -212,11 +227,15 @@ describe('clause 2: the top `de` block', () => {
     // A margin scheme is written E with its VATEX code, yet it taxes the margin (§ 25a Abs. 3): a taxable supply.
     expect(ids(failuresOf((c) => {
       swissWithRepresentative(c);
-      Object.assign(c.obt.decisions[0], { place_of_supply: { country: 'DE', rule: 'goods' }, vat_category: 'E', vatex: 'VATEX-EU-F', treatment: 'exempt_no_credit', scheme: 'margin_scheme', rate: '0', vat: '0.00',
+      Object.assign(c.obt.decisions[0], { place_of_supply: { country: 'DE', rule: 'goods' }, vat_category: 'E', vatex: 'VATEX-EU-F', treatment: 'taxable', scheme: 'margin_scheme', rate: '0', vat: '0.00',
         law: [{ act: DIRECTIVE, article: '313' }, { act: DIRECTIVE, article: '314' }, { act: 'DE-USTG', article: '3 Abs. 6 Satz 1' }, { act: 'DE-USTG', article: '25a Abs. 1' }], de: { mention: 'Gebrauchtgegenstände/Sonderregelung' },
         basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } });
       Object.assign(c.obt.document, { vat: '0.00', gross: '1000.00' });
     }))).toEqual(['OBT-DE-2-05']);
+    // The travel agent's share for travel services bought in outside the Community is a margin decision too (Part 3
+    // OBT-RCP-5.5-15), and it is exempt (§ 25 Abs. 2; Directive Art. 309): category E, `zero_rated_credit`, so it
+    // leaves the Fiskalvertretung standing as the doctor's care does.
+    expect(failuresOf((c) => { swissWithRepresentative(c); travelOutsideTheUnion(c); }, 'OBT-DE-2-05')).toEqual([]);
     // A decision placed in another State does not count: Germany's example is a service placed in France.
     expect(failuresOf((c) => { c.obt.seller.country = 'CH'; c.obt.seller.tax_representative = { tax_id: 'DE123456789' }; }, 'OBT-DE-2-05')).toEqual([]);
   });
@@ -232,10 +251,24 @@ describe('clause 3: the `de` block of a decision, and German law', () => {
   it('OBT-DE-3-03: a German act is a code of Annex A', () => {
     expect(ids(failuresOf((c) => { c.obt.decisions[0].law.push({ act: 'DE-USTDV', article: '33' }); }))).toEqual(['OBT-DE-3-03']);
   });
+  it('OBT-DE-3-06: the share of § 25 Abs. 2 (Directive Art. 309) is a margin decision, zero_rated_credit with VATEX-EU-309 (Part 3 OBT-RCP-5.5-15)', () => {
+    expect(checkReceiptClaims((() => { const c = german(); travelOutsideTheUnion(c); return c; })()).failures).toEqual([]);
+    // Written with no scheme, or as taxable, it is refused by Part 3's own rule, before any rule of this annex reads it.
+    for (const change of [(d: Record<string, unknown>) => { delete d.scheme; }, (d: Record<string, unknown>) => { d.treatment = 'taxable'; }]) {
+      const c = german(); travelOutsideTheUnion(c); change(c.obt.decisions[0] as unknown as Record<string, unknown>);
+      expect(checkReceiptClaims(c).failures.some((f) => f.startsWith('schema'))).toBe(true);
+    }
+  });
   it('OBT-DE-3-07: a mention holds «Steuerschuldnerschaft des Leistungsempfängers» for a customer who is liable, capital letters aside', () => {
     expect(ids(failuresOf((c) => { c.obt.decisions[0].de!.mention = 'Reverse charge'; }))).toEqual(['OBT-DE-3-07']);
     expect(failuresOf((c) => { c.obt.decisions[0].de!.mention = 'STEUERSCHULDNERSCHAFT DES LEISTUNGSEMPFÄNGERS (reverse charge)'; })).toEqual([]);
     expect(failuresOf((c) => { delete c.obt.decisions[0].de; })).toEqual([]);
+  });
+  it('OBT-DE-3-07: a mention on the share of § 25 Abs. 2 (VATEX-EU-309) holds the travel agents\' words of VATEX-EU-D (§ 14a Abs. 6 Satz 1; Directive Art. 226(13))', () => {
+    expect(failuresOf(travelOutsideTheUnion)).toEqual([]);
+    expect(ids(failuresOf((c) => { travelOutsideTheUnion(c); c.obt.decisions[0].de!.mention = 'Steuerfreie Reiseleistung'; }))).toEqual(['OBT-DE-3-07']);
+    expect(failuresOf((c) => { travelOutsideTheUnion(c); c.obt.decisions[0].de!.mention = 'SONDERREGELUNG FÜR REISEBÜROS (Rundreise Marokko)'; })).toEqual([]);
+    expect(failuresOf((c) => { travelOutsideTheUnion(c); delete c.obt.decisions[0].de; })).toEqual([]);
   });
   it('OBT-DE-3-08: a German article in the annex\'s one form', () => {
     // '4 Nr. 1 a': a Buchstabe without its word. A Nummer with a letter is in the form: § 4 Nr. 4a to 4d are Nummern.

@@ -3,6 +3,14 @@
 The VAT conformance test sets (packs) of the Open Business Trust (OBT), and their runner. A VAT engine's developer
 writes one adapter. The runner asks it every case and reports which cases pass.
 
+```sh
+npm install --save-dev @openbusinesstrust/vat-conformance
+npx obt-vat-conformance --adapter ./my-adapter.mjs      # your adapter: see "The adapter"
+```
+
+The package is ES modules with types and no dependency, and needs Node 20.19 or newer. Version 0.1.0 is a draft of version
+0 of the standard. Licence: Apache 2.0 (`LICENSE`); the quoted texts keep their own terms (`THIRD_PARTY_NOTICES.md`).
+
 ## The packs
 
 | Pack | What it tests |
@@ -192,7 +200,10 @@ In `supply`:
   or `false`: the goods the service carries or handles are dispatched or transported out of the Community. This is a
   plain fact. Whether the service is directly connected with the exportation, which Art. 146(1)(e) exempts, is the
   engine's reading of the law. The transport itself may end in a Member State, such as at a port where the goods leave
-  on a ship, so a case states this word where an engine asks it.
+  on a ship, so no adapter derives it from the place words: every case of these three rules states it, except a case
+  that tests that the engine asks for it (`expect.outcome` `not_decided`). This rule came
+  after some versions were published. It binds the versions that are run, and an earlier version as published keeps
+  the rules it was published under: eu-core 2026.1 to 2026.6, de 2026.6 and fr 2026.6 still pass without it.
 - `call_off_stock`: `{ event, seller_identified_in_arrival_state }` (Art. 17a). `event` is `transfer_out`,
   `call_off`, `twelve_months_passed`, `returned`, `customer_substituted` or `condition_ended`. The second word, true
   or false, is stated on `twelve_months_passed` and `condition_ended` only. The transfer of Art. 17a(4) and (7) is
@@ -351,10 +362,11 @@ export default async function adapter(facts, date) {
 ## Run it
 
 ```bash
-node src/cli.mjs --adapter ./my-adapter.mjs             # in your own CI; exit 1 when a case fails
-node src/cli.mjs --endpoint https://engine.example/obt/v0/decide --key-env OBT_ENGINE_KEY   # a live engine (ENDPOINT.md)
-npm test                                                # this package's own tests
+npx obt-vat-conformance --adapter ./my-adapter.mjs      # in your own CI; exit 1 when a case fails
+npx obt-vat-conformance --endpoint https://engine.example/obt/v0/decide --key-env OBT_ENGINE_KEY   # a live engine (ENDPOINT.md)
 ```
+
+In the repository, the same command is `node src/cli.mjs`, and `npm test` runs this package's own tests.
 
 The report (`obt-vat-conformance-report/v0`) names the engine (id, version, data), each pack with its version and
 SHA-256, and each case's result. A run whose engine changes between cases says so (`engine_changed`).
@@ -366,9 +378,9 @@ A report covers one engine version. The receipt names the same three values (OBT
 Each company signs its own report with its own key. OBT gives out no keys.
 
 ```bash
-node src/cli.mjs --new-key > my-report-key.json     # keep privateJwk secret; publicJwk goes in the list
+npx obt-vat-conformance --new-key > my-report-key.json     # keep privateJwk secret; publicJwk goes in the list
 OBT_REPORT_KEY="$(jq -c .privateJwk my-report-key.json)" \
-  node src/cli.mjs --adapter ./my-adapter.mjs --sign-key-env OBT_REPORT_KEY > my-engine-4.2.0.jws
+  npx obt-vat-conformance --adapter ./my-adapter.mjs --sign-key-env OBT_REPORT_KEY > my-engine-4.2.0.jws
 ```
 
 The signed report is a compact JWS (ES256, `typ` `obt-vat-conformance-report+jws`, `kid` the RFC 7638 thumbprint of

@@ -11,7 +11,7 @@
  "run_2": "2027-01-14T12:30:00.000Z",
  "report_time": "2027-01-14T12:31:00.000Z",
  "named": [
-  "key-1"
+  "key-2"
  ],
  "status_list": "https://keys.issuer.example/obt/status/keys-1",
  "crl": "https://ca.example/crl/obt-example-key-test-authority.crl",

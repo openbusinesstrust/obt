@@ -5,6 +5,7 @@
 // a revocation list, which the checker then does not use.
 
 import { subtleOf } from './webCrypto.mjs';
+import { sameBytes, strictText } from './basics.mjs';
 const OID_NAMES = {
   '2.5.4.6': 'C', '2.5.4.10': 'O', '2.5.4.11': 'OU', '2.5.4.3': 'CN', '2.5.4.97': 'organizationIdentifier',
   '2.5.4.5': 'serialNumber', '2.5.4.7': 'L', '2.5.4.8': 'ST',
@@ -160,7 +161,6 @@ function timeOf(bytes, node) {
 }
 
 /** UTF-8 and UTF-16 as they are: bytes that are not the encoding are refused, never replaced, and a byte order mark is kept. */
-const exactUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const exactUtf16 = new TextDecoder('utf-16be', { fatal: true, ignoreBOM: true });
 /** ASCII as it is: a byte past 0x7F is no ASCII. */
 const asciiOf = (b) => (b.every((x) => x < 0x80) ? String.fromCharCode(...b) : null);
@@ -186,7 +186,7 @@ function directoryStringOf(bytes, node) {
   const b = bytes.subarray(node.start, node.end);
   try {
     switch (node.tag) {
-      case 0x0c: return exactUtf8.decode(b);
+      case 0x0c: return strictText.decode(b);
       case 0x1e: return b.length % 2 === 0 ? exactUtf16.decode(b) : null;
       case 0x1c: return utf32Of(b);
       case 0x13: case 0x16: case 0x14: return asciiOf(b);
@@ -602,7 +602,14 @@ export async function issuedBy(cert, issuer, subtle = subtleOf()) {
   }
 }
 
-export const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+export { sameBytes };
+/** Whether a certificate may sign other certificates: a CA, and keyCertSign when it states its key usage. */
+export const maySignCertificates = (c) => c.isCa && (c.keyUsage === null || c.keyUsage.has(5));
+/**
+ * One authority, whatever certificate of it is shown: the same subject and the same key. A certificate renewed for it is
+ * the same authority (Part 5 4-04: a service for each authority).
+ */
+export const sameAuthority = (a, b) => sameBytes(a.subjectRaw, b.subjectRaw) && sameBytes(a.spki, b.spki);
 
 /** Bytes as base64 (the standard alphabet, with its padding). */
 export const toBase64 = (bytes) => { let text = ''; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };

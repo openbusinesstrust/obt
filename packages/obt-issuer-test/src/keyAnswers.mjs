@@ -9,6 +9,7 @@
 // files as the answers of receipts. Whether an answer is RIGHT is the runner's matter (keyRun.mjs).
 import { ISSUER_LIST_FACTS } from '@openbusinesstrust/checker/issuer-list';
 import { ANSWERS_FILE, isFile, isSealPolicies, MAX_SEAL_POLICIES, readAnswersFolder, readStandbyFiles, sdJwtTextOf, standbyProblem } from './answers.mjs';
+import { isObject } from './basics.mjs';
 
 export const KEY_ANSWERS_FORMAT = 'obt-issuer-test-key-answers/v0';
 /** 7.5-06: "the issuer shall make two keys for its own business". */
@@ -31,7 +32,6 @@ const sealIdOf = (id) => {
   return m[1] !== undefined ? { form: 'VAT', country: m[1], number: m[2] } : { form: 'NTR', country: m[3], number: m[4] };
 };
 const ISSUER_PROBLEM = 'issuer: its legal name, its organization_identifier (VAT or NTR, a country code, - and an identifier: OBT Part 5 Table 2) and seal_qualified (true or false)';
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '' && v === v.trim();
 const hasOnly = (o, names) => isObject(o) && Object.keys(o).length === names.length && names.every((n) => Object.hasOwn(o, n));
 /**
@@ -126,10 +126,11 @@ export function identifiersProblem(issuer, identifiers) {
  * name, each as they name it, its `business.country` shall be the country of the seal, and its `business.name` the
  * issuer's name. For `business.lei`, GLEIF gives a jurisdiction of that country." `answers` hold `issuer` and
  * `identifiers` (as validateKeyAnswers holds them); `claims` are the claims of the key as the reference checker gives
- * them back (`business` at their top); `gleif` is what GLEIF answered for the key's `business.lei`, or null. What is
- * wrong, as a text; null when the key names that business.
+ * them back (`business` at their top); `gleif` is what GLEIF answered for the key's `business.lei`, or null. With
+ * `gleifAnswered` false (GLEIF gave no answer: the runner's check `answered`), the LEI's jurisdiction is not judged
+ * here. What is wrong, as a text; null when the key names that business.
  */
-export function ownBusinessProblem(answers, claims, gleif = null) {
+export function ownBusinessProblem(answers, claims, gleif = null, { gleifAnswered = true } = {}) {
   const seal = sealIdOf(answers?.issuer?.organization_identifier);
   if (seal === null || !isObject(answers.identifiers)) return 'the answers name no business: an issuer of VAT or NTR, a country code, - and an identifier, and the identifiers of its business';
   const named = answers.identifiers;
@@ -143,7 +144,8 @@ export function ownBusinessProblem(answers, claims, gleif = null) {
   }
   if (!sameCountry(business.country, seal.country)) said.push(`business.country is ${JSON.stringify(business.country ?? null)}, not ${seal.country}`);
   if (business.name !== answers.issuer.name) said.push(`business.name is ${JSON.stringify(business.name ?? null)}, not ${JSON.stringify(answers.issuer.name)}`);
-  if (Object.hasOwn(business, 'lei') && business.lei !== undefined) {
+  if (Object.hasOwn(business, 'lei') && business.lei !== undefined && gleifAnswered && isObject(gleif) && gleif.found === false) said.push(`GLEIF holds no LEI ${business.lei}`);
+  else if (Object.hasOwn(business, 'lei') && business.lei !== undefined && gleifAnswered) {
     const jurisdiction = isObject(gleif) && typeof gleif.jurisdiction === 'string' ? gleif.jurisdiction : null;
     // GLEIF's jurisdiction: ISO 3166-1, or ISO 3166-2 with its country first.
     if (jurisdiction === null || !sameCountry(jurisdiction.split('-')[0], seal.country)) said.push(`GLEIF gives the jurisdiction ${JSON.stringify(jurisdiction)} for business.lei, not ${seal.country}`);

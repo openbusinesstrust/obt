@@ -335,6 +335,7 @@ const READS: Record<string, string[] | ((line: string, claims: Json) => string[]
   // the seller's NIF beside its basis and waiver; 4-07 reads the payer's seat and establishment and its stated case; 4-08
   // reads the stated administration beside the basis and waiver.
   'OBT-ES-3-06': [ANNEX],
+  'OBT-ES-3-07': [ANNEX],
   'OBT-ES-3-08': [],
   'OBT-ES-3-11': ['/governing_state'],
   'OBT-ES-3-13': [],

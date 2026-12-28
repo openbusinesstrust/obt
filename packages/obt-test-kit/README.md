@@ -11,7 +11,7 @@ Nothing in a world is real. Its authority is on no issuer list, so no checker tr
 trusts it only when you give it the world's own options. A real receiver never takes a test world: it gives its
 checker the OBT issuer list, and the test authority is not on it.
 
-The kit is plain ES modules and needs Node 20 or newer. After a clone, run it with no install:
+The kit is plain ES modules and needs Node 20.19 or newer. After a clone, run it with no install:
 
 ```sh
 node packages/obt-test-kit/make.mjs ./my-test-world          # makes the world (the folder is not there yet, or is empty)

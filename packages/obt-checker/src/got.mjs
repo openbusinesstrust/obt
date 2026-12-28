@@ -22,6 +22,7 @@ import { b64urlToBytes } from './index.mjs';
 import { stepDigestOf, stepMembersOf, IAT_TOLERANCE } from './step.mjs';
 import { readClaims, readClaimsOfCompact } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isDate, isObject, strictText } from './basics.mjs';
 
 export const GOT_TYP = 'obt-got+jwt';
 /** The act of an Agent Permit that lets its key sign a got note: "when the business got a step". */
@@ -39,9 +40,6 @@ export const GOT_CODES = Object.freeze({
 });
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/u;
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const PERMIT = /^obt-permit:sha256:[A-Za-z0-9_-]{43}$/u;

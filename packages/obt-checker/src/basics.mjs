@@ -1,4 +1,5 @@
-// The leaf helpers that the checker's modules share: base64url, the time of a check and the allowance for clocks. They
+// The leaf helpers that the checker's modules share: base64url, the time of a check, the allowance for clocks, and the
+// small readings that every reader of a document makes (an object, a date, UTF-8 text, two byte strings, a digest). They
 // live here, with no import, so that index.mjs and issuerList.mjs can each read the other's exports with no import
 // cycle (index.mjs gives the first three on, unchanged), and so that the main module does not load step.mjs and its
 // rules bundle for one number (step.mjs gives IAT_TOLERANCE on).
@@ -33,3 +34,24 @@ export function nowOf(options) {
   if (Object.prototype.toString.call(now) !== '[object Date]' || Number.isNaN(now.getTime())) throw new TypeError('now is a Date that holds a time; leave it out for the clock');
   return now;
 }
+
+/** An object of JSON: not null and not a list. */
+export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * A date of a document (OBT Part 2 5.1-03, Annex A.1 `numericDate`): a whole number of seconds, from 1970 to the end of
+ * the year 9999.
+ */
+export const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
+
+/**
+ * A document's text: UTF-8 only (RFC 7493 clause 2.1). Bytes that are not UTF-8 are refused, never replaced, and a byte
+ * order mark is kept, so JSON.parse refuses it too.
+ */
+export const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/** Whether two byte strings are the same. For public values only: its time depends on them. */
+export const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** The SHA-256 of bytes, as bytes. */
+export const sha256 = async (subtle, bytes) => new Uint8Array(await subtle.digest('SHA-256', bytes));

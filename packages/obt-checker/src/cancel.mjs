@@ -26,18 +26,23 @@ import { readNote, noteClaimsFault, noteClaimsOf, GOT_TYP } from './got.mjs';
 import { stepDigestOf } from './step.mjs';
 import { STATUS_LIST_MAX_LIFE_S } from './index.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isDate, isObject } from './basics.mjs';
 
 export const CANCEL_TYP = 'obt-cancel+jwt';
 /** A note whose `iat` is more than this after the checker's clock is not taken yet: the room for two clocks. */
 export const CANCEL_MAX_AHEAD_S = 300;
-/** How many notes of one business a receiver's store holds at one time. Past it: `busy`. */
+/** How many permits of one business a receiver's store holds notes of at one time. Past it: `busy`. */
 export const CANCEL_NOTES_PER_BUSINESS = 64;
+/**
+ * How many notes of ONE permit still in force (`iat` less than a life of a list before the clock) the store holds, each
+ * by its digest, so that the same note again keeps its own time (Part 2 OBT-PMT-9.1-04). Past it: `busy`, as past the
+ * permits of a business. The business sends one new note before the last is two hours old: one or two are in force.
+ */
+const NOTES_KEPT_PER_PERMIT = 8;
 /** Each code of the check, in the order of the check. */
 export const CANCEL_CODES = Object.freeze(['ok', 'not_compact', 'bad_base64url', 'not_json', 'bad_header', 'bad_payload', 'no_key', 'wrong_key', 'bad_signature', 'not_yet']);
 
 const enc = new TextEncoder();
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const PERMIT = /^obt-permit:sha256:[A-Za-z0-9_-]{43}$/u;
 const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/u;
@@ -110,12 +115,15 @@ export async function checkCancelNote(note, options = {}) {
  *
  *   take(checked)              `checked`: what checkCancelNote answered for a note that passed. It answers
  *                                { took: true, at, again, kept }
- *                                    at     the receiver's time when it FIRST took a note for this permit of this
- *                                           business (the same note again, or another note for the same permit, gives
- *                                           the same `at` while the store holds it)
+ *                                    at     the receiver's time when it FIRST took THIS note (the same note again gives
+ *                                           the same `at` while the store holds it: Part 4 OBT-PRS-5.1-10, Part 11
+ *                                           OBT-TRM-7-25). A further note for the same permit gets the time of its own
+ *                                           take, and holds the permit's refusal one life of a list from it (Part 2
+ *                                           OBT-PMT-9.1-04); `cancelledAt` keeps the first time
+ *                                    again  true for the same note again
  *                                    kept   false for an OLD note (see below): it is taken, and it needs no memory
  *                                { took: false, code: 'busy' }   no room for a note of that business (or in all)
- *   cancelledAt(permit, from)  the `at` of the note that the store holds for that permit of THAT business, or null.
+ *   cancelledAt(permit, from)  the `at` of the FIRST note that the store holds for that permit of THAT business, or null.
  *                              `from` is the permit's own `sub_id`: a note of business B that names a permit of
  *                              business A never counts. This is the hook that checkPermit asks (`cancelledAt`).
  *   keptListsUsable(from)      false after a `busy` for that business (or for all): the receiver could not record a
@@ -123,9 +131,12 @@ export async function checkCancelNote(note, options = {}) {
  *                              the list again at each check), for as long as a list may live after the last `busy`.
  *
  * How long a note is held: at least the longest life of a list (Part 3 OBT-RCP-9.3-02), counted from the later of the
- * time the receiver took it and the note's own `iat`. No list that the business signed before the note lives longer,
- * so after that time every list in force was signed after the cancel and shows it. The store never forgets a note on
- * a read: it makes room only when a new note needs it, and then only of notes whose time has passed.
+ * time the receiver took it and the note's own `iat`, for the last note of that permit that it took. No list that the
+ * business signed before the note lives longer, so after that time every list in force was signed after the cancel and
+ * shows it. The store never forgets a note on a read: it makes room only when a new note needs it, and then only of
+ * notes whose time has passed. The business sends a new note for a permit that an issuer issued before the last one is
+ * that old, until the issuer's lists show the cancel (Part 2 OBT-PMT-5.8-03): one note per permit, held on, takes no
+ * more room.
  *
  * An OLD note (its `iat` is the longest life of a list or more before the take) takes no room: no list from before
  * it is in force any more. So someone who holds old notes of a business cannot spend that business's room with them.
@@ -136,7 +147,9 @@ export function makeCancelStore({ now = () => Math.floor(Date.now() / 1000), per
   if (typeof now !== 'function') throw new TypeError('now is a function');
   for (const n of [perBusiness, max, keepFor]) if (!Number.isSafeInteger(n) || n < 1) throw new TypeError('perBusiness, max and keepFor are whole numbers above 0');
   const clock = () => { const t = now(); if (!isDate(t)) throw new TypeError('now gives a NumericDate: a whole number of seconds from 0'); return t; };
-  const notes = new Map(); // `${from} ${permit}` -> { from, at, until }: both parts are in their forms, so neither holds a space
+  // `${from} ${permit}` -> { from, at, until, taken }: both parts are in their forms, so neither holds a space. `at` is
+  // the first take for the permit; `taken` holds each note of it by its digest: { at, iat }.
+  const notes = new Map();
   const held = new Map(); // from -> how many notes of it the store holds
   const busy = new Map(); // from -> until when its kept lists are not relied on
   let allBusyUntil = 0; // the same for every business: when `busy` itself has no room
@@ -151,6 +164,16 @@ export function makeCancelStore({ now = () => Math.floor(Date.now() / 1000), per
     }
   };
   const full = (from) => (held.get(from) ?? 0) >= perBusiness || notes.size >= max;
+  /**
+   * A full store never forgets a note that still counts: it says so, and the kept lists of that business stop
+   * counting. When this table has no room either, the kept lists of every business stop counting.
+   */
+  const refuseBusy = (from, t) => {
+    for (const [f, until] of busy) if (until <= t) busy.delete(f);
+    if (busy.size >= max && !busy.has(from)) allBusyUntil = Math.max(allBusyUntil, t + keepFor);
+    else busy.set(from, t + keepFor);
+    return { took: false, code: 'busy' };
+  };
   return {
     take(checked) {
       if (!isObject(checked) || checked.ok !== true || typeof checked.from !== 'string' || !KEY.test(checked.from) || typeof checked.permit !== 'string' || !PERMIT.test(checked.permit)
@@ -158,18 +181,22 @@ export function makeCancelStore({ now = () => Math.floor(Date.now() / 1000), per
       const t = clock();
       const name = nameOf(checked.from, checked.permit);
       const known = notes.get(name);
-      if (known) return { took: true, at: known.at, again: true, kept: true };
+      if (known) {
+        // 9.1-04: the notes of one permit count as one. The same note again changes nothing (its own `at`); a further
+        // note gets the time of this take and holds the permit a life of a list from it; an old one needs no memory.
+        for (const [d, n] of known.taken) if (n.iat + keepFor <= t && d !== checked.digest) known.taken.delete(d);
+        const same = known.taken.get(checked.digest);
+        if (same) return { took: true, at: same.at, again: true, kept: true };
+        if (checked.iat + keepFor <= t) return { took: true, at: t, again: false, kept: false };
+        if (known.taken.size >= NOTES_KEPT_PER_PERMIT) return refuseBusy(checked.from, t);
+        known.taken.set(checked.digest, { at: t, iat: checked.iat });
+        known.until = Math.max(known.until, Math.max(t, checked.iat) + keepFor);
+        return { took: true, at: t, again: false, kept: true };
+      }
       if (checked.iat + keepFor <= t) return { took: true, at: t, again: false, kept: false };
       if (full(checked.from)) makeRoom(t);
-      if (full(checked.from)) {
-        // A full store never forgets a note that still counts: it says so, and the kept lists of that business stop
-        // counting. When this table has no room either, the kept lists of every business stop counting.
-        for (const [from, until] of busy) if (until <= t) busy.delete(from);
-        if (busy.size >= max && !busy.has(checked.from)) allBusyUntil = Math.max(allBusyUntil, t + keepFor);
-        else busy.set(checked.from, t + keepFor);
-        return { took: false, code: 'busy' };
-      }
-      notes.set(name, { from: checked.from, at: t, until: Math.max(t, checked.iat) + keepFor });
+      if (full(checked.from)) return refuseBusy(checked.from, t);
+      notes.set(name, { from: checked.from, at: t, until: Math.max(t, checked.iat) + keepFor, taken: new Map([[checked.digest, { at: t, iat: checked.iat }]]) });
       held.set(checked.from, (held.get(checked.from) ?? 0) + 1);
       return { took: true, at: t, again: false, kept: true };
     },
@@ -203,7 +230,7 @@ export function makeCancelStore({ now = () => Math.floor(Date.now() / 1000), per
 //   signGot   async ({ note, at, from, to }) => the got note (obt-got+jwt, compact) with exactly those values, signed
 //             with this receiver's holder key, or with a permit that holds the act `got` (then with `permit`)
 // `got` is the receiver's signed word that it took the note, and when (got.mjs checkCancelGot): `at` is the time of
-// the FIRST take while the store holds the note. The business keeps it: a step that this receiver takes after `at`
+// the FIRST take of THAT note while the store holds it (a further note for the permit has its own). The business keeps it: a step that this receiver takes after `at`
 // under that permit does not bind the business (Part 2 OBT-PMT-8.4-01).
 //
 // A refusal has a word, as a refused step has: `final` (the same note will be refused again) or `again`.

@@ -51,6 +51,7 @@ import { IAT_TOLERANCE } from './step.mjs';
 import { needsRead } from './present.mjs';
 import { readClaims } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isDate, isObject, strictText } from './basics.mjs';
 
 export const DOOR_TYP = 'obt-door+jwt';
 /** The names of the top level of a door file (OBT Part 0, the naming rule): registered names, with their registered meaning. */
@@ -94,9 +95,6 @@ export const DOOR_CODES = Object.freeze({
 });
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 const has = (o, k) => Object.hasOwn(o, k);
 // The forms of Part 11 Annex E.1: one text for one digest (the last character holds four bits), and an https URL with
 // no user part, no query and no fragment. The door file is stricter on the host and the port (below).

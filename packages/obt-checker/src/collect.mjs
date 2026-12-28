@@ -64,6 +64,7 @@ import { permitDigestOf } from './permit.mjs';
 import { GOT_ACT } from './got.mjs';
 import { FORM_ROWS, payloadOf, oneBusiness, holdNote, requestNotesOf, readNotes, signersOfCall, problemText, gotProblemText, refusalStatusOf } from './receive.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject, strictText } from './basics.mjs';
 
 /** The top number of steps in one answer of a door (5.1-08). */
 export const COLLECT_MAX_STEPS = 8;
@@ -77,8 +78,6 @@ export const NOT_FROM_DOOR = 'not_from_door';
 export const BAD_ANSWER = 'bad_answer';
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 const NONCE = /^[A-Za-z0-9_-]{22,}$/u;
 const DEAL = /^[A-Za-z0-9_-]{21}[AQgw]$/u;

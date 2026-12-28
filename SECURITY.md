@@ -17,8 +17,8 @@ The site gives the same address in https://openbusinesstrust.eu/.well-known/secu
 ## What is in scope
 
 - The specification: a rule that lets a false or changed credential pass the check, or that shows data it should not.
-- The reference checker (`packages/obt-checker`), the receipt rules (`packages/receipt-rules`) and the VAT test sets
-  (`packages/obt-vat-conformance`).
+- The packages in `packages/`: the reference checker, the receipt rules, the VAT test sets, the issuer test, the test
+  kit and the specification's data.
 - The site openbusinesstrust.eu and its checker page.
 
 A credential that a company issued, or that company's systems: report it to that issuer, the editors' own company

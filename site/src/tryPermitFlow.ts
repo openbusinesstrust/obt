@@ -17,6 +17,7 @@ import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js'
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, freshNonce, type TryKeyData } from './tryKeyFlow.js';
 import { PERMIT_TRY_WORDS, type PermitTryWords } from './tryPermitWords.js';
+import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
 
 /** The acts the visitor may give, in the order of their numbers (OBT-PMT-5.5-01): a few of clause 5.5's fourteen. */
 export const PERMIT_ACTS = ['quote', 'order', 'accept', 'issue_invoice', 'pay'] as const;
@@ -314,15 +315,15 @@ function permitRowsOf(W: PermitTryWords, o: PermitTry, lang: SiteLang): string {
 }
 
 /** The steps, each with its answer, its code and a link to its row of Part 2 clause 8.3. */
-function permitStepsOf(W: PermitTryWords, r: PermitCheckResult): string {
-  const items = PERMIT_STEP_IDS.map((id) => {
+function permitStepsOf(W: PermitTryWords, r: PermitCheckResult, lang: SiteLang): string {
+  const items = PERMIT_STEP_IDS.map((id): ShownStep => {
     const s = r.steps.find((x) => x.id === id);
-    const [mark, cls, detail] = !s ? ['·', 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
     const rule = PERMIT_STEP_IN_PART2[id];
     const more = `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART2_ADDRESS}#${rule}">${escapeHtmlValue(fillWord(W.rule, { id: rule }))}</a></span>`;
-    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(W.steps[id] ?? id)}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}</span></li>`;
+    return { tone, mark, html: `<b>${escapeHtmlValue(W.steps[id] ?? id)}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
 
 /**
@@ -342,7 +343,7 @@ export function renderPermitTry(o: PermitTry, lang: SiteLang = 'en'): { html: st
   const card = `<article class="answer tone-${v.tone}">`
     + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
     + permitRowsOf(W, o, lang)
-    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${permitStepsOf(W, r)}</details>`
+    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${permitStepsOf(W, r, lang)}</details>`
     + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
     + '</article>';
   return { html: `<p class="lesson">${lesson}</p>${card}`, said: `${v.title}. ${fillWord(word, { act })}` };

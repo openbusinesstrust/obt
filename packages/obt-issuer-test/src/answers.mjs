@@ -12,6 +12,7 @@
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { repeatedJsonMember, strayMemberOf } from '@openbusinesstrust/vat-conformance';
+import { isObject } from './basics.mjs';
 
 export const ANSWERS_FORMAT = 'obt-issuer-test-answers/v0';
 /** The name of the answers file in an answers folder. */
@@ -35,7 +36,6 @@ const isPolicyOid = (v) => typeof v === 'string' && v.length <= 128 && POLICY_OI
  */
 export const isSealPolicies = (v) => Array.isArray(v) && v.length >= 1 && v.length <= MAX_SEAL_POLICIES && [...v].every(isPolicyOid) && new Set(v).size === v.length;
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '' && v === v.trim();
 const hasOnly = (o, names) => isObject(o) && Object.keys(o).length === names.length && names.every((n) => Object.hasOwn(o, n));
 /**

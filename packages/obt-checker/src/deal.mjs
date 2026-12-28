@@ -58,6 +58,7 @@ import { b64urlToBytes } from './index.mjs';
 import { ANSWERS, stepDigestOf, STEP_TYP_1, STEP_TYPS, isQuantity, quantityUnits, quantityText, stepMembersOf } from './step.mjs';
 import { isRefusalCode, refusalWordOf } from './refused.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject, strictText } from './basics.mjs';
 
 const PROPOSALS = ['quote', 'offer', 'order']; // clause 3.1
 /** The kinds that always answer a step (5.2-02). */
@@ -68,8 +69,6 @@ const MUST_ANSWER = ['accept', 'decline', 'sealed', 'deliver', 'confirm'];
  * `more.refused`; a step refused with any other code is not of the record.
  */
 export const LATE_CODES = Object.freeze(['answered_closed', 'answered_expired', 'step_expired', 'deal_declined', 'answered_signer_cancelled']);
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isTime = (n) => Number.isSafeInteger(n) && n >= 0;
 const refuse = (code, detail) => ({ ok: false, code, detail });
 

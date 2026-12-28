@@ -3,9 +3,10 @@
  * start page's table), and one drawing of its flow; on the start page, a reading path for each role. It adds no rule:
  * each sentence restates the part's own executive summary or scope, and the part's text governs.
  *
- * The drawings are plain SVG made here, inline in the page (the page's CSP loads nothing; an inline <svg> is markup,
- * not an image). Their colours come from the page's own style through classes, never a style attribute.
+ * The drawings are plain lists of words in the page, laid out by its style: the page loads nothing for them, and a
+ * screen reader reads each in its order.
  */
+import { annexSlugOf, COUNTRIES, countryNames } from './countries.js';
 import { esc } from './specMarkdown.js';
 
 /** A drawing: boxes from left to right, each arrow between two boxes with its words. */
@@ -129,7 +130,7 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
     short: [
       'The other parts name no country. Where a rule needs one country\'s value, such as its document kinds or its exemption codes, it reads it from that country\'s annex.',
       'Each annex fills the same slots, in words and in one machine-readable file that one schema checks.',
-      'Portugal, Spain, Germany and France have their annexes today.',
+      `Countries with an annex today: ${countryNames('en')}.`,
     ],
     proves: 'Which national value a rule reads, and where',
     flow: {
@@ -138,30 +139,13 @@ export const SPEC_GUIDE: Readonly<Record<string, PageGuide>> = {
       caption: 'A second country is a new annex, never a change of the parts.',
     },
   },
-  'part-7-pt': {
+  // Each country's annex, from the one country list (countries.ts).
+  ...Object.fromEntries(COUNTRIES.map((c) => [annexSlugOf(c), {
     short: [
-      'Portugal\'s values for the slots of Part 7: its document kinds, its exemption codes and their table, its regions, its withholding, and the sources of a Business Key\'s facts.',
+      `The values of this country for the slots of Part 7: ${c.holds}.`,
       'Its machine-readable twin is the file a checker reads.',
     ],
-  },
-  'part-7-es': {
-    short: [
-      'Spain\'s values for the slots of Part 7: its invoice types, the AEAT\'s exemption codes and their EU categories, its acts and the form of an article, its withholding, and the sources of a Business Key\'s facts.',
-      'Its machine-readable twin is the file a checker reads.',
-    ],
-  },
-  'part-7-de': {
-    short: [
-      'Germany\'s values for the slots of Part 7: its document kinds, the Umsatzsteuergesetz\'s provisions and their EU categories, the form of an article, which number `seller.tax_id` holds, and the sources of a Business Key\'s facts.',
-      'Its machine-readable twin is the file a checker reads.',
-    ],
-  },
-  'part-7-fr': {
-    short: [
-      'France\'s values for the slots of Part 7: its document types, its regions, its acts and the form of an article with its LexPin path, the words an invoice carries, and its reporting regimes.',
-      'Its machine-readable twin is the file a checker reads.',
-    ],
-  },
+  }])),
   'part-8': {
     short: [
       'The threats to each part, with the control that meets each, and the personal data each part holds.',
@@ -258,42 +242,18 @@ export const READING_PATHS: ReadonlyArray<{ who: string; pages: readonly string[
   { who: 'You review privacy, security or the law', pages: ['part-0', 'part-8', 'part-9', 'part-10'] },
 ];
 
-const BOX_W = 168;
-const GAP = 120;
-const BOX_H = 56;
-const TOP = 30;
-
-/** The words of a box, in one or two lines, centred. */
-function boxText(x: number, words: string): string {
-  const lines = words.split('\n');
-  const mid = TOP + BOX_H / 2;
-  const first = mid - ((lines.length - 1) * 18) / 2 + 5;
-  return lines.map((l, i) => `<text class="fl-box-t" x="${x + BOX_W / 2}" y="${first + i * 18}" text-anchor="middle">${esc(l)}</text>`).join('');
-}
-
-/** The drawing of one flow, as inline SVG with its caption. `id` makes its title's id unique on the page. */
-export function flowSvg(flow: Flow, id: string): string {
+/**
+ * The drawing of one flow: its boxes in a row, with an arrow and its words between each two. It is a list of words, so
+ * a screen reader reads it in order, and on a phone the boxes stand one under the other at full size.
+ */
+export function flowHtml(flow: Flow, id: string): string {
   if (flow.boxes.length < 2 || flow.boxes.length > 4) throw new Error(`a drawing has 2 to 4 boxes: ${id}`);
   if (flow.arrows.length !== flow.boxes.length - 1) throw new Error(`a drawing has one arrow between each two boxes: ${id}`);
-  const width = flow.boxes.length * BOX_W + (flow.boxes.length - 1) * GAP;
-  const height = TOP + BOX_H + 12;
-  const parts: string[] = [];
-  flow.boxes.forEach((b, i) => {
-    const x = i * (BOX_W + GAP);
-    parts.push(`<rect class="fl-box" x="${x + 1}" y="${TOP}" width="${BOX_W - 2}" height="${BOX_H}" rx="8"/>`, boxText(x, b));
-    if (i < flow.arrows.length) {
-      const x1 = x + BOX_W + 6;
-      const x2 = x + BOX_W + GAP - 6;
-      const y = TOP + BOX_H / 2;
-      parts.push(
-        `<line class="fl-arrow" x1="${x1}" y1="${y}" x2="${x2 - 8}" y2="${y}"/>`,
-        `<path class="fl-head" d="M${x2 - 10} ${y - 6} L${x2} ${y} L${x2 - 10} ${y + 6} Z"/>`,
-        `<text class="fl-arrow-t" x="${(x1 + x2) / 2}" y="${TOP - 10}" text-anchor="middle">${esc(flow.arrows[i])}</text>`,
-      );
-    }
-  });
-  const title = `${flow.boxes.map((b) => b.replace(/\n/g, ' ')).join(' → ')}. ${flow.caption}`;
-  return `<figure class="flow"><svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="flow-${esc(id)}"><title id="flow-${esc(id)}">${esc(title)}</title>${parts.join('')}</svg><figcaption>${esc(flow.caption)}</figcaption></figure>`;
+  const items = flow.boxes.flatMap((b, i) => [
+    `<li class="box">${b.split('\n').map(esc).join('<br>')}</li>`,
+    ...(i < flow.arrows.length ? [`<li class="to">${esc(flow.arrows[i])}</li>`] : []),
+  ]);
+  return `<figure class="flow"><ol>${items.join('')}</ol><figcaption>${esc(flow.caption)}</figcaption></figure>`;
 }
 
 /** The "In short" box of a page. */

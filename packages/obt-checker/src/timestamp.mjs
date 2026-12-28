@@ -17,9 +17,10 @@
 // This reader reads no revocation list. A good answer carries the chain that holds now (`certificates`), and
 // checkReceipt reads the CRLs of that chain (index.mjs: a listed certificate is `stamp_revoked`, not relied on).
 
-import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy, anchorsRead } from './x509.mjs';
+import { tlv, children, oidOf, parseCertificate, importKey, rawEcdsa, sameBytes, nameValue, issuedBy, anchorsRead, maySignCertificates } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { strictText } from './basics.mjs';
 
 /** "This checker cannot read this" (an algorithm, a curve): the stamp is not relied on, never called broken. */
 class Unsupported extends Error {}
@@ -32,7 +33,7 @@ function iatOf(issuerJwt) {
   try {
     const part = String(issuerJwt).split('.')[1] ?? '';
     const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((part.length + 3) % 4);
-    const iat = parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))).iat;
+    const iat = parseIJson(strictText.decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))).iat;
     return typeof iat === 'number' ? iat : null;
   } catch {
     return null;
@@ -114,8 +115,6 @@ function essCertIdOf(bytes, attrs) {
   return { hash: 'SHA-256', certHash: octets(bytes, id[0]) };
 }
 
-/** Whether a certificate may sign certificates: a CA, with keyCertSign when it states its key usage. */
-const maySignCertificates = (c) => c.isCa && (c.keyUsage === null || c.keyUsage.has(5));
 
 /** A reply larger than this is not read (a real one is a few KB; the landing page takes a stamp file of at most this). */
 export const MAX_REPLY_BYTES = 64 * 1024;

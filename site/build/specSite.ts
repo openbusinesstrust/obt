@@ -13,9 +13,13 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type RenderContext } from './specMarkdown.js';
-import { PACKS_DIR, testPackPages, testsIndexMd, type TestedEngine } from './testsSite.js';
+import { DESIGN_STYLE, FONT_FILES, FONT_LICENCE, ICON_LINK, topBarHtml, type SiteSection } from './design.js';
+import { annexFileOf, annexSlugOf, COUNTRIES, countryProblems, fillCountries, twinFileOf } from './countries.js';
+import { countriesIndexMd, countryLinksHtml, countryPagesOf } from './countriesPage.js';
+import { PACKS_DIR } from './packs.js';
+import { testPackPages, testsIndexMd, testsLlmsLines, type TestedEngine } from './testsSite.js';
 import type { LegalRefHref } from './legalRefLinks.js';
-import { flowSvg, READING_PATHS, shortHtml, SPEC_GUIDE } from './specGuide.js';
+import { flowHtml, READING_PATHS, shortHtml, SPEC_GUIDE } from './specGuide.js';
 import { zipOf, type ZipEntry } from './zipFiles.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
@@ -23,31 +27,38 @@ export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
 const LEXPIN_REPOSITORY = 'https://github.com/lexpin-standard/lexpin';
 const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The pages of the specification, in the order of the menu. Every `.md` file under `spec/` is one of them. */
-export const SPEC_PAGES = [
-  { slug: 'part-0', file: 'spec/obt-part0-overview.md', menu: 'Part 0 · Overview and principles' },
-  { slug: 'part-1', file: 'spec/obt-part1-business-key.md', menu: 'Part 1 · Business Key' },
-  { slug: 'part-2', file: 'spec/obt-part2-agent-permit.md', menu: 'Part 2 · Agent Permit' },
-  { slug: 'part-2-mandate-profile', file: 'spec/agent-permit-v0/mandate-profile-conformance.md', menu: 'Part 2 · The mandate profile and the ODRL practices' },
-  { slug: 'part-3', file: 'spec/obt-part3-compliance-receipt.md', menu: 'Part 3 · Compliance Receipt' },
-  { slug: 'part-4', file: 'spec/obt-part4-present-outline.md', menu: 'Part 4 · Present (minimum)' },
-  { slug: 'part-5', file: 'spec/obt-part5-trust-registry.md', menu: 'Part 5 · Trust registry' },
-  { slug: 'part-6', file: 'spec/obt-part6-checking-and-tests.md', menu: 'Part 6 · Checking and tests' },
-  { slug: 'part-7', file: 'spec/obt-part7-country-annexes.md', menu: 'Part 7 · Country annexes' },
-  { slug: 'part-7-pt', file: 'spec/obt-part7-pt-annex.md', menu: 'Part 7 · Portugal annex' },
-  { slug: 'part-7-es', file: 'spec/obt-part7-es-annex.md', menu: 'Part 7 · Spain annex' },
-  { slug: 'part-7-de', file: 'spec/obt-part7-de-annex.md', menu: 'Part 7 · Germany annex' },
-  { slug: 'part-7-fr', file: 'spec/obt-part7-fr-annex.md', menu: 'Part 7 · France annex' },
-  { slug: 'part-8', file: 'spec/obt-part8-privacy-and-security.md', menu: 'Part 8 · Privacy and security' },
-  { slug: 'part-9', file: 'spec/obt-part9-governance.md', menu: 'Part 9 · Governance' },
-  { slug: 'part-10', file: 'spec/obt-part10-legal-references.md', menu: 'Part 10 · Legal references' },
-  { slug: 'part-11', file: 'spec/obt-part11-signed-terms.md', menu: 'Part 11 · Signed Terms' },
-  { slug: 'part-12', file: 'spec/obt-part12-track-record-outline.md', menu: 'Part 12 · Track Record (outline)' },
-  { slug: 'examples', file: 'spec/obt-examples.md', menu: 'Examples · one file for each step' },
-  { slug: 'glossary', file: 'spec/obt-glossary.md', menu: 'Glossary' },
-  { slug: 'open-points', file: 'spec/obt-open-points.md', menu: 'Open points' },
-  { slug: 'rulebook-receipt', file: 'spec/rulebooks/obt-receipt-rulebook-v0.md', menu: 'EU rulebook · Compliance Receipt' },
-] as const;
+/** The three groups of the menu: what an agent uses, the rules those parts share, and where to look something up. */
+const MENU_GROUPS = ['The parts an agent uses', 'The rules they share', 'Look things up'] as const;
+type MenuGroup = (typeof MENU_GROUPS)[number];
+const [USED, SHARED, LOOK_UP] = MENU_GROUPS;
+interface SpecPage { slug: string; file: string; name: string; group: MenuGroup; /** The number of a part. */ part?: number; country?: string }
+const part = (n: number, file: string, name: string, group: MenuGroup): SpecPage => ({ slug: `part-${n}`, file: `spec/${file}`, name, group, part: n });
+
+/** The pages of the specification, in their order. Every `.md` file under `spec/` is one of them. */
+export const SPEC_PAGES: readonly SpecPage[] = [
+  part(0, 'obt-part0-overview.md', 'Overview and principles', SHARED),
+  part(1, 'obt-part1-business-key.md', 'Business Key', USED),
+  part(2, 'obt-part2-agent-permit.md', 'Agent Permit', USED),
+  { slug: 'part-2-mandate-profile', file: 'spec/agent-permit-v0/mandate-profile-conformance.md', name: 'The mandate profile and ODRL', group: LOOK_UP },
+  part(3, 'obt-part3-compliance-receipt.md', 'Compliance Receipt', USED),
+  part(4, 'obt-part4-present-outline.md', 'Present (minimum)', USED),
+  part(5, 'obt-part5-trust-registry.md', 'Trust registry', SHARED),
+  part(6, 'obt-part6-checking-and-tests.md', 'Checking and tests', SHARED),
+  part(7, 'obt-part7-country-annexes.md', 'Country annexes', SHARED),
+  // The country annexes, from the one country list (countries.ts). The menu holds them under its one line "Countries".
+  ...COUNTRIES.map((c) => ({ slug: annexSlugOf(c), file: annexFileOf(c), name: `${c.names.en} annex`, group: LOOK_UP, country: c.code })),
+  part(8, 'obt-part8-privacy-and-security.md', 'Privacy and security', SHARED),
+  part(9, 'obt-part9-governance.md', 'Governance', SHARED),
+  part(10, 'obt-part10-legal-references.md', 'Legal references', SHARED),
+  part(11, 'obt-part11-signed-terms.md', 'Signed Terms', USED),
+  part(12, 'obt-part12-track-record-outline.md', 'Track Record (outline)', USED),
+  { slug: 'examples', file: 'spec/obt-examples.md', name: 'Examples', group: LOOK_UP },
+  { slug: 'glossary', file: 'spec/obt-glossary.md', name: 'Glossary', group: LOOK_UP },
+  { slug: 'open-points', file: 'spec/obt-open-points.md', name: 'Open points', group: LOOK_UP },
+  { slug: 'rulebook-receipt', file: 'spec/rulebooks/obt-receipt-rulebook-v0.md', name: 'EU rulebook of the receipt', group: LOOK_UP },
+];
+/** How a sentence or the search names a page: "Part 3: Compliance Receipt". */
+const pageNameOf = (p: SpecPage): string => (p.part === undefined ? p.name : `Part ${p.part}: ${p.name}`);
 
 /** The examples' folder (the page `examples`), and the zip of it that the site serves in it (no zip is in the tree). */
 export const EXAMPLES_DIR = 'spec/examples-v0';
@@ -74,7 +85,8 @@ export function examplesZipEntries(root: string): ZipEntry[] {
   return [...inFolder.map((n) => `examples-v0/${n}`), ...outside].map((name) => ({ name, bytes: fs.readFileSync(path.join(spec, name)) }));
 }
 
-/** The landing page's own files (its Portuguese and Spanish pages in their folders), served as they are. */
+/** The landing page's own files (its Portuguese and Spanish pages in their folders), served as they are but for the
+ * places the country list and the test sets fill (LISTED). */
 const SITE_ROOT_FILES = ['index.html', 'pt/index.html', 'es/index.html', 'obt.md', 'llms.txt', 'robots.txt', 'issuers.json', 'implementations.json', 'time-stamp-authorities.json'];
 /** The receipt's type, at the address its `vct` names (Part 3, OBT-RCP-5.2-03). */
 const VCT_FILES: Record<string, string> = {
@@ -101,6 +113,22 @@ const VCT_FILES: Record<string, string> = {
   'spec/agent-permit-v0/mandate-record-entry-v0.schema.json': 'spec/agent-permit-v0/mandate-record-entry-v0.schema.json',
   'spec/agent-permit-v0/mandate-export-v0.schema.json': 'spec/agent-permit-v0/mandate-export-v0.schema.json',
 };
+/**
+ * The places of `obt.md` and `llms.txt` that lists fill, so no country and no test set is written there by hand. A place
+ * that no list fills is refused.
+ */
+const LISTED: ReadonlySet<string> = new Set(['obt.md', 'llms.txt']);
+function fillLists(file: string, text: string, root: string): string {
+  const lists: Record<string, () => string> = {
+    'countries:annexes': () => COUNTRIES.map((c) => `- [Part 7: ${c.names.en} annex](${ORIGIN}/spec/${annexSlugOf(c)}.md): the country rules of ${c.names.en}, for an invoice's receipt and a business's key`).join('\n'),
+    'countries:data': () => COUNTRIES.map((c) => `- [${c.names.en} annex data](${ORIGIN}/${twinFileOf(c)}): the machine-readable twin of Part 7`).join('\n'),
+    tests: () => testsLlmsLines(root, ORIGIN),
+  };
+  return fillCountries(text, 'en').replace(/\{([a-z]+(?::[a-z]+)?)\}(?=\n)/g, (_m, key: string) => {
+    if (!Object.hasOwn(lists, key)) throw new Error(`site/${file} names a list the site does not have: {${key}}`);
+    return lists[key]();
+  });
+}
 /** A note for the editors at the top of a part: no page is built from a part that holds one. */
 const PRIVATE_NOTE = /^> \*\*For us (?:only)/m;
 /** Where a test set page's relative links resolve from: the package of the sets. */
@@ -156,93 +184,85 @@ function termsUsed(md: string, terms: readonly GlossaryTerm[]): GlossaryTerm[] {
 }
 
 /** What a page shows between its title and its text: the "In short" box, its drawing, the terms it uses, the print button. */
-function leadHtml(slug: string, used: readonly GlossaryTerm[]): string {
+function leadHtml(slug: string, used: readonly GlossaryTerm[], links = ''): string {
   const guide = SPEC_GUIDE[slug];
   if (!guide) throw new Error(`the page ${slug} has no entry in specGuide.ts SPEC_GUIDE`);
   const terms = used.length
     ? `<details class="terms"><summary>Terms used on this page (${used.length})</summary><p>${used.map((t) => `<a href="/spec/glossary#${t.anchor}">${esc(t.words)}</a>`).join(', ')}</p></details>`
     : '';
-  return `<p class="tools"><button type="button" id="print" hidden>Print or save as PDF</button></p>${shortHtml(guide)}${guide.flow ? flowSvg(guide.flow, slug) : ''}${terms}`;
+  return `<p class="tools"><button type="button" class="btn" id="print" hidden>Print or save as PDF</button></p>${shortHtml(guide)}${links}${guide.flow ? flowHtml(guide.flow, slug) : ''}${terms}`;
 }
 
-const BRAND = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>';
-
-export const SPEC_STYLE = `:root{
-  --bg:#f7f7f4;--paper:#ffffff;--line:#e3e3dd;--line-strong:#cfcfc7;--fg:#1a1a18;--muted:#5a5a55;--accent:#106b5e;--accent-soft:#e3f1ee;--code-bg:#f0f0ec;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
-*{box-sizing:border-box}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
-a{color:var(--accent);text-underline-offset:2px}
-code,pre{font-family:var(--mono);font-size:.86em}
-code{background:var(--code-bg);border-radius:4px;padding:.08em .3em;overflow-wrap:anywhere}
-pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;line-height:1.45}
+/** The style of the spec's and the test sets' pages, after the one design of the site (design.ts). */
+export const SPEC_STYLE = `${DESIGN_STYLE}
+html{scroll-padding-top:92px}
+code{background:var(--code-bg);border-radius:5px;padding:.08em .3em;overflow-wrap:anywhere}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5}
 pre code{background:none;padding:0;overflow-wrap:normal}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top .in{max-width:1280px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--fg);text-decoration:none}
-.brand svg{color:var(--accent);flex:none}
-.top nav{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14.5px;margin-left:auto}
-.top nav a{color:var(--muted);text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:var(--fg)}
-.layout{max-width:1280px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px}
-.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 72px);overflow-y:auto;padding:24px 0;font-size:14px}
-.side ol{list-style:none;margin:0;padding:0}
-.side li{margin:2px 0}
-.side a{display:block;color:var(--muted);text-decoration:none;padding:3px 8px;border-radius:6px}
-.side a:hover{color:var(--fg);background:var(--paper)}
-.side a[aria-current]{color:var(--fg);font-weight:600;background:var(--accent-soft)}
-.side .toc{margin:4px 0 8px 10px;border-left:1px solid var(--line);padding-left:6px;font-size:13px}
-.side h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 8px 6px}
+.layout{max-width:1388px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:56px}
+.side{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 72px);overflow-y:auto;padding:36px 0;font-size:16px;line-height:1.35}
+.side ol,.menu-small ol{list-style:none;margin:0;padding:0}
+.menu-h{margin:26px 0 6px;padding:0 12px;font:450 15px/1.3 var(--mono);letter-spacing:-.05em;color:var(--black)}
+.side a,.menu-small a{display:flex;gap:10px;color:var(--black);text-decoration:none;padding:7px 12px;border-radius:8px}
+.side a:hover,.menu-small a:hover{background:var(--bone-deep)}
+.side a[aria-current],.menu-small a[aria-current]{background:var(--black);color:var(--bone)}
+.no{flex:none;width:20px;font-variant-numeric:tabular-nums}
+.side .toc{margin:4px 0 10px 22px;font-size:14.5px}
+.side .toc a{padding:4px 10px;color:var(--text)}
+.here{margin:3px 0 6px 18px!important}
 .menu-small{display:none}
-main{min-width:0;padding:28px 0 64px;max-width:860px}
-main h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
-main h2{font-size:22px;margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
-main h3{font-size:18px;margin:28px 0 8px}
-main h4,main h5,main h6{font-size:16px;margin:22px 0 6px}
-.self{visibility:hidden;text-decoration:none;color:var(--muted);font-weight:400}
+main{min-width:0;padding:40px 0 80px;max-width:1050px;overflow-wrap:break-word}
+main h1{font-size:clamp(33px,4.6vw,60px);margin:0 0 20px;letter-spacing:-.06em;line-height:1.04}
+main h2{font-size:clamp(25px,2.4vw,32px);margin:60px 0 14px}
+main h3{font-size:20px;line-height:1.3;margin:34px 0 8px}
+main h4,main h5,main h6{font-size:17px;margin:26px 0 6px}
+main p,main li{max-width:78ch}
+.self{visibility:hidden;text-decoration:none;color:var(--faint);font-weight:400}
 h2:hover .self,h3:hover .self,h4:hover .self,.self:focus{visibility:visible}
-blockquote{margin:16px 0;padding:4px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted)}
-.table{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
-th{font-weight:600;background:var(--bg)}
-tbody tr:last-child td{border-bottom:0}
-tr:target{background:var(--accent-soft)}
+blockquote{margin:18px 0;padding:6px 20px;border:1px solid var(--line-strong);border-radius:10px;color:var(--text)}
+.table{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+th{font-weight:650;border-bottom-color:var(--black)}
+tr:target{background:var(--yellow-soft)}
 td.rid-cell{white-space:nowrap}
 td code{overflow-wrap:normal}
 a.rid{font-family:var(--mono);font-size:.86em}
-.meta{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:48px;padding-top:14px}
-.meta p{margin:4px 0}
-.parts td:first-child{white-space:nowrap}
+.parts th:first-child{width:34%}.parts td:last-child{white-space:nowrap}
+.countries td{padding-block:16px}
+.countries td strong{font:450 24px/1.1 var(--mono);letter-spacing:-.055em}
+.links{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 24px}
+.meta{font-size:15px;color:var(--muted);border-top:1px solid var(--line-strong);margin-top:72px;padding-top:20px}
+.meta p{margin:6px 0}
 .search{position:relative}
-.search input{font:inherit;font-size:14.5px;width:240px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--fg)}
-.q-out{position:absolute;right:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 32px));max-height:60vh;overflow-y:auto;background:var(--paper);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.12);z-index:10}
-.q-out a{display:block;padding:8px 12px;text-decoration:none;color:var(--fg);border-bottom:1px solid var(--line)}
-.q-out a:last-child{border-bottom:0}
-.q-out a:hover,.q-out a:focus{background:var(--accent-soft)}
-.q-out b{font-weight:600}
-.q-out span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.q-out p{margin:0;padding:10px 12px;color:var(--muted);font-size:14px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.short{margin:8px 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.short-h{margin:0 0 4px;font-weight:650}
-.short ul{margin:0;padding-left:20px}
-.flow{margin:0 0 18px}
-.flow svg{display:block;width:100%;height:auto;max-width:860px}
-.fl-box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
-.fl-box-t{font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--fg)}
-.fl-arrow{stroke:var(--muted);stroke-width:1.5}
-.fl-head{fill:var(--muted)}
-.fl-arrow-t{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--muted)}
-.flow figcaption{font-size:14px;color:var(--muted);margin-top:4px}
-.terms{margin:0 0 18px;font-size:14px}
-.terms summary{cursor:pointer;color:var(--muted)}
-.terms p{margin:6px 0 0}
-.tools{margin:0 0 12px}
-.tools button{font:inherit;font-size:14px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper);color:var(--fg);cursor:pointer}
+.search input{display:block;width:264px;height:46px;padding:0 14px;border:0;border-radius:9px;background:var(--black-soft);color:var(--bone);box-shadow:0 0 0 1px var(--edge);font:inherit;font-size:16px}
+.search input::placeholder{color:var(--ash);opacity:1}
+.q-out{position:absolute;right:0;top:calc(100% + 8px);width:min(540px,calc(100vw - 32px));max-height:60vh;overflow-y:auto;background:var(--white);color:var(--black);border-radius:12px;box-shadow:var(--float);z-index:10}
+.top .q-out a{display:block;padding:11px 16px;border-radius:0;border-bottom:1px solid var(--line)}
+.top .q-out a:last-child{border-bottom:0}
+.top .q-out a:hover,.top .q-out a:focus{background:var(--bone-deep);outline-offset:-3px;outline-color:var(--black)}
+.q-out b{font-weight:650}
+.q-out span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.q-out p{margin:0;padding:12px 16px;color:var(--muted)}
+.short{margin:0 0 24px;padding:20px 24px;border-radius:12px;background:var(--bone-deep)}
+.short-h{margin:0 0 6px;font-weight:650;font-size:18px}
+.short ul{margin:0;padding-left:20px}.short li{margin:4px 0}
+.flow{margin:32px 0}
+.flow ol{display:flex;list-style:none;margin:0;padding:0;max-width:960px}
+.flow .box{flex:1 1 0;display:grid;place-content:center;min-height:76px;padding:10px 12px;border-radius:10px;background:var(--black);color:var(--bone);text-align:center;font-weight:500;line-height:1.25}
+.flow .to{position:relative;flex:0 0 124px;display:grid;grid-template-rows:1fr 10px 1fr;align-items:end;padding:0 10px;text-align:center;font-size:15px;line-height:1.2;color:var(--text)}
+.flow .to::before{content:"";position:absolute;left:10px;right:12px;top:50%;height:2px;background:var(--black)}
+.flow .to::after{content:"";position:absolute;right:12px;top:50%;width:9px;height:9px;margin-top:-4.5px;border:solid var(--black);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.flow figcaption{font-size:15.5px;color:var(--text);margin-top:14px;max-width:78ch}
+.terms{margin:0 0 24px}
+.terms summary{cursor:pointer;font-weight:600;color:var(--black)}
+.terms p{margin:8px 0 0}
+.tools{margin:0 0 24px}
+.tools .btn{min-height:40px;padding:0 14px;font-size:15px}
 @media print{
   .top,.side,.menu-small,.tools,.search,.self,.terms{display:none!important}
-  body{background:#fff;font-size:11pt}
+  body{background:var(--white);font-size:11pt}
   .layout{display:block;max-width:none;padding:0}
   main{max-width:none;padding:0}
   .table{overflow:visible;border:0}
@@ -254,19 +274,32 @@ a.rid{font-family:var(--mono);font-size:.86em}
   main a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em}
 }
 @media (max-width:900px){
-  .search{flex-basis:100%}
+  .search{order:4;flex-basis:100%;margin-bottom:6px}
   .search input{width:100%}
   .q-out{left:0;right:auto;width:100%}
   .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .side{display:none}
-  html{scroll-padding-top:120px}
-  .menu-small{display:block;margin:16px 0 20px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:14.5px}
-  .menu-small summary{cursor:pointer;padding:10px 14px;font-weight:600}
-  .menu-small ol{list-style:none;margin:0;padding:0 8px 10px}
-  .menu-small a{display:block;padding:6px 8px;color:var(--muted);text-decoration:none}
-  .menu-small a[aria-current]{color:var(--fg);font-weight:600}
+  html{scroll-padding-top:16px}
+  .menu-small{display:block;margin:0 0 28px;border-radius:10px;background:var(--bone-deep)}
+  .menu-small summary{cursor:pointer;padding:13px 16px;font-weight:600}
+  .menu-small nav{padding:0 6px 12px}
+  .menu-small .menu-h{margin-top:16px}
   .menu-small .toc{display:none}
-  main{padding-top:16px}
+  main{padding-top:20px}
+}
+@media (max-width:640px){
+  .parts thead,.countries thead{display:none}
+  .parts table,.parts tbody,.countries tbody,.parts tr{display:block}
+  .parts tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  .parts td{display:block;padding:2px 0;border:0;white-space:normal!important}
+  .countries tr{display:flex;flex-wrap:wrap;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .countries td{padding:0;border:0}.countries td:first-child{flex-basis:100%}
+  .countries td:last-child::before{content:"Law read on "}
+  .flow ol{flex-direction:column}
+  .flow .box{min-height:60px}
+  .flow .to{flex-basis:auto;min-height:52px;grid-template-rows:auto;align-content:center;padding:0 0 0 calc(50% + 20px);text-align:left}
+  .flow .to::before{left:50%;right:auto;top:6px;bottom:8px;width:2px;height:auto;margin-left:-1px}
+  .flow .to::after{left:50%;right:auto;top:auto;bottom:8px;margin:0 0 0 -4.5px;transform:rotate(135deg)}
 }`;
 
 /**
@@ -298,7 +331,7 @@ document.addEventListener('click',function(ev){if(!wrap.contains(ev.target))out.
 })();`;
 
 /** The page's Content Security Policy: its one style block and its one script by their hashes; it fetches only this site. */
-export const SPEC_CSP = `default-src 'none'; style-src 'sha256-${sha256b64(SPEC_STYLE)}'; script-src 'sha256-${sha256b64(SPEC_SCRIPT)}'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'`;
+export const SPEC_CSP = `default-src 'none'; style-src 'sha256-${sha256b64(SPEC_STYLE)}'; script-src 'sha256-${sha256b64(SPEC_SCRIPT)}'; connect-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'`;
 
 interface PageIn {
   slug: string; title: string; description: string; body: string; mdPath: string;
@@ -306,25 +339,39 @@ interface PageIn {
   lead?: string;
   jsonLd: Record<string, unknown> | null; source: string | null; canonical: string | null;
   /** The VAT test sets' pages have their own menu and their own place in the top bar. */
-  section?: 'spec' | 'tests'; menu?: string;
+  section?: SiteSection; menu?: string;
 }
+
+/** One line of a menu: its number, when it has one, its words, and what stands under it. */
+const menuLine = (href: string, words: string, current: boolean, under = '', no?: number): string => `<li><a href="${href}"${current ? ' aria-current="page"' : ''}>${no === undefined ? '' : `<span class="no">${no}</span>`}<span>${esc(words)}</span></a>${under}</li>`;
 
 /** The menu of the test sets' pages: the start page, then each set. */
-function testsMenuHtml(current: string, packs: ReadonlyArray<{ slug: string }>): string {
-  const items = packs.map((p) => `<li><a href="/tests/${p.slug}"${p.slug === current ? ' aria-current="page"' : ''}>${esc(p.slug)}</a></li>`).join('');
-  return `<ol><li><a href="/tests/"${current === 'index' ? ' aria-current="page"' : ''}>The VAT test sets</a></li>${items}</ol>`;
+function testsMenuHtml(current: string, packs: ReadonlyArray<{ slug: string; name: string }>): string {
+  return `<ol>${menuLine('/tests/', 'The VAT test sets', current === 'index')}</ol><p class="menu-h">Each set</p><ol>${packs.map((p) => menuLine(`/tests/${p.slug}`, p.name, p.slug === current)).join('')}</ol>`;
 }
 
+/** The Countries page: every country with its annex, its data and its test set. Its slug is no part's. */
+export const COUNTRIES_SLUG = 'countries';
+
+/**
+ * The menu of the spec's pages: the start page, then the three groups. The countries are ONE line, "Countries", so the
+ * menu stays as long as it is with every new country; a country's own page shows itself, with its clauses, under it.
+ */
 function menuHtml(current: string, headings: Heading[]): string {
-  const items = SPEC_PAGES.map((p) => {
-    const here = p.slug === current;
-    const toc = here && headings.length
-      ? `<ol class="toc">${headings.filter((h) => h.level === 2).map((h) => `<li><a href="#${esc(h.id)}">${esc(plain(h.text))}</a></li>`).join('')}</ol>`
-      : '';
-    return `<li><a href="/spec/${p.slug}"${here ? ' aria-current="page"' : ''}>${esc(p.menu)}</a>${toc}</li>`;
-  }).join('');
-  return `<ol><li><a href="/spec/"${current === 'index' ? ' aria-current="page"' : ''}>The specification</a></li>${items}</ol>`;
+  const toc = headings.length
+    ? `<ol class="toc">${headings.filter((h) => h.level === 2).map((h) => `<li><a href="#${esc(h.id)}">${esc(plain(h.text))}</a></li>`).join('')}</ol>`
+    : '';
+  const line = (slug: string, words: string, under = '', no?: number): string => menuLine(`/spec/${slug}`, words, slug === current, (slug === current ? toc : '') + under, no);
+  const country = COUNTRIES.find((c) => annexSlugOf(c) === current);
+  const countries = line(COUNTRIES_SLUG, 'Countries', country ? `<ol class="here">${line(current, country.names.en)}</ol>` : '');
+  const groups = MENU_GROUPS.map((g) => {
+    const lines = SPEC_PAGES.filter((p) => p.group === g && !p.country).map((p) => line(p.slug, p.name, '', p.part)).join('');
+    return `<p class="menu-h">${esc(g)}</p><ol>${g === LOOK_UP ? countries : ''}${lines}</ol>`;
+  });
+  return `<ol>${menuLine('/spec/', 'The specification', current === 'index')}</ol>${groups.join('')}`;
 }
+
+const SEARCH_BOX = '<div class="search" id="search" hidden><input id="q" type="search" placeholder="Search a rule, a case, a word" aria-label="Search the spec and the test sets" autocomplete="off" spellcheck="false"><div id="q-out" class="q-out" hidden></div></div>';
 
 function pageHtml(p: PageIn, headings: Heading[]): string {
   const tests = p.section === 'tests';
@@ -338,25 +385,22 @@ function pageHtml(p: PageIn, headings: Heading[]): string {
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="${SPEC_CSP}">
 <meta name="referrer" content="no-referrer">
-<title>${esc(plain(p.title))} · Open Business Trust</title>
+<title>${esc(plain(p.title))} | Open Business Trust</title>
 <meta name="description" content="${esc(p.description)}">
 ${p.canonical ? `<link rel="canonical" href="${p.canonical}">\n` : ''}<link rel="alternate" type="text/markdown" href="${esc(p.mdPath)}">
+${ICON_LINK}
 <style>${SPEC_STYLE}</style>${ld}
 </head>
 <body>
-<header class="top"><div class="in">
-<a class="brand" href="/">${BRAND}Open Business Trust</a>
-<nav aria-label="Site"><a href="/#checker">Checker</a><a href="/spec/"${tests ? '' : ' aria-current="page"'}>Spec</a><a href="/tests/"${tests ? ' aria-current="page"' : ''}>Tests</a><a href="${REPOSITORY}" rel="noopener">GitHub</a><a href="/llms.txt">For agents</a></nav>
-<div class="search" id="search" hidden><input id="q" type="search" placeholder="Search: a rule id, a test case or words" aria-label="Search the spec and the test sets" autocomplete="off" spellcheck="false"><div id="q-out" class="q-out" hidden></div></div>
-</div></header>
+${topBarHtml({ home: '/#top', navAria: 'Site', words: { spec: 'Spec', countries: 'Countries', tests: 'Tests' }, here: p.section ?? 'spec', end: SEARCH_BOX })}
 <div class="layout">
-<aside class="side" aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</aside>
-<main>
-<details class="menu-small"><summary>${tests ? 'The test sets' : 'The parts and clauses'}</summary>${menu}</details>
+<aside class="side"><nav aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</nav></aside>
+<main${p.section === 'countries' ? ' class="countries"' : ''}>
+<details class="menu-small"><summary>${tests ? 'The test sets' : 'The parts'}</summary><nav aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</nav></details>
 <h1>${p.title}</h1>
 ${p.lead ?? ''}${p.body}
 <div class="meta">
-<p>For agents and programs: <a href="${esc(p.mdPath)}">this page in Markdown</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">the whole spec in one file</a></p>
+<p class="links"><span>For agents and programs:</span><a href="${esc(p.mdPath)}">this page in Markdown</a><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">the whole spec in one file</a></p>
 <p>Text CC BY 4.0. Code, schemas and test vectors Apache 2.0. Editor: LJ, Tytle.${p.source ? ` <a href="${REPOSITORY}/blob/main/${esc(p.source)}" rel="noopener">Source on GitHub</a>.` : ''}</p>
 </div>
 </main>
@@ -392,6 +436,8 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const strayMd = specFiles.filter((f) => f.endsWith('.md') && !pageFiles.has(f));
   if (strayMd.length) throw new Error(`a Markdown file of the spec has no page: ${strayMd.join(', ')}. Add it to SPEC_PAGES.`);
   if (specFiles.includes(EXAMPLES_ZIP)) throw new Error(`${EXAMPLES_ZIP} is in the tree: the site makes it, and no zip is kept in git`);
+  const lacking = countryProblems(root);
+  if (lacking.length) throw new Error(`the country list and the tree do not agree: ${lacking.join('; ')}`);
   const missing = [...pageFiles].filter((f) => !specFiles.includes(f));
   if (missing.length) throw new Error(`a page's file is not in the tree: ${missing.join(', ')}`);
   for (const f of SPEC_PAGES) {
@@ -402,6 +448,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   for (const f of specFiles) if (!f.endsWith('.md')) served.add(`/${f}`);
   for (const f of SITE_ROOT_FILES) served.add(`/${f}`);
   served.add(`/${EXAMPLES_ZIP}`);
+  for (const f of [...FONT_FILES, FONT_LICENCE]) served.add(`/${f}`);
   for (const v of Object.keys(VCT_FILES)) {
     served.add(`/${v}`);
     // The host answers a folder by its index.html (`/a` and `/a/`) and a page without its ending (`/a/b` for b.html).
@@ -409,6 +456,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     else if (v.endsWith('.html')) served.add(`/${v.slice(0, -'.html'.length)}`);
   }
   for (const p of SPEC_PAGES) { served.add(`/spec/${p.slug}`); served.add(`/spec/${p.slug}.md`); }
+  served.add(`/spec/${COUNTRIES_SLUG}`); served.add(`/spec/${COUNTRIES_SLUG}.md`);
   served.add('/spec/'); served.add('/spec/index.md'); served.add('/spec/search.json'); served.add('/llms-full.txt'); served.add('/sitemap.xml');
   // The VAT test sets: a page per set, its Markdown twin and its JSON; their start page.
   const testPages = testPackPages(root, ORIGIN, REPOSITORY);
@@ -450,6 +498,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   /** The search index: a page, each of its clause headings, each of its rules with its words. */
   const search: Array<{ i?: string; t?: string; x?: string; h: string; p: string }> = [];
   const glossary = glossaryTermsOf(read('spec/obt-glossary.md'));
+  const countryPages = countryPagesOf(root);
   for (const p of SPEC_PAGES) {
     const md = read(p.file);
     const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file), hrefOfLegalRef: opts.legalRefHref };
@@ -466,16 +515,19 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     };
     const isGlossary = p.file === 'spec/obt-glossary.md';
     const body = isGlossary ? anchorGlossary(doc.html, glossary) : doc.html;
-    const lead = leadHtml(p.slug, isGlossary ? [] : termsUsed(md, glossary));
+    const country = countryPages.find((c) => c.code === p.country);
+    const lead = leadHtml(p.slug, isGlossary ? [] : termsUsed(md, glossary), country ? countryLinksHtml(country) : '');
     add(`spec/${p.slug}.html`, pageHtml({ slug: p.slug, title: esc(plain(doc.title)), description, body, lead, mdPath: `/spec/${p.slug}.md`, jsonLd, source: p.file, canonical: `${ORIGIN}/spec/${p.slug}` }, doc.headings));
-    if (isGlossary) for (const t of glossary) search.push({ t: t.words, h: `/spec/glossary#${t.anchor}`, p: p.menu });
+    if (isGlossary) for (const t of glossary) search.push({ t: t.words, h: `/spec/glossary#${t.anchor}`, p: pageNameOf(p) });
     add(`spec/${p.slug}.md`, md);
     sitemap.push(`${ORIGIN}/spec/${p.slug}`, `${ORIGIN}/spec/${p.slug}.md`);
     full.push(`<!-- ${ORIGIN}/spec/${p.slug}.md -->\n\n${md.trim()}\n`);
-    indexRows.push({ slug: p.slug, title: plain(doc.title), version });
-    search.push({ t: plain(doc.title), h: `/spec/${p.slug}`, p: p.menu });
-    for (const h of doc.headings) if (h.level === 2 || h.level === 3) search.push({ t: plain(h.text), h: `/spec/${p.slug}#${h.id}`, p: p.menu });
-    for (const r of requirementRowsOf(md)) search.push({ i: r.id, x: plain(r.cells.join(' · ')), h: `/spec/${p.slug}#${r.id}`, p: p.menu });
+    // The start page lists the countries as one row (below), not one row for each.
+    if (!p.country) indexRows.push({ slug: p.slug, title: plain(doc.title), version });
+    if (p.slug === 'part-7') indexRows.push({ slug: COUNTRIES_SLUG, title: 'Countries', version: '' });
+    search.push({ t: plain(doc.title), h: `/spec/${p.slug}`, p: pageNameOf(p) });
+    for (const h of doc.headings) if (h.level === 2 || h.level === 3) search.push({ t: plain(h.text), h: `/spec/${p.slug}#${h.id}`, p: pageNameOf(p) });
+    for (const r of requirementRowsOf(md)) search.push({ i: r.id, x: plain(r.cells.join(', ')), h: `/spec/${p.slug}#${r.id}`, p: pageNameOf(p) });
   }
 
   // The spec's start page and its twin.
@@ -487,7 +539,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     '',
     '| Part | What it proves | Version |',
     '| --- | --- | --- |',
-    ...indexRows.map((r) => `| [${r.title}](${ORIGIN}/spec/${r.slug}) | ${SPEC_GUIDE[r.slug]?.proves ?? ''} | ${r.version} |`),
+    ...indexRows.map((r) => `| [${r.title}](${ORIGIN}/spec/${r.slug}) | ${r.slug === COUNTRIES_SLUG ? 'Each country with an annex: its annex, its data file and its VAT test set' : SPEC_GUIDE[r.slug]?.proves ?? ''} | ${r.version} |`),
     '',
     '## Where to start',
     '',
@@ -495,7 +547,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     '',
     '| You | Read, in this order |',
     '| --- | --- |',
-    ...READING_PATHS.map((r) => `| ${r.who} | ${r.pages.map((s) => { const pg = SPEC_PAGES.find((x) => x.slug === s); if (!pg) throw new Error(`a reading path names no page: ${s}`); return `[${pg.menu.split(' · ')[0]}](${ORIGIN}/spec/${s})`; }).join(' → ')} |`),
+    ...READING_PATHS.map((r) => `| ${r.who} | ${r.pages.map((s) => { const pg = SPEC_PAGES.find((x) => x.slug === s); if (!pg) throw new Error(`a reading path names no page: ${s}`); return `[${pg.part === undefined ? pg.name : `Part ${pg.part}`}](${ORIGIN}/spec/${s})`; }).join(' → ')} |`),
     '',
     '## Machine-readable files',
     '',
@@ -518,6 +570,14 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   add('spec/index.html', pageHtml({ slug: 'index', title: esc(plain(indexDoc.title)), description: 'Every part of the Open Business Trust specification, its version, and its machine-readable files.', body: indexDoc.html.replace('<div class="table"><table>', '<div class="table"><table class="parts">'), mdPath: '/spec/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/spec/` }, []));
   add('spec/index.md', indexMd);
 
+  // The Countries page and its twin.
+  const countriesMd = countriesIndexMd(countryPages, ORIGIN);
+  const countriesDoc = renderDoc(countriesMd, { ...indexCtx, page: COUNTRIES_SLUG });
+  add(`spec/${COUNTRIES_SLUG}.html`, pageHtml({ slug: COUNTRIES_SLUG, title: esc(plain(countriesDoc.title)), description: 'Each country with an OBT annex: its annex, its data file, its example and its VAT test set.', body: countriesDoc.html, mdPath: `/spec/${COUNTRIES_SLUG}.md`, jsonLd: null, source: null, canonical: `${ORIGIN}/spec/${COUNTRIES_SLUG}`, section: 'countries' }, []));
+  add(`spec/${COUNTRIES_SLUG}.md`, countriesMd);
+  sitemap.push(`${ORIGIN}/spec/${COUNTRIES_SLUG}`, `${ORIGIN}/spec/${COUNTRIES_SLUG}.md`);
+  search.push({ t: 'Countries', x: COUNTRIES.map((c) => c.names.en).join(' '), h: `/spec/${COUNTRIES_SLUG}`, p: 'Every country and its annex' });
+
   // The VAT test sets: each set's page, its twin and its JSON, then their start page.
   const testsMenu = (current: string): string => testsMenuHtml(current, testPages);
   for (const t of testPages) {
@@ -535,7 +595,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     sitemap.push(`${ORIGIN}/tests/${t.slug}`, `${ORIGIN}/tests/${t.slug}.md`, `${ORIGIN}/tests/${t.file}`);
     for (const e of t.earlier) { add(`tests/archive/${e.file}`, e.json); add(`tests/${e.file}`, e.json); sitemap.push(`${ORIGIN}/tests/archive/${e.file}`); }
     search.push({ t: plain(doc.title), h: `/tests/${t.slug}`, p: 'VAT tests' });
-    for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.slug}` });
+    for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.name}` });
   }
   const testsMd = testsIndexMd(root, ORIGIN, REPOSITORY, opts.engines);
   const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`), hrefOfLegalRef: opts.legalRefHref });
@@ -548,8 +608,11 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   add(EXAMPLES_ZIP, zipOf(examplesZipEntries(root)));
   for (const [to, from] of Object.entries(VCT_FILES)) add(to, fs.readFileSync(path.join(root, from)));
 
-  // The landing page's files, as they are.
-  for (const f of SITE_ROOT_FILES) add(f, fs.readFileSync(path.join(root, 'site', f)));
+  // The letters of every page, with their licence.
+  for (const f of [...FONT_FILES, FONT_LICENCE]) add(f, fs.readFileSync(path.join(root, 'site', f)));
+
+  // The landing page's files.
+  for (const f of SITE_ROOT_FILES) add(f, LISTED.has(f) ? fillLists(f, read(`site/${f}`), root) : fs.readFileSync(path.join(root, 'site', f)));
 
   add('spec/search.json', `${JSON.stringify(search)}\n`);
   add('llms-full.txt', `# Open Business Trust: the whole specification\n\n> Every part of the OBT specification, in Markdown, in the order of ${ORIGIN}/spec/. Text CC BY 4.0.\n\n${full.join('\n---\n\n')}`);

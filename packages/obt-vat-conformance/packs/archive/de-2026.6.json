@@ -1,0 +1,1264 @@
+{
+  "pack": "de",
+  "version": "2026.6",
+  "title": "Germany: where a service is (UStG §§ 3a, 3b), where goods are (§§ 3, 3c), the €10 000 limit (§ 3a Abs. 5, § 3c Abs. 4), the general rate (§ 12 Abs. 1), exports and intra-Community supplies (§ 4 Nr. 1, §§ 6, 6a), when the customer is liable (§ 13b), and the small-business rule (§ 19)",
+  "law_read_on": "2026-12-19",
+  "cases": [
+    {
+      "id": "de-001",
+      "title": "A service by a Berlin firm to a Berlin consumer: taxed in Germany at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "45"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 1 Satz 1 (a service to a consumer: where the supplier runs its business); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 45",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Unternehmer sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_1/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-002",
+      "title": "A service by a Berlin firm to a Berlin business: the supplier is liable, taxed at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "44"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 2 Satz 1 (a service to a business: where the customer runs its business); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 44",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Empfänger sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_2/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-003",
+      "title": "A service by a Vienna firm to a Berlin business with a valid VAT number: taxed in Germany, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "AT"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 2 Satz 1 (a service to a business: where the customer runs its business); § 13b Abs. 1 and Abs. 5 Satz 1 (a service of a business established in another Member State: the customer, a business, is liable); Directive 2006/112/EC Arts. 44 and 196",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Empfänger sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_2/snt_1"
+        },
+        {
+          "quote": "sonstige Leistungen eines im übrigen Gemeinschaftsgebiet ansässigen Unternehmers",
+          "ref": "de:ustg@2026-09-01/art_13b/par_1"
+        },
+        {
+          "quote": "In den in den Absätzen 1 und 2 Nummer 1 bis 3 genannten Fällen schuldet der Leistungsempfänger die Steuer, wenn er ein Unternehmer oder eine juristische Person ist",
+          "ref": "de:ustg@2026-09-01/art_13b/par_5/snt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-004",
+      "title": "A service by a New York firm to a Berlin business: taxed in Germany, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "US"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": true,
+          "vat_number": "DE123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 2 Satz 1 (a service to a business: where the customer runs its business); § 13b Abs. 2 Nr. 1 and Abs. 5 Satz 1 (a service of a business established abroad: the customer, a business, is liable); Directive 2006/112/EC Arts. 44 and 196",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Empfänger sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_2/snt_1"
+        },
+        {
+          "quote": "Werklieferungen und nicht unter Absatz 1 fallende sonstige Leistungen eines im Ausland ansässigen Unternehmers",
+          "ref": "de:ustg@2026-09-01/art_13b/par_2/pnt_1"
+        },
+        {
+          "quote": "In den in den Absätzen 1 und 2 Nummer 1 bis 3 genannten Fällen schuldet der Leistungsempfänger die Steuer, wenn er ein Unternehmer oder eine juristische Person ist",
+          "ref": "de:ustg@2026-09-01/art_13b/par_5/snt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-005",
+      "title": "A service by a Berlin firm to a Paris business with a valid VAT number: taxed in France, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": true,
+          "vat_number": "FR00123456789",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "general_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_196"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "44",
+          "196"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 2 Satz 1 (a service to a business: where the customer runs its business, so in France); Directive 2006/112/EC Arts. 44 and 196 (the customer accounts for the VAT in France)",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Empfänger sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_2/snt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-006",
+      "title": "Legal advice by a Berlin lawyer for a consumer who lives in the United States: taxed where the customer lives, so outside EU VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service",
+          "art59_point": "c",
+          "effective_use_country": "US"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "US"
+        },
+        "treatment": "out_of_scope",
+        "vat_category": "O",
+        "eu_articles": [
+          "59"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 4 Satz 1 and Satz 2 Nr. 3 (the services of a lawyer, to a consumer who lives outside the Community: where the customer lives); Directive 2006/112/EC Art. 59 first paragraph point (c)",
+      "sources": [
+        {
+          "quote": "hat er seinen Wohnsitz oder Sitz im Drittlandsgebiet, wird die sonstige Leistung an seinem Wohnsitz oder Sitz ausgeführt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_4/snt_1"
+        },
+        {
+          "quote": "die sonstigen Leistungen aus der Tätigkeit als Rechtsanwalt, Patentanwalt, Steuerberater",
+          "ref": "de:ustg@2026-09-01/art_3a/par_4/snt_2/pnt_3"
+        }
+      ]
+    },
+    {
+      "id": "de-007",
+      "title": "An electronic service by a Berlin firm to a Paris consumer, the firm over the €10 000 limit and on the One Stop Shop: taxed in France",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "58"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 5 Satz 1 and Satz 2 Nr. 3 (an electronic service to a consumer: where the customer lives); § 18j Abs. 1 Satz 1 Nr. 2 (the Union scheme of the One Stop Shop); Directive 2006/112/EC Art. 58, Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "wird die sonstige Leistung an dem Ort ausgeführt, an dem der Leistungsempfänger seinen Wohnsitz, seinen gewöhnlichen Aufenthaltsort oder seinen Sitz hat",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_1"
+        },
+        {
+          "quote": "die auf elektronischem Weg erbrachten sonstigen Leistungen",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_2/pnt_3"
+        },
+        {
+          "quote": "im Gemeinschaftsgebiet ansässig ist und nach dem 30. Juni 2021 in einem anderen Mitgliedstaat der Europäischen Union sonstige Leistungen an Empfänger nach § 3a Absatz 5 Satz 1 ausführt",
+          "ref": "de:ustg@2026-09-01/art_18j/par_1/snt_1/pnt_2"
+        }
+      ]
+    },
+    {
+      "id": "de-008",
+      "title": "An electronic service by a Berlin firm to a Paris consumer, the firm established in Germany only, its electronic, telecommunications and broadcasting services and its distance sales of goods to consumers in other Member States together not over €10 000 last year nor this year, and it has not opted to be taxed where the customer is: taxed in Germany at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "75001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "45",
+          "59c(1)"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 5 Satz 3 (Satz 1 does not apply when the supplier has its seat «in nur einem Mitgliedstaat» and its sales of this kind to consumers in other Member States came to «insgesamt 10 000 Euro im vorangegangenen Kalenderjahr nicht überschritten hat und im laufenden Kalenderjahr nicht überschreitet»), and the supplier has not declared «dass er auf die Anwendung des Satzes 3 verzichtet» (Satz 4); so § 3a Abs. 1 Satz 1 (where the supplier runs its business); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Arts. 59c(1) and 45",
+      "sources": [
+        {
+          "quote": "Satz 1 ist nicht anzuwenden, wenn der leistende Unternehmer seinen Sitz, seine Geschäftsleitung, eine Betriebsstätte",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_3"
+        },
+        {
+          "quote": "seinen Wohnsitz oder gewöhnlichen Aufenthalt in nur einem Mitgliedstaat hat",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_3"
+        },
+        {
+          "quote": "insgesamt 10 000 Euro im vorangegangenen Kalenderjahr nicht überschritten hat und im laufenden Kalenderjahr nicht überschreitet",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_3"
+        },
+        {
+          "quote": "Der leistende Unternehmer kann dem Finanzamt erklären, dass er auf die Anwendung des Satzes 3 verzichtet",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_4"
+        },
+        {
+          "quote": "an dem Ort ausgeführt, von dem aus der Unternehmer sein Unternehmen betreibt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_1/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-009",
+      "title": "An electronic service by a New York firm on the non-Union scheme to a Berlin consumer: taxed in Germany at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "US",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "electronic_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "electronic_service"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "scheme": "oss_non_union",
+        "eu_articles": [
+          "58"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 5 Satz 1 and Satz 2 Nr. 3 (an electronic service to a consumer: where the customer lives); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); § 18i Abs. 1 Satz 1 (the non-Union scheme); Directive 2006/112/EC Art. 58, Arts. 358a and 359",
+      "sources": [
+        {
+          "quote": "wird die sonstige Leistung an dem Ort ausgeführt, an dem der Leistungsempfänger seinen Wohnsitz, seinen gewöhnlichen Aufenthaltsort oder seinen Sitz hat",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_1"
+        },
+        {
+          "quote": "die auf elektronischem Weg erbrachten sonstigen Leistungen",
+          "ref": "de:ustg@2026-09-01/art_3a/par_5/snt_2/pnt_3"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        },
+        {
+          "quote": "Ein nicht im Gemeinschaftsgebiet ansässiger Unternehmer, der nach dem 30. Juni 2021 als Steuerschuldner sonstige Leistungen an Empfänger nach § 3a Absatz 5 Satz 1 im Gemeinschaftsgebiet erbringt",
+          "ref": "de:ustg@2026-09-01/art_18i/par_1/snt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-010",
+      "title": "Plans drawn by a Lisbon architect, for a Lisbon business, for a building on a plot in Munich: taxed in Germany, the customer accounts for the VAT",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "PT",
+          "region": "mainland"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "immovable_property",
+          "property_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "immovable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "customer",
+          "basis": "art_194"
+        },
+        "vat_category": "AE",
+        "eu_articles": [
+          "47",
+          "194"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 1 Satz 1 and Satz 2 Buchst. c (a service connected with a plot of land, among them the preparation of building work: where the plot is); § 13b Abs. 2 Nr. 1 and Abs. 5 Satz 1 (a service of a business established abroad: the customer, a business, is liable); Directive 2006/112/EC Arts. 47 and 194",
+      "sources": [
+        {
+          "quote": "Eine sonstige Leistung im Zusammenhang mit einem Grundstück wird dort ausgeführt, wo das Grundstück liegt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_1/snt_1"
+        },
+        {
+          "quote": "sonstige Leistungen, die der Erschließung von Grundstücken oder der Vorbereitung, Koordinierung oder Ausführung von Bauleistungen dienen",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_1/snt_2/pnt_c"
+        },
+        {
+          "quote": "Werklieferungen und nicht unter Absatz 1 fallende sonstige Leistungen eines im Ausland ansässigen Unternehmers",
+          "ref": "de:ustg@2026-09-01/art_13b/par_2/pnt_1"
+        },
+        {
+          "quote": "In den in den Absätzen 1 und 2 Nummer 1 bis 3 genannten Fällen schuldet der Leistungsempfänger die Steuer, wenn er ein Unternehmer oder eine juristische Person ist",
+          "ref": "de:ustg@2026-09-01/art_13b/par_5/snt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-011",
+      "title": "A car hired for 10 days, handed over in Hamburg, to a consumer who lives in Copenhagen: short-term, taxed where it is handed over, at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "DK",
+          "postal_code": "1050",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "DE",
+          "hire_days": 10
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "56(1)"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 2 Satz 1 and Satz 2 Buchst. b (short-term hire of a means of transport, at most 30 days: where it is put at the customer's disposal); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 56(1) and (3)",
+      "sources": [
+        {
+          "quote": "an dem Ort ausgeführt, an dem dieses Beförderungsmittel dem Empfänger tatsächlich zur Verfügung gestellt wird",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_2/snt_1"
+        },
+        {
+          "quote": "von nicht mehr als 30 Tagen bei anderen Beförderungsmitteln",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_2/snt_2/pnt_b"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-012",
+      "title": "A car hired for 120 days, handed over in Munich, to a consumer who lives in Vienna, the hire firm on the One Stop Shop: long-term, taxed where the customer lives",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "AT",
+          "postal_code": "1010",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "transport_hire",
+          "handover_country": "DE",
+          "hire_days": 120
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "AT",
+          "rule": "transport_hire"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "56(2)"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 2 Satz 3 (hire of a means of transport that is not short-term in the sense of Satz 2, to a consumer: where the customer lives); § 18j Abs. 1 Satz 1 Nr. 2 (the Union scheme of the One Stop Shop); Directive 2006/112/EC Art. 56(2) first subparagraph and (3), Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "Die Vermietung eines Beförderungsmittels, die nicht als kurzfristig im Sinne des Satzes 2 anzusehen ist",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_2/snt_3"
+        },
+        {
+          "quote": "wird an dem Ort erbracht, an dem der Empfänger seinen Wohnsitz oder Sitz hat",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_2/snt_3"
+        },
+        {
+          "quote": "von nicht mehr als 30 Tagen bei anderen Beförderungsmitteln",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_2/snt_2/pnt_b"
+        },
+        {
+          "quote": "im Gemeinschaftsgebiet ansässig ist und nach dem 30. Juni 2021 in einem anderen Mitgliedstaat der Europäischen Union sonstige Leistungen an Empfänger nach § 3a Absatz 5 Satz 1 ausführt",
+          "ref": "de:ustg@2026-09-01/art_18j/par_1/snt_1/pnt_2"
+        }
+      ]
+    },
+    {
+      "id": "de-013",
+      "title": "A Freiburg shop repairs a bicycle for a consumer who lives in Strasbourg: taxed where the work is done, in Germany, at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "67000",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "work_on_movable_property",
+          "performed_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "work_on_movable_property"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "54(2)(b)"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 3a Buchst. b (work on movable tangible goods, to a consumer: where it is carried out); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 54(2)(b)",
+      "sources": [
+        {
+          "quote": "Die folgenden Leistungen werden dort ausgeführt, wo sie vom Unternehmer tatsächlich erbracht werden",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_3a"
+        },
+        {
+          "quote": "Arbeiten an beweglichen körperlichen Gegenständen und die Begutachtung dieser Gegenstände",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_3a/pnt_b"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-014",
+      "title": "A Berlin agent books a hotel room in Brussels in the name and on behalf of a Berlin consumer, the agent on the One Stop Shop: taxed where the hotel stay is taxed, in Belgium",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "oss_registered": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "intermediary",
+          "underlying_supply_country": "BE",
+          "underlying_supply_postal_code": "1000",
+          "underlying_supply_rule": "immovable_property"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "BE",
+          "rule": "intermediary"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "46"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 4 (an agent's service to a consumer: where the arranged supply is made); § 3a Abs. 3 Nr. 1 Satz 1 (the hotel stay: where the plot is); Implementing Regulation (EU) No 282/2011 Art. 31 point (b) (an agent in the name and on behalf of another, for a hotel room: Art. 46 of the Directive, to a non-taxable person); § 18j Abs. 1 Satz 1 Nr. 2 (the Union scheme of the One Stop Shop); Directive 2006/112/EC Art. 46",
+      "sources": [
+        {
+          "quote": "Eine Vermittlungsleistung an einen Empfänger, der weder ein Unternehmer ist",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_4"
+        },
+        {
+          "quote": "wird an dem Ort erbracht, an dem der vermittelte Umsatz als ausgeführt gilt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_4"
+        },
+        {
+          "quote": "Eine sonstige Leistung im Zusammenhang mit einem Grundstück wird dort ausgeführt, wo das Grundstück liegt",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_1/snt_1"
+        },
+        {
+          "quote": "Services supplied by intermediaries acting in the name and on behalf of another person consisting of the intermediation in the provision of accommodation in the hotel sector or in sectors having a similar function shall fall within the scope of:",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_31"
+        },
+        {
+          "quote": "(b) Article 46 of that Directive, if supplied to a non-taxable person.",
+          "ref": "eu:reg-impl.2011.282@2025-04-14/art_31"
+        },
+        {
+          "quote": "im Gemeinschaftsgebiet ansässig ist und nach dem 30. Juni 2021 in einem anderen Mitgliedstaat der Europäischen Union sonstige Leistungen an Empfänger nach § 3a Absatz 5 Satz 1 ausführt",
+          "ref": "de:ustg@2026-09-01/art_18j/par_1/snt_1/pnt_2"
+        }
+      ]
+    },
+    {
+      "id": "de-015",
+      "title": "A Berlin removal firm carries a consumer's furniture from Berlin to Vienna: an intra-Community transport of goods, taxed where it departs, at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods_transport_intra_eu",
+          "departure_country": "DE",
+          "arrival_country": "AT"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "goods_transport_intra_eu"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "50"
+        ]
+      },
+      "rests_on": "UStG § 3b Abs. 3 (an intra-Community transport of goods, to a consumer: where the transport departs); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 50",
+      "sources": [
+        {
+          "quote": "Die Beförderung eines Gegenstands, die in dem Gebiet eines Mitgliedstaates beginnt und in dem Gebiet eines anderen Mitgliedstaates endet",
+          "ref": "de:ustg@2026-09-01/art_3b/par_3"
+        },
+        {
+          "quote": "wird an dem Ort ausgeführt, an dem die Beförderung des Gegenstands beginnt",
+          "ref": "de:ustg@2026-09-01/art_3b/par_3"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-016",
+      "title": "Admission to a trade fair in Berlin for a Lisbon business: taxed where the fair is held, at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "PT",
+          "postal_code": "1000-001",
+          "taxable_person": true,
+          "vat_number": "PT500000001",
+          "vat_number_valid": true
+        },
+        "supply": {
+          "rule": "event_admission_physical",
+          "performed_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "event_admission_physical"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "53"
+        ]
+      },
+      "rests_on": "UStG § 3a Abs. 3 Nr. 5 Satz 1 (admission to fairs and exhibitions, for a business: where the event takes place); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 53",
+      "sources": [
+        {
+          "quote": "Die Einräumung der Eintrittsberechtigung zu kulturellen, künstlerischen, wissenschaftlichen, unterrichtenden, sportlichen, unterhaltenden oder ähnlichen Veranstaltungen, wie Messen und Ausstellungen",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_5/snt_1"
+        },
+        {
+          "quote": "an einen Unternehmer für dessen Unternehmen oder an eine nicht unternehmerisch tätige juristische Person",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_5/snt_1"
+        },
+        {
+          "quote": "wird an dem Ort erbracht, an dem die Veranstaltung tatsächlich durchgeführt wird",
+          "ref": "de:ustg@2026-09-01/art_3a/par_3/pnt_5/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-017",
+      "title": "Goods a Berlin shop sends to a Berlin consumer: taxed where the transport begins, at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "UStG § 3 Abs. 6 Satz 1 (goods dispatched or transported: where the transport begins); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Art. 32",
+      "sources": [
+        {
+          "quote": "gilt die Lieferung dort als ausgeführt, wo die Beförderung oder Versendung an den Abnehmer oder in dessen Auftrag an einen Dritten beginnt",
+          "ref": "de:ustg@2026-09-01/art_3/par_6/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-018",
+      "title": "Goods the seller sends from Berlin to a business in New York: an exempt export",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "US",
+          "taxable_person": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "US",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "G",
+        "eu_articles": [
+          "146(1)(a)"
+        ]
+      },
+      "rests_on": "UStG § 3 Abs. 6 Satz 1 (goods dispatched: where the transport begins); § 4 Nr. 1 Buchst. a and § 6 Abs. 1 Satz 1 Nr. 1 (an export: the seller sends the goods outside the Community); Directive 2006/112/EC Art. 146(1)(a)",
+      "sources": [
+        {
+          "quote": "gilt die Lieferung dort als ausgeführt, wo die Beförderung oder Versendung an den Abnehmer oder in dessen Auftrag an einen Dritten beginnt",
+          "ref": "de:ustg@2026-09-01/art_3/par_6/snt_1"
+        },
+        {
+          "quote": "Von den unter § 1 Abs. 1 Nr. 1 fallenden Umsätzen sind steuerfrei",
+          "ref": "de:ustg@2026-09-01/art_4"
+        },
+        {
+          "quote": "die Ausfuhrlieferungen (§ 6) und die Lohnveredelungen an Gegenständen der Ausfuhr (§ 7)",
+          "ref": "de:ustg@2026-09-01/art_4/pnt_1/pnt_a"
+        },
+        {
+          "quote": "der Unternehmer den Gegenstand der Lieferung in das Drittlandsgebiet, ausgenommen Gebiete nach § 1 Abs. 3, befördert oder versendet hat",
+          "ref": "de:ustg@2026-09-01/art_6/par_1/snt_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-019",
+      "title": "Goods sent from Berlin to a Lyon business that gave its valid French VAT number, the seller's recapitulative statement filed in full: an exempt intra-Community supply",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "69001",
+          "taxable_person": true,
+          "vat_number": "FR00123456789",
+          "vat_number_valid": true,
+          "acquisitions_taxed": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "goods"
+        },
+        "treatment": "zero_rated_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "K",
+        "eu_articles": [
+          "138(1)"
+        ]
+      },
+      "rests_on": "UStG § 3 Abs. 6 Satz 1 (goods dispatched: where the transport begins); § 4 Nr. 1 Buchst. b (exempt, but not when the seller «seiner Pflicht zur Abgabe der Zusammenfassenden Meldung (§ 18a) nicht nachgekommen ist»); § 6a Abs. 1 Satz 1 Nr. 1, Nr. 2 Buchst. a, Nr. 3 and Nr. 4 (goods sent to another Member State, to a business registered there, whose acquisition is taxed there, that gave a valid VAT number issued by another Member State); Directive 2006/112/EC Art. 138(1)",
+      "sources": [
+        {
+          "quote": "gilt die Lieferung dort als ausgeführt, wo die Beförderung oder Versendung an den Abnehmer oder in dessen Auftrag an einen Dritten beginnt",
+          "ref": "de:ustg@2026-09-01/art_3/par_6/snt_1"
+        },
+        {
+          "quote": "Von den unter § 1 Abs. 1 Nr. 1 fallenden Umsätzen sind steuerfrei",
+          "ref": "de:ustg@2026-09-01/art_4"
+        },
+        {
+          "quote": "die innergemeinschaftlichen Lieferungen (§ 6a); dies gilt nicht, wenn der Unternehmer seiner Pflicht zur Abgabe der Zusammenfassenden Meldung (§ 18a) nicht nachgekommen ist",
+          "ref": "de:ustg@2026-09-01/art_4/pnt_1/pnt_b"
+        },
+        {
+          "quote": "der Unternehmer oder der Abnehmer hat den Gegenstand der Lieferung in das übrige Gemeinschaftsgebiet befördert oder versendet",
+          "ref": "de:ustg@2026-09-01/art_6a/par_1/snt_1/pnt_1"
+        },
+        {
+          "quote": "ein in einem anderen Mitgliedstaat für Zwecke der Umsatzsteuer erfasster Unternehmer, der den Gegenstand der Lieferung für sein Unternehmen erworben hat",
+          "ref": "de:ustg@2026-09-01/art_6a/par_1/snt_1/pnt_2/pnt_a"
+        },
+        {
+          "quote": "der Erwerb des Gegenstands der Lieferung unterliegt beim Abnehmer in einem anderen Mitgliedstaat den Vorschriften der",
+          "ref": "de:ustg@2026-09-01/art_6a/par_1/snt_1/pnt_3"
+        },
+        {
+          "quote": "hat gegenüber dem Unternehmer eine ihm von einem anderen Mitgliedstaat erteilte gültige Umsatzsteuer-Identifikationsnummer verwendet",
+          "ref": "de:ustg@2026-09-01/art_6a/par_1/snt_1/pnt_4"
+        }
+      ]
+    },
+    {
+      "id": "de-020",
+      "title": "Goods sent from Berlin to a Lyon business that gave no VAT number: no exempt intra-Community supply, taxed in Germany at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE"
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "69001",
+          "taxable_person": true,
+          "acquisitions_taxed": true
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "FR"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE",
+          "rule": "goods"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32"
+        ]
+      },
+      "rests_on": "UStG § 3 Abs. 6 Satz 1 (goods dispatched: where the transport begins); § 6a Abs. 1 Satz 1 Nr. 4 not met (the buyer gave no VAT number of another Member State), so § 4 Nr. 1 Buchst. b does not exempt; UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Arts. 32 and 138(1)(b)",
+      "sources": [
+        {
+          "quote": "gilt die Lieferung dort als ausgeführt, wo die Beförderung oder Versendung an den Abnehmer oder in dessen Auftrag an einen Dritten beginnt",
+          "ref": "de:ustg@2026-09-01/art_3/par_6/snt_1"
+        },
+        {
+          "quote": "hat gegenüber dem Unternehmer eine ihm von einem anderen Mitgliedstaat erteilte gültige Umsatzsteuer-Identifikationsnummer verwendet",
+          "ref": "de:ustg@2026-09-01/art_6a/par_1/snt_1/pnt_4"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-021",
+      "title": "Goods a Berlin seller sends to a Lyon consumer itself, the seller over the €10 000 limit and on the One Stop Shop: an intra-Community distance sale, taxed where the goods arrive",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "oss_registered": true,
+          "union_threshold_exceeded": true
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "69001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "FR",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "FR"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "scheme": "oss_union",
+        "eu_articles": [
+          "33(a)"
+        ]
+      },
+      "rests_on": "UStG § 3c Abs. 1 Satz 1 and Satz 2 (an intra-Community distance sale: where the goods are when the transport ends); § 18j Abs. 1 Satz 1 Nr. 1 (the Union scheme of the One Stop Shop); Directive 2006/112/EC Art. 33(a), Arts. 369a and 369b",
+      "sources": [
+        {
+          "quote": "Als Ort der Lieferung eines innergemeinschaftlichen Fernverkaufs gilt der Ort, an dem sich der Gegenstand bei Beendigung der Beförderung oder Versendung an den Erwerber befindet",
+          "ref": "de:ustg@2026-09-01/art_3c/par_1/snt_1"
+        },
+        {
+          "quote": "Ein innergemeinschaftlicher Fernverkauf ist die Lieferung eines Gegenstands, der durch den Lieferer oder für dessen Rechnung aus dem Gebiet eines Mitgliedstaates in das Gebiet eines anderen Mitgliedstaates",
+          "ref": "de:ustg@2026-09-01/art_3c/par_1/snt_2"
+        },
+        {
+          "quote": "innergemeinschaftliche Fernverkäufe nach § 3c Absatz 1 Satz 2 und 3 im Gemeinschaftsgebiet erbringt",
+          "ref": "de:ustg@2026-09-01/art_18j/par_1/snt_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-022",
+      "title": "Goods a Berlin seller sends to a Lyon consumer itself, the seller established in Germany only, its distance sales of goods and its electronic, telecommunications and broadcasting services to consumers in other Member States together not over €10 000 last year nor this year, and it has not opted to be taxed where the customer is: taxed in Germany at 19 %",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "union_threshold_exceeded": false
+        },
+        "buyer": {
+          "country": "FR",
+          "postal_code": "69001",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "goods",
+          "dispatch_country": "DE",
+          "arrival_country": "FR",
+          "transported_by": "supplier"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "taxable",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "S",
+        "rate": "19",
+        "basis_rate": "standard_default",
+        "eu_articles": [
+          "32",
+          "59c(1)"
+        ]
+      },
+      "rests_on": "UStG § 3c Abs. 4 Satz 1 (Absatz 1 does not apply when the supplier has its seat «in nur einem Mitgliedstaat» and its sales came to «insgesamt 10 000 Euro im vorangegangenen Kalenderjahr nicht überschritten hat und im laufenden Kalenderjahr nicht überschreitet»), and the supplier has not declared «dass er auf die Anwendung des Satzes 1 verzichtet» (Satz 2); so § 3 Abs. 6 Satz 1 (where the transport begins); UStG § 12 Abs. 1 (19 %); § 13a Abs. 1 Nr. 1 (the supplier is liable); Directive 2006/112/EC Arts. 59c(1) and 32",
+      "sources": [
+        {
+          "quote": "Absatz 1 ist nicht anzuwenden, wenn der leistende Unternehmer seinen Sitz, seine Geschäftsleitung, eine Betriebsstätte",
+          "ref": "de:ustg@2026-09-01/art_3c/par_4/snt_1"
+        },
+        {
+          "quote": "seinen Wohnsitz oder gewöhnlichen Aufenthalt in nur einem Mitgliedstaat hat",
+          "ref": "de:ustg@2026-09-01/art_3c/par_4/snt_1"
+        },
+        {
+          "quote": "insgesamt 10 000 Euro im vorangegangenen Kalenderjahr nicht überschritten hat und im laufenden Kalenderjahr nicht überschreitet",
+          "ref": "de:ustg@2026-09-01/art_3c/par_4/snt_1"
+        },
+        {
+          "quote": "Der leistende Unternehmer kann dem Finanzamt erklären, dass er auf die Anwendung des Satzes 1 verzichtet",
+          "ref": "de:ustg@2026-09-01/art_3c/par_4/snt_2"
+        },
+        {
+          "quote": "gilt die Lieferung dort als ausgeführt, wo die Beförderung oder Versendung an den Abnehmer oder in dessen Auftrag an einen Dritten beginnt",
+          "ref": "de:ustg@2026-09-01/art_3/par_6/snt_1"
+        },
+        {
+          "quote": "Die Steuer beträgt für jeden steuerpflichtigen Umsatz 19 Prozent der Bemessungsgrundlage",
+          "ref": "de:ustg@2026-09-01/art_12/par_1"
+        },
+        {
+          "quote": "des § 1 Abs. 1 Nr. 1 und des § 14c Abs. 1 der Unternehmer",
+          "ref": "de:ustg@2026-09-01/art_13a/par_1/pnt_1"
+        }
+      ]
+    },
+    {
+      "id": "de-023",
+      "title": "A Berlin freelancer under the small-business rule (turnover not over €25 000 last year nor €100 000 this year, no waiver) supplies a Berlin consumer: exempt, no VAT charged and none deducted",
+      "date": "2026-12-01",
+      "facts": {
+        "seller": {
+          "country": "DE",
+          "small_enterprise_exempt": true
+        },
+        "buyer": {
+          "country": "DE",
+          "postal_code": "10115",
+          "taxable_person": false
+        },
+        "supply": {
+          "rule": "general_service"
+        }
+      },
+      "expect": {
+        "place_of_supply": {
+          "country": "DE"
+        },
+        "treatment": "exempt_no_credit",
+        "liability": {
+          "who": "supplier"
+        },
+        "vat_category": "E",
+        "scheme": "sme",
+        "eu_articles": [
+          "284(1)"
+        ]
+      },
+      "rests_on": "UStG § 19 Abs. 1 Satz 1 (the turnover of a business established in Germany is exempt while its total turnover was not over «25 000 Euro» last year and is not over «100 000 Euro» this year); the business has not waived it under § 19 Abs. 3 Satz 1; Directive 2006/112/EC Art. 284(1)",
+      "sources": [
+        {
+          "quote": "Ein von einem im Inland oder in den in § 1 Absatz 3 bezeichneten Gebieten ansässigen Unternehmer bewirkter Umsatz",
+          "ref": "de:ustg@2026-09-01/art_19/par_1/snt_1"
+        },
+        {
+          "quote": "ist steuerfrei, wenn der Gesamtumsatz nach Absatz 2 im vorangegangenen Kalenderjahr 25 000 Euro nicht überschritten hat und im laufenden Kalenderjahr 100 000 Euro nicht überschreitet",
+          "ref": "de:ustg@2026-09-01/art_19/par_1/snt_1"
+        },
+        {
+          "quote": "kann bis zum letzten Tag des Monats Februar des zweiten auf den Besteuerungszeitraum folgenden Kalenderjahres gegenüber dem Finanzamt unwiderruflich erklären, dass er auf die Anwendung des Absatzes 1 verzichtet",
+          "ref": "de:ustg@2026-09-01/art_19/par_3/snt_1"
+        }
+      ]
+    }
+  ]
+}

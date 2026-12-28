@@ -1,3 +1,6 @@
+// WebCrypto's type as the checker's own declarations give it: a Node project has no DOM library.
+import type { SubtleCrypto } from '@openbusinesstrust/checker';
+
 /** The format of a test set: `obt-issuer-test-set/v0`. */
 export declare const TEST_SET_FORMAT: 'obt-issuer-test-set/v0';
 /** The test set that this package publishes: the path of its JSON file. */
@@ -435,8 +438,10 @@ export declare const GLEIF_HOLDS: Readonly<{ entity_status: 'ACTIVE'; registrati
 export declare const KEY_ISSUED_WITHIN_S: 86400;
 /**
  * The checks of a key in the first run, in their order (checker, issuer, claims and apart when no claims were read).
+ * `answered` fails when a public source gave no answer, and only then: a run that fails only it fails for want of an
+ * answer (Part 5 OBT-REG-6-05).
  */
-export declare const KEY_FIRST_CHECKS: readonly ['checker', 'issuer', 'facts', 'own', 'domain', 'sources', 'fresh', 'apart'];
+export declare const KEY_FIRST_CHECKS: readonly ['checker', 'issuer', 'facts', 'own', 'domain', 'answered', 'sources', 'fresh', 'apart'];
 /**
  * The identifiers of a business that a key can state, each a member of `business`: the answers name those of the
  * issuer's own business.
@@ -449,6 +454,8 @@ export declare const KEY_MEMBERS_STATED: readonly ['business.country', 'business
  * 3166-2).
  */
 export interface GleifAnswer { entity_status: string; registration_status: string; jurisdiction: string }
+/** What `readGleif` answers when GLEIF holds no such LEI: an answer, and the LEI fails `sources` (7.5-06 (7)). */
+export interface GleifNoSuchLei { found: false }
 /** The identifiers of the issuer's own business that its keys state: 1 to 4, among them the one that its seal names. */
 export interface KeyIdentifiers { tax_id?: string; vat_id?: string; euid?: string; lei?: string }
 /**
@@ -502,9 +509,10 @@ export declare function identifiersProblem(issuer: KeyTestIssuer, identifiers: u
 /**
  * What is wrong with the business that a key names, as a text; null when it states exactly the identifiers of the
  * answers, each as they name it, the country of the seal and the issuer's name. For `business.lei`, `gleif` is what
- * GLEIF answered for it: a jurisdiction of the seal's country.
+ * GLEIF answered for it: a jurisdiction of the seal's country. With `gleifAnswered` false (GLEIF gave no answer, the
+ * check `answered`), the jurisdiction is not judged.
  */
-export declare function ownBusinessProblem(answers: { issuer: KeyTestIssuer; identifiers: KeyIdentifiers }, claims: Record<string, unknown> | null | undefined, gleif?: Partial<GleifAnswer> | null): string | null;
+export declare function ownBusinessProblem(answers: { issuer: KeyTestIssuer; identifiers: KeyIdentifiers }, claims: Record<string, unknown> | null | undefined, gleif?: Partial<GleifAnswer> | GleifNoSuchLei | null, options?: { gleifAnswered?: boolean }): string | null;
 
 /** What a run read of a key. `key_sha256` is the SHA-256 of the issuer-signed JWT. */
 export interface KeyRead { verdict: string; complete: boolean; status: string | null; status_list_iat: number | null; key_sha256: string }
@@ -529,9 +537,11 @@ export interface KeyRunOptions {
 /**
  * The first run: each key as issued, with the reference checker and a test list that names the issuer for Business
  * Keys with its facts; then the public sources. `readVies(vatId)` answers `{ valid }`, `readGleif(lei)` answers a
- * GleifAnswer; anything else, a throw included, is no answer and fails the key. Each status list is read once a run.
+ * GleifAnswer, or GleifNoSuchLei; anything else, a throw included, is no answer. A source is read again, `wait(60000)`
+ * after the last read, up to 4 reads in all, while it gives no answer; then the key fails its check `answered`
+ * (7.5-06 (6)). `wait` is a timer by default. Each status list is read once a run.
  */
-export declare function runKeyFirst(options: KeyRunOptions & { readVies?: (vatId: string) => Promise<{ valid: boolean }>; readGleif?: (lei: string) => Promise<GleifAnswer> }): Promise<KeyFirstRun>;
+export declare function runKeyFirst(options: KeyRunOptions & { readVies?: (vatId: string) => Promise<{ valid: boolean }>; readGleif?: (lei: string) => Promise<GleifAnswer | GleifNoSuchLei>; wait?: (ms: number) => Promise<void> }): Promise<KeyFirstRun>;
 /**
  * The second run, after the issuer cancelled the named key: both keys again, from status lists signed after the first
  * run.

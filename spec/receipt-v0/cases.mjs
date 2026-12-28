@@ -403,7 +403,11 @@ export const cases = [
   ['a standard-rated decision with an AT code', (c) => { Object.assign(c.decisions[0], S23(), { pt: { saft_exemption_code: 'M07' } }); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); }],
   ['an AT code that is not in the table', (c) => { c.decisions[0].pt.saft_exemption_code = 'M08'; }],
   ['M16 (intra-EU goods) on a reverse-charged service', (c) => { c.decisions[0].pt.saft_exemption_code = 'M16'; }],
-  ['M13 (second-hand goods) with the VATEX of travel agents', (c) => { Object.assign(c.buyer, { is_business: false, vat_id_on_document: false }); delete c.buyer.business_proof; delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-D', pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' } }); }],
+  ['M07 with VATEX-EU-309 and the travel agents\' words (OBT-PT-3-06: VATEX-EU-309 goes with M05 or M12)', (c) => ptTravelOutsideTheCommunity('Regime da margem de lucro – Agências de viagens', 'M07')(c)],
+  ['M06 with VATEX-EU-309 and the travel agents\' words (OBT-PT-3-06: VATEX-EU-309 goes with M05 or M12)', (c) => ptTravelOutsideTheCommunity('Regime da margem de lucro – Agências de viagens', 'M06')(c)],
+  ['M05 with VATEX-EU-D, a travel agency\'s margin taxed (OBT-PT-3-06: VATEX-EU-D goes with M12)', (c) => { ptTravelOutsideTheCommunity('Isento artigo 14.º do CIVA')(c); Object.assign(c.decisions[0], { vatex: 'VATEX-EU-D', treatment: 'taxable' }); }],
+  ['M05 with VATEX-EU-309, a travel agency\'s trip outside the Community, with the words of second-hand goods (OBT-PT-3-08: AT\'s words for M05 or the travel agents\', DL 221/85 Art. 4.º n.º 2)', (c) => ptTravelOutsideTheCommunity('Regime da margem de lucro – Bens em segunda mão')(c)],
+  ['M13 (second-hand goods) with the VATEX of travel agents', (c) => ptSecondHandToConsumer(c, 'VATEX-EU-D')],
   ['a French exemption reason between parties who are not both French (a German seller: no Portuguese rule applies)', (c) => { germanyGoverns(c, { country: 'PT', region: 'mainland', rule: 'general_service' }); c.decisions[0].vatex = 'VATEX-FR-AE'; }],
   ['the mention of another code', (c) => { c.decisions[0].pt.mention = 'Isento artigo 14.º do RITI'; }],
   ['investment gold placed in Portugal for a consumer who is liable: Portugal shifts the VAT of gold only to a taxable person (OBT-PT-3-12)', (c) => { ptGold(c, true); }],
@@ -455,6 +459,8 @@ export const cases = [
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A while no Council decision under Directive Art. 395 has taken effect (OBT-PT-3-15: national.fuel_reverse_charge_from is null, so no sale is of the fuel chain yet)', (c) => { ptFuel(c); }],
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with no e-DIC (OBT-PT-3-15: CIVA Art. 75.º-B n.º 1 b) asks for its number and date)', (c) => { ptFuel(c); delete c.decisions[0].pt.edic; }],
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its e-DIC a bare number (OBT-PT-3-15: pt.edic lists each e-DIC as a number and a date)', (c) => { ptFuel(c); c.decisions[0].pt.edic = '000123'; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, two e-DICs with no "; " between them (OBT-PT-3-15: no word of an e-DIC\'s number has the form of a date)', (c) => { ptFuel(c); c.decisions[0].pt.edic = '000123 2027-01-12 000124 2027-01-13'; }],
+  ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, two e-DICs with no "; " between them and a no-break space before the first date (OBT-RCP-5.1-08: a country block value holds no white space but the space, and nor does patterns.edic)', (c) => { ptFuel(c); c.decisions[0].pt.edic = '000123\u00a02027-01-12 000124 2027-01-13'; }],
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, with AT\'s code for cork (OBT-PT-3-15: AT\'s table has no code for the fuel chain yet, national.fuel_reverse_charge_code)', (c) => { ptFuel(c); c.decisions[0].pt.saft_exemption_code = 'M33'; }],
   ['a decision placed in Portugal with the basis art_395 that cites no rule of the Code the annex names for it, only the construction rule of CIVA Art. 2.º n.º 1 j) (OBT-PT-3-15: art_395 is for the rules national.art_395_articles names)', (c) => { ptCork(c); c.decisions[0].law = [{ act: DIRECTIVE, article: '395' }, { act: 'PT-CIVA', article: '2.º n.º 1 j)' }]; }],
   ['diesel sold to a Portuguese business under CIVA Art. 75.º-A, its customer liable under Art. 199 (OBT-PT-3-15: its basis is art_395, Annex B)', (c) => { ptFuel(c); c.decisions[0].liability = { who: 'customer', basis: 'art_199' }; }],
@@ -525,7 +531,10 @@ export const cases = [
   ['a Swiss seller that names a Fiskalvertreter on a taxable supply in Germany (OBT-DE-2-05: UStG § 22a Abs. 1, only a business whose supplies in Germany are all tax-free)', (c) => { germanyDomesticService(c); c.seller.country = 'CH'; c.seller.tax_representative = { tax_id: 'DE123456789' }; }],
   ['a German receipt whose withholding block holds a member (OBT-DE-4-01: no withholding in version 0)', (c) => { germanyExample(c); c.withholding.de = { basis: 'estg_48' }; }],
   ['a German invoice kept 10 calendar years (OBT-DE-1-02: 8)', (c) => { germanyExample(c); c.exp = Date.UTC(2038, 0, 1) / 1000; }],
-  ['a travel agency\'s margin, S1 with E and VATEX-EU-D, on a receipt Spain governs, with no margin scheme (OBT-ES-3-06)', (c) => { spainTravelMargin(c, undefined); }],
+  ['a travel agency\'s margin, S1 with E and VATEX-EU-D, on a receipt Spain governs, with no margin scheme (OBT-RCP-5.5-15: an entry with a margin code is a margin_scheme entry; OBT-ES-3-06)', (c) => { spainTravelMargin(c, undefined); }],
+  ['a travel agent\'s share for a journey outside the Community, VATEX-EU-309, under E2 and not E6 (OBT-ES-3-06: Annex B; LIVA art. 143)', (c) => { spainTravelOutside(c, 'E2'); }],
+  ['the margin a travel agent\'s scheme taxes, VATEX-EU-D, under the exempt code E6 and not S1 (OBT-ES-3-06: Annex B)', (c) => { spainTravelMargin(c, 'margin_scheme'); c.decisions[0].es = { aeat_code: 'E6', mention: 'Régimen especial de las agencias de viajes' }; }],
+  ['a travel agent\'s share for a journey outside the Community whose mention lacks «régimen especial de las agencias de viajes» (OBT-ES-3-07: invoicing regulation art. 6.1 n))', (c) => { spainTravelOutside(c, 'E6', 'Exenta por otros, artículo 143'); }],
   ['an OSS sale into Spain by a German seller, citing Spain\'s place article and not the rate article (OBT-ES-3-11)', (c) => { germanyOssIntoSpain(c, [{ act: 'ES-LIVA', article: '70.Uno.4.º a)' }]); }],
   ['a rectificativa that lowers Spanish VAT, waiting for the buyer to acknowledge it (OBT-ES-3-13: LIVA art. 89.Cinco b), consulta vinculante V2963-14)', (c) => { spainCreditNote(c); c.decisions[0].conditions = ['buyer_acknowledgement_pending']; }],
   ['a Portuguese seller\'s credit note that lowers Spanish VAT under the Union OSS, waiting for the buyer to acknowledge it (OBT-ES-3-13: the VAT is Spain\'s)', (c) => { ptOssCreditNoteIntoSpain(c); c.decisions[0].conditions = ['buyer_acknowledgement_pending']; }],
@@ -585,6 +594,26 @@ export const cases = [
   ['an RG with the cash accounting mention (OBT-PT-2-09: an RG is not a receipt of the cash VAT regime)', (c) => { ptRc(c); c.pt.kind = 'RG'; }],
   ['an RC to a buyer that is not a business (OBT-PT-2-09: the cash VAT regime is between taxable persons)', (c) => { ptRc(c); c.buyer = { country: 'PT', is_business: false, vat_id_on_document: false }; }],
   ['an RC whose decision has the customer liable, cork (OBT-PT-2-09: an RC holds only the shares under the cash VAT regime, none whose buyer owes the tax, DL 71/2013, Anexo, Art. 1.º n.º 3 d), Art. 3.º n.º 4)', (c) => { ptRc(c); Object.assign(c.decisions[0], { vat_category: 'AE', rate: '0', vat: '0.00', vatex: 'VATEX-EU-AE' }); Object.assign(c.document, { vat: '0.00', gross: c.document.net }); delete c.decisions[0].basis.rate; ptCork(c); }],
+  ['an RC whose decision is exempt under CIVA Art. 14.º, a passenger transport to Spain (OBT-PT-2-09: the cash VAT regime leaves out exports and the activities connected with them, DL 71/2013, Anexo, Art. 1.º n.º 3 a))', (c) => {
+    ptRc(c);
+    ptNoVat(c, 'passenger_transport', 'zero_rated_credit', 'supplier', 'E', [{ act: DIRECTIVE, article: '377' }, { act: 'PT-CIVA', article: '14.º n.º 1 r)' }],
+      { saft_exemption_code: 'M05', mention: 'Isento artigo 14.º do CIVA' });
+    delete c.document.chargeable_date; delete c.decisions[0].basis.rate;
+    Object.assign(c.document, { vat: '0.00', gross: c.document.net });
+  }],
+  ['an RC whose decision is an intra-Community supply of goods (OBT-PT-2-09: the cash VAT regime leaves out intra-Community supplies of goods, DL 71/2013, Anexo, Art. 1.º n.º 3 b))', (c) => {
+    ptRc(c);
+    Object.assign(c.buyer, { country: 'ES', tax_id: 'ESB12345678' });
+    Object.assign(c.document, { vat: '0.00', gross: c.document.net, deliver_to_country: 'ES' });
+    Object.assign(c.decisions[0], {
+      place_of_supply: { country: 'PT', region: 'mainland', rule: 'goods' }, treatment: 'zero_rated_credit', liability: { who: 'supplier' },
+      rate: '0', vat: '0.00', vat_category: 'K', vatex: 'VATEX-EU-IC', conditions: ['recapitulative_statement_pending'],
+      law: [{ act: DIRECTIVE, article: '32' }, { act: DIRECTIVE, article: '138(1)' }, { act: 'PT-RITI', article: '14.º n.º 1 a)' }, { act: 'PT-CIVA', article: '6.º n.º 1' }],
+      basis: { facts: ['seller_establishment', 'buyer_taxable_status', 'buyer_location', 'supply_location', 'supply_nature', 'supply_condition']
+        .map((kind) => ({ kind, source: kind === 'buyer_taxable_status' ? 'checked' : 'seller_stated' })) },
+      pt: { saft_exemption_code: 'M16', mention: 'Isento artigo 14.º do RITI' },
+    });
+  }],
   ['the kind of an invoice on a payment document (OBT-PT-2-02: FT is no payment document)', (c) => { ptRg(c); c.pt.kind = 'FT'; }],
   ['the kind of a receipt on an invoice (OBT-PT-2-02: RG is no invoice)', (c) => { c.pt.kind = 'RG'; }],
   ['a condition the schema does not know, buyer_acknowledgement_missing (OBT-RCP-5.5-28)', (c) => { ptCreditNote(c); c.decisions[0].conditions = ['buyer_acknowledgement_missing']; }],
@@ -635,7 +664,12 @@ export const cases = [
   ['a member of an assujetti unique whose receipt names the group as its tax representative, as the e-invoice\'s block BG-11 holds the group (OBT-RCP-5.4-08: seller.country is the governing State; DGFiP use case 29)', (c) => { frenchGroupMemberService(c); c.seller.tax_representative = { tax_id: 'FR00555666777' }; }],
   ['a French book sold with a toy, the book at 5,5 % with no item cited (OBT-FR-3-09; DGFiP use case 31)', (c) => { frenchBookWithAToy(c); c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '278-0 bis, A, 3°'); }],
   ['a French travel agency\'s margin, its mention that of second-hand goods (OBT-FR-3-07: VATEX-EU-D asks «Régime particulier-Agences de voyages»; DGFiP use case 33)', (c) => { frenchTravelAgencyMargin(c); c.decisions[0].fr.mention = "Régime particulier-Biens d'occasion"; }],
-  ['a self-billed French invoice of the franchise en base, its decision of category Z, as the e-invoice may carry it (OBT-RCP-5.5-16, OBT-FR-3-06: the DGFiP\'s rule G1.47; DGFiP use case 23)', (c) => { frenchSelfBilledFranchise(c); c.decisions[0].vat_category = 'Z'; delete c.decisions[0].vatex; delete c.decisions[0].fr; }],
+  ['a French travel agency\'s trip performed wholly outside the Union, its mention that of second-hand goods (OBT-FR-3-07: VATEX-EU-309 asks «Régime particulier-Agences de voyages», CGI annexe II, art. 242 nonies A, I, 15°)', (c) => { frenchTravelOutsideTheUnion(c); c.decisions[0].fr.mention = "Régime particulier-Biens d'occasion"; }],
+  ['a French travel agency\'s margin shown as exempt without deduction (OBT-RCP-5.5-15: the scheme taxes the margin, Arts. 308, 315)', (c) => { frenchTravelAgencyMargin(c); c.decisions[0].treatment = 'exempt_no_credit'; }],
+  ['a travel agent\'s share for a trip outside the Union shown as taxable (OBT-RCP-5.5-15: Art. 309 exempts it with deduction)', (c) => { frenchTravelOutsideTheUnion(c); c.decisions[0].treatment = 'taxable'; }],
+  ['a French travel agency\'s margin with no scheme (OBT-RCP-5.5-15: an entry with VATEX-EU-D is a margin_scheme entry)', (c) => { frenchTravelAgencyMargin(c); delete c.decisions[0].scheme; }],
+  ['a travel agent\'s share for a trip outside the Union with no scheme (OBT-RCP-5.5-15: an entry with VATEX-EU-309 is a margin_scheme entry)', (c) => { frenchTravelOutsideTheUnion(c); delete c.decisions[0].scheme; }],
+  ['a self-billed French invoice of the franchise en base, its decision of category Z (OBT-RCP-5.5-16, OBT-FR-3-06): the receipt states E, even where the DGFiP\'s rule G1.47 lets the e-invoice of a franchise seller with no VAT number carry Z (DGFiP use case 23)', (c) => { frenchSelfBilledFranchise(c); c.decisions[0].vat_category = 'Z'; delete c.decisions[0].vatex; delete c.decisions[0].fr; }],
 ];
 // Valid variants of the example: each must pass.
 /**
@@ -847,8 +881,28 @@ function germanyBook(c, deLaw) {
  * UStG § 25a Abs. 1): category E, VATEX-EU-F (Part 7, Annex DE, Annex B; OBT-RCP-5.5-15), with the mention given.
  */
 function germanyUsedCar(c, mention) {
-  germanyGoodsToAConsumer(c, { basis: undefined, decision: { rate: '0', vat: '0.00', vat_category: 'E', vatex: 'VATEX-EU-F', treatment: 'exempt_no_credit', scheme: 'margin_scheme',
+  germanyGoodsToAConsumer(c, { basis: undefined, decision: { rate: '0', vat: '0.00', vat_category: 'E', vatex: 'VATEX-EU-F', treatment: 'taxable', scheme: 'margin_scheme',
     law: [{ act: DIRECTIVE, article: '313' }, { act: DIRECTIVE, article: '314' }, { act: 'DE-USTG', article: '3 Abs. 6 Satz 1' }, { act: 'DE-USTG', article: '25a Abs. 1' }], de: { mention } } });
+}
+
+/**
+ * A German travel agency's trip to a consumer whose travel services bought in are all supplied outside the Community
+ * (a tour of Morocco). It is placed where the agency has its business (UStG § 25 Abs. 1 Satz 4 with § 3a Abs. 1;
+ * Directive Art. 307), and «Die sonstige Leistung ist steuerfrei, soweit die ihr zuzurechnenden Reisevorleistungen im
+ * Drittlandsgebiet bewirkt werden» (§ 25 Abs. 2 Satz 1; Directive Art. 309, an intermediary activity exempt under
+ * Art. 153), with the right to deduct (§ 15 Abs. 3 Nr. 1 Buchst. a). So the decision is a `margin_scheme` decision,
+ * `zero_rated_credit` with VATEX-EU-309 (Part 3 OBT-RCP-5.5-15; Part 7, Annex DE, OBT-DE-3-06). The document carries
+ * «Sonderregelung für Reisebüros» (§ 14a Abs. 6 Satz 1: «In den Fällen der Besteuerung von Reiseleistungen nach § 25»;
+ * OBT-DE-3-07).
+ */
+function germanyTravelOutsideTheUnion(c) {
+  germanyDomesticService(c);
+  const d = c.decisions[0];
+  Object.assign(d, { place_of_supply: { country: 'DE', rule: 'travel_agent_margin' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-309', treatment: 'zero_rated_credit', rate: '0', vat: '0.00',
+    law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: DIRECTIVE, article: '309' }, { act: 'DE-USTG', article: '25 Abs. 1 Satz 4' }, { act: 'DE-USTG', article: '25 Abs. 2 Satz 1' }],
+    de: { mention: 'Sonderregelung für Reisebüros' } });
+  delete d.basis.rate;
+  Object.assign(c.document, { vat: '0.00', gross: '1000.00' });
 }
 
 /**
@@ -880,11 +934,24 @@ function spainTravelMargin(c, scheme) {
   Object.assign(c.buyer, { country: 'ES', is_business: false, vat_id_on_document: false });
   delete c.buyer.business_proof; delete c.buyer.tax_id;
   c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number');
-  Object.assign(c.decisions[0], { place_of_supply: { country: 'ES', rule: 'general_service' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' },
+  Object.assign(c.decisions[0], { place_of_supply: { country: 'ES', rule: 'general_service' }, treatment: 'taxable', liability: { who: 'supplier' },
     scheme, vat_category: 'E', vatex: 'VATEX-EU-D',
     law: [{ act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '306' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: '307' }, { act: 'ES-LIVA', article: '141.Uno.1.º' }],
     es: { aeat_code: 'S1', mention: 'Régimen especial de las agencias de viajes' },
     basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }] } });
+}
+
+/**
+ * The share of a travel agent's service for a journey outside the Community, on a receipt Spain governs. LIVA art. 143
+ * exempts it, and art. 94.Uno.1.º d) gives the deduction, so it is `zero_rated_credit` with VATEX-EU-309 in the margin
+ * scheme (Part 3 OBT-RCP-5.5-15; Directive Arts. 309, 153), under the AEAT's code E6 (OBT-ES-3-06), with the words of the
+ * travel agents' scheme (OBT-ES-3-07: invoicing regulation art. 6.1 n)).
+ */
+function spainTravelOutside(c, aeatCode = 'E6', mention = 'Régimen especial de las agencias de viajes - exenta, artículo 143') {
+  spainTravelMargin(c, 'margin_scheme');
+  Object.assign(c.decisions[0], { treatment: 'zero_rated_credit', vatex: 'VATEX-EU-309',
+    law: [{ act: DIRECTIVE, article: '309' }, { act: DIRECTIVE, article: '153' }, { act: 'ES-LIVA', article: '143' }],
+    es: { aeat_code: aeatCode, mention } });
 }
 
 /**
@@ -1029,10 +1096,25 @@ function germanyOssIntoFrance(c, frLaw, place = { country: 'FR', region: 'mainla
   Object.assign(c.document, { vat: '200.00', gross: '1200.00' });
 }
 
-/** The same supply with its tax point on 13 December 2026, issued the next day, when the CGI's VAT articles are in force. */
+/**
+ * The same supply with its tax point on 13 December 2026, issued the next day, when the CGI's VAT articles are in force.
+ * The receipt and every time and date in it move back with the document, 31 days, from 14 January 2027 to 14 December
+ * 2026: the checks and the report stay on the day the document is issued, as the data go to the administration within
+ * 24 hours (OBT-FR-1-04), and each date of the engine's data version (`engine.data`) moves too, so the engine decides
+ * with data of before the issue. `exp` moves back one year with the issue's year, whatever the governing State's keeping period
+ * (OBT-RCP-5.2-05). Call it once the checks and the reports are in place.
+ */
+const DECEMBER_2026_SHIFT = 31 * 86_400;
 function inDecember2026(c) {
   Object.assign(c.document, { supply_date: '2026-12-13', issue_date: '2026-12-14' });
+  Object.assign(c, { iat: c.iat - DECEMBER_2026_SHIFT, nbf: c.nbf - DECEMBER_2026_SHIFT });
   c.exp = Date.UTC(new Date(c.exp * 1000).getUTCFullYear() - 1, 0, 1) / 1000;
+  for (const k of [...(c.checks ?? []), ...(c.report ?? [])]) {
+    if (k.time) k.time = new Date(Date.parse(k.time) - DECEMBER_2026_SHIFT * 1000).toISOString().replace('.000Z', 'Z');
+  }
+  for (const d of c.decisions ?? []) {
+    if (d.engine?.data) d.engine.data = d.engine.data.replace(/\d{4}-\d{2}-\d{2}/g, (day) => new Date(Date.parse(day) - DECEMBER_2026_SHIFT * 1000).toISOString().slice(0, 10));
+  }
 }
 
 /**
@@ -1185,7 +1267,11 @@ function frenchInvoiceAfterPrepayment(c) {
  * number in BT-31, and the group's data, other than its SIREN, in the block of the seller's tax representative (BG-11),
  * its number in BT-63 (the DGFiP's rules G1.76 and G6.13): `seller.tax_id` takes BT-63. The group has no représentant
  * fiscal: it is made of persons established in France (art. 256 C, I), so art. 289 A does not apply, and the receipt
- * names none (OBT-FR-1-08; Part 3 OBT-RCP-5.4-08).
+ * names none (OBT-FR-1-08; Part 3 OBT-RCP-5.4-08). The buyer pays on 13 January 2027, the day of the service, and a
+ * service's VAT falls due at the payment: «la taxe à laquelle est soumise une prestation de services, autre qu'une
+ * opération assimilée, devient exigible au moment de chaque perception par le fournisseur d'une contrepartie de cette
+ * opération» (CIBS art. L. 214-6; OBT-FR-1-06). That is the supply date, so `chargeable_date` is absent (Part 3
+ * OBT-RCP-5.3-15).
  */
 function frenchGroupMemberService(c) {
   frenchToFrenchBusiness(c);
@@ -1230,15 +1316,34 @@ function frenchBookWithAToy(c) {
  * «VATEX-FR-F/VATEX-FR-I/VATEX-FR-J» (BT-121). The DGFiP's table of codes (Annex 7 V1.9) has none of them, and the
  * receipt carries the EU's code of the travel agents, VATEX-EU-D (Part 3 OBT-RCP-5.5-15).
  * The document carries «Régime particulier-Agences de voyages» (CGI annexe II, art. 242 nonies A, I, 15°; OBT-FR-3-07).
+ * The business pays on 13 December 2026, the day of the service. A service's VAT falls due at the payment (CGI art.
+ * 269, 2, c; OBT-FR-1-06), and «Les agences de voyages et les organisateurs de circuits touristiques sont tenus, comme
+ * tous les prestataires de services, de se conformer à ces dispositions» (BOI-TVA-SECT-60, § 170, version of
+ * 28 December 2022). That is the supply date, so `chargeable_date` is absent (Part 3 OBT-RCP-5.3-15).
  */
 function frenchTravelAgencyMargin(c) {
   frenchToFrenchBusiness(c);
   inDecember2026(c);
   Object.assign(c.document, { net: '5000.00', vat: '0.00', gross: '5000.00' });
   Object.assign(c.decisions[0], {
-    net: '5000.00', vat: '0.00', rate: '0', place_of_supply: { country: 'FR', region: 'mainland', rule: 'travel_agent_margin' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' },
+    net: '5000.00', vat: '0.00', rate: '0', place_of_supply: { country: 'FR', region: 'mainland', rule: 'travel_agent_margin' }, treatment: 'taxable', liability: { who: 'supplier' },
     scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-D', fr: { mention: 'Régime particulier-Agences de voyages' },
     law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: 'FR-CGI', article: '257 ter, III' }, { act: 'FR-CGI', article: '266, 1, e' }],
+  });
+}
+
+/**
+ * The same agency's trip performed wholly outside the Union (a seminar in Morocco). The margin scheme exempts that part:
+ * «Les prestations de services uniques mentionnées au III de l'article 257 ter sont exonérées de la taxe sur la valeur
+ * ajoutée pour la partie de ces prestations se rapportant aux services exécutés hors de l'Union européenne» (CGI art.
+ * 262 bis, to 31 December 2026; Directive Art. 309, which treats the service as an intermediary activity exempt under
+ * Art. 153). So the decision is `zero_rated_credit`, with the code VATEX-EU-309 (Part 3 OBT-RCP-5.5-15).
+ */
+function frenchTravelOutsideTheUnion(c) {
+  frenchTravelAgencyMargin(c);
+  Object.assign(c.decisions[0], {
+    vatex: 'VATEX-EU-309', treatment: 'zero_rated_credit',
+    law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: DIRECTIVE, article: '309' }, { act: 'FR-CGI', article: '257 ter, III' }, { act: 'FR-CGI', article: '262 bis' }],
   });
 }
 
@@ -1268,10 +1373,10 @@ function frenchTravelAgencyMargin(c) {
  */
 function frenchSelfBilledFranchise(c) {
   frenchToFrenchBusiness(c);
-  inDecember2026(c);
   c.seller.tax_id = 'FR00222333444';
   c.document.self_billed = true;
   c.checks.push(selfBillingAgreement());
+  inDecember2026(c);
   const d = c.decisions[0];
   Object.assign(d, {
     place_of_supply: { country: 'FR', region: 'mainland', rule: 'energy_via_network' }, scheme: 'sme', vat_category: 'E', vatex: 'VATEX-FR-FRANCHISE', treatment: 'exempt_no_credit',
@@ -1496,11 +1601,56 @@ const ptRent = (c) => {
   ptNoVat(c, 'immovable_property', 'exempt_no_credit', 'supplier', 'E', [{ act: DIRECTIVE, article: '135(1)(l)' }, { act: 'PT-CIVA', article: '9.º n.º 29' }],
     { saft_exemption_code: 'M07', mention: 'Isento artigo 9.º do CIVA' });
 };
+/**
+ * Second-hand goods sold to a consumer in mainland Portugal under the margin scheme (AT's code M13, the words of
+ * Decreto-Lei n.º 199/96 as AT's table prints them, with its dash), with the VATEX given. With VATEX-EU-F it is valid;
+ * the broken case gives the travel agents' VATEX-EU-D and nothing else, so only OBT-PT-3-06 refuses it. The buyer is a
+ * consumer with no VAT number checked, so every fact of the basis is the seller's word (Part 3 OBT-RCP-5.5-21).
+ */
+function ptSecondHandToConsumer(c, vatex) {
+  Object.assign(c.buyer, { is_business: false, vat_id_on_document: false });
+  delete c.buyer.business_proof;
+  delete c.buyer.tax_id;
+  c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number');
+  Object.assign(c.decisions[0], {
+    place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'taxable', liability: { who: 'supplier' },
+    scheme: 'margin_scheme', vat_category: 'E', vatex,
+    pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' },
+    basis: { facts: ['seller_establishment', 'buyer_taxable_status', 'buyer_location', 'supply_location', 'supply_nature', 'supply_condition']
+      .map((kind) => ({ kind, source: 'seller_stated' })) },
+  });
+  ptTaxPointAtInvoice(c);
+}
+
+/**
+ * A Portuguese travel agency's trip performed wholly outside the Community, sold to a business in Portugal. DL 221/85
+ * Art. 1.º n.º 3: «Se as operações relativamente às quais a agência de viagens recorre a terceiros forem efectuadas por
+ * estes fora da Comunidade, a prestação de serviços da agência é assimilada a uma actividade de intermediário, isenta
+ * por força da alínea s) do n.º 1 do artigo 14.º do CIVA» (Directive Art. 309). So AT's code is M05, with E, and the
+ * decision is `zero_rated_credit` with VATEX-EU-309, in the margin scheme (Part 3 OBT-RCP-5.5-15). The invoice carries
+ * AT's words for M05 and the travel agents' words: «As faturas respeitantes a prestações de serviços abrangidas pelo
+ * presente diploma [...] devem conter a menção 'Regime da margem de lucro - Agências de viagens'» (DL 221/85 Art. 4.º
+ * n.º 2). The receipt's mention copies one of them (OBT-PT-3-08).
+ */
+const ptTravelOutsideTheCommunity = (mention, code = 'M05') => (c) => {
+  toPtPayer(c);
+  Object.assign(c.document, { vat: '0.00', gross: c.document.net });
+  Object.assign(c.decisions[0], {
+    vat: '0.00', rate: '0', place_of_supply: { country: 'PT', region: 'mainland', rule: 'travel_agent_margin' }, treatment: 'zero_rated_credit',
+    liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-309', basis: statedFacts(),
+    law: [{ act: DIRECTIVE, article: '306' }, { act: DIRECTIVE, article: '307' }, { act: DIRECTIVE, article: '309' },
+      { act: 'PT-DL-221-1985', article: '1.º n.º 3' }, { act: 'PT-CIVA', article: '14.º n.º 1 s)' }],
+    pt: { saft_exemption_code: code, mention },
+  });
+};
 const annexBSecondCategory = [
   ['M05 with E: passenger transport to Spain, its part in Portugal exempt (CIVA Art. 14.º n.º 1 r); Directive Art. 377 with Annex X Part B(10); OBT-PT-3-06)', (c) => {
     ptNoVat(c, 'passenger_transport', 'zero_rated_credit', 'supplier', 'E', [{ act: DIRECTIVE, article: '377' }, { act: 'PT-CIVA', article: '14.º n.º 1 r)' }],
       { saft_exemption_code: 'M05', mention: 'Isento artigo 14.º do CIVA' });
   }],
+  ['M05 with E and VATEX-EU-309: a travel agency\'s trip outside the Community, in the margin scheme, with AT\'s words (DL 221/85 Art. 1.º n.º 3; CIVA Art. 14.º n.º 1 s); Directive Art. 309; OBT-PT-3-06)', ptTravelOutsideTheCommunity('Isento artigo 14.º do CIVA')],
+  ['M05 with VATEX-EU-309, with the travel agents\' words (DL 221/85 Art. 4.º n.º 2; OBT-PT-3-08)', ptTravelOutsideTheCommunity('Regime da margem de lucro – Agências de viagens')],
+  ['M12 with E and VATEX-EU-309: the same trip under the code of DL 221/85, with the travel agents\' words (DL 221/85 Arts. 1.º n.º 3 and 4.º n.º 2; OBT-PT-3-06)', ptTravelOutsideTheCommunity('Regime da margem de lucro – Agências de viagens', 'M12')],
   ['M16 with E: a new means of transport sent to a consumer in Germany (RITI Art. 14.º n.º 1 b); Directive Art. 138(2)(a); OBT-PT-3-06)', (c) => {
     toConsumer(c, 'DE');
     c.document.deliver_to_country = 'DE';
@@ -1577,9 +1727,11 @@ export const good = [
   ['a book in Germany at 7 %, citing UStG § 12 Abs. 2 Nr. 1 and Anlage 2 Nr. 49 Buchst. a (OBT-DE-3-09)', (c) => { germanyBook(c, [{ act: 'DE-USTG', article: '12 Abs. 2 Nr. 1' }, { act: 'DE-USTG', article: 'Anlage 2 Nr. 49 Buchst. a' }]); }],
   ['a book in Germany at 7 %, its row of Anlage 2 with the ref of that row (OBT-DE-3-10: anx_2/pnt_49/pnt_a)', (c) => { germanyBook(c, [{ act: 'DE-USTG', article: '12 Abs. 2 Nr. 1', ref: 'de:ustg@2026-09-01/art_12/par_2/pnt_1' }, { act: 'DE-USTG', article: 'Anlage 2 Nr. 49 Buchst. a', ref: 'de:ustg@2026-09-01/anx_2/pnt_49/pnt_a' }]); }],
   ['a used car under the margin scheme with the words of UStG § 14a Abs. 6 (OBT-DE-3-06, 3-07)', (c) => { germanyUsedCar(c, 'Gebrauchtgegenstände/Sonderregelung'); }],
+  ['a German travel agency\'s trip whose travel services bought in are all outside the Union: margin_scheme, zero_rated_credit with VATEX-EU-309 (OBT-DE-3-06; UStG § 25 Abs. 2 Satz 1; Directive Art. 309)', (c) => { germanyTravelOutsideTheUnion(c); }],
   ['an OSS sale into Germany by a Spanish seller, citing Germany\'s place article beside the rate article (OBT-DE-3-11)', (c) => { spainOssIntoGermany(c, [{ act: 'DE-USTG', article: '3a Abs. 5 Satz 1' }, { act: 'DE-USTG', article: '12 Abs. 1' }]); }],
   ['an Austrian seller\'s service to a consumer in Germany outside the OSS: Germany governs the receipt (Art. 219a(1)), so OBT-DE-3-11 asks no rate article', (c) => { germanyDomesticService(c); c.seller.country = 'AT'; c.decisions[0].law = c.decisions[0].law.filter((l) => l.article !== '12 Abs. 1'); }],
   ['a travel agency\'s margin on a receipt Spain governs: S1 with E and VATEX-EU-D, in the margin scheme (OBT-ES-3-06)', (c) => { spainTravelMargin(c, 'margin_scheme'); }],
+  ['a travel agent\'s share for a journey outside the Community on a receipt Spain governs: E6 with E and VATEX-EU-309, zero_rated_credit in the margin scheme (OBT-ES-3-06; LIVA arts. 143 and 94.Uno.1.º d))', (c) => { spainTravelOutside(c); }],
   ['a Spanish sociedad limitada\'s office rent, withheld at 19 % under the corporate income tax (RIS arts. 60.1 e) and 66 a); OBT-ES-4-02, 4-06)', (c) => { spainOfficeRent(c, 'ris_66_a_urban_lease', '19'); }],
   ['a Spanish withholding on the office rent paid by a Portuguese business through its establishment in Spain (OBT-ES-4-07: RIRPF art. 76.1 c); RIS art. 62.1 c))', (c) => { spainOfficeRent(c, 'ris_66_a_urban_lease', '19'); Object.assign(c.buyer, { country: 'PT', establishment_country: 'ES' }); }],
   ['a Spanish carpenter\'s window frames for a building that a German company puts up in Spain with no permanent establishment there, 1 % withheld: materials for its works (OBT-ES-4-07: RIRPF art. 76.1 d), art. 95.6; Ley del Impuesto sobre la Renta de no Residentes art. 24.2)', (c) => { spainWindowFrames(c); }],
@@ -1606,6 +1758,7 @@ export const good = [
   ['a member of an assujetti unique sells a service under the group\'s VAT number, with no tax representative (CGI annexe II, art. 242 nonies A, I, 2°; DGFiP use case 29)', (c) => { frenchGroupMemberService(c); }],
   ['a French book sold with a toy, one decision each: the book at 5,5 % citing its item, the toy at 20 % (OBT-FR-3-09; DGFiP use case 31)', (c) => { frenchBookWithAToy(c); }],
   ['a French travel agency\'s seminar taxed on the margin: E, VATEX-EU-D and the mention «Régime particulier-Agences de voyages» (OBT-RCP-5.5-15, OBT-FR-3-07; DGFiP use case 33)', (c) => { frenchTravelAgencyMargin(c); }],
+  ['a French travel agency\'s trip performed wholly outside the Union: zero_rated_credit with VATEX-EU-309 (OBT-RCP-5.5-15; Directive Art. 309; CGI art. 262 bis)', (c) => { frenchTravelOutsideTheUnion(c); }],
   ['a French energy supplier draws up the invoice of a person in the franchise en base who sells it electricity: sme, E, VATEX-FR-FRANCHISE (OBT-FR-2-05, 3-06; DGFiP use case 23)', (c) => { frenchSelfBilledFranchise(c); }],
   ['a French roofer\'s work as a subcontractor, the main contractor liable: AE, VATEX-EU-AE, the mention «Autoliquidation» (CGI art. 283, 2 nonies; OBT-FR-3-07; DGFiP use case 13)', (c) => { frenchSubcontractorReverseCharge(c); }],
   ['a receipt Germany governs, its place in the Azores (OBT-RCP-4-04)', (c) => { germanyGoverns(c, { country: 'PT', rule: 'general_service', region: 'azores' }); }],
@@ -1646,7 +1799,7 @@ export const good = [
   ['a sale in Portugal invoiced and paid on 12 January, before the supply: its VAT became chargeable on 12 January, the day of its invoice and its payment (OBT-RCP-5.3-15; CIVA Art. 8.º n.os 1 and 2)', (c) => { toPtPayer(c); Object.assign(c.document, { issue_date: '2027-01-12', chargeable_date: '2027-01-12' }); }],
   ['a credit note whose chargeable date is its supply date (OBT-RCP-5.3-15: an equal date reads as no change)', (c) => { c.document.type = '381'; c.pt.kind = 'NC'; c.document.preceding = [{ number: 'FT 2027/117', issue_date: '2027-01-10' }]; c.document.chargeable_date = c.document.supply_date; }],
   ['M44 with AE: an admission to an event in Spain for a legal person not acting as a business, liable there (Directive Art. 194), with «IVA - autoliquidação» (OBT-PT-3-06, 3-08; OBT-RCP-5.4-04)', (c) => { art194Admission(c); }],
-  ['M13 second-hand goods to a consumer, margin scheme (E, VATEX-EU-F, the AT words with their dash)', (c) => { Object.assign(c.buyer, { is_business: false, vat_id_on_document: false }); delete c.buyer.business_proof; delete c.buyer.tax_id; c.checks = c.checks.filter((k) => k.what !== 'buyer_vat_number'); Object.assign(c.decisions[0], { place_of_supply: { country: 'PT', rule: 'goods', region: 'mainland' }, treatment: 'exempt_no_credit', liability: { who: 'supplier' }, scheme: 'margin_scheme', vat_category: 'E', vatex: 'VATEX-EU-F', pt: { saft_exemption_code: 'M13', mention: 'Regime da margem de lucro – Bens em segunda mão' }, basis: { facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] } }); ptTaxPointAtInvoice(c); }],
+  ['M13 second-hand goods to a consumer, margin scheme (E, VATEX-EU-F, the AT words with their dash)', (c) => ptSecondHandToConsumer(c, 'VATEX-EU-F')],
   ['a standard-rated mainland service at 23 %', (c) => { Object.assign(c.decisions[0], S23()); Object.assign(c.document, { vat: '230.00', gross: '1230.00' }); ptTaxPointAtInvoice(c); }],
   ['verba 2.27 at 6 %, the list item and its Directive point cited (OBT-RCP-5.5-19, 5.5-36, OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); ptTaxPointAtInvoice(c); }],
   ['a list item\'s lettered point, verba 2.5 a) at 6 % (OBT-PT-3-10, 3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.5 a)' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(3)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); ptTaxPointAtInvoice(c); }],

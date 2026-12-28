@@ -71,8 +71,7 @@ copy to its source.
 The list of files follows Part 6. A data file that Part 6 names and the build does not find stops the build.
 
 npm shows the commit that a version was made from. The package has the version of the reference checker
-(`@openbusinesstrust/checker`) and of the test kit (`@openbusinesstrust/test-kit`), and the three come from one
-commit.
+(`@openbusinesstrust/checker`) and of the four other OBT packages, and the six come from one commit.
 
 ## Licence
 

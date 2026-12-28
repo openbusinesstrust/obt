@@ -122,11 +122,14 @@ const FACT_KEYS = {
     // or transported out of the Community. A plain fact: whether the service is "directly connected with the
     // exportation" of the goods, which Art. 146(1)(e) exempts, is the engine's reading of the law. The transport itself
     // may end in a Member State (Madrid to the port of Lisbon, where the goods leave on a ship), so no adapter derives
-    // the fact from the place words: a case states it where an engine asks it.
+    // the fact from the place words, and a case of one of those rules states it (validatePack), unless it tests that an
+    // engine asks for the fact (expect.outcome not_decided, as honesty-005 leaves out hire_days). A rule that came later
+    // binds only the versions that are run: an earlier version as published keeps the rules it was published under, so
+    // eu-core 2026.1 to 2026.6 (eu-core-017 without it), de 2026.6 and fr 2026.6 still pass.
     'goods_exported',
   ],
 };
-/** The rules of a transport of goods and of an activity ancillary to it (Arts. 49, 50, 54(2)(a)): `goods_exported` is theirs. */
+/** The rules of a transport of goods and of an activity ancillary to it (Arts. 49, 50, 54(2)(a)): `goods_exported` is theirs, and each of their cases states it. */
 const GOODS_TRANSPORT_RULES = new Set(['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport']);
 /** OBT Part 3's place-of-supply rule words (Part 3 clause 5.5), the words a case's `supply.rule` and expected `rule` may use. */
 export const PLACE_OF_SUPPLY_RULES = Object.freeze([
@@ -211,8 +214,14 @@ const sourcesWellFormed = (list) => Array.isArray(list) && list.length > 0 && li
   && Object.keys(s).length === 2 && typeof s.quote === 'string' && s.quote.trim() !== ''
   && typeof s.ref === 'string' && REF_SHAPE.test(s.ref));
 
-/** The pack's problems, as sentences (an empty list: the pack is well formed). */
-export function validatePack(pack) {
+/**
+ * The pack's problems, as sentences (an empty list: the pack is well formed). `earlierVersion`: the pack is an earlier
+ * version as published (`loadPack` sets it when the file's bytes are pinned in `EARLIER_VERSIONS`). A published file
+ * never changes, so a rule added after it was published does not bind it: it keeps the rules it was published under.
+ * One rule is of that kind today: a case of a transport of goods, or of an activity ancillary to it, states
+ * `goods_exported` (from eu-core 2026.8, de 2026.7 and fr 2026.7; Art. 146(1)(e)), unless it expects `not_decided`.
+ */
+export function validatePack(pack, { earlierVersion = false } = {}) {
   const bad = [];
   if (!isObj(pack)) return ['the pack is not an object'];
   for (const k of ['pack', 'version', 'title', 'law_read_on']) if (typeof pack[k] !== 'string' || !pack[k]) bad.push(`pack.${k} is missing`);
@@ -334,7 +343,10 @@ export function validatePack(pack) {
       if (!RULES.has(sup.underlying_supply_rule)) bad.push(`${at}: facts.supply.underlying_supply_rule is not an OBT place-of-supply rule`);
       if (sup.rule !== 'intermediary') bad.push(`${at}: facts.supply.underlying_supply_rule belongs to the rule intermediary (Art. 46)`);
     }
-    if (sup.goods_exported !== undefined) {
+    if (sup.goods_exported === undefined) {
+      // A case that tests that the engine asks for the fact leaves it out on purpose (Part 6 clause 7.1).
+      if (GOODS_TRANSPORT_RULES.has(sup.rule) && !earlierVersion && c.expect?.outcome !== 'not_decided') bad.push(`${at}: facts.supply.goods_exported (true or false) is stated on a transport of goods or an activity ancillary to it: whether the goods leave the Community (Art. 146(1)(e))`);
+    } else {
       if (typeof sup.goods_exported !== 'boolean') bad.push(`${at}: facts.supply.goods_exported is true or false`);
       if (!GOODS_TRANSPORT_RULES.has(sup.rule)) bad.push(`${at}: facts.supply.goods_exported belongs to a transport of goods or an activity ancillary to it (${[...GOODS_TRANSPORT_RULES].join(', ')}; Art. 146(1)(e))`);
     }
@@ -446,8 +458,10 @@ const strayText = (stray) => (stray.inName
 /**
  * One pack file, checked, with the SHA-256 of its bytes. For a pack that `loadPacks` does not read: an earlier version
  * in `packs/archive/`, or a pack of your own. `runConformance(adapter, { packs: [loadPack(file)] })` runs it.
+ * `earlier`: the earlier published versions (default `EARLIER_VERSIONS`, as in `loadPublishedPacks`); a file whose
+ * bytes are pinned there is checked by the rules it was published under.
  */
-export function loadPack(file) {
+export function loadPack(file, { earlier = EARLIER_VERSIONS } = {}) {
   const bytes = readFileSync(file);
   const text = bytes.toString('utf8');
   const pack = JSON.parse(text);
@@ -455,7 +469,8 @@ export function loadPack(file) {
   if (twice !== null) throw new Error(`${basename(file)}: the member "${twice}" is written twice in one object`);
   const stray = strayMemberOf(pack);
   if (stray !== null) throw new Error(`${basename(file)}: ${strayText(stray)} (not I-JSON, RFC 7493 clause 2.1)`);
-  const bad = validatePack(pack);
+  // An earlier version as published is checked by the rules it was published under (validatePack, `earlierVersion`).
+  const bad = validatePack(pack, { earlierVersion: earlierVersionOf(bytes, earlier) !== null });
   if (bad.length) throw new Error(`${basename(file)}: ${bad.join('; ')}`);
   return { ...pack, sha256: sha256Of(bytes) };
 }
@@ -500,6 +515,7 @@ export function loadPacks(dir = PACKS_DIR) {
  * pt@2026.2 69a2cef0d1f0808fc1230505c12e7e90267406da05e9a63cb954ce042acb3c3e.
  */
 export const EARLIER_VERSIONS = Object.freeze({
+  'de@2026.6': 'f0e1060b53c64c512704f9baad79e6b92c51d3fd5882bb13d7e4f30acf35c283',
   'es@2026.4': '1f259a401498e9d4010bb244c626e82393b655af4ad6090ce472070c23c22c16',
   'eu-commission@2026.1': '632ea1e0c035560f244ecd48e807b7c39bddae997cec40387cd4066ec10a4984',
   'eu-commission@2026.2': '8dd795b86c587488a3e4cc15a8add4d537fc010c0bab4b7ce51e9c5d9146d1b6',
@@ -512,6 +528,8 @@ export const EARLIER_VERSIONS = Object.freeze({
   'eu-core@2026.4': '87169b3030dd5f1b33ab7b4fc00092a62dfba891e3e64b027c69dc189b6191aa',
   'eu-core@2026.5': 'e394e36d53ccd74113bc185f8e4bb5804b1b7fbad25646e8b72c5c1f3f58bca3',
   'eu-core@2026.6': 'b193a8e7773cd2f3d367589b1de71ddb726890b0bf1cc51e3b36918ac8149d80',
+  'eu-core@2026.7': '38e85b9e017e75b30cf7ca88ccc047fa89a6c95678d3a142784d46a7800111e8',
+  'fr@2026.6': '51fd8f2f55048849f6a8a5901e9f30e4b77186fd3a1b75a235efe4dd0da255d0',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
   'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',
@@ -565,7 +583,7 @@ export function loadPublishedPacks(dir = PACKS_DIR, earlier = EARLIER_VERSIONS) 
   const old = existsSync(archive)
     ? readdirSync(archive).filter((n) => n.endsWith('.json')).sort()
       .filter((f) => earlierVersionOf(readFileSync(join(archive, f)), earlier) !== null)
-      .map((f) => loadPack(join(archive, f)))
+      .map((f) => loadPack(join(archive, f), { earlier }))
     : [];
   return [...loadPacks(dir), ...old];
 }

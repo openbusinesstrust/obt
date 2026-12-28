@@ -1,11 +1,13 @@
 /**
  * Builds the OBT landing page as ONE file per language (`site/index.html`, `site/pt/index.html`, `site/es/index.html`;
- * the words: `site/src/siteWords.ts`): the template's sections, the page script bundled
+ * the words: `site/src/pageWords.ts`): the template's sections, the page script bundled
  * (`site/src/page.ts` with the checker package, the receipt rules, the receipt view and its words), the view's
  * styles, and the page's data (the issuer list, the time-stamp authorities, the EXAMPLE receipts of the checker's
- * fixtures, the type metadata, the tested engine versions) inlined. Its Content Security Policy allows exactly that
- * script and that style block, by their hashes, and no font, script, style or image from anywhere: the page's promise
- * ("the receipt and your files stay here") holds by construction.
+ * fixtures, the type metadata, the tested engine versions) inlined. Its colours, letters, logo and top bar are the one
+ * design of the site (design.ts), its lock and rings are drawn by art.ts. Its Content Security Policy allows exactly
+ * that script and that style block, by their hashes, fonts from this site only, and no script, style or image from
+ * anywhere. The policy lets the script read over https, because a check reads the issuer's status list and the
+ * authority's revocation list: that the receipt and the files stay here is held by the page's own code and its tests.
  *
  * Its second line names the sha256 of its inputs, named the same in every checkout of the OBT tree
  * (`packages/receipt-rules/build/packages.ts`); a build that reads a file outside the public tree is refused. The
@@ -17,6 +19,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { lockSvg, ringSvg, TALK_COUNT, TALK_STYLE } from './art.js';
+import { annexSlugOf, COUNTRIES, fillCountries } from './countries.js';
+import { DESIGN_STYLE, ICON_LINK, topBarHtml } from './design.js';
 
 /** This site's folder, and the tree's root: the nearest folder above it that holds the OBT packages. */
 export const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,10 +68,16 @@ const VIEW_STYLE_FILE = path.join(RULES_DIR, 'src/receiptViewStyle.ts');
 const WORDS_FILE = path.join(RULES_DIR, 'src/receiptPageWords.ts');
 const { RECEIPT_VIEW_STYLE } = await load<{ RECEIPT_VIEW_STYLE: string }>(VIEW_STYLE_FILE);
 const { RECEIPT_PAGE_WORDS } = await load<{ RECEIPT_PAGE_WORDS: Record<SiteLang, { engine: EngineWords }> }>(WORDS_FILE);
-// The landing page's own words, in each language (no imports at run time: its two imports are types).
+// The page's words and its script's words, in each language (no imports at run time: they import types only).
+const PAGE_WORDS_FILE = path.join(SITE_DIR, 'src/pageWords.ts');
 const SITE_WORDS_FILE = path.join(SITE_DIR, 'src/siteWords.ts');
-interface SiteWordsOf { htmlLang: string; path: string; name: string; page: Record<string, string>; flow: { dateLocale: string; engines: { noneTitle: string; noneText: string } } }
+/** The one country list: the page's sentence that names the countries. */
+const COUNTRIES_FILE = path.join(SITE_DIR, 'build/countries.ts');
+/** The one design of the site, and the art of the page. */
+const DESIGN_FILES = ['build/design.ts', 'build/art.ts'].map((f) => path.join(SITE_DIR, f));
+interface SiteWordsOf { htmlLang: string; path: string; name: string; flow: { dateLocale: string; engines: { noneTitle: string; noneText: string } } }
 const { SITE_WORDS } = await load<{ SITE_WORDS: Record<SiteLang, SiteWordsOf> }>(SITE_WORDS_FILE);
+const { PAGE_WORDS } = await load<{ PAGE_WORDS: Record<SiteLang, Record<string, string>> }>(PAGE_WORDS_FILE);
 const CONFORMANCE_FILE = path.join(VAT_CONFORMANCE_DIR, 'src/index.mjs');
 
 const TEMPLATE = path.join(SITE_DIR, 'src/index.template.html');
@@ -146,7 +157,7 @@ export function testedEnginesHtml(listing: readonly EngineListingEntry[], lang: 
       const name = w.pack[p.pack] ?? p.pack;
       const said = p.passed === p.cases ? w.passes(name, p.version) : w.part(name, p.version, p.passed, p.cases);
       return p.current === false ? `${said} ${w.earlier}` : said;
-    }).join(' · ');
+    }).join('; ');
     return `<li><b>${escHtml(`${e.engine.id} ${e.engine.version}`)}</b><span>${escHtml(`${w.tested(e.level, e.company, day(e.run_at))}: ${packs}`)}</span></li>`;
   });
   return `<ul class="list">${items.join('')}</ul>`;
@@ -179,18 +190,30 @@ export async function checkedEngineListing(): Promise<{ listing: EngineListingEn
 /**
  * The template's words, filled from the page's language: each `{{t:<key>}}` once per use. A key with no word, or a word
  * no page uses, is refused. In an attribute (`="{{t:…}}"`) the word is escaped; elsewhere it is HTML written in
- * siteWords.ts.
+ * pageWords.ts.
  */
 function fillWords(html: string, words: Record<string, string>, usedElsewhere: readonly string[]): string {
   const used = new Set<string>(usedElsewhere);
   const out = html.replace(/\{\{t:([A-Za-z0-9.]+)\}\}/g, (_m, key: string, at: number) => {
-    if (!(key in words)) throw new Error(`the template names a word that siteWords.ts does not have: ${key}`);
+    if (!(key in words)) throw new Error(`the template names a word that pageWords.ts does not have: ${key}`);
     used.add(key);
     return /="[^"<>]*$/.test(html.slice(Math.max(0, at - 300), at)) ? escHtml(words[key]) : words[key];
   });
   const unused = Object.keys(words).filter((k) => !used.has(k));
-  if (unused.length) throw new Error(`siteWords.ts has words no page uses: ${unused.join(', ')}`);
+  if (unused.length) throw new Error(`pageWords.ts has words no page uses: ${unused.join(', ')}`);
   return out;
+}
+
+/** The countries with an annex, one line each, in the page's language. More than six: smaller, side by side. */
+export function landsHtml(countries: ReadonlyArray<Pick<(typeof COUNTRIES)[number], 'code' | 'names'>>, lang: SiteLang): string {
+  return `<ul class="lands${countries.length > 6 ? ' many' : ''}">${countries.map((c) => `<li><a href="/spec/${annexSlugOf(c)}">${escHtml(c.names[lang])}</a></li>`).join('')}</ul>`;
+}
+
+/** The words that fly to the lock in the intro. */
+function talkHtml(words: string): string {
+  const list = words.split('|');
+  if (list.length !== TALK_COUNT) throw new Error(`the intro has ${TALK_COUNT} places for words, not ${list.length}`);
+  return list.map((w) => `<span><i>${escHtml(w)}</i></span>`).join('');
 }
 
 /** The top bar's language switch, the hreflang links, and the note that the English spec prevails. */
@@ -198,12 +221,13 @@ function languageParts(lang: SiteLang): { hreflang: string; switcher: string; no
   const langs = Object.keys(SITE_PAGES) as SiteLang[];
   const hreflang = [...langs.map((l) => `<link rel="alternate" hreflang="${SITE_WORDS[l].htmlLang}" href="${ORIGIN}${SITE_WORDS[l].path}">`),
     `<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`].join('\n');
-  const switcher = `<nav class="langs" aria-label="${escHtml(SITE_WORDS[lang].page['nav.langs'])}">${langs.map((l) => {
+  const switcher = `<nav class="langs" aria-label="${escHtml(PAGE_WORDS[lang]['nav.langs'])}">${langs.map((l) => {
     const w = SITE_WORDS[l];
-    return `<a href="${w.path}" hreflang="${w.htmlLang}" lang="${w.htmlLang}" aria-label="${escHtml(w.name)}"${l === lang ? ' aria-current="page"' : ''}>${l.toUpperCase()}</a>`;
+    // `#top`: a visitor who changes the language has seen the intro (a link to a place on the page shows none).
+    return `<a href="${w.path}#top" hreflang="${w.htmlLang}" lang="${w.htmlLang}" aria-label="${escHtml(w.name)}"${l === lang ? ' aria-current="page"' : ''}>${l.toUpperCase()}</a>`;
   }).join('')}</nav>`;
-  const note = SITE_WORDS[lang].page['hero.langNote'];
-  return { hreflang, switcher, note: note ? `\n    <p class="fine mt">${note}</p>` : '' };
+  const note = PAGE_WORDS[lang]['hero.langNote'];
+  return { hreflang, switcher, note: note ? `<p>${note}</p>` : '' };
 }
 
 /** The Business Key tab's data as the page holds it: the example key's file, without its comment, and the type metadata. */
@@ -264,11 +288,23 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
 
   const words = SITE_WORDS[lang];
   const parts = languageParts(lang);
-  let html = fillWords(fs.readFileSync(TEMPLATE, 'utf8'), words.page, ['nav.langs', 'hero.langNote']);
+  const pageWords = Object.fromEntries(Object.entries(PAGE_WORDS[lang]).map(([k, v]) => [k, fillCountries(v, lang)]));
+  const inBar = ['nav.aria', 'nav.spec', 'nav.countries', 'nav.tests', 'nav.langs', 'brand.aria'];
+  let html = fillWords(fs.readFileSync(TEMPLATE, 'utf8'), pageWords, [...inBar, 'hero.langNote', 'lock.aria', 'lock.sum', 'lock.paid', 'lock.talk']);
+  html = fill(html, 'DESIGN', DESIGN_STYLE);
+  html = fill(html, 'ICON', ICON_LINK);
+  html = fill(html, 'TOP_BAR', topBarHtml({
+    home: '#top', homeAria: escHtml(pageWords['brand.aria']), navAria: escHtml(pageWords['nav.aria']), end: parts.switcher,
+    words: { spec: pageWords['nav.spec'], countries: pageWords['nav.countries'], tests: pageWords['nav.tests'] },
+  }));
+  html = fill(html, 'LOCK', lockSvg(escHtml(pageWords['lock.aria']), escHtml(pageWords['lock.sum']), escHtml(pageWords['lock.paid'])));
+  html = fill(html, 'TALK_STYLE', TALK_STYLE);
+  html = fill(html, 'TALK', talkHtml(pageWords['lock.talk']));
+  [0, 1, 2].forEach((i) => { html = fill(html, `RING_${i}`, ringSvg(i)); });
+  html = fill(html, 'LANDS', landsHtml(COUNTRIES, lang));
   html = fill(html, 'HTML_LANG', words.htmlLang);
   html = fill(html, 'CANONICAL', `${ORIGIN}${words.path}`);
   html = fill(html, 'HREFLANG', parts.hreflang);
-  html = fill(html, 'LANG_SWITCH', parts.switcher);
   html = fill(html, 'LANG_NOTE', parts.note);
   html = fill(html, 'VIEW_STYLE', RECEIPT_VIEW_STYLE.trim());
   html = fill(html, 'SPEC_HREF', SPEC_HREF);
@@ -281,7 +317,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
   if (styles.length !== 1 || scripts.length !== 1) throw new Error(`one style block and one script, not ${styles.length} and ${scripts.length}`);
   const csp = [
     "default-src 'none'", `script-src 'sha256-${sha256b64(scripts[0])}'`, `style-src 'sha256-${sha256b64(styles[0])}'`,
-    'img-src data:', 'connect-src https:', "base-uri 'none'", "form-action 'none'",
+    "font-src 'self'", 'img-src data:', 'connect-src https:', "base-uri 'none'", "form-action 'none'",
   ].join('; ');
   html = fill(html, 'CSP', csp);
 
@@ -289,7 +325,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
     ...bundled.inputs,
     TEMPLATE, ISSUERS, TIME_STAMP_AUTHORITIES, TYPE_METADATA, ...Object.values(EXAMPLE_FILES).map((f) => path.join(FIXTURES, f)),
     TRY_KEY_DATA, KEY_TYPE_METADATA, PERMIT_TYPE_METADATA, TRY_AUDIT_DATA,
-    VIEW_STYLE_FILE, WORDS_FILE, SITE_WORDS_FILE, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
+    VIEW_STYLE_FILE, WORDS_FILE, PAGE_WORDS_FILE, SITE_WORDS_FILE, COUNTRIES_FILE, ...DESIGN_FILES, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
   ];
   const sha = inputsSha256(inputs, { site: SITE_DIR, spec: SPEC_DIR });
   const line = `<!-- obt site; inputs sha256 ${sha}. Built from site/src by its build script (site/build/build.ts): never edit. -->`;

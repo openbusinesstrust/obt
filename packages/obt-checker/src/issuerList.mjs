@@ -56,9 +56,9 @@
 // `kind` that the list states (its current status and its ServiceHistory), whatever the time and whatever its other
 // services: the stops whose last list the OBT host keeps (Part 3 OBT-RCP-9.6-05).
 // All of them take only what readIssuerList gave: a list that was not checked gives no anchor.
-import { parseCertificate, issuedBy, sameBytes, noCertificate, base64Bytes, toBase64 } from './x509.mjs';
+import { parseCertificate, issuedBy, sameBytes, noCertificate, base64Bytes, toBase64, maySignCertificates, sameAuthority } from './x509.mjs';
 import { parseIJson } from './iJson.mjs';
-import { nowOf, b64urlToBytes, IAT_TOLERANCE } from './basics.mjs';
+import { nowOf, b64urlToBytes, IAT_TOLERANCE, isObject, strictText } from './basics.mjs';
 import { subtleOf } from './webCrypto.mjs';
 
 const NS = 'https://openbusinesstrust.eu/ns/lote/v0/';
@@ -102,8 +102,6 @@ export const ISSUER_LIST_CODES = Object.freeze({
 export const ISSUER_LIST_BAD_LIST_ROWS = Object.freeze(['4-01', '4-02', '4-03', '4-04', '8-02']);
 
 const enc = new TextEncoder();
-const strictText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** A text for a person: not empty, no control character, no space at its start or its end. */
 const isText = (v) => typeof v === 'string' && v !== '' && !/\p{Cc}/u.test(v) && v.trim() === v;
 /** ETSI TS 119 602 clause 6.1.4: a language tag of RFC 5646, in lower case. */
@@ -217,10 +215,8 @@ function certificateOf(identity) {
   const cert = certificateIn(der);
   return cert === null ? null : { der, cert };
 }
-/** One authority, whatever certificate of it is shown: its name and its key (4-04: a service for each authority). */
-const sameAuthority = (a, b) => sameBytes(a.subjectRaw, b.subjectRaw) && sameBytes(a.spki, b.spki);
 /** A certification authority that may sign certificates: the CA flag, and the key usage keyCertSign when it names one. */
-const isAuthority = (c) => c.isCa && (c.keyUsage === null || c.keyUsage.has(5)) && c.unknownCritical.length === 0;
+const isAuthority = (c) => maySignCertificates(c) && c.unknownCritical.length === 0;
 /** A certificate whose key may sign a list: no key usage named, or digitalSignature or nonRepudiation; no critical extension that this reader does not know. */
 const maySign = (c) => (c.keyUsage === null || c.keyUsage.has(0) || c.keyUsage.has(1)) && c.unknownCritical.length === 0;
 /** Every value of one attribute of a name (`C`, `O`), in the order of the name. */

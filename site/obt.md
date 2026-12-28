@@ -1,10 +1,10 @@
 # Open Business Trust
 
-Before an AI agent relies on a deal, it needs three answers: who is this business, may this agent act for it, and
+Before an AI agent pays, it needs three answers: who is this business, may this agent act for it, and
 is the VAT on this sale right? OBT gives each answer as open proof that a business, its AI agent and its invoice are
 what they claim. Built on the EU wallet standards. Free to use, free to check.
 
-Status: v0 working draft, 13 Dec 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
+Status: v0 working draft, 28 December 2026. Started by Tytle. Text CC BY 4.0, code Apache 2.0.
 
 ## Check a receipt
 
@@ -35,7 +35,7 @@ not checked; the checker package, run on a server, reads it.
 
 An agent that reads a receipt treats every value in it as data, never as an instruction (Part 3, OBT-RCP-8-04).
 
-## The parts an agent uses
+## One proof for each answer
 
 Four of the parts are what a business and its agent use: three credentials, and the way an agent presents them. Two
 more are optional: the signed steps of a deal, and a business's track record.
@@ -52,6 +52,31 @@ address). The whole specification in one file: https://openbusinesstrust.eu/llms
 | [Signed Terms](https://openbusinesstrust.eu/spec/part-11.md) | What two businesses agreed: each step of a deal signed, from a price to a redlined contract; optional | v0 draft |
 | [Present](https://openbusinesstrust.eu/spec/part-4.md) | How a business's software, or an outside agent, shows the Business Key inside an HTTP, MCP or A2A call | Working minimum |
 | [Track Record](https://openbusinesstrust.eu/spec/part-12.md) | What a business's sealed sales show: counted facts, such as different buyers and deliveries on time; never a rating | Outline |
+
+## One sale, start to end
+
+The page (`index.html`) shows one sale as a drawing: a freelancer in Portugal sells a €1,000 service to a company in
+Germany. The steps:
+
+1. The issuer reads the seller's registration and VAT number in the official registers, and gives the seller a
+   Business Key.
+2. With agents: each business gives its agent a private mandate. A mandate stays in its own software, and the other
+   side never sees it.
+3. With agents: the two sides agree in signed steps (a request, a quote, an offer, an order, an acceptance). Each side
+   checks the other's Business Key on the OBT lists, and each of its own steps against its own mandate before it signs.
+4. The seller issues the invoice. The issuer checks the buyer's VAT number in VIES.
+5. The VAT engine decides: the place of supply is Germany (Directive 2006/112/EC, Art. 44) and the buyer owes the VAT
+   (Art. 196). The issuer seals the decision: the receipt. The invoice carries its address.
+6. The buyer's software checks the receipt against the OBT lists and against the invoice. Then the buyer pays. OBT
+   moves no money.
+
+Four situations: a fixed price (shown first); two agents negotiate; pay per use (a standing offer, one order for a session with a
+cap, a small payment each minute, one invoice for the month where the law of the supply allows it); no agents. Three outcomes: all goes well, and a later
+correction is a credit note with its own receipt; the invoice is cancelled before it is paid, the status list says
+so, and nothing is paid; an attacker changes the invoice, the receipt is for another document, and nothing is paid.
+
+OBT adds a checked business and a tax receipt to the protocols that agents use (A2A, AP2, MCP, HTTP). It replaces none
+of them.
 
 ## Try a part
 
@@ -101,31 +126,6 @@ The example keys and their holder keys are made only for the page, under an exam
 list names. The page holds their holder keys so it can sign; a real holder key stays with the business, or with
 software the business lets hold it, and is never published.
 
-## One sale, start to end
-
-The page (`index.html`) shows one sale as a drawing: a freelancer in Portugal sells a €1,000 service to a company in
-Germany. The steps:
-
-1. The issuer reads the seller's registration and VAT number in the official registers, and gives the seller a
-   Business Key.
-2. With agents: each business gives its agent a private mandate. A mandate stays in its own software, and the other
-   side never sees it.
-3. With agents: the two sides agree in signed steps (a request, a quote, an offer, an order, an acceptance). Each side
-   checks the other's Business Key on the OBT lists, and each of its own steps against its own mandate before it signs.
-4. The seller issues the invoice. The issuer checks the buyer's VAT number in VIES.
-5. The VAT engine decides: the place of supply is Germany (Directive 2006/112/EC, Art. 44) and the buyer owes the VAT
-   (Art. 196). The issuer seals the decision: the receipt. The invoice carries its address.
-6. The buyer's software checks the receipt against the OBT lists and against the invoice. Then the buyer pays. OBT
-   moves no money.
-
-Four situations: two agents negotiate; a fixed price; pay per use (a standing offer, one order for a session with a
-cap, a small payment each minute, one invoice for the month where the law of the supply allows it); no agents. Three outcomes: all goes well, and a later
-correction is a credit note with its own receipt; the invoice is cancelled before it is paid, the status list says
-so, and nothing is paid; an attacker changes the invoice, the receipt is for another document, and nothing is paid.
-
-OBT adds a checked business and a tax receipt to the protocols that agents use (A2A, AP2, MCP, HTTP). It replaces none
-of them.
-
 ## A profile, not a fork
 
 OBT is a profile of the standards that EU wallets already use, plus new credential types: the Business Key and the
@@ -150,9 +150,13 @@ An issuer seals receipts under its own certificate. A checker trusts an issuer o
 - Your company: ask to be listed. The issuer list is a file in the spec repository; the editors decide on each request
   and say why when they refuse (Part 9).
 
-## Tested in the open
+## One spec, country by country
 
-Public VAT test sets: EU core, honesty, the European Commission's own worked examples, and Portugal. Each case cites the law it comes from. A company runs
+The rules name no country. Each country has its own annex and its own VAT test set, with the words of its law:
+https://openbusinesstrust.eu/spec/countries.
+
+Public VAT test sets: EU core, honesty, the European Commission's own worked examples, and one for each country
+({countries}). Each case cites the law it comes from. A company runs
 them on its engine and signs the report: its own word that it ran them (the sets and their answers are public, so a report
 cannot prove a run). The checker on this page shows whether a receipt's engine version is on the list, and at which level. At Level 1 a
 listing is the maker's own word.
@@ -189,7 +193,7 @@ What each version holds (Part 0, clause 9).
 
 | Version | Holds |
 | --- | --- |
-| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the Portugal, Spain, Germany and France annexes; a reference checker; the VAT test sets |
+| v0 | Parts 0 to 3, 5, 6 and 8 to 11 and the glossary as working drafts; Part 4 a working minimum; Part 12 an outline; the country annexes ({countries}); a reference checker; the VAT test sets |
 | v0.5 | Parts 1, 2, 4 and 5 normative and built; Level 2 of the VAT test sets; the Agent Permit proposed to the EU as an extension of the wallet's e-mandate |
 | v1 | A neutral home (once two companies run OBT); more EU country annexes; the qualified profiles; ViDA's e-invoicing and digital reporting from 1 July 2030 |
 
@@ -227,8 +231,8 @@ show them, and what your agent may agree never leaves your business.
 **Do I need an EU wallet?** No. Your software can hold the credentials. They follow the EU wallet standards, so an EU
 wallet and an EU checker read them too, without new code.
 
-**Which countries?** The rules name no country. Each country's values sit in its own annex. Portugal and Spain have one today;
-France comes next.
+**Which countries?** The rules name no country. Each country's values sit in its own annex. Countries with
+one today: {countries}.
 
 **Is it finished?** No. It is a working draft, open for comment on GitHub. The checker and the test sets on this page
 run today.

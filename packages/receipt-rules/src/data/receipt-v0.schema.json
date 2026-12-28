@@ -1686,7 +1686,14 @@
                   "VATEX-EU-D",
                   "VATEX-EU-F",
                   "VATEX-EU-I",
-                  "VATEX-EU-J"
+                  "VATEX-EU-J",
+                  "VATEX-EU-309"
+                ]
+              },
+              "treatment": {
+                "enum": [
+                  "taxable",
+                  "zero_rated_credit"
                 ]
               }
             }
@@ -1736,6 +1743,85 @@
                 "not": {
                   "const": "oss_union"
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "margin_scheme"
+              },
+              "vatex": {
+                "enum": [
+                  "VATEX-EU-D",
+                  "VATEX-EU-F",
+                  "VATEX-EU-I",
+                  "VATEX-EU-J"
+                ]
+              }
+            },
+            "required": [
+              "scheme",
+              "vatex"
+            ]
+          },
+          "then": {
+            "properties": {
+              "treatment": {
+                "const": "taxable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "margin_scheme"
+              },
+              "vatex": {
+                "const": "VATEX-EU-309"
+              }
+            },
+            "required": [
+              "scheme",
+              "vatex"
+            ]
+          },
+          "then": {
+            "properties": {
+              "treatment": {
+                "const": "zero_rated_credit"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "vatex": {
+                "enum": [
+                  "VATEX-EU-D",
+                  "VATEX-EU-F",
+                  "VATEX-EU-I",
+                  "VATEX-EU-J",
+                  "VATEX-EU-309"
+                ]
+              }
+            },
+            "required": [
+              "vatex"
+            ]
+          },
+          "then": {
+            "required": [
+              "scheme"
+            ],
+            "properties": {
+              "scheme": {
+                "const": "margin_scheme"
               }
             }
           }

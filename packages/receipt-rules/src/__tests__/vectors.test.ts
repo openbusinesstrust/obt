@@ -53,7 +53,13 @@ describe('the receipt rules say what the spec\'s claim vectors say', () => {
 });
 
 describe('the data the rules read are the spec\'s files, byte for byte', () => {
-  it.each(['receipt-v0.schema.json', 'pt-annex-v0.json', 'es-annex-v0.json', 'de-annex-v0.json', 'fr-annex-v0.json', 'en16931-code-lists.json'])('%s', (file) => {
+  // Every country's annex, as the two folders hold them: a new country's copy is held too.
+  const annexesIn = (dir: string): string[] => fs.readdirSync(dir).filter((f) => /^[a-z]{2}-annex-v0\.json$/.test(f)).sort();
+  it('the package has each annex of the specification, and no other', () => {
+    expect(annexesIn(path.join(HERE, '../data'))).toEqual(annexesIn(SPEC));
+    expect(annexesIn(SPEC).length).toBeGreaterThanOrEqual(4);
+  });
+  it.each(['receipt-v0.schema.json', ...annexesIn(SPEC), 'en16931-code-lists.json'])('%s', (file) => {
     expect(fs.readFileSync(path.join(HERE, '../data', file)).equals(fs.readFileSync(path.join(SPEC, file)))).toBe(true);
   });
 });

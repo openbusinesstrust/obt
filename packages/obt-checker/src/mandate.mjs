@@ -39,6 +39,7 @@ import { parseIJson } from './iJson.mjs';
 import { bytesToB64url } from './index.mjs';
 import { notAsSigned, failuresOfRules } from './obtClaim.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { sha256, strictText } from './basics.mjs';
 
 export const MANDATE_PROFILE = 'https://openbusinesstrust.eu/ns/mandate/v0';
 export const MANDATE_OWN = `${MANDATE_PROFILE}/terms#own`;
@@ -53,7 +54,7 @@ const fail = (code, detail, rule) => ({ ok: false, code, ...(rule ? { rule } : {
 /** OBT-PMT-11.2-02: the mandate digest of a version's bytes. */
 export async function mandateDigestOf(bytes, subtle = subtleOf()) {
   if (!(bytes instanceof Uint8Array)) throw new TypeError('a mandate version is its bytes (a Uint8Array)');
-  return `obt-mandate:sha256:${bytesToB64url(new Uint8Array(await subtle.digest('SHA-256', bytes)))}`;
+  return `obt-mandate:sha256:${bytesToB64url(await sha256(subtle, bytes))}`;
 }
 
 /** RFC 7638 and RFC 9278: the JWK thumbprint URI, with SHA-256, of a P-256 public key. */
@@ -69,7 +70,7 @@ export async function checkMandate(bytes, options = {}) {
   if (typeof rules !== 'function') return fail('no_rules', 'no mandate data rules were given: the check cannot read the form');
   if (bytes.length > MANDATE_MAX_BYTES) return fail('bad_json', `more than ${MANDATE_MAX_BYTES} bytes`, 'OBT-PMT-11.2-01');
   let mandate;
-  try { mandate = parseIJson(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)); } catch (e) {
+  try { mandate = parseIJson(strictText.decode(bytes)); } catch (e) {
     return fail('bad_json', `not I-JSON in UTF-8: ${e.message}`, 'OBT-PMT-11.2-01');
   }
   if (mandate === null || typeof mandate !== 'object' || Array.isArray(mandate)) return fail('bad_json', 'not one JSON object', 'OBT-PMT-11.2-01');

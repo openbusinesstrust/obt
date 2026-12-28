@@ -20,6 +20,7 @@ import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { PARTS_TRY_WORDS, type PartsTryWords } from './tryPartsWords.js';
 import { dealTimesOf, standInDigest, tryDeal, type DealStepTry } from './tryStepFlow.js';
+import { NOT_REACHED, stepsHtml, type ShownStep } from './stepsView.js';
 
 /** The breaks, in the page's order: each changes the first part one way, and one rule of 9-13 refuses it. */
 export const PART_BREAKS = [
@@ -222,20 +223,20 @@ function rowsOf(W: PartsTryWords, o: PartsTry, lang: SiteLang): string {
 }
 
 /** Each part with the name its key shows, its answer, its code and its rule of row 9-13. */
-function partsOf(W: PartsTryWords, o: PartsTry): string {
-  const items = answersOf(o).map(({ part, answer }, i) => {
+function partsOf(W: PartsTryWords, o: PartsTry, lang: SiteLang): string {
+  const items = answersOf(o).map(({ part, answer }, i): ShownStep => {
     const title = fillWord(W.subcontractor, { n: String(i + 1) });
     const who = part.name ?? W.rows.hidden;
     if (!answer) {
-      return `<li class="skip"><span class="m" aria-hidden="true">·</span><span><b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(W.notChecked)}</span></span></li>`;
+      return { tone: 'skip', mark: NOT_REACHED, html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(W.notChecked)}</span>` };
     }
     const ok = answer.code === 'ok';
     const label = answer.rule === null ? W.row : fillWord(W.rule, { n: String(answer.rule) });
-    return `<li class="${ok ? 'ok' : 'bad'}"><span class="m" aria-hidden="true">${ok ? '✓' : '✗'}</span><span><b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span>`
+    return { tone: ok ? 'ok' : 'bad', mark: ok ? '✓' : '✗', html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span>`
       + `<br><span class="d">${escapeHtmlValue(ok ? W.passed : refusalOf(W, answer))}</span>`
-      + `<br><span class="c"><code>${escapeHtmlValue(answer.code)}</code>, <a href="${PART11_ADDRESS}#${PART_ROW}">${escapeHtmlValue(label)}</a></span></span></li>`;
+      + `<br><span class="c"><code>${escapeHtmlValue(answer.code)}</code>, <a href="${PART11_ADDRESS}#${PART_ROW}">${escapeHtmlValue(label)}</a></span>` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
 
 /**
@@ -250,7 +251,7 @@ export function renderPartsTry(o: PartsTry, lang: SiteLang = 'en'): { html: stri
   const card = `<article class="answer tone-${v.tone}">`
     + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
     + rowsOf(W, o, lang)
-    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${partsOf(W, o)}</details>`
+    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${partsOf(W, o, lang)}</details>`
     + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify({ deliver: o.deliver.payload, partsFile: o.file }, null, 2))}</pre></details>`
     + '</article>';
   return { html: `<p class="lesson">${escapeHtmlValue(word)}</p>${card}`, said: `${v.title}. ${word}` };

@@ -124,9 +124,9 @@ export interface ConformanceReport {
   results: CaseResult[];
 }
 
-export declare function validatePack(pack: unknown): string[];
+export declare function validatePack(pack: unknown, options?: { earlierVersion?: boolean }): string[];
 /** One pack file, checked: an earlier version in `packs/archive/`, or a pack of your own. */
-export declare function loadPack(file: string): Pack;
+export declare function loadPack(file: string, options?: { earlier?: Readonly<Record<string, string>> }): Pack;
 export declare function loadPacks(dir?: string): Pack[];
 /** Every published version of the packs of `dir`: the live ones and each earlier one of `dir/archive/` that is one by its SHA-256. */
 export declare function loadPublishedPacks(dir?: string, earlier?: Readonly<Record<string, string>>): Pack[];
@@ -184,6 +184,8 @@ export function citesAround(actual: string, expected: string): boolean;
 /** The expected Directive citations an answer meets only less exactly: notes, never differences. */
 export function lessExactCitations(expect: CaseExpectation, answer: unknown): NonNullable<CaseResult['less_exact']>;
 
+/** A JSON Web Key (RFC 7517) with the members of an EC key. Written out here: a Node project has no DOM library. */
+export interface JsonWebKey { kty?: string; crv?: string; x?: string; y?: string; d?: string; kid?: string; alg?: string; use?: string; key_ops?: string[]; ext?: boolean }
 export interface PublicJwk { kty: 'EC'; crv: 'P-256'; x: string; y: string }
 export declare const REPORT_JWS_TYPE: 'obt-vat-conformance-report+jws';
 export declare const LEVEL_PACKS: readonly string[];

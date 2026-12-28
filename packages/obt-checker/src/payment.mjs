@@ -41,6 +41,7 @@
 import { stepFormHolds, accountOnChainOf } from '../rules/step-rules.mjs';
 import { readNote, noteClaimsFault, signerFails, GOT_ACT } from './got.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isDate, isObject } from './basics.mjs';
 
 export const PAYMENT_TYP = 'obt-payment+jwt';
 /**
@@ -56,8 +57,6 @@ export const PAYMENT_CODES = Object.freeze({
 /** The act that lets a permit's key sign a `sent` payment note (Part 2 act 11, `pay`). A `taken` note takes the act `got`. */
 export const PAY_ACT = 'pay';
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDate = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 253402300799;
 const MEANS = Object.freeze(['card', 'bank_transfer', 'direct_debit', 'token']);
 /** The number of an asset's smallest units: a whole number from 1, 1 to 78 digits, no leading zero. */
 const UNITS = /^[1-9][0-9]{0,77}$/u;

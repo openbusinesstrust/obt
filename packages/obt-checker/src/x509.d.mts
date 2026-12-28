@@ -84,3 +84,7 @@ export function base64Bytes(v: unknown): Uint8Array | null;
 
 /** Whether two byte arrays hold the same bytes. */
 export function sameBytes(a: Uint8Array, b: Uint8Array): boolean;
+/** Whether a certificate may sign other certificates: a CA, and keyCertSign when it states its key usage. */
+export function maySignCertificates(c: ParsedCertificate): boolean;
+/** One authority, whatever certificate of it is shown: the same subject and the same key. */
+export function sameAuthority(a: ParsedCertificate, b: ParsedCertificate): boolean;

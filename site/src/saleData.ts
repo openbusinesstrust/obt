@@ -268,7 +268,8 @@ export const INTRO: Record<SaleMode, string> = {
 /** The engine's own words. `{name}`, `{n}` and `{title}` are filled by the engine. */
 export const UI = { example: 'Example', show: 'Show: {name}', step: 'Step {n}: {title}', file: 'See this step\'s file →' } as const;
 
-export const SALE_MODES: readonly SaleMode[] = ['nego', 'fixed', 'use', 'plain'];
+/** The situations, in the order of their buttons. The page starts with the first: a listed price is what an agent meets most, and the simplest. */
+export const SALE_MODES: readonly SaleMode[] = ['fixed', 'nego', 'use', 'plain'];
 export const SALE_OUTS: readonly SaleOut[] = ['ok', 'cancel', 'attack'];
 
 /**
@@ -290,6 +291,34 @@ export function stepsOf(mode: SaleMode, out: SaleOut): SaleStep[] {
 export function heldInside(x: number, width: number, room: number): number {
   const edge = width / 2 + 2;
   return width + 4 >= room ? room / 2 : Math.min(Math.max(x, edge), room - edge);
+}
+
+/**
+ * THE SCROLL AND THE TIME of the scene that stays on the screen (saleFlow.ts): each step has a length of the page's way,
+ * a little for the step and more for each thing that happens in it. `from` is where each step starts, in px.
+ */
+export interface SaleWay { from: number[]; length: number }
+export function wayOfSteps(steps: ReadonlyArray<Pick<SaleStep, 'acts'>>): SaleWay {
+  const from: number[] = [];
+  let length = 0;
+  for (const st of steps) { from.push(length); length += 60 + 84 * st.acts.length; }
+  return { from, length };
+}
+/** Of a step's way, the part in which its things happen. The rest is the pause at its end, where one reads (`rest` ms). */
+const DOING = 0.88;
+const lengthOf = (w: SaleWay, i: number): number => (i < w.from.length - 1 ? w.from[i + 1] : w.length) - w.from[i];
+/** The moment at a place of the way: `t` ms into step `i`. `totals` is how long each step takes. */
+export function momentAt(w: SaleWay, totals: readonly number[], rest: number, place: number): { i: number; t: number } {
+  let i = 0;
+  while (i < w.from.length - 1 && place >= w.from[i + 1]) i += 1;
+  const f = Math.max(0, Math.min(1, (place - w.from[i]) / lengthOf(w, i)));
+  const busy = totals[i] - rest;
+  return { i, t: f < DOING ? (f / DOING) * busy : busy + ((f - DOING) / (1 - DOING)) * rest };
+}
+/** The place of a moment on the way: the same rule, the other way round. */
+export function placeOf(w: SaleWay, totals: readonly number[], rest: number, i: number, t: number): number {
+  const busy = totals[i] - rest;
+  return w.from[i] + lengthOf(w, i) * (t < busy ? (t / busy) * DOING : DOING + ((t - busy) / rest) * (1 - DOING));
 }
 
 /** Every string a page shows from this file, once, in the order of the data: the keys of a translation. */

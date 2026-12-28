@@ -449,6 +449,53 @@ test('the fact word goods_exported: true or false, on a transport of goods or an
   assert.match(validatePack(q).join(' '), /goods_exported belongs to a transport of goods or an activity ancillary to it/);
 });
 
+test('🔒 a case of a transport of goods states goods_exported in a version that is run; an earlier version as published keeps the rules it was published under', () => {
+  const TRANSPORT = ['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport'];
+  // Every case of the three rules that is run states it (eu-core-017, de-015, fr-015 today).
+  const stated = packs.flatMap((pk) => pk.cases.filter((c) => TRANSPORT.includes(c.facts.supply.rule)).map((c) => [c.id, c.facts.supply.goods_exported]));
+  assert.deepEqual(stated, [['de-015', false], ['eu-core-017', false], ['fr-015', false]]);
+  // A case of a version that is run, without it, fails: for each of the three rules.
+  const p = structuredClone(packs.find((pk) => pk.pack === 'eu-core'));
+  const at = p.cases.findIndex((c) => c.id === 'eu-core-017');
+  for (const rule of TRANSPORT) {
+    const q = structuredClone(p); q.cases[at].facts.supply.rule = rule; delete q.cases[at].facts.supply.goods_exported;
+    assert.match(validatePack(q).join(' '), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated on a transport of goods/, rule);
+  }
+  // The archived eu-core 2026.6, as published: its eu-core-017 does not state it, and the file passes.
+  const file = join(packsDir, 'archive', 'eu-core-2026.6.json');
+  assert.equal(earlierVersionOf(readFileSync(file)), 'eu-core@2026.6');
+  const { sha256: oldSha, ...old } = loadPack(file);
+  assert.equal(oldSha, EARLIER_VERSIONS['eu-core@2026.6']);
+  assert.equal(old.cases.find((c) => c.id === 'eu-core-017').facts.supply.goods_exported, undefined);
+  // Only its being published as it is spares it: read as a version that is run, the same pack fails.
+  assert.deepEqual(validatePack(old, { earlierVersion: true }), []);
+  assert.match(validatePack(old).join(' '), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated/);
+  // A changed copy is no published version, so loadPack checks it by the rules of today.
+  const dir = mkdtempSync(join(WORK, 'goods-exported-'));
+  writeFileSync(join(dir, 'eu-core-2026.6.json'), `${JSON.stringify({ ...old, title: `${old.title} (a copy)` }, null, 2)}\n`);
+  assert.throws(() => loadPack(join(dir, 'eu-core-2026.6.json')), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated/);
+
+  // The pins can be given: a version that only the caller's list pins is checked by the rules it was published under,
+  // by loadPack and by loadPublishedPacks alike.
+  const mine = mkdtempSync(join(WORK, 'goods-exported-pins-'));
+  mkdirSync(join(mine, 'archive'));
+  const asPublished = readFileSync(file, 'utf8');
+  assert.equal(asPublished.split('  "version": "2026.6",\n').length, 2);
+  const bytes = asPublished.replace('  "version": "2026.6",\n', '  "version": "9.9",\n');
+  writeFileSync(join(mine, 'archive', 'eu-core-9.9.json'), bytes);
+  const pins = { 'eu-core@9.9': sha256(bytes) };
+  assert.throws(() => loadPack(join(mine, 'archive', 'eu-core-9.9.json')), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated/);
+  assert.equal(loadPack(join(mine, 'archive', 'eu-core-9.9.json'), { earlier: pins }).version, '9.9');
+  assert.deepEqual(loadPublishedPacks(mine, pins).map((pk) => `${pk.pack}@${pk.version}`), ['eu-core@9.9']);
+  // A case that tests that the engine asks for the fact leaves it out on purpose (as honesty-005 leaves out hire_days).
+  const asks = structuredClone(p);
+  delete asks.cases[at].facts.supply.goods_exported;
+  asks.cases[at].expect = { outcome: 'not_decided' };
+  assert.deepEqual(validatePack(asks).filter((m) => m.includes('goods_exported')), []);
+  asks.cases[at].expect = { ...p.cases[at].expect, outcome: 'decided' };
+  assert.match(validatePack(asks).join(' '), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated/);
+});
+
 test('the fact word underlying_supply_postal_code: text, on the rule intermediary only, beside underlying_supply_country', () => {
   const p = structuredClone(packs.find((pk) => pk.pack === 'eu-commission'));
   const at = p.cases.findIndex((c) => c.facts.supply.rule === 'intermediary');
@@ -937,7 +984,7 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
 
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.6 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.7 45', 'fr@2026.6 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.7 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.8 45', 'fr@2026.7 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
   assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 324);
 });
 
@@ -952,5 +999,11 @@ test('🔒 a published pack file never changes: a change after a release is a ne
     // eu-core 2026.6 changed after the release of 20 December 2026 (eu-core-007 and eu-core-017 state one more fact
     // each): the change is version 2026.7.
     ['eu-core@2026.6', 'b193a8e7773cd2f3d367589b1de71ddb726890b0bf1cc51e3b36918ac8149d80'],
+    // de 2026.6 and fr 2026.6 (de-015 and fr-015 state goods_exported, which every transport of goods now states) and
+    // eu-core 2026.7 (eu-core-007 also rests on Implementing Regulation 282/2011 Arts. 30 and 31(b)) changed after they
+    // were released: the changes are de 2026.7, fr 2026.7 and eu-core 2026.8.
+    ['de@2026.6', 'f0e1060b53c64c512704f9baad79e6b92c51d3fd5882bb13d7e4f30acf35c283'],
+    ['eu-core@2026.7', '38e85b9e017e75b30cf7ca88ccc047fa89a6c95678d3a142784d46a7800111e8'],
+    ['fr@2026.6', '51fd8f2f55048849f6a8a5901e9f30e4b77186fd3a1b75a235efe4dd0da255d0'],
   ]) assert.equal(EARLIER_VERSIONS[key], sha, key);
 });

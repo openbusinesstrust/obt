@@ -35,12 +35,14 @@ jobs:
       - name: The test kit (after the checker's install; the kit uses it)
         working-directory: packages/obt-test-kit
         run: npm ci && npm test
-      - name: The data package (its build, its packed files, one version for the three packages)
+      - name: The data package (its build, its packed files, one version for the six packages)
         working-directory: packages/obt-spec-data
         run: npm test
       - name: The receipt rules
         working-directory: packages/receipt-rules
         run: npm ci && npm run build && npm test
+      - name: Each packed package works in an empty project, and the start guide is true
+        run: node .github/try-packed.mjs
       - name: The checker's rules bundle is today's
         working-directory: packages/receipt-rules
         run: npm run bundle -- --check
@@ -68,3 +70,9 @@ jobs:
       - name: The whole site builds
         working-directory: packages/receipt-rules
         run: npx tsx ../../site/build/pages.ts --out "$RUNNER_TEMP/site"
+      # Last, since every step above runs on the newer Node.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20.19.0
+      - name: Each packed package works on the oldest Node that it takes, too
+        run: node .github/try-packed.mjs

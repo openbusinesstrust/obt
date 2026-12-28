@@ -14,8 +14,10 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
+  "main": "src/index.mjs",
+  "types": "src/index.d.mts",
   "bin": {
     "obt-test-kit": "cli.mjs"
   },

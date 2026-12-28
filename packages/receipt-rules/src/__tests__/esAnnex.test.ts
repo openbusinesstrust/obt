@@ -192,14 +192,39 @@ describe('clause 3: the `es` block of a decision, and Spanish law', () => {
     expect(failuresOf(e5('E'))).toEqual([]);
     expect(ids(failuresOf(e5('G', 'VATEX-EU-G')))).toEqual(['OBT-ES-3-06']);
   });
-  it('OBT-ES-3-06: S1 with category E is a margin scheme, so it carries scheme margin_scheme (5.5-15 then holds its VATEX code)', () => {
-    const marginSale = (scheme?: string) => first((d) => {
-      Object.assign(d, { vat_category: 'E', vatex: 'VATEX-EU-F', liability: { who: 'supplier' } });
+  it('OBT-ES-3-06: S1 with category E is a margin scheme, so it carries scheme margin_scheme and VATEX-EU-D, F, I or J (the share LIVA art. 143 exempts is E6)', () => {
+    const marginSale = (vatex: string, scheme?: string) => first((d) => {
+      Object.assign(d, { vat_category: 'E', vatex, liability: { who: 'supplier' } });
       if (scheme !== undefined) d.scheme = scheme;
       d.es = { aeat_code: 'S1', mention: 'Régimen especial de los bienes usados' };
     });
-    expect(ids(failuresOf(marginSale()))).toEqual(['OBT-ES-3-06']);
-    expect(failuresOf(marginSale('margin_scheme'))).toEqual([]);
+    // A margin VATEX code with no scheme stops at the schema (Part 3 OBT-RCP-5.5-15: an entry with VATEX-EU-D, -F, -I,
+    // -J or -309 is a margin_scheme entry). S1 with E and another code passes the schema, and this rule refuses it.
+    expect(ids(failuresOf(marginSale('VATEX-EU-132-1C')))).toEqual(['OBT-ES-3-06']);
+    expect(failuresOf(marginSale('VATEX-EU-F', 'margin_scheme'))).toEqual([]);
+    // Part 3 also takes VATEX-EU-309 in a margin scheme, with zero_rated_credit: the share of a travel agent's service
+    // that relates to supplies outside the Community (Directive Arts. 309, 153). Spain exempts it (LIVA art. 143), and
+    // art. 94.Uno.1.º d) gives the deduction, so its code is E6, never S1, a supply «Sujeta y No exenta».
+    const outsideShare = (aeat_code: string) => first((d) => {
+      Object.assign(d, { vat_category: 'E', vatex: 'VATEX-EU-309', scheme: 'margin_scheme', treatment: 'zero_rated_credit', liability: { who: 'supplier' } });
+      d.es = { aeat_code };
+    });
+    expect(ids(failuresOf(outsideShare('S1')))).toEqual(['OBT-ES-3-06']);
+    expect(failuresOf(outsideShare('E6'))).toEqual([]);
+    // VATEX-EU-309 goes with E6 only, and the margin the scheme taxes with S1 only (Annex B).
+    for (const code of ['E1', 'E2', 'E3', 'E4', 'E5']) expect(ids(failuresOf(outsideShare(code))), code).toEqual(['OBT-ES-3-06']);
+    expect(ids(failuresOf(first((d) => {
+      Object.assign(d, { vat_category: 'E', vatex: 'VATEX-EU-D', scheme: 'margin_scheme', treatment: 'taxable', liability: { who: 'supplier' } });
+      d.es = { aeat_code: 'E6' };
+    })))).toEqual(['OBT-ES-3-06']);
+  });
+  it('OBT-ES-3-07: the share LIVA art. 143 exempts carries the words of the travel agents\' scheme (invoicing regulation art. 6.1 n))', () => {
+    const outside = (mention: string) => first((d) => {
+      Object.assign(d, { vat_category: 'E', vatex: 'VATEX-EU-309', scheme: 'margin_scheme', treatment: 'zero_rated_credit', liability: { who: 'supplier' } });
+      d.es = { aeat_code: 'E6', mention };
+    });
+    expect(failuresOf(outside('Régimen especial de las agencias de viajes - exenta, artículo 143'))).toEqual([]);
+    expect(ids(failuresOf(outside('Exenta por otros, artículo 143')))).toEqual(['OBT-ES-3-07']);
   });
   it('OBT-ES-3-07: a mention holds «inversión del sujeto pasivo» for a customer who is liable, capital letters aside', () => {
     expect(failuresOf(first((d) => { d.es = { aeat_code: 'N2', mention: 'Operación con inversión del sujeto pasivo - artículo 84.Uno.2.º' }; }))).toEqual([]);

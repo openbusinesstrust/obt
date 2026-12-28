@@ -21,6 +21,7 @@ import { compareAnswer } from '@openbusinesstrust/vat-conformance';
 import { MAX_STANDBY_FILES } from './answers.mjs';
 import { testIssuerList } from './testList.mjs';
 import { STANDBY_KEY_ENDS_MS } from './testStandbyKey.mjs';
+import { isObject } from './basics.mjs';
 
 /** OBT-CHK-7.5-05: the statuses that read as revoked. */
 export const REVOKED_STATUSES = Object.freeze(['invalid', 'withdrawn']);
@@ -30,7 +31,6 @@ export const TIME_STAMP_MEDIA_TYPE = 'application/timestamp-reply';
 /** OBT-CHK-7.5-09: the issuer's folder on the OBT host when the runner reads a standby certificate as the host would. */
 export const STANDBY_TEST_FOLDER = 'issuer-test';
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isText = (v) => typeof v === 'string' && v !== '';
 const isReceiptAnswer = (a) => isObject(a) && typeof a.receipt === 'string';
 const utf8 = new TextEncoder();

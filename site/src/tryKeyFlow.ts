@@ -14,8 +14,9 @@ import { checkKey, KEY_STEP_IDS, type KeyCheckResult, type KeyStepId } from '@op
 import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js';
-import { fillWord, type SiteLang } from './siteWords.js';
+import { SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
 import { KEY_CARD_FACTS, KEY_TRY_WORDS, keyFactValueOf, type KeyTryWords } from './tryKeyWords.js';
+import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
 
 /** The facts the visitor may show or hide, in the page's order: the hidden members of the example key (OBT-KEY-6.2-01). */
 export const KEY_FACTS = ['name', 'tax_id', 'vat_id'] as const;
@@ -262,15 +263,15 @@ function keyFactsOf(W: KeyTryWords, claims: Record<string, unknown>): string {
 }
 
 /** The steps, each with its answer, its code and a link to its row of Part 1 clause 8.2. */
-function keyStepsOf(W: KeyTryWords, r: KeyCheckResult): string {
-  const items = KEY_STEP_IDS.map((id) => {
+function keyStepsOf(W: KeyTryWords, r: KeyCheckResult, lang: SiteLang): string {
+  const items = KEY_STEP_IDS.map((id): ShownStep => {
     const s = r.steps.find((x) => x.id === id);
-    const [mark, cls, detail] = !s ? ['·', 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
     const rule = KEY_STEP_IN_PART1[id];
     const more = `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART1_ADDRESS}#${rule}">${escapeHtmlValue(fillWord(W.rule, { id: rule }))}</a></span>`;
-    return `<li class="${cls}"><span class="m" aria-hidden="true">${mark}</span><span><b>${escapeHtmlValue(W.steps[id])}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}</span></li>`;
+    return { tone, mark, html: `<b>${escapeHtmlValue(W.steps[id])}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
-  return `<ol class="steps">${items.join('')}</ol>`;
+  return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
 
 /**
@@ -290,7 +291,7 @@ export function renderKeyTry(o: KeyTry, lang: SiteLang = 'en'): { html: string; 
     + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
     + keyRowsOf(W, r)
     + (r.claims ? keyFactsOf(W, r.claims) : '')
-    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${keyStepsOf(W, r)}</details>`
+    + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${keyStepsOf(W, r, lang)}</details>`
     + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
     + '</article>';
   return { html: `<p class="lesson">${lesson}</p>${card}`, said: `${v.title}. ${fillWord(word, { fact: o.changed ?? '' })}` };

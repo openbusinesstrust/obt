@@ -42,13 +42,14 @@ export interface StepRecord {
    * DRAFT, for a version 1 step only: a `decline` that the receiver got ended this deal (8.3-05); the deal already
    * holds a `sealed` step; the key or the permit that signed the answered step was valid when this step was received.
    * The check of a version 0 step does not read them.
+   * @experimental
    */
   dealDeclined?: boolean; otherSealed?: boolean; answeredSignerValid?: boolean;
-  /** Version 1 (draft): the record holds this step's signer's final refusal note for the step it answers (OBT-TRM-7-19): `answered_refused`. */
+  /** Version 1 (draft): the record holds this step's signer's final refusal note for the step it answers (OBT-TRM-7-19): `answered_refused`. @experimental */
   answeredRefused?: boolean;
-  /** DRAFT, version 1 (8.7-07): what the delivers that the deal holds state together, six decimals; the agreed quantity when one of them has no `quantity`. */
+  /** DRAFT, version 1 (8.7-07): what the delivers that the deal holds state together, six decimals; the agreed quantity when one of them has no `quantity`. @experimental */
   delivered?: string;
-  /** DRAFT, version 1 (8.9-04): the record holds the agreement that the step's `follows` names, with the receiver as a party. */
+  /** DRAFT, version 1 (8.9-04): the record holds the agreement that the step's `follows` names, with the receiver as a party. @experimental */
   followsHeld?: boolean;
 }
 export interface StepCheckOptions {
@@ -90,10 +91,10 @@ export type StepCode =
 /** A row the check did not make: the checker is no receiver ('9-05'), holds no record ('5.2-03', '9-07') or no terms document ('9-08'). */
 export type StepRowNotChecked = '9-05' | '5.2-03' | '9-07' | '9-08';
 export type StepCheckResult =
-  | { ok: true; code: 'ok'; version: 0 | 1; digest: string; payload: Record<string, unknown>; /** DRAFT, version 1 (8.9-04): for a step with `follows`: does the record hold the agreement it names? */ followsHeld?: boolean; complete: boolean; notChecked: StepRowNotChecked[] }
+  | { ok: true; code: 'ok'; version: 0 | 1; digest: string; payload: Record<string, unknown>; /** DRAFT, version 1 (8.9-04): for a step with `follows`: does the record hold the agreement it names? @experimental */ followsHeld?: boolean; complete: boolean; notChecked: StepRowNotChecked[] }
   | { ok: false; code: Exclude<StepCode, 'ok'>; rule: string; detail: string };
 export const STEP_TYP: 'obt-step+jwt';
-/** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. */
+/** DRAFT: the `typ` of a version 1 step (6.1-06), and the version each `typ` names. @experimental */
 export const STEP_TYP_1: 'obt-step-1+jwt';
 export const STEP_TYPS: Readonly<{ 'obt-step+jwt': 0; 'obt-step-1+jwt': 1 }>;
 /**
@@ -101,6 +102,7 @@ export const STEP_TYPS: Readonly<{ 'obt-step+jwt': 0; 'obt-step-1+jwt': 1 }>;
  * has it (an account digest in a `bank_transfer` entry): a text that says so, or null. A version 0 step is checked
  * whole by the rules of version 0 wherever it is read: under check, held, or kept in an export. `payload`: the step's
  * members as ONE flat object (the payload as signed is a TypeError).
+ * @experimental
  */
 export function version1OnlyOf(payload: unknown): string | null;
 /**
@@ -125,11 +127,11 @@ export function quantityUnits(quantity: string): bigint;
 export function quantityText(units: bigint): string;
 /** Every code checkStep gives, with the row of clause 9 it belongs to (Part 11 9-12). */
 export const STEP_CODES: Readonly<Record<StepCode, string | null>>;
-/** DRAFT (Part 11 9-12, Part 4 6-06): the refusals that are not final: the same bytes may pass when the receiver is given them again. */
+/** DRAFT (Part 11 9-12, Part 4 6-06): the refusals that are not final: the same bytes may pass when the receiver is given them again. @experimental */
 export const STEP_AGAIN: readonly ['no_key', 'no_permit', 'answered_missing', 'no_record', 'period_not_ended', 'iat_in_future', 'opened_early'];
 /** `again` or `final` for the code of a refusal. `ok`, or a text that is no code, is a TypeError. */
 export function againOrFinal(code: Exclude<StepCode, 'ok'>): 'again' | 'final';
-/** DRAFT, version 1: the difference between two clocks that every check takes, in seconds. Fixed: no option sets it. */
+/** DRAFT, version 1: the difference between two clocks that every check takes, in seconds. Fixed: no option sets it. @experimental */
 export const IAT_TOLERANCE: 300;
 /** Which kinds a kind may answer (OBT-TRM-5.2-02). */
 export const ANSWERS: Readonly<Record<string, readonly string[]>>;

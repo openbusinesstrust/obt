@@ -14,6 +14,8 @@ the issuer is never asked about the credential being checked.
 **Status:** v0, a public working draft, open for comment. Nothing here is a published standard yet, and any part can still change.
 **Editor:** LJ, Tytle.
 
+**New here?** [START.md](START.md) checks a receipt in ten minutes, and says which package is for what.
+
 ## What is here
 
 | Folder | Package | What |
@@ -27,15 +29,15 @@ the issuer is never asked about the credential being checked.
 | `packages/obt-spec-data` | `@openbusinesstrust/spec-data` | The specification's data as one package |
 | `site/` | | The site openbusinesstrust.eu |
 
-Three of these are published to npm from a version tag: `@openbusinesstrust/checker`, `@openbusinesstrust/spec-data`
-and `@openbusinesstrust/test-kit`. The others are used from this repository.
+The six packages will be published to npm from one version tag, so one version of each belongs to one commit. None
+is on npm yet: until the first version is out, `npm install` of them fails.
 
 `spec/` holds Part 0 (overview and principles) to Part 12 (track record, an outline), the glossary, the receipt's
 rulebook, the open points (`obt-open-points.md`) and the examples page (`obt-examples.md`). Part 4 is a working
 minimum. Its data folders:
 
-- `receipt-v0/` (the receipt): the JSON Schema, the type metadata, the Portugal and Spain annexes, the EN 16931 code
-  lists and the claim vectors.
+- `receipt-v0/` (the receipt): the JSON Schema, the type metadata, each country annex's data, the EN 16931 code lists
+  and the claim vectors.
 - `business-key-v0/` (the Business Key): the JSON Schema, the type metadata and the claim vectors.
 - `agent-permit-v0/` (the Agent Permit): the JSON Schema, the type metadata, an example, and an example mandate with
   its cases and the script that answers them.
@@ -76,7 +78,7 @@ rules depend on its package.
 
 ## Run the tests
 
-The tests need Node.js 22 or later. The npm packages need Node.js 20 or later.
+The tests need Node.js 22 or later. The npm packages need Node.js 20.19 or later.
 
 ```bash
 (cd packages/receipt-rules && npm ci)                                       # the checker's tests read its sources
@@ -87,6 +89,7 @@ The tests need Node.js 22 or later. The npm packages need Node.js 20 or later.
 (cd packages/obt-spec-data && npm test)                                     # the data package holds every file it names
 (cd packages/receipt-rules && npm ci && npm run build && npm test)
 (cd packages/receipt-rules && npm run bundle -- --check)                    # the checker's rules bundle is today's
+node .github/try-packed.mjs                                                # each packed package works in an empty project, and START.md is true
 (cd packages/receipt-rules && npx tsx ../../site/build/build.ts --check)    # the landing page is today's
 node spec/receipt-v0/make-vectors.mjs --check                              # the claim vectors are today's
 node spec/business-key-v0/make-vectors.mjs --check                         # the Business Key's claim vectors are today's
@@ -113,6 +116,7 @@ receipt, the Business Key and the Agent Permit is at the address each `vct` name
 
 - The text of the specification: CC BY 4.0 (`LICENSE-CC-BY-4.0`).
 - The code, the schemas, the test vectors and the test sets: Apache 2.0 (`LICENSE`).
+- The two fonts of the site, by the Geist project: SIL Open Font License 1.1 (`site/fonts/OFL.txt`).
 
 Part 9 (governance) says how the work is decided, and gives the royalty-free promise of every contributor.
 `CONTRIBUTING.md` is its short form. Report a vulnerability in private: `SECURITY.md`.

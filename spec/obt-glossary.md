@@ -1,6 +1,6 @@
 # OBT Glossary
 
-**Version:** v0 working draft, 18 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 28 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -35,6 +35,7 @@ each. Where two parts use a term in different scopes, the entry says how each pa
 | checker | One who checks an OBT credential or a signed OBT object: a relying party (eIDAS Art. 3(6)). Part 1 applies it to a key, Part 2 to a permit and an approval record, Part 3 to a receipt, and Part 11 to a deal step and a part note. Part 6 uses it for the software that runs such a check for a relying party. | Parts 1, 2, 3, 6, 11 |
 | Compliance Receipt, receipt | The credential of the type `https://openbusinesstrust.eu/vct/receipt/v0`: the VAT decision for one invoice, credit note or debit note, with its law, its checks and its report to the tax authority. | Part 3 |
 | contribution | A change to the text, the code, the schemas, the test vectors or the packs, proposed to the public repository. | Part 9 |
+| copy (of a note) | Version 1 (draft): what a receiver sends, with the step and the receiver's Business Key (and its permit, when that signed), to the address that a permit names in `copies_to`: the got note or refusal note that it gives for a step that names that permit, or a got note signed with that permit's key that it takes. It is no call, and a receiver sends it on a best effort. Elsewhere "copy" keeps its plain sense, as in a copy of a status list that the standby key signs (Part 3 clause 9.6) or a broken copy of a pack (Part 6). | Part 2 clause 5.8, Part 4 OBT-PRS-5.1-12 |
 | country annex | The part of Part 7 that defines one country's codes and rules. | Part 3 |
 | country block | A member of a receipt named by a lower-case ISO 3166-1 alpha-2 code, whose members a country annex defines. | Part 3 |
 | credential | A Business Key, an Agent Permit or a Compliance Receipt: each an electronic attestation of attributes (eIDAS Art. 3(44)). | Part 0 |
@@ -45,7 +46,7 @@ each. Where two parts use a term in different scopes, the entry says how each pa
 | decision | The VAT treatment the issuer decided for a set of the document's lines, or for one document-level charge or allowance. | Part 3 |
 | directory | A lookup, by exact identifier, of the keys that businesses chose to list. | Part 1 |
 | document | The invoice, credit note or debit note a receipt covers. | Part 3 |
-| door, door file | Version 1 (draft): the single `https` address where a business takes steps, and the signed file at a known address on its host that names the door and what the business takes there. | Part 4 clause 5.4 |
+| door, door file | Version 1 (draft): the single `https` address where a business takes steps, and the signed file at a known address on its host that names the door and what the business takes there. A copy names the receiver's door in the HTTP field `OBT-Door`, when its door file names one (Part 4 OBT-PRS-5.1-12). | Part 4 clause 5.4 |
 | editors | The persons who accept or refuse contributions and publish versions. | Part 9 |
 | evidence | The record of one check: its type, who made it, when, and a blinded digest of its proof. | Part 1 |
 | export | The mandate versions, approval records, kept steps and decision record that a business gives a party it chooses. | Part 2 11.3-06, 11.3-07 |
@@ -150,3 +151,4 @@ each. Where two parts use a term in different scopes, the entry says how each pa
 | v0 working draft | 13 December 2026 | agent, relying party, VAT engine: defined in Part 0 Annex B (Part 0's roles moved there from its clause 7). |
 | v0 working draft | 17 December 2026 | "standby certificate" (new) and "standby key" (Part 3 clause 9.6, built). The issuer list names the key, and a checker reads a copy it signs as "valid as of the last list". The key signs no permit list. |
 | v0 working draft | 18 December 2026 | Editorial: plainer words in the text added or changed since 13 December 2026, History rows included; no rule changed. |
+| v0 working draft | 28 December 2026 | "copy (of a note)" (new, version 1 draft): what a receiver sends to the address that a permit names in `copies_to` (Part 2 clause 5.8). Elsewhere "copy" keeps its plain sense. "door, door file": a copy names the receiver's door in the HTTP field `OBT-Door`, when its door file names one. |

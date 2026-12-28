@@ -1,16 +1,30 @@
 {
   "name": "@openbusinesstrust/issuer-test",
   "version": "0.1.0",
-  "private": true,
   "description": "The OBT issuer test (OBT Part 6 clause 7.5), for receipts and for Business Keys: the published test set of sales, the readers of an issuer's answers, the runners of the two runs of each test, the standby check, and the report. ESM.",
+  "license": "Apache-2.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openbusinesstrust/obt.git",
+    "directory": "packages/obt-issuer-test"
+  },
+  "homepage": "https://openbusinesstrust.eu",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "main": "src/index.mjs",
   "types": "src/index.d.mts",
   "exports": {
     ".": {
+      "types": "./src/index.d.mts",
       "import": "./src/index.mjs",
-      "types": "./src/index.d.mts"
-    }
+      "default": "./src/index.mjs"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
@@ -29,8 +43,5 @@
   "devDependencies": {
     "@types/node": "^22.5.5",
     "typescript": "^5.3.2"
-  },
-  "engines": {
-    "node": ">=20"
   }
 }

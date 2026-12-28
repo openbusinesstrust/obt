@@ -50,11 +50,11 @@
 //       no_agreement           the record does not show the agreement as made (as tokenPayTo)
 import { bytesToB64url } from './index.mjs';
 import { subtleOf } from './webCrypto.mjs';
+import { isObject } from './basics.mjs';
 
 export const PAY_TO_CODES = Object.freeze(['ok', 'not_the_buyer', 'no_agreement', 'no_token_entry', 'pay_to_not_by_holder']);
 export const BANK_PAY_TO_CODES = Object.freeze(['ok', 'not_the_buyer', 'no_agreement', 'no_account_entry', 'account_not_by_holder', 'account_differs']);
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const fail = (code, detail) => ({ ok: false, code, detail });
 /** The `token` entries of a step's payload (5.3-20). */
 const tokenEntries = (p) => (Array.isArray(p.payment_methods) ? p.payment_methods.filter((m) => isObject(m) && m.means === 'token' && typeof m.asset === 'string' && typeof m.pay_to === 'string') : []);

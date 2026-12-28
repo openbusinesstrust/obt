@@ -43,8 +43,8 @@ export const INVOICE_CODES = Object.freeze(['ok', 'no_receipt', 'not_bound', 'no
   'seller_id_hidden', 'key_id_hidden', 'invoice_not_of_seller', 'invoice_not_to_buyer', 'wrong_currency']);
 
 import { notAsSigned } from './obtClaim.mjs';
+import { isObject } from './basics.mjs';
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const DIGEST = /^sha256:[A-Za-z0-9_-]{43}$/u;
 const KEY = /^obt-key:sha256:[A-Za-z0-9_-]{43}$/u;
 /** The document types that ask for money (UNTDID 1001, Part 3 OBT-RCP-5.3-01): an invoice, a debit note, a prepayment invoice. */
