@@ -444,9 +444,9 @@ test('the packed kit names the version of the checker, never a folder; the kit a
   assert.ok(kitFiles.includes('LICENSE') && kitFiles.includes('src/index.mjs'));
   const checker = path.join(TMP, 'checker');
   fs.mkdirSync(checker);
-  copy(path.join(PACKAGES, 'obt-checker'), checker, ['package.json', 'src', 'rules', 'README.md', 'LICENSE', 'test']);
+  copy(path.join(PACKAGES, 'obt-checker'), checker, ['package.json', 'src', 'rules', 'README.md', 'REFERENCE.md', 'LICENSE', 'test']);
   const files = packed(checker, '--ignore-scripts');
-  assert.deepEqual(files.filter((p) => !/^(src\/|rules\/|README\.md$|package\.json$|LICENSE$)/.test(p)), []);
+  assert.deepEqual(files.filter((p) => !/^(src\/|rules\/|README\.md$|REFERENCE\.md$|package\.json$|LICENSE$)/.test(p)), []);
   assert.ok(files.includes('src/index.mjs') && files.includes('rules/receipt-rules.mjs') && files.includes('LICENSE'));
   // The checker's package has no dependency: nothing to install with it.
   assert.deepEqual(Object.keys(json(path.join(checker, 'package.json')).dependencies ?? {}), []);

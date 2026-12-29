@@ -1,7 +1,11 @@
 # @openbusinesstrust/spec-data
 
-The data of the Open Business Trust (OBT) specification: its JSON Schemas and its test vectors. No code. Use it to
-build or test a checker, an issuer or a receiver in any language.
+The JSON Schemas and the test vectors of the Open Business Trust (OBT) specification. Use them to build or test a
+checker, an issuer or a receiver in any language. The package holds data only, no code.
+
+```sh
+npm install @openbusinesstrust/spec-data
+```
 
 This is a draft of version 0 of the standard. A file can change until version 0 is final.
 
@@ -16,14 +20,14 @@ authorities of a running system.
 
 ## What is in the package
 
-Each file sits at the path it has in the standard's public repository. So a file that names another one, by that
-path or as a file beside it, finds it in the package.
+Each file has the same path as in the standard's public repository. When a file names another one, that path works in the
+package too.
 
 | Folder or file | What it holds |
 | --- | --- |
-| `spec/` | Each JSON Schema, in the folder of its part, and the claim cases |
-| `packages/obt-checker/fixtures/` | The reference checker's test vectors and the files they name |
-| `index.json` | Each file with its path, kind, size in bytes and SHA-256 |
+| `spec/` | The JSON Schemas and the claim cases |
+| `packages/obt-checker/fixtures/` | The checker's test vectors and their files |
+| `index.json` | Path, kind, size and SHA-256 of each file |
 
 `spec/` holds the schemas of the Business Key, the Agent Permit and the mandate, and the Compliance Receipt and its
 country annex. It also holds those of the deal step and the part note. The claim cases of a Business Key and of a
@@ -32,28 +36,33 @@ Compliance Receipt (`vectors.json`, `cases-expected.json`) sit beside their sche
 `packages/obt-checker/fixtures/` holds:
 
 - each test vector file of the reference checker (`*-vectors.json` and `vectors.json`);
-- each file that a vector file names by its name (a key, a receipt, a certificate, a list);
+- the files that those vectors use (a key, a receipt, a certificate, a list);
 - each file and folder of the checker's test data that Part 6 of the specification names (`xml/`, `odrl/`, `gobl/`,
   the files of one real call).
 
 The kind of a file in `index.json` is `schema`, `vectors` or `fixture`.
 
-Part 6 of the specification ("Checking and tests") says what each vector set is for, and what conformance means. A
-vector file says what a checker gets and what it answers, and one of its first members says how to read it:
-`$comment`, `description` or `about`.
+[Part 6 of the specification](https://openbusinesstrust.eu/spec/part-6.md) ("Checking and tests") says what each vector
+set is for, and what conformance means. A
+vector file says what a checker gets and what it answers. One of its first members says how to read it: `$comment`,
+`description` or `about`. This is one vector of `vectors.json`:
 
-## Get it
-
+```json
+{
+  "name": "a valid receipt, no time stamp given",
+  "receipt": "receipt-valid.sd-jwt",
+  "expect": { "verdict": "valid", "complete": false, "steps": { "timestamp": "not_run" } }
+}
 ```
-npm install @openbusinesstrust/spec-data
-```
 
-Or get the archive with no install: `npm pack @openbusinesstrust/spec-data`.
+## Use it
+
+Outside a Node project, `npm pack @openbusinesstrust/spec-data` gets the archive with no install.
 
 Read `index.json` first, and check each file that you use against its SHA-256.
 
-In code, find a file by its path in the package. The package has no code of its own. Its entries are its files:
-`./index.json`, `./spec/*`, `./packages/obt-checker/fixtures/*` and `./package.json`. In an ES module:
+In code, find a file by its path in the package. You can read `./index.json`, `./spec/*`, `./packages/obt-checker/fixtures/*`
+and `./package.json`. In an ES module:
 
 ```js
 import fs from 'node:fs';
@@ -68,7 +77,7 @@ The files are copies from the standard's public repository: the schemas and the 
 from `packages/obt-checker/fixtures/`. `build.mjs` makes the copies when the package is packed, and a test holds each
 copy to its source.
 
-The list of files follows Part 6. A data file that Part 6 names and the build does not find stops the build.
+The list of files follows Part 6. The build stops when a data file that Part 6 names is missing.
 
 npm shows the commit that a version was made from. The package has the version of the reference checker
 (`@openbusinesstrust/checker`) and of the four other OBT packages, and the six come from one commit.

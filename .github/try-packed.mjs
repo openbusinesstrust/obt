@@ -103,7 +103,7 @@ async function pack(name) {
   const from = path.join(PACKAGES, SIX[name].folder);
   const to = path.join(TMP, 'folders', SIX[name].folder);
   // The whole folder but what is never packed: so a file that `files` leaves out is missing in the project, as on npm.
-  fs.cpSync(from, to, { recursive: true, filter: (p) => !/[\\/](?:node_modules|fixtures)$/.test(p) });
+  fs.cpSync(from, to, { recursive: true, filter: (p) => !/[\\/]node_modules$/.test(p) });
   const pkg = json(path.join(to, 'package.json'));
   for (const [dep, spec] of Object.entries(pkg.dependencies ?? {})) {
     if (spec.startsWith('file:')) pkg.dependencies[dep] = json(path.join(from, spec.slice('file:'.length), 'package.json')).version;

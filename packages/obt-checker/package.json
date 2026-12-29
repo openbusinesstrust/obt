@@ -1,7 +1,8 @@
 {
   "name": "@openbusinesstrust/checker",
   "version": "0.1.0",
-  "description": "The OBT compliance receipt checker (Part 3 clause 8.2): parse, chain to the OBT issuer list, signature, disclosures, claims, type, time, status list, document binding. And the Business Key checker (Part 1 clause 8.2). Dependency-free ESM for browsers and Node.",
+  "description": "Checks Open Business Trust (OBT) documents before you rely on them: compliance receipts, Business Keys, Agent Permits and deal steps. For Node and browsers, with no dependency.",
+  "keywords": ["obt", "open-business-trust", "compliance-receipt", "e-invoicing", "sd-jwt", "vat", "ai-agents"],
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
@@ -197,6 +198,7 @@
     "src",
     "rules",
     "README.md",
+    "REFERENCE.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {

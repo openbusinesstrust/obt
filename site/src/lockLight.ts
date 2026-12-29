@@ -72,6 +72,9 @@ export function startLight(canvas: HTMLCanvasElement): LockLight | null {
   for (const [name, color] of [['dim', '--bone'], ['good', '--green'], ['bad', '--coral']]) gl.uniform3fv(place(name), rgbOf(style.getPropertyValue(color)));
   const [time, at, yes, no, tear, seed] = ['time', 'at', 'yes', 'no', 'tear', 'seed'].map(place);
 
+  // Asked at each frame: a visitor can ask for less motion while the page is open. Then nothing in the light moves: its lines
+  // stand still, no wave goes out and it is never torn. It only fades from one colour to the next.
+  const less = win.matchMedia('(prefers-reduced-motion: reduce)');
   let is: 'busy' | 'in' | 'no' = 'busy';
   let since = 0;
   const on = { yes: 0, no: 0 };
@@ -85,11 +88,12 @@ export function startLight(canvas: HTMLCanvasElement): LockLight | null {
     // The money needs a moment to get to the middle: the green comes with it.
     on.yes += ((is === 'in' && age > 0.75 ? 1 : 0) - on.yes) * 0.09;
     on.no += ((is === 'no' ? 1 : 0) - on.no) * 0.16;
-    gl.uniform1f(time, now / 1000 % 1000);
-    gl.uniform1f(at, Math.max(0, age - 0.75));
+    gl.uniform1f(time, less.matches ? 0 : now / 1000 % 1000);
+    // 9 seconds on, the wave is far outside the picture.
+    gl.uniform1f(at, less.matches ? 9 : Math.max(0, age - 0.75));
     gl.uniform1f(yes, on.yes);
     gl.uniform1f(no, on.no);
-    const torn = tearAt(is === 'no' ? now - since : GLITCH_MS);
+    const torn = tearAt(is === 'no' && !less.matches ? now - since : GLITCH_MS);
     gl.uniform1f(tear, torn.by);
     gl.uniform1f(seed, torn.seed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

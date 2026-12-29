@@ -121,6 +121,7 @@ describe('🔴 one copy of each small helper that the modules share', () => {
 
 describe('🔴 no draft part looks finished', () => {
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const reference = fs.readFileSync(path.join(root, 'REFERENCE.md'), 'utf8');
   const listed = [...(/## Experimental modules\n\n([\s\S]*?)\n\n/.exec(readme)?.[1] ?? '').matchAll(/`(\.\/[a-z-]+)`/g)].map((m) => m[1]).sort();
   const declared = (file: string) => {
     const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
@@ -149,8 +150,8 @@ describe('🔴 no draft part looks finished', () => {
     expect(open).toEqual(['.: KeyBeside']);
   });
 
-  it('the README\'s table of modules says "Draft" of the listed entry points, and of no other', () => {
-    const rows = [...readme.matchAll(/^\| `@openbusinesstrust\/checker\/([a-z-]+)` \| (Draft: )?/gm)].map((m) => ({ sub: `./${m[1]}`, draft: m[2] !== undefined }));
+  it('the reference\'s table of modules says "Draft" of the listed entry points, and of no other', () => {
+    const rows = [...reference.matchAll(/^\| `@openbusinesstrust\/checker\/([a-z-]+)` \| (Draft: )?/gm)].map((m) => ({ sub: `./${m[1]}`, draft: m[2] !== undefined }));
     expect(rows.length).toBeGreaterThanOrEqual(15);
     expect(rows.filter((r) => r.draft !== listed.includes(r.sub))).toEqual([]);
   });

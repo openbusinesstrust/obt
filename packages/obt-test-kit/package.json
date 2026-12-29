@@ -1,7 +1,8 @@
 {
   "name": "@openbusinesstrust/test-kit",
   "version": "0.1.0",
-  "description": "The OBT test kit: a test world on a developer's own machine (a made-up authority, issuer and Business Key, with the holder's key), for tests of a checker, a receiver or an agent. It is no issuer. ESM.",
+  "description": "A made-up business on your own machine, with its Business Key and its AI agent, to test software for Open Business Trust (OBT). Nothing in it is real.",
+  "keywords": ["obt", "open-business-trust", "testing", "test-data", "sd-jwt", "ai-agents"],
   "license": "Apache-2.0",
   "type": "module",
   "repository": {

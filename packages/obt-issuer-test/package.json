@@ -1,7 +1,8 @@
 {
   "name": "@openbusinesstrust/issuer-test",
   "version": "0.1.0",
-  "description": "The OBT issuer test (OBT Part 6 clause 7.5), for receipts and for Business Keys: the published test set of sales, the readers of an issuer's answers, the runners of the two runs of each test, the standby check, and the report. ESM.",
+  "description": "The test that an issuer passes before the Open Business Trust (OBT) issuer list names it: the test sales, the runner and the report, for receipts and Business Keys.",
+  "keywords": ["obt", "open-business-trust", "issuer", "conformance", "e-invoicing", "en16931"],
   "license": "Apache-2.0",
   "type": "module",
   "repository": {

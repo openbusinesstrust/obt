@@ -1,9 +1,14 @@
-# Start here: check a receipt in ten minutes
+# Check a receipt in ten minutes
 
-You check one compliance receipt with the packages from npm. Everything in it is made up, and nothing is sent anywhere.
+A compliance receipt goes with an invoice. It states how the VAT of that sale was decided, and its issuer seals it.
+
+Here you check one with the packages of Open Business Trust (OBT) from npm. It is a test receipt: every business in it
+is made up, and your program sends nothing anywhere.
+
 You need Node.js 20.19 or newer.
 
-The packages are not on npm yet. Until their first version is out, the install below fails.
+The packages are not on npm yet. Until their first version is out, the install below fails. To see the same check now,
+clone this repository and run `node packages/obt-checker/examples/first-check.mjs`. That needs no install.
 
 ## 1. Install
 
@@ -14,7 +19,7 @@ npm init -y
 npm install @openbusinesstrust/checker @openbusinesstrust/spec-data
 ```
 
-`checker` is the check. `spec-data` holds test receipts, with the files that a check of them needs.
+`checker` does the check. `spec-data` brings the test receipt and the files that go with it.
 
 ## 2. Check a receipt
 
@@ -33,7 +38,8 @@ const text = (name) => fs.readFileSync(at(name), 'utf8');
 
 const receipt = text('receipt-valid.sd-jwt');
 const options = {
-  // Who you trust: an authority, the issuer that it may vouch for, and the kind of certificate that issuer seals with.
+  // Who you trust: an authority, and the issuer that it may vouch for. The last line is the number of the policy that
+  // the issuer's seal certificates carry (2.999.1 is an example number).
   trustAnchors: [bytes('example-root.der')],
   trustAnchorIssuers: [['VATPT-000000000']],
   trustAnchorPolicies: [{ 'VATPT-000000000': ['2.999.1'] }],
@@ -77,54 +83,63 @@ another invoice: not_valid, step binding
 
 ## 3. Read the answer
 
-Rely on a receipt only when the verdict is `valid`. And when you check it beside an invoice, look at the step `binding`
-too: only when it passed is the receipt of that invoice. With no invoice in hand, `valid` says that the receipt is good.
-It then says nothing about your invoice.
+Rely on a receipt only when the verdict is `valid`.
 
-| `verdict` | What it means |
+| `verdict` | Meaning |
 | --- | --- |
-| `valid` | Each step that a check may not leave out passed |
-| `do_not_rely` | It is cancelled, replaced, corrected or withdrawn, or a step that you need was not made |
-| `unknown_issuer` | The seal is not from an issuer that you trust |
-| `not_valid` | A step failed: for example, the receipt was changed, or it is not for this document |
+| `valid` | Every step that the check needs passed |
+| `do_not_rely` | Cancelled or replaced by its issuer, or a proof is missing |
+| `unknown_issuer` | No issuer that you trust sealed it |
+| `not_valid` | Broken, changed, expired, or for another document |
 
-`complete` is false when a step was not made, for example with no invoice in hand. `steps` names each step with its
-result and its reason. Show the reason to a person, and let your software read `code`.
+`do_not_rely` has three kinds of reason:
+
+- the receipt's status is cancelled, replaced, corrected, suspended or withdrawn;
+- a step that the check needs was not made;
+- the seal has expired or was revoked later, and no trusted time stamp proves that the receipt was sealed before.
+
+**The receipt is for your invoice only when the step `binding` has `ok: true`.** The verdict alone does not tell you
+that. It can be `valid` with no invoice in hand, and also when the checker cannot confirm the invoice that you gave.
+
+`steps` names each step with its result. A step that makes the receipt `not_valid` ends the check, so the later steps
+are not in the list. Show a step's `detail` to a person, and let your software read its `code`.
+
+When `complete` is false, at least one step was not made. A `valid` receipt can have that: with no invoice, for example.
 
 ## 4. Check a real receipt
 
-Change **each** input of this table. A test input that stays gives a wrong answer for a real receipt, and the test
-authorities are made up: never trust them.
+There is no real receipt to rely on yet, because no issuer is on the OBT issuer list. The first signed list is still to
+come.
 
-| Input | In the test | In your software |
-| --- | --- | --- |
-| Who you trust | Three options, written by hand | One option in their place, `issuerList`: the signed OBT issuer list, read with `readIssuerList` of `@openbusinesstrust/checker/issuer-list`. There is no signed list yet (below) |
-| When | A day in January 2027 | Leave `now` out |
-| Status and revocation | A file | A request to the address that the function gets |
-| The invoice | `document.pdf` | The bytes of the file that you received |
-| The time stamp | `stamp-valid.tsr` and a test authority | The stamp of this receipt, and the authorities that you trust for stamps. When you have no stamp, leave out `timeStamp` and `timeStampAnchors` |
-| The type | `type-metadata.json` | The file at the address in the receipt's `vct` |
+When it is there, change every input below. A test input that you leave in gives wrong answers for a real receipt. The
+test authorities are made up: never trust them.
 
-No signed OBT issuer list exists yet: the standard is a draft, and no issuer is listed. So there is no real receipt to
-rely on today. When the first list is signed, you give it as `issuerList`. A receipt whose issuer is not on it reads
-`unknown_issuer`.
-The checker's README has the whole call, with each option ("The receipt check").
+- **Who you trust.** Give `issuerList` in place of the three `trustAnchor...` options. It is the `list` that
+  `readIssuerList` of `@openbusinesstrust/checker/issuer-list` gives you for the signed OBT issuer list.
+- **When.** Leave out `now`: the checker then uses the clock.
+- **Status and revocation.** Fetch the address that each function gets.
+- **The invoice.** Give the bytes of the file that you received.
+- **The time stamp.** Give the stamp of this receipt and the authorities that you trust for stamps. With no stamp, leave
+  out `timeStamp` and `timeStampAnchors`.
+- **The type.** Give the bytes of https://openbusinesstrust.eu/vct/receipt/v0.
+
+The [checker's reference](packages/obt-checker/REFERENCE.md#the-receipt-check-obt-part-3-clause-82) has the detail.
 
 ## Which package do I need?
 
 | You want to | Package |
 | --- | --- |
-| Check a receipt, a Business Key or an Agent Permit | `@openbusinesstrust/checker` |
-| Test your own checker, in any language | `@openbusinesstrust/spec-data` |
-| Try your software with a test business, its key and its agent | `@openbusinesstrust/test-kit` |
-| Issue receipts: check their content before you seal them | `@openbusinesstrust/receipt-rules` |
-| Prove that your VAT engine decides right | `@openbusinesstrust/vat-conformance` |
-| Get listed as an issuer: take the issuer test | `@openbusinesstrust/issuer-test` |
+| Check a receipt, a key or a permit | `@openbusinesstrust/checker` |
+| Test a checker in any language | `@openbusinesstrust/spec-data` |
+| Try your software with a test business | `@openbusinesstrust/test-kit` |
+| Issue receipts | `@openbusinesstrust/receipt-rules` |
+| Test your VAT engine | `@openbusinesstrust/vat-conformance` |
+| Get listed as an issuer | `@openbusinesstrust/issuer-test` |
 
-Give all of them the same version.
+Use the same version of all of them.
 
 ## Drafts
 
-This is version 0 of the standard, a public working draft, so a rule can still change. Some parts of the checker are
-drafts of the next version. The checker's README lists them ("Experimental modules"), and your editor shows them as
-`@experimental`. Do not build a product on those yet.
+OBT is at version 0, a public working draft, so a rule can still change. Some parts of the checker belong to the next
+version. Your editor shows them as `@experimental`, and the checker's README lists them. Do not build a product on
+those yet.

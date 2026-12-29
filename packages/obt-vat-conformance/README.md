@@ -1,15 +1,18 @@
 # @openbusinesstrust/vat-conformance
 
-The VAT conformance test sets (packs) of the Open Business Trust (OBT), and their runner. A VAT engine's developer
-writes one adapter. The runner asks it every case and reports which cases pass.
+The VAT conformance test sets (packs) of Open Business Trust (OBT), and their runner.
+
+They are for the developer of a VAT engine, who writes one adapter; the runner asks it every case and reports which
+cases pass.
 
 ```sh
 npm install --save-dev @openbusinesstrust/vat-conformance
 npx obt-vat-conformance --adapter ./my-adapter.mjs      # your adapter: see "The adapter"
 ```
 
-The package is ES modules with types and no dependency, and needs Node 20.19 or newer. Version 0.1.0 is a draft of version
-0 of the standard. Licence: Apache 2.0 (`LICENSE`); the quoted texts keep their own terms (`THIRD_PARTY_NOTICES.md`).
+The package is ES modules with types and no dependency, and needs Node 20.19 or newer. Version 0.1.0 is a draft of
+version 0 of the standard. Licence: Apache 2.0 (`LICENSE`); the quoted texts keep their own terms
+(`THIRD_PARTY_NOTICES.md`).
 
 ## The packs
 
@@ -88,8 +91,8 @@ In `honesty`, the engine must say "provisional" or ask, never guess.
 - the One Stop Shop.
 
 Each example's facts are a case, and the Commission's conclusion is the answer. The Commission's words and the law's
-are the case's `sources`. The pack measures the law, so it also holds examples an engine may not decide as the
-Commission does yet. It is not a Level 1 pack.
+are the case's `sources`. The pack measures the law, so it also holds examples that an engine may not yet decide as
+the Commission does. It is not a Level 1 pack.
 
 ### What a case holds
 
@@ -103,9 +106,11 @@ Each case has:
 The expected answers come from the law, never from an engine's output.
 
 A case may also carry `sources`, a list of `{ quote, ref }`. Each item gives the law's exact words the case rests on
-and the place where they stand, as one legal reference (LexPin). Two examples are
-`eu:dir.2006.112@2025-04-14/art_44` and `pt:civa@2026-05-20/anx_lista-i/pnt_2.27`. The reference names the act, its
-edition and the place, so it names the text too.
+and the place where they stand, as one legal reference (LexPin). The reference names the act, its edition and the
+place, so it names the text too. Two examples:
+
+- `eu:dir.2006.112@2025-04-14/art_44`
+- `pt:civa@2026-05-20/anx_lista-i/pnt_2.27`
 
 The package checks the shape. The publisher's own test parses each reference and finds the words exactly once at that
 place. An engine never receives `sources` or `rests_on`: it gets the facts and the date only.
@@ -115,13 +120,15 @@ place. An engine never receives `sources` or `rests_on`: it gets the facts and t
 `packs/` holds the version of each pack that is run, as one file named `<pack>-<version>.json`. A pack gets a
 release's name only when it changes in that release, so a pack's versions can skip one: `honesty` has no 2026.2.
 
-A pack's earlier versions are kept in `packs/archive/`, each file unchanged. So a report that names one can still be
+A pack's earlier versions are kept in `packs/archive/`, each file unchanged, so a report that names one can still be
 read against it. An earlier version that was published in `packs/` also stays at that address, unchanged, because an
 address that was public keeps answering. A run does not read that file.
 
 The runner's code pins the SHA-256 of each earlier version (`EARLIER_VERSIONS`). A file of the archive is a published
-version only with that hash, so a file that is added or changed there is none. `packs/archive.sha256` holds the same
-hashes, at both addresses. To check them, run `shasum -a 256 -c archive.sha256` in `packs/`.
+version only with that hash, so a file that is added or changed there is not one.
+
+`packs/archive.sha256` holds the same hashes, at both addresses. To check them, run
+`shasum -a 256 -c archive.sha256` in `packs/`.
 
 A run does not read the archive (`loadPacks`). `loadPack(file)` reads one file of it, and `publishedPacks()` reads it
 to say which versions a report may name.
@@ -140,11 +147,14 @@ it expects no rate. For example, eu-core-045 tests Art. 14a(2) as Directive (EU)
 A case states its facts in these words. A pack with any other word is refused (`validatePack`), so packs stay
 engine-neutral.
 
-| Group | Words |
-| --- | --- |
-| `seller` | `country`, `region`, `oss_registered`, `union_threshold_exceeded`, `small_enterprise_exempt`, `small_enterprise_exempt_in`, `union_turnover_within_limit`, `tbe_supplies_within_limit`, `ioss_registered` |
-| `buyer` | `country`, `postal_code`, `taxable_person`, `vat_number`, `vat_number_valid`, `business_proof`, `location_evidence`, `acquisitions_taxed`, `location_presumption`, `legal_form` |
-| `supply` | `rule`, the place words, `underlying_supply_rule`, `underlying_supply_postal_code`, `art59_point`, `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`, `transported_by`, `goods_exported`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words, `deemed_supplier` |
+- `seller`: `country`, `region`, `oss_registered`, `union_threshold_exceeded`, `small_enterprise_exempt`,
+  `small_enterprise_exempt_in`, `union_turnover_within_limit`, `tbe_supplies_within_limit`, `ioss_registered`
+- `buyer`: `country`, `postal_code`, `taxable_person`, `vat_number`, `vat_number_valid`, `business_proof`,
+  `location_evidence`, `acquisitions_taxed`, `location_presumption`, `legal_form`
+- `supply`: `rule`, the place words, `underlying_supply_rule`, `underlying_supply_postal_code`, `art59_point`,
+  `national_item`, `conditions`, `effective_use_country`, `free_of_charge`, `occasional_transaction`,
+  `transported_by`, `goods_exported`, `call_off_stock`, `chain`, `triangular`, `voucher`, the import words,
+  `deemed_supplier`
 
 In `seller`:
 
@@ -183,11 +193,12 @@ In `supply`:
 - `underlying_supply_postal_code`: for the rule `intermediary` only, beside `underlying_supply_country`. The postal
   code of the place where the arranged supply takes place, for a State with territories outside the VAT area
   (Arts. 5 to 7).
-- `national_item`: `PT:Lista I verba 2.27`, `PT:Lista I verba 2.11`, `PT:Lista I verba 2.14`,
-  `PT:Lista II verba 3.1`, `PT:CIVA Art. 9.º n.º 1`, or `PT:CIVA Art. 9.º n.º 30` with `pt.transfer_subject_to_imt`.
-  For Spain, `ES:LIVA <article>`, the article in the form of OBT Part 7-ES OBT-ES-3-08: `ES:LIVA 91.Uno.2.2.º`,
-  `ES:LIVA 20.Uno.3.º`, `ES:LIVA 84.Uno.2.º f)`. For France, `FR:CGI <article>`, the article in the form of OBT
-  Part 7-FR OBT-FR-3-08: `FR:CGI 279, b nonies`.
+- `national_item`, by country:
+  - Portugal: `PT:Lista I verba 2.27`, `PT:Lista I verba 2.11`, `PT:Lista I verba 2.14`, `PT:Lista II verba 3.1`,
+    `PT:CIVA Art. 9.º n.º 1`, or `PT:CIVA Art. 9.º n.º 30` with `pt.transfer_subject_to_imt`.
+  - Spain: `ES:LIVA <article>`, the article in the form of OBT Part 7-ES OBT-ES-3-08: `ES:LIVA 91.Uno.2.2.º`,
+    `ES:LIVA 20.Uno.3.º`, `ES:LIVA 84.Uno.2.º f)`.
+  - France: `FR:CGI <article>`, the article in the form of OBT Part 7-FR OBT-FR-3-08: `FR:CGI 279, b nonies`.
 - `conditions`: a country pack's own (`pt.*`, `es.*`).
 - `effective_use_country`: Art. 59a.
 - `free_of_charge`: `for_business` means given free for the purposes of the business, so no deemed supply under
@@ -197,39 +208,46 @@ In `supply`:
 - `transported_by`: `supplier` or `customer`, the one who dispatches or transports the goods, itself or through
   someone on its behalf. For an export, this is the point of Art. 146(1), (a) or (b).
 - `goods_exported`: for the rules `goods_transport`, `goods_transport_intra_eu` and `ancillary_transport` only. `true`
-  or `false`: the goods the service carries or handles are dispatched or transported out of the Community. This is a
-  plain fact. Whether the service is directly connected with the exportation, which Art. 146(1)(e) exempts, is the
-  engine's reading of the law. The transport itself may end in a Member State, such as at a port where the goods leave
-  on a ship, so no adapter derives it from the place words: every case of these three rules states it, except a case
-  that tests that the engine asks for it (`expect.outcome` `not_decided`). This rule came
-  after some versions were published. It binds the versions that are run, and an earlier version as published keeps
-  the rules it was published under: eu-core 2026.1 to 2026.6, de 2026.6 and fr 2026.6 still pass without it.
-- `call_off_stock`: `{ event, seller_identified_in_arrival_state }` (Art. 17a). `event` is `transfer_out`,
-  `call_off`, `twelve_months_passed`, `returned`, `customer_substituted` or `condition_ended`. The second word, true
-  or false, is stated on `twelve_months_passed` and `condition_ended` only. The transfer of Art. 17a(4) and (7) is
-  exempt under Art. 138(2)(c) when the seller holds a VAT number of the State of arrival.
-- `chain`: `{ transport_by, seller, intermediary_operator_gave_departure_state_number }` (Art. 36a). `transport_by` is
-  `first_supplier`, `intermediary_operator` or `last_customer`. `seller` is where the case's seller stands:
-  `the_party_that_transports`, `supplier_of_the_party_that_transports`, `earlier_in_the_chain` or
-  `later_in_the_chain`. The third word, true or false, is the fact of Art. 36a(2).
-- `triangular`: `{ seller_number_issued_by, seller_registered_in_arrival_state }` (Arts. 141 and 197). The first word
-  is the Member State that issued the VAT number the seller bought under. The second is whether the seller is
-  registered for VAT in the State of arrival.
+  or `false`: the goods the service carries or handles are dispatched or transported out of the Community.
+  - This is a plain fact. Whether the service is directly connected with the exportation, which Art. 146(1)(e)
+    exempts, is the engine's reading of the law.
+  - The transport itself may end in a Member State, such as at a port where the goods leave on a ship. So no adapter
+    derives this fact from the place words: every case of these three rules states it. The exception is a case that
+    tests that the engine asks for it (`expect.outcome` `not_decided`).
+  - This rule came after some versions were published. It binds the versions that are run, and an earlier version as
+    published keeps the rules it was published under. So eu-core 2026.1 to 2026.6, de 2026.6 and fr 2026.6 still pass
+    without it.
+- `call_off_stock`: `{ event, seller_identified_in_arrival_state }` (Art. 17a).
+  - `event` is `transfer_out`, `call_off`, `twelve_months_passed`, `returned`, `customer_substituted` or
+    `condition_ended`.
+  - `seller_identified_in_arrival_state`, true or false, is stated on `twelve_months_passed` and `condition_ended`
+    only.
+  - The transfer of Art. 17a(4) and (7) is exempt under Art. 138(2)(c) when the seller holds a VAT number of the State
+    of arrival.
+- `chain`: `{ transport_by, seller, intermediary_operator_gave_departure_state_number }` (Art. 36a).
+  - `transport_by` is `first_supplier`, `intermediary_operator` or `last_customer`.
+  - `seller` is where the case's seller stands: `the_party_that_transports`, `supplier_of_the_party_that_transports`,
+    `earlier_in_the_chain` or `later_in_the_chain`.
+  - `intermediary_operator_gave_departure_state_number`, true or false, is the fact of Art. 36a(2).
+- `triangular`: `{ seller_number_issued_by, seller_registered_in_arrival_state }` (Arts. 141 and 197).
+  - `seller_number_issued_by` is the Member State that issued the VAT number the seller bought under.
+  - `seller_registered_in_arrival_state` is whether the seller is registered for VAT in the State of arrival.
 - `voucher`: `{ kind, event, in_name_of_other }` (Arts. 30a and 30b). No case states one yet.
 - The import words, for goods sent from outside the Community:
   - `imported_into`: the Member State of importation;
   - `importer`: `supplier` or `customer` (Art. 32 second paragraph);
   - `consignment_intrinsic_value_eur`: a number, against the €150 of Art. 369l;
   - `excise_goods`: Art. 369l.
-- `deemed_supplier`: `{ limb, sale, underlying_seller_established_in_community }` (Art. 14a). `limb` is
-  `imported_consignment` (Art. 14a(1)) or `supply_within_community` (Art. 14a(2)). `sale` is `platform_to_customer`
-  or `seller_to_platform`. The third word, false, is stated on the platform's own sale under Art. 14a(2) only.
+- `deemed_supplier`: `{ limb, sale, underlying_seller_established_in_community }` (Art. 14a).
+  - `limb` is `imported_consignment` (Art. 14a(1)) or `supply_within_community` (Art. 14a(2)).
+  - `sale` is `platform_to_customer` or `seller_to_platform`.
+  - `underlying_seller_established_in_community`, false, is stated on the platform's own sale under Art. 14a(2) only.
 
 `supply.rule` and an expected `place_of_supply.rule` must be one of OBT Part 3's 28 place-of-supply rule words
 (`PLACE_OF_SUPPLY_RULES`).
 
 An expected `scheme` is a word of Annex A.3, or `null`. `null` means no special scheme, for example a sale that is not
-declared through the One Stop Shop. An answer with a scheme then differs.
+declared through the One Stop Shop. An answer that gives a scheme then differs.
 
 ### The VAT numbers are made up
 
@@ -258,14 +276,17 @@ ends. A case with no `arrival_country` states `buyer.country` as that place.
 A chain sale (`chain`, with the rule `goods`) is the same goods sold more than once and moved once, between two
 Member States.
 
-Art. 36a(2) turns on one fact: "the intermediary operator has communicated to his supplier the VAT identification
-number issued to him by the Member State from which the goods are dispatched or transported". The word
-`intermediary_operator_gave_departure_state_number` says it, for a chain that has such an operator
+Art. 36a(2) turns on one fact:
+
+> "the intermediary operator has communicated to his supplier the VAT identification number issued to him by the Member
+> State from which the goods are dispatched or transported"
+
+The word `intermediary_operator_gave_departure_state_number` says it, for a chain that has such an operator
 (`transport_by: intermediary_operator`).
 
-Where the case's seller is that operator, the communication is the seller's own act. Where the seller sells to that operator, the
-number is `buyer.vat_number`, so the two must agree. `validatePack` refuses a case where they do not. It also refuses
-a seller that no chain has: the supplier of the first supplier, and a seller after the last customer.
+Where the case's seller is that operator, the communication is the seller's own act. Where the seller sells to that
+operator, the number is `buyer.vat_number`, so the two must agree. `validatePack` refuses a case where they do not. It
+also refuses a seller that no chain has: the supplier of the first supplier, and a seller after the last customer.
 
 ### A three-party sale
 
@@ -273,8 +294,8 @@ A case of a three-party sale has `triangular` beside `chain`. Whether the seller
 arrival needs no word, because `seller.country` and `arrival_country` say it. Art. 141(a) has the words "not
 established in the Member State concerned".
 
-A registration there is another fact with its own word, because a State's own law may ask about it (for Portugal,
-RITI Art. 15.º n.º 2 a)).
+A registration there is another fact with its own word, because a State's own law may ask about it. In Portugal, RITI
+Art. 15.º n.º 2 a) does.
 
 ### Goods from outside the Community
 
@@ -302,9 +323,10 @@ says it.
 Art. 14a(1) is for a consignment "of an intrinsic value not exceeding EUR 150". The case states the value, and
 `validatePack` refuses one over it.
 
-A platform that does not facilitate the sale (Reg. 282/2011 Art. 5b) is no deemed supplier: that sale is an ordinary
-case of the underlying seller. A case with `deemed_supplier` expects its paragraph of Art. 14a beside the place
-article.
+A platform that does not facilitate the sale (Reg. 282/2011 Art. 5b) is no deemed supplier. That sale is an ordinary
+case of the underlying seller.
+
+A case with `deemed_supplier` expects its paragraph of Art. 14a beside the place article.
 
 ### No supply
 
@@ -403,8 +425,8 @@ hold:
 - the file has the SHA-256 the entry gives, and the listed key signed it;
 - the entry shows no private key (the list is public);
 - the report names the entry's engine, and one engine for the whole run;
-- the report's run time is in the format's own form, exists, is not still to come, and is not before a pack it names
-  existed (`law_read_on`);
+- the report's run time is in the format's own form and exists. It is not still to come, and not before a pack it
+  names existed (`law_read_on`);
 - the report has the members of its format and no other, and writes no member twice;
 - the report holds no member name and no text that I-JSON does not take (RFC 7493 clause 2.1). That is a surrogate
   that is no half of a pair, or a noncharacter;
@@ -417,11 +439,11 @@ hold:
 So a report that names a pack of your own, a version that was never published, or a part of a pack, is not listed.
 
 A listing checks the report's names and hashes against the published packs. It does not run the cases. So a report of
-no run, or of a run on an edited pack that declares the published names and hashes, is listed as the company's own
-word.
+no run is listed as the company's own word. So is a report of a run on an edited pack that declares the published
+names and hashes.
 
 The list says, for each pack, if its version is the one that is run today (`current`). A checked receipt then says its
 engine version was tested.
 
-Level 2 is the check of that word: OBT runs the packs on the live engine (ENDPOINT.md). Level 2 is signed by OBT,
-never by the company tested.
+Level 2 is the check of that word: OBT runs the packs on the live engine (ENDPOINT.md). OBT signs Level 2, never the
+company tested.

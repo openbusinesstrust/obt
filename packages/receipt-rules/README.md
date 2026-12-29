@@ -1,35 +1,41 @@
 # @openbusinesstrust/receipt-rules
 
-The data rules of the signed objects of the Open Business Trust (OBT), as one module. An issuer or a signer runs them
-before it signs, and a checker runs them after it has checked the signature.
+The data rules of Open Business Trust (OBT) documents. Run them before you sign one, to see if it follows
+the rules. They check the data, not whether the facts are true.
 
-| Signed object | Rules from |
+```sh
+npm install @openbusinesstrust/receipt-rules
+```
+
+```js
+import { checkReceiptClaims } from '@openbusinesstrust/receipt-rules/check';
+
+const result = checkReceiptClaims(claims); // the disclosed claims of a receipt
+if (!result.ok) console.log(result.failures);
+// [ 'OBT-RCP-5.3-08: gross 1.00 is not net 1000.00 + vat 0.00' ]
+```
+
+A checker runs the same rules after it has checked the signature. The reference checker brings
+them along as `@openbusinesstrust/checker/rules`, so a checker does not need this package.
+
+The package is ES modules with types, and needs Node 20.19 or newer. Version 0.1.0 is a draft of version 0 of the
+standard: a rule can change until version 0 is final.
+
+## The documents
+
+| Document | Rules from |
 | --- | --- |
-| The compliance receipt | Part 3 clause 5, the country annexes of Part 7 (Portugal, Spain, Germany, France) |
+| The compliance receipt | Part 3 clause 5, Part 7 (country annexes) |
 | The Business Key | Part 1 |
 | The Agent Permit | Part 2 |
 | The deal step | Part 11 row 9-02 |
 | The part note and the parts file | Part 11 clause 8.8 |
 | The mandate, a record entry and an export | Part 2 clauses 11.2 and 11.3 |
 
-For the compliance receipt, the module also holds the check of a law entry's legal reference of Part 10.
+The countries of the annexes are Portugal, Spain, Germany and France. For a receipt, the package also checks the legal
+reference of a law entry (Part 10).
 
-```sh
-npm install @openbusinesstrust/receipt-rules
-```
-
-The package is ES modules with types, and needs Node 20.19 or newer. Version 0.1.0 is a draft of version 0 of the
-standard: a rule can change until version 0 is final. A checker does not need this package: the reference checker
-(`@openbusinesstrust/checker`) holds the same rules, bundled.
-
-```js
-import { checkReceiptClaims } from '@openbusinesstrust/receipt-rules/check';
-
-const result = checkReceiptClaims(claims); // the disclosed claims of a receipt
-if (!result.ok) console.log(result.failures); // each one line: "<rule id>: <text>"
-```
-
-## What it checks
+## What it checks in a receipt
 
 1. The JSON Schema of Annex A.1 (`src/data/receipt-v0.schema.json`).
 2. The cross-member rules of clause 5 that a schema cannot state.
@@ -39,20 +45,20 @@ if (!result.ok) console.log(result.failures); // each one line: "<rule id>: <tex
 4. A law entry's optional legal reference (Part 10 clause 7), through LexPin's reference string
    (`@lexpin-standard/lexpin`).
 
-It checks the data only. The signature, the certificate chain, the status list and the time stamp are the steps of a
-full checker (`@openbusinesstrust/checker`, Part 3 clause 8.2). The module is pure: no I/O, no clock.
+It checks the data only. It reads no file, no network and no clock. The signature, the certificate chain, the status
+list and the time stamp are the work of a full checker (Part 3 clause 8.2).
 
 ## Entries
 
 | Entry | Module |
 | --- | --- |
 | `.` | everything below |
-| `./check` | `checkReceiptClaims`, the annexes (`RECEIPT_ANNEXES`), the Annex III points, the zero-VAT categories |
-| `./key-check` | `checkKeyClaims`: a Business Key's schema and rules (Part 1) |
-| `./permit-check` | `checkPermitClaims`: an Agent Permit's schema and rules (Part 2) |
-| `./step-check` | `checkStepClaims`: a deal step's schema and the rules one step shows (Part 11 row 9-02) |
+| `./check` | `checkReceiptClaims`: a receipt (Part 3) |
+| `./key-check` | `checkKeyClaims`: a Business Key (Part 1) |
+| `./permit-check` | `checkPermitClaims`: an Agent Permit (Part 2) |
+| `./step-check` | `checkStepClaims`: a deal step (Part 11 row 9-02) |
 | `./part-check` | `checkPartNoteClaims` and `checkPartsFile` (Part 11 clause 8.8) |
-| `./mandate-check` | a mandate version, a record entry and an export (Part 2 clauses 11.2 and 11.3) |
+| `./mandate-check` | a mandate version, a record entry, an export |
 | `./i-json` | `duplicateMemberName` (RFC 7493 clause 2.3) |
 | `./members` | the readers of a document's members that the other checks share |
 | `./law-entry-ref` | the check of a law entry's legal reference |
@@ -62,23 +68,26 @@ full checker (`@openbusinesstrust/checker`, Part 3 clause 8.2). The module is pu
 | `./law-entry-ref-fr` | France's side of it |
 | `./schema-validator` | the schema, compiled once with ajv |
 | `./view` | the receipt in words, as HTML (`renderReceiptBody`, `RECEIPT_VIEW_STYLE`) |
-| `./view-format` | how a host writes an amount and a date (`ReceiptViewFormat`), and the reference one |
+| `./view-format` | how a host writes an amount and a date |
 | `./page-words` | the view's words, in English, Portuguese and Spanish |
-| `./engine-test` | whether a receipt's engine version was tested against the OBT VAT test sets |
-| `./escape-html` | the single escape for every value the view puts into markup |
+| `./engine-test` | was the receipt's engine version tested |
+| `./escape-html` | the escape for every value in the view |
 
 Notes on some entries:
 
+- `./check` also holds the annexes (`RECEIPT_ANNEXES`), the Annex III points and the zero-VAT categories.
 - `./key-check` also holds the national sources and fact profiles that a Business Key's schema and rules read.
 - `./permit-check` is for a permit the business or an issuer signs.
-- `./step-check` checks the rules of clause 5, 11-01, 12-10 and 12-11 that one step shows.
+- `./step-check` checks a step's schema, and the rules of clause 5, 11-01, 12-10 and 12-11 that one step shows.
 - `./part-check` checks a part note's and a parts file's schema, and that a note's `to` is not its `from`.
-- `./i-json` is the single reader of a member name twice in one object.
+- `./mandate-check` follows Part 2 clauses 11.2 and 11.3.
+- `./i-json` finds a member name that stands twice in one object.
 - `./law-entry-ref-pt` holds Portugal's act keys and the written form of a place.
 - `./law-entry-ref-es` holds Spain's act keys and the reading of a place from its written form.
 - `./law-entry-ref-de` holds Germany's act keys and the reading of a place from its written form.
 - `./law-entry-ref-fr` holds France's act keys and the reading of a place from its written form.
-- `./view` is what a receipt page shows.
+- `./view` is what a receipt page shows. `./view-format` has the type `ReceiptViewFormat` and the reference format.
+- `./engine-test` reads the listing of engine versions tested against the OBT VAT test sets.
 
 ## The view
 
@@ -95,8 +104,8 @@ The view uses Intl only, so it runs on a server and in a browser.
 
 ## In a browser
 
-ajv compiles the schema at run time by making a function from a string, which a page with a strict Content Security
-Policy refuses.
+ajv compiles the schema at run time: it makes a function from a string. A page with a strict Content Security Policy
+refuses that.
 
 So a browser build swaps out `src/receiptSchemaValidator.ts` (the receipt's) and `src/keySchemaValidator.ts` (the
 Business Key's). In their place it uses the same schema compiled ahead of time by ajv's standalone code, with the same
@@ -120,8 +129,8 @@ The rules bundles are `receipt-rules.mjs`, `key-rules.mjs`, `step-rules.mjs`, `p
 `bundleForBrowser` is the only way an OBT page bundles the rules, and the landing page's build uses it too. The schemas
 compiled ahead of time are for a page whose Content Security Policy refuses `new Function`.
 
-A build reads the OBT packages and LexPin's by their source, never a `dist/`. It names each input the same in every
-checkout:
+A build reads the source of the OBT packages and of LexPin, never a `dist/`. The name of an input does not depend on
+where the repository is on your disk:
 
 - a package's file by the package's name and its path there, with its bytes;
 - any other installed package by name and version.

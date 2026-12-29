@@ -74,13 +74,17 @@ export function startLock(lang: SiteLang, check: (what: LockCase) => Promise<Loc
     torn.setAttribute('filter', 'url(#glitch)');
     const mine = Date.now();
     from = mine;
+    let look = 0;
     const next = (): void => {
       if (mine !== from) return;
-      const { seed, by } = tearAt(Date.now() - mine);
+      const { seed, by } = calm() ? { seed: 0, by: 0 } : tearAt(Date.now() - mine);
       if (seed === 0) { torn.removeAttribute('filter'); hero.classList.remove('glitch'); return; }
-      noise.setAttribute('seed', String(seed * 7));
-      tear.setAttribute('scale', String(Math.round(1500 * by)));
-      ghost.setAttribute('dx', String(seed === 1 ? -170 : 60));
+      if (seed !== look) {
+        look = seed;
+        noise.setAttribute('seed', String(seed * 7));
+        tear.setAttribute('scale', String(Math.round(1500 * by)));
+        ghost.setAttribute('dx', String(seed === 1 ? -170 : 60));
+      }
       setTimeout(next, 16);
     };
     next();

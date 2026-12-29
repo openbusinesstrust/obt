@@ -32,7 +32,8 @@ name: publish
 # nothing within 2 days, so set it when the next version is ready.
 #
 # All six packages are checked before the first one goes out: the built files, the files that each package names, and what
-# npm holds of its version. A run can be made again: a package whose version is on npm from this commit is left as it is. A
+# npm holds of its version (not whether npm trusts this workflow for it: set the trusted publisher of all six first). A run
+# can be made again: a package whose version is on npm from this commit is left as it is. A
 # version that is on npm from another commit stops the run (publish-one.mjs). So does a version that waits for an approval
 # with other files: when a tag moves to a new commit, reject the versions that wait, then run again.
 
@@ -123,7 +124,9 @@ jobs:
         run: |
           (cd packages/obt-test-kit && npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION")
           (cd packages/obt-issuer-test && npm pkg set "dependencies.@openbusinesstrust/checker=$VERSION" "dependencies.@openbusinesstrust/vat-conformance=$VERSION")
-      # A fault of the last package stops the run here, not after five of them went out.
+      # A fault of the last package stops the run here, not after five of them went out. One fault is not seen here: with no
+      # token, npm says only at the publish that a package has no trusted publisher. The packages before it are out then:
+      # set the publisher on npmjs.com and run again.
       - name: Each of the six packages is ready, before the first one goes out
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

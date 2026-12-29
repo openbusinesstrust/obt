@@ -6,8 +6,8 @@
  * fixtures, the type metadata, the tested engine versions) inlined. Its colours, letters, logo and top bar are the one
  * design of the site (design.ts), its lock and rings are drawn by art.ts. Its Content Security Policy allows exactly
  * that script and that style block, by their hashes, fonts from this site only, and no script, style or image from
- * anywhere. The policy lets the script read over https, because a check reads the issuer's status list and the
- * authority's revocation list: that the receipt and the files stay here is held by the page's own code and its tests.
+ * anywhere. The policy lets the script read over https, because a check reads the issuer's status list, the authority's
+ * revocation list, and a receipt and its time stamp at an address that the visitor pastes: that the receipt and the files stay here is held by the page's own code and its tests.
  *
  * Its second line names the sha256 of its inputs, named the same in every checkout of the OBT tree
  * (`packages/receipt-rules/build/packages.ts`); a build that reads a file outside the public tree is refused. The

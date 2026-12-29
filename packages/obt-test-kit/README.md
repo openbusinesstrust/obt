@@ -1,11 +1,19 @@
-# OBT test kit: a test world on your own machine
+# @openbusinesstrust/test-kit
 
-The test kit makes a **test world**: a folder of made-up parties for tests. It has everything you need to try a
-checker, a receiver or an agent with a Business Key whose holder key you hold. The parties are a made-up authority,
-issuer and business (with its Business Key), and a made-up shop for the other side of a test deal.
+Makes a **test world** on your own machine: a folder with a made-up business, its Business Key and its AI agent. Use it
+to test a checker, a receiver or an agent for Open Business Trust (OBT).
 
-The kit is not an issuer, and not a second reference issuer. It makes what the reference checker takes, for tests.
-Nothing here reads or writes a network.
+```sh
+npx @openbusinesstrust/test-kit make ./my-test-world
+npx @openbusinesstrust/test-kit check ./my-test-world
+```
+
+Does `npx` say that it cannot find the package? Then its first version is not out yet: use the clone commands below.
+
+You hold the business's holder key, so you can show its Business Key as a real business does. The world also has a
+made-up authority and issuer, and a shop for the other side of a test deal.
+
+The kit is not an issuer, and it makes no compliance receipt. It uses no network.
 
 Nothing in a world is real. Its authority is on no issuer list, so no checker trusts a world by itself. A checker
 trusts it only when you give it the world's own options. A real receiver never takes a test world: it gives its
@@ -19,15 +27,8 @@ node packages/obt-test-kit/check.mjs ./my-test-world         # the reference che
 node packages/obt-test-kit/check.mjs ./my-test-world --hide name,vat_id   # the holder keeps two members back
 ```
 
-With the npm package `@openbusinesstrust/test-kit`, installed or not:
-
-```sh
-npx @openbusinesstrust/test-kit make ./my-test-world
-npx @openbusinesstrust/test-kit check ./my-test-world
-```
-
-Type the package's whole name after `npx`. For a name that is not installed, `npx` fetches a package of that name from
-the registry. A name without `@openbusinesstrust/` is another package.
+The `npx` commands above work with the package installed or not. Type the package's whole name after `npx`: a name
+without `@openbusinesstrust/` is another package, and `npx` fetches that one from the registry.
 
 `make` prints the command that checks the world. When `npx` started the kit, that command is `npx` with the package's
 name and this kit's version. In every other case, it is `node` with the kit's own file.

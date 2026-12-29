@@ -17,7 +17,7 @@ describe('🔴 which steps of a key check were not made (Part 1 clause 8.2)', ()
     const key: PermitKey = { verdict: 'valid', keyDigest: null, claims: null, complete: false, steps: [{ id: 'claims', ok: null, code: 'not_run' }] };
     expect(index.keyStepsNotMade(key.steps)).toContain('claims');
     expect(key.complete).toBe(false);
-    // The answer of checkKey is a key input as it is (the package's README: `key, // as checkKey answered`).
+    // The answer of checkKey is a key input as it is (the package's REFERENCE.md: `key, // as checkKey answered`).
     const asKey = (answer: KeyCheckResult): PermitCheckOptions => ({ key: answer });
     const notMade: Exclude<KeyStepId, 'holder'>[] = index.keyStepsNotMade(key.steps);
     const gaps: string[] = index.keyCheckGaps(key.steps);

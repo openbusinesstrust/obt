@@ -1,7 +1,15 @@
 {
   "name": "@openbusinesstrust/receipt-rules",
   "version": "0.1.0",
-  "description": "The data rules of the Open Business Trust (OBT): what a compliance receipt (with the annexes of Portugal, Spain, Germany and France), a Business Key, an Agent Permit, a deal step, a part note and a mandate may hold. An issuer or a signer runs them before it signs, and a checker runs them after it checked the signature. No I/O and no clock. ESM.",
+  "description": "The data rules of Open Business Trust (OBT) documents, such as a compliance receipt or a Business Key. Run them before you sign one. With the country rules of Portugal, Spain, Germany and France.",
+  "keywords": [
+    "obt",
+    "open-business-trust",
+    "compliance-receipt",
+    "e-invoicing",
+    "en16931",
+    "vat"
+  ],
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
