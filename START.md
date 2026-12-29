@@ -7,9 +7,6 @@ is made up, and your program sends nothing anywhere.
 
 You need Node.js 20.19 or newer.
 
-The packages are not on npm yet. Until their first version is out, the install below fails. To see the same check now,
-clone this repository and run `node packages/obt-checker/examples/first-check.mjs`. That needs no install.
-
 ## 1. Install
 
 In an empty folder:

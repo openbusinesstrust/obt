@@ -98,11 +98,20 @@ const env = { ...process.env, NODE_AUTH_TOKEN: token };
 const listIn = (text) => {
   try { const items = JSON.parse(text.slice(text.search(/^\[/m))); return Array.isArray(items) ? items : null; } catch { return null; }
 };
-/** The versions of the package that wait for an approval, or null when npm could not say. A new package has none. */
+/** npm's own words for why it did not answer: the code, and the line after it. npm takes a token out of what it prints. */
+const reasonOf = (out) => [...`${out.stderr ?? ''}`.matchAll(/^npm error (.+)$/gm)].map((m) => m[1].trim()).slice(0, 2).join('; ').slice(0, 300) || `npm ended with ${out.status}`;
+let whyNot = '';
+/** The versions of the package that wait for an approval, or null when npm could not say (`whyNot` has its words). A new package has none. */
 const waiting = () => {
   const out = spawnSync('npm', ['stage', 'list', name, '--json'], { encoding: 'utf8', env });
-  if (out.status !== 0) return /\bE404\b|404 Not Found/.test(`${out.stderr ?? ''}${out.stdout ?? ''}`) ? [] : null;
-  return listIn(out.stdout);
+  if (out.status !== 0) {
+    if (/\bE404\b|404 Not Found/.test(`${out.stderr ?? ''}${out.stdout ?? ''}`)) return [];
+    whyNot = reasonOf(out);
+    return null;
+  }
+  const list = listIn(out.stdout);
+  if (list === null) whyNot = 'its answer is no list';
+  return list;
 };
 /** The SHA-1 of the file that npm packs from this folder, as npm lists it for a waiting version, or null. */
 const packedHere = () => {
@@ -112,7 +121,7 @@ const packedHere = () => {
 };
 const APPROVE = 'The owner approves it on npmjs.com (Staged Packages), or rejects it there.';
 const staged = waiting();
-if (staged === null) stop(`${name} ${version}: npm could not say whether this version waits for an approval. Run again.`);
+if (staged === null) stop(`${name} ${version}: npm did not say whether this version waits for an approval (${whyNot}). With E401 or E403, the token NPM_TOKEN is wrong or lacks a right: save a new one, then run again.`);
 const waits = staged.find((item) => item?.version === version);
 if (waits !== undefined) {
   const here = packedHere();

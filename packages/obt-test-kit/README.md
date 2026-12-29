@@ -8,8 +8,6 @@ npx @openbusinesstrust/test-kit make ./my-test-world
 npx @openbusinesstrust/test-kit check ./my-test-world
 ```
 
-Does `npx` say that it cannot find the package? Then its first version is not out yet: use the clone commands below.
-
 You hold the business's holder key, so you can show its Business Key as a real business does. The world also has a
 made-up authority and issuer, and a shop for the other side of a test deal.
 

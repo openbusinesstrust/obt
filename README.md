@@ -29,8 +29,7 @@ asks its issuer about it.
 | `packages/obt-spec-data` | `@openbusinesstrust/spec-data` | The schemas and the test vectors |
 | `site/` | | The sources and the build of openbusinesstrust.eu |
 
-The six packages will be published to npm from one version tag, so one version of each belongs to one commit. None
-is on npm yet: until the first version is out, `npm install` of them fails.
+The six packages are published to npm from one version tag, so one version of each belongs to one commit.
 
 ## The specification
 
