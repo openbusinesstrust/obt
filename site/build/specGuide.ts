@@ -258,5 +258,5 @@ export function flowHtml(flow: Flow, id: string): string {
 
 /** The "In short" box of a page. */
 export function shortHtml(guide: PageGuide): string {
-  return `<section class="short" aria-label="In short"><p class="short-h">In short</p><ul>${guide.short.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></section>`;
+  return `<section class="short" aria-label="In short"><p class="short-h">In short</p><ul>${guide.short.map((s) => `<li>${esc(s).replace(/`([^`]+)`/g, '<code>$1</code>')}</li>`).join('')}</ul></section>`;
 }

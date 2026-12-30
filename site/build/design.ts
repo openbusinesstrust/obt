@@ -69,6 +69,10 @@ code,pre{font-family:var(--mono);font-size:.88em}
 .top nav{display:flex;flex-wrap:wrap;gap:0 28px;margin-left:auto;font-weight:450}
 .top nav a{padding:10px 0;text-decoration:underline transparent 1.5px;text-underline-offset:7px}
 .top nav a:hover,.top nav a[aria-current]{text-decoration-color:currentColor}
+.top nav a.use{padding:8px 14px;margin:2px 0;border-radius:9px;box-shadow:inset 0 0 0 1.5px currentColor;text-decoration:none}
+.top nav a.use:hover,.top nav a.use[aria-current]{background:var(--bone);color:var(--black)}
+/* On a phone the bar keeps one row: narrower gaps and button, and GitHub steps aside (each page links to its source). */
+@media (max-width:480px){.top nav{gap:0 14px}.top nav a.use{padding:6px 10px}.top nav a.gh{display:none}}
 .top nav.langs{gap:0 14px;margin-left:0;color:var(--ash)}
 .top nav.langs a[aria-current]{color:var(--bone)}
 /* From page to page: the bar stays, the rest changes fast, with no white flash. */
@@ -92,7 +96,7 @@ code,pre{font-family:var(--mono);font-size:.88em}
 /** The page's icon, inside the page itself: a browser asks for no file to show it. */
 export const ICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(iconSvg(COLORS.black, COLORS.bone))}">`;
 
-export type SiteSection = 'spec' | 'countries' | 'tests';
+export type SiteSection = 'spec' | 'countries' | 'tests' | 'use';
 export interface TopBar {
   /** Where the logo leads, and what a screen reader says of it (nothing: the name itself). */
   home: string;
@@ -109,9 +113,11 @@ const SECTIONS: ReadonlyArray<readonly [SiteSection, string]> = [['spec', '/spec
 /** The bar at the top, the same on every page. */
 export function topBarHtml(b: TopBar): string {
   const links = SECTIONS.map(([k, href]) => `<a href="${href}"${b.here === k ? ' aria-current="page"' : ''}>${b.words[k]}</a>`).join('');
+  // "Use it": the packages on npm, last in the bar and drawn as a button, the one thing a visitor is asked to do.
+  const use = `<a class="use" href="/use/"${b.here === 'use' ? ' aria-current="page"' : ''}>${b.words.use}</a>`;
   return `<header class="top"><div class="in">
 <a class="brand" href="${b.home}"${b.homeAria ? ` aria-label="${b.homeAria}"` : ''}>${logoSvg(36)}Open Business Trust</a>
-<nav aria-label="${b.navAria}">${links}<a href="https://github.com/openbusinesstrust/obt" rel="noopener noreferrer">GitHub</a></nav>
+<nav aria-label="${b.navAria}">${links}<a href="https://github.com/openbusinesstrust/obt" class="gh" rel="noopener noreferrer">GitHub</a>${use}</nav>
 ${b.end}
 </div></header>`;
 }

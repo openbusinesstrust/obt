@@ -164,7 +164,8 @@ export function startLock(lang: SiteLang, check: (what: LockCase) => Promise<Loc
   replay.hidden = false;
   replay.addEventListener('click', () => {
     win?.scrollTo({ top: 0, behavior: 'instant' });
-    for (const a of intro) { a.currentTime = 0; a.play(); }
+    // The intro flies: not for a visitor who asked for less motion since the page opened.
+    if (!calm()) for (const a of intro) { a.currentTime = 0; a.play(); }
     run('ok', introLeft() + FIRST_MS, false);
   });
 }

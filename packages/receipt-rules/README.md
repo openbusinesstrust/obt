@@ -18,7 +18,7 @@ if (!result.ok) console.log(result.failures);
 A checker runs the same rules after it has checked the signature. The reference checker brings
 them along as `@openbusinesstrust/checker/rules`, so a checker does not need this package.
 
-The package is ES modules with types, and needs Node 20.19 or newer. Version 0.1.0 is a draft of version 0 of the
+The package is ES modules with types, and needs Node 20.19 or newer. Version 0.1.1 is a draft of version 0 of the
 standard: a rule can change until version 0 is final.
 
 ## The documents

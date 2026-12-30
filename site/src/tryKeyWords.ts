@@ -212,7 +212,7 @@ export const KEY_TRY_WORDS: Readonly<Record<SiteLang, KeyTryWords>> = {
       validLine: 'Mostrada por su titular a esta página, para esta verificación.',
       noProof: 'Datos válidos, titular no probado',
       noProofLine: 'Sin KB-JWT, cualquiera que tenga una copia de la clave puede mostrarla.',
-      cancelled: 'No confíe',
+      cancelled: 'No confíes',
       cancelledLine: 'El emisor anuló esta clave en su lista de estado.',
       notValid: 'No válida',
     },

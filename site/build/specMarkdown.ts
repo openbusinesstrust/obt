@@ -34,6 +34,8 @@ export interface RenderContext {
   hrefOfPath(target: string): string | null;
   /** Where a code span that is a LexPin points (its check, legalRefLinks.ts); null when it is none, or links are off. */
   hrefOfLegalRef(text: string): string | null;
+  /** Told of a written link that `hrefOfPath` cannot place: it shows as plain words, so a build may want to stop. */
+  lostLink?(target: string): void;
   /**
    * The pattern of a requirement id in this text; OBT's (`REQ_ID`) when absent. LexPin's pages (LexPin's own export)
    * give `LEXPIN-4-16`'s.
@@ -149,6 +151,7 @@ export function inline(text: string, ctx: RenderContext): string {
       return hold(href ? linkTo(href, `<code>${esc(c)}</code>`) : `<code>${esc(c)}</code>`);
     }
     const href = /^(https?:|mailto:|#)/.test(target) ? target : ctx.hrefOfPath(target);
+    if (!href) ctx.lostLink?.(target);
     return hold(href ? linkTo(href, inline(label, ctx)) : inline(label, ctx));
   });
   let h = esc(set);
@@ -212,9 +215,8 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
     } else if (b.type === 'table') {
       const header = b.header as string[];
       const rows = b.rows as string[][];
-      // The id column is a column whose cells ARE requirement ids, never one whose text only mentions one.
       const whole = idForms(ctx.requirementId).whole;
-      const idCol = header.findIndex((_, c) => rows.some((r) => whole.test(r[c] ?? '')));
+      const idCol = idColumnOf(header);
       const head = `<thead><tr>${header.map((c) => `<th scope="col">${inline(c, ctx)}</th>`).join('')}</tr></thead>`;
       const body = rows.map((r) => {
         const rid = idCol >= 0 && whole.test(r[idCol] ?? '') ? r[idCol] : null;
@@ -232,6 +234,12 @@ function renderBlocks(blocks: Block[], ctx: RenderContext, headings: Heading[], 
   return out.join('\n');
 }
 
+/**
+ * The column of a table that DEFINES rules: the one named "Id", as every rule table of the specification has it. A cell
+ * of any other column that holds a rule's id only names a rule of another place (Part 7's table of the slots does).
+ */
+export const idColumnOf = (header: readonly string[]): number => header.findIndex((h) => h.trim().toLowerCase() === 'id');
+
 /** The requirements a text defines: each row of a table whose id column holds a rule id, with the row's other cells. */
 export function requirementRowsOf(text: string, requirementId: RegExp = REQ_ID): Array<{ id: string; cells: string[] }> {
   const whole = idForms(requirementId).whole;
@@ -241,7 +249,7 @@ export function requirementRowsOf(text: string, requirementId: RegExp = REQ_ID):
     for (const t of nested) {
       if (t.type !== 'table') continue;
       const rows = t.rows as string[][];
-      const idCol = (t.header as string[]).findIndex((_, c) => rows.some((r) => whole.test(r[c] ?? '')));
+      const idCol = idColumnOf(t.header as string[]);
       if (idCol < 0) continue;
       for (const r of rows) if (whole.test(r[idCol] ?? '')) out.push({ id: r[idCol], cells: r.filter((_, c) => c !== idCol) });
     }

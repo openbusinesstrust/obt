@@ -203,7 +203,7 @@ export const PERMIT_TRY_WORDS: Readonly<Record<SiteLang, PermitTryWords>> = {
     verdict: {
       valid: 'Autorización de ejemplo válida',
       validLine: 'El agente puede {act} en nombre de la empresa y mostró que tiene la clave de la autorización.',
-      doNotRely: 'No confíe',
+      doNotRely: 'No confíes',
       cancelledLine: 'La empresa anuló esta autorización en su lista de estado.',
       notCheckedLine: 'No se pudo hacer un paso de la verificación.',
       notValid: 'No válida',

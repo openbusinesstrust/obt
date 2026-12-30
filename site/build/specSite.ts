@@ -11,21 +11,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { esc, renderDoc, requirementIdsOf, requirementRowsOf, type Heading, type RenderContext } from './specMarkdown.js';
 import { DESIGN_STYLE, FONT_FILES, FONT_LICENCE, ICON_LINK, topBarHtml, type SiteSection } from './design.js';
 import { annexFileOf, annexSlugOf, COUNTRIES, countryProblems, fillCountries, twinFileOf } from './countries.js';
 import { countriesIndexMd, countryLinksHtml, countryPagesOf } from './countriesPage.js';
+import { useIndexMd } from './usePage.js';
 import { PACKS_DIR } from './packs.js';
 import { testPackPages, testsIndexMd, testsLlmsLines, type TestedEngine } from './testsSite.js';
 import type { LegalRefHref } from './legalRefLinks.js';
 import { flowHtml, READING_PATHS, shortHtml, SPEC_GUIDE } from './specGuide.js';
 import { zipOf, type ZipEntry } from './zipFiles.js';
+import { SITE_DIR } from './tree.js';
 
 export const ORIGIN = 'https://openbusinesstrust.eu';
 export const REPOSITORY = 'https://github.com/openbusinesstrust/obt';
 const LEXPIN_REPOSITORY = 'https://github.com/lexpin-standard/lexpin';
-const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The three groups of the menu: what an agent uses, the rules those parts share, and where to look something up. */
 const MENU_GROUPS = ['The parts an agent uses', 'The rules they share', 'Look things up'] as const;
@@ -138,6 +138,11 @@ export interface SiteFile { path: string; bytes: Buffer }
 
 const sha256b64 = (s: string): string => createHash('sha256').update(s, 'utf8').digest('base64');
 const plain = (md: string): string => md.replace(/`/g, '').replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim();
+/** A text for a search engine: plain words, and never cut inside one. */
+export function briefOf(md: string, max = 200): string {
+  const text = plain(md);
+  return text.length <= max ? text : `${text.slice(0, max + 1).replace(/[\s,;:(]*\s\S*$/, '')}...`;
+}
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(dir, e.name);
   return e.isDirectory() ? walk(p) : [p];
@@ -305,7 +310,7 @@ a.rid{font-family:var(--mono);font-size:.86em}
 /**
  * The search box: hidden until this script shows it (a page without scripts reads as it is), it fetches the site's
  * own /spec/search.json on first use and lists up to 12 matches: a rule id first, then a heading, then a rule's
- * words. Every word of the query must match. It writes only text (textContent), never markup.
+ * words. Every word of the query must match. It says when the file is on its way, and when it could not load. It writes only text (textContent), never markup.
  */
 export const SPEC_SCRIPT = `(function(){
 var pr=document.getElementById('print');if(pr&&window.print){pr.hidden=false;pr.addEventListener('click',function(){window.print();});}
@@ -313,7 +318,9 @@ var wrap=document.getElementById('search'),box=document.getElementById('q'),out=
 if(!wrap||!box||!out||!window.fetch)return;
 wrap.hidden=false;
 function load(){if(data)return Promise.resolve(data);if(!pending){pending=fetch('/spec/search.json').then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json();}).then(function(d){data=d;return d;}).catch(function(){pending=null;return null;});}return pending;}
-function render(){out.textContent='';var q=box.value.trim().toLowerCase();if(!q||!data){out.hidden=true;return;}
+function say(m){var n=document.createElement('p');n.textContent=m;out.appendChild(n);out.hidden=false;}
+function render(){out.textContent='';var q=box.value.trim().toLowerCase();if(!q){out.hidden=true;return;}
+if(!data){say(pending?'Loading the search':'The search could not load. Type again to try once more.');return;}
 var words=q.split(/\\s+/),hits=[];
 for(var i=0;i<data.length;i++){var e=data[i],id=(e.i||'').toLowerCase(),t=(e.t||'').toLowerCase(),all=id+' '+t+' '+(e.x||'').toLowerCase(),ok=true;
 for(var w=0;w<words.length;w++){if(all.indexOf(words[w])<0){ok=false;break;}}
@@ -321,11 +328,12 @@ if(ok)hits.push([id===q?0:id&&id.indexOf(q)===0?1:t.indexOf(q)>=0?2:3,i]);}
 hits.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
 hits.slice(0,12).forEach(function(h){var e=data[h[1]],a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');
 a.href=e.h;b.textContent=e.i?e.i:e.t;s.textContent=e.i?(e.x||'').slice(0,160):e.p;a.appendChild(b);a.appendChild(s);out.appendChild(a);});
-if(!hits.length){var n=document.createElement('p');n.textContent='No match';out.appendChild(n);}
+if(!hits.length)say('No match');
 out.hidden=false;}
 box.addEventListener('focus',load);
-box.addEventListener('input',function(){load().then(render);});
-box.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var f=out.querySelector('a');if(f){ev.preventDefault();location.href=f.href;}}
+box.addEventListener('input',function(){load().then(render);if(!data)render();});
+out.addEventListener('click',function(ev){if(ev.target.closest('a')&&!ev.metaKey&&!ev.ctrlKey&&!ev.shiftKey)out.hidden=true;});
+box.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var f=out.querySelector('a');if(f){ev.preventDefault();out.hidden=true;location.href=f.href;}}
 else if(ev.key==='Escape'){box.value='';out.hidden=true;}});
 document.addEventListener('click',function(ev){if(!wrap.contains(ev.target))out.hidden=true;});
 })();`;
@@ -375,6 +383,7 @@ const SEARCH_BOX = '<div class="search" id="search" hidden><input id="q" type="s
 
 function pageHtml(p: PageIn, headings: Heading[]): string {
   const tests = p.section === 'tests';
+  const menuName = tests ? 'The test sets' : p.section === 'use' ? 'Use it' : 'The parts';
   const menu = p.menu ?? menuHtml(p.slug, headings);
   const ld = p.jsonLd ? `\n<script type="application/ld+json">${JSON.stringify(p.jsonLd).replace(/</g, '\\u003c')}</script>` : '';
   return `<!doctype html>
@@ -392,11 +401,11 @@ ${ICON_LINK}
 <style>${SPEC_STYLE}</style>${ld}
 </head>
 <body>
-${topBarHtml({ home: '/#top', navAria: 'Site', words: { spec: 'Spec', countries: 'Countries', tests: 'Tests' }, here: p.section ?? 'spec', end: SEARCH_BOX })}
+${topBarHtml({ home: '/#top', navAria: 'Site', words: { spec: 'Spec', countries: 'Countries', tests: 'Tests', use: 'Use it <span aria-hidden="true">→</span>' }, here: p.section ?? 'spec', end: SEARCH_BOX })}
 <div class="layout">
-<aside class="side"><nav aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</nav></aside>
+<aside class="side"><nav aria-label="${menuName}">${menu}</nav></aside>
 <main${p.section === 'countries' ? ' class="countries"' : ''}>
-<details class="menu-small"><summary>${tests ? 'The test sets' : 'The parts'}</summary><nav aria-label="${tests ? 'The test sets' : 'The parts'}">${menu}</nav></details>
+<details class="menu-small"><summary>${menuName}</summary><nav aria-label="${menuName}">${menu}</nav></details>
 <h1>${p.title}</h1>
 ${p.lead ?? ''}${p.body}
 <div class="meta">
@@ -470,10 +479,18 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
 
   // Where each requirement id is defined.
   const pageOfId = new Map<string, string>();
-  for (const p of SPEC_PAGES) for (const id of requirementIdsOf(read(p.file))) if (!pageOfId.has(id)) pageOfId.set(id, p.slug);
+  for (const p of SPEC_PAGES) for (const id of requirementIdsOf(read(p.file))) {
+    const before = pageOfId.get(id);
+    if (before !== undefined) throw new Error(`two places define the rule ${id}: ${before} and ${p.slug}. A link and the search can go to one only`);
+    pageOfId.set(id, p.slug);
+  }
+  /** A written link that has no target: the build stops and names each one (a reader would see plain words). */
+  const lost: string[] = [];
 
   /** A code span or link target: a page, a served file, a file of the repository, or one of our own addresses. */
-  const hrefOf = (docFile: string) => (target: string): string | null => {
+  const hrefOf = (docFile: string) => (whole: string): string | null => {
+    // A place on another page: `obt-part5-trust-registry.md#clause-4`.
+    const [, target, place] = /^([^#]*)(#[\w.-]+)?$/.exec(whole) ?? [whole, whole, undefined];
     if (target.startsWith(`${ORIGIN}/`)) {
       const p = target.slice(ORIGIN.length).replace(/[#?].*$/, '');
       return served.has(p) ? p : null;
@@ -484,10 +501,10 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
       const rel = path.posix.normalize(path.posix.join(base, target)).replace(/\/$/, '');
       if (rel.startsWith('..') || !exists(rel)) continue;
       const page = SPEC_PAGES.find((p) => p.file === rel);
-      if (page) return `/spec/${page.slug}`;
-      if (served.has(`/${rel}`)) return `/${rel}`;
+      if (page) return `/spec/${page.slug}${place ?? ''}`;
+      if (served.has(`/${rel}`)) return `/${rel}${place ?? ''}`;
       const isDir = fs.statSync(path.join(root, rel)).isDirectory();
-      return `${REPOSITORY}/${isDir ? 'tree' : 'blob'}/main/${rel}`;
+      return `${REPOSITORY}/${isDir ? 'tree' : 'blob'}/main/${rel}${place ?? ''}`;
     }
     return null;
   };
@@ -501,12 +518,11 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   const countryPages = countryPagesOf(root);
   for (const p of SPEC_PAGES) {
     const md = read(p.file);
-    const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file), hrefOfLegalRef: opts.legalRefHref };
+    const ctx: RenderContext = { page: p.slug, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(p.file), hrefOfLegalRef: opts.legalRefHref, lostLink: (target) => lost.push(`${p.file}: ${target}`) };
     const doc = renderDoc(md, ctx);
     const version = md.match(/^\*\*Version:\*\*\s*([^·\n]+)/m)?.[1].trim() ?? '';
-    const scope = doc.headings.find((h) => /^clause-1$/.test(h.id));
-    const scopePara = scope ? md.split(/^#+\s.*$/m)[doc.headings.indexOf(scope) + 1]?.split('\n\n').map((s) => s.trim()).find((s) => s && !s.startsWith('|') && !s.startsWith('>')) : undefined;
-    const description = (scopePara ? plain(scopePara) : `${plain(doc.title)}, ${version}`).slice(0, 220);
+    // What a search engine and a link preview show: the first words of the page's own "In short".
+    const description = briefOf(SPEC_GUIDE[p.slug].short[0]);
     const jsonLd = {
       '@context': 'https://schema.org', '@type': 'TechArticle', headline: plain(doc.title), url: `${ORIGIN}/spec/${p.slug}`,
       version, inLanguage: 'en', license: 'https://creativecommons.org/licenses/by/4.0/',
@@ -565,7 +581,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     `- The source of every file: ${REPOSITORY}.`,
     '',
   ].join('\n');
-  const indexCtx: RenderContext = { page: 'index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf('spec/index.md'), hrefOfLegalRef: opts.legalRefHref };
+  const indexCtx: RenderContext = { page: 'index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf('spec/index.md'), hrefOfLegalRef: opts.legalRefHref, lostLink: (target) => lost.push(`the page made here: ${target}`) };
   const indexDoc = renderDoc(indexMd, indexCtx);
   add('spec/index.html', pageHtml({ slug: 'index', title: esc(plain(indexDoc.title)), description: 'Every part of the Open Business Trust specification, its version, and its machine-readable files.', body: indexDoc.html.replace('<div class="table"><table>', '<div class="table"><table class="parts">'), mdPath: '/spec/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/spec/` }, []));
   add('spec/index.md', indexMd);
@@ -581,7 +597,7 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   // The VAT test sets: each set's page, its twin and its JSON, then their start page.
   const testsMenu = (current: string): string => testsMenuHtml(current, testPages);
   for (const t of testPages) {
-    const ctx: RenderContext = { page: `tests-${t.slug}`, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/${t.slug}.md`), hrefOfLegalRef: opts.legalRefHref };
+    const ctx: RenderContext = { page: `tests-${t.slug}`, pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/${t.slug}.md`), hrefOfLegalRef: opts.legalRefHref, lostLink: (target) => lost.push(`tests/${t.slug}: ${target}`) };
     const doc = renderDoc(t.md, ctx);
     const description = `The OBT VAT test set ${t.slug}: ${t.cases.length} cases, each with its facts, the expected decision and the law it rests on.`;
     const jsonLd = {
@@ -598,10 +614,19 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
     for (const c of t.cases) search.push({ i: c.id, x: c.title, h: `/tests/${t.slug}#${c.id}`, p: `VAT tests: ${t.name}` });
   }
   const testsMd = testsIndexMd(root, ORIGIN, REPOSITORY, opts.engines);
-  const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`), hrefOfLegalRef: opts.legalRefHref });
+  const testsDoc = renderDoc(testsMd, { page: 'tests-index', pageOfRequirement: (id) => pageOfId.get(id) ?? null, hrefOfPath: hrefOf(`${PACKS_PAGE_DIR}/index.md`), hrefOfLegalRef: opts.legalRefHref, lostLink: (target) => lost.push(`tests: ${target}`) });
   add('tests/index.html', pageHtml({ slug: 'index', title: esc(plain(testsDoc.title)), description: 'The OBT VAT test sets: every set, its cases, how to run them, and the tested engines.', body: testsDoc.html, mdPath: '/tests/index.md', jsonLd: null, source: null, canonical: `${ORIGIN}/tests/`, section: 'tests', menu: testsMenu('index') }, []));
   add('tests/index.md', testsMd);
   sitemap.push(`${ORIGIN}/tests/`, `${ORIGIN}/tests/index.md`);
+
+  // The Use it page: the six packages on npm, from their own package.json (usePage.ts).
+  const useMd = useIndexMd(root, ORIGIN, REPOSITORY);
+  const useDoc = renderDoc(useMd, { ...indexCtx, page: 'use', hrefOfPath: hrefOf('use/index.md') });
+  const useMenu = `<ol>${menuLine('/use/', 'Use it', true)}${menuLine(`${REPOSITORY}/blob/main/START.md`, 'The start guide', false)}${menuLine('/spec/', 'The specification', false)}</ol>`;
+  add('use/index.html', pageHtml({ slug: 'use', title: esc(plain(useDoc.title)), description: 'The six Open Business Trust packages on npm: what each does, and where to start.', body: useDoc.html, mdPath: '/use/index.md', jsonLd: null, source: 'site/build/usePage.ts', canonical: `${ORIGIN}/use/`, section: 'use', menu: useMenu }, []));
+  add('use/index.md', useMd);
+  sitemap.push(`${ORIGIN}/use/`, `${ORIGIN}/use/index.md`);
+  search.push({ t: 'Use it', x: 'npm packages checker receipt-rules spec-data test-kit vat-conformance issuer-test install', h: '/use/', p: 'The packages on npm' });
 
   // The spec's machine-readable files, and the receipt's type at its address.
   for (const f of dataFiles) add(f, fs.readFileSync(path.join(root, f)));
@@ -630,5 +655,6 @@ export function buildSpecSite(opts: BuildOptions): SiteFile[] {
   add('404.html', pageHtml({ slug: '404', title: 'Not found', description: 'This address has no page.', body: '<p>This address has no page. Start at <a href="/">the home page</a> or <a href="/spec/">the specification</a>.</p>', mdPath: '/spec/index.md', jsonLd: null, source: null, canonical: null }, []));
   add('CNAME', 'openbusinesstrust.eu\n');
   add('.nojekyll', '');
+  if (lost.length) throw new Error(`a written link has no target, so a reader would see plain words:\n  ${lost.join('\n  ')}`);
   return files;
 }

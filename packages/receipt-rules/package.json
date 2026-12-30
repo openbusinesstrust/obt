@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/receipt-rules",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The data rules of Open Business Trust (OBT) documents, such as a compliance receipt or a Business Key. Run them before you sign one. With the country rules of Portugal, Spain, Germany and France.",
   "keywords": [
     "obt",

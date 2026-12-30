@@ -7,16 +7,15 @@
  * thing; the deal stops at the first step its receiver refuses. No DOM here (page.ts wires it), so a test runs every
  * break in Node. Nothing is sent.
  */
-import { checkKey, keyDigestOf } from '@openbusinesstrust/checker';
+import { keyDigestOf } from '@openbusinesstrust/checker';
 import { checkStep, stepDigestOf, type StepCheckOptions, type StepCheckResult, type StepKeySigner } from '@openbusinesstrust/checker/step';
 import { claimsOf } from '@openbusinesstrust/checker/claim';
-import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { STEP_TRY_WORDS, type StepTryWords } from './tryStepWords.js';
-import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
+import { answerCardHtml, checkExampleKey, enc, ES256, fromB64url, randomBytes, sha256, signJws, textB64url, toB64url, type Verdict } from './tryShared.js';
 
 /** The deal's steps, in their order (Annex A.8). */
 export const DEAL_STEPS = ['quote', 'accept', 'deliver', 'confirm'] as const;
@@ -67,11 +66,6 @@ export interface StepTry {
   at: Date;
 }
 
-const enc = new TextEncoder();
-const toB64url = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const textB64url = (s: string): string => toB64url(enc.encode(s));
-const ES256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
-const sha256 = async (b: Uint8Array): Promise<Uint8Array> => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
 const DAY = 86400;
 
 /**
@@ -81,14 +75,12 @@ const DAY = 86400;
 async function signStep(members: Record<string, unknown>, key: CryptoKey): Promise<string> {
   const { iat, status, ...own } = members;
   const payload = claimsOf({ iat, ...(status !== undefined ? { status } : {}) }, own);
-  const input = `${textB64url(JSON.stringify({ alg: 'ES256', typ: 'obt-step+jwt' }))}.${textB64url(JSON.stringify(payload))}`;
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(input)));
-  return `${input}.${toB64url(sig)}`;
+  return signJws({ alg: 'ES256', typ: 'obt-step+jwt' }, payload, key);
 }
 
 /** The payload of a step in its compact form. */
 const payloadOf = (compact: string): Record<string, unknown> => JSON.parse(new TextDecoder().decode(
-  Uint8Array.from(atob(compact.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)),
+  fromB64url(compact.split('.')[1]),
 )) as Record<string, unknown>;
 
 /** "Change the price after it is signed": the quote's amount changed in the payload, its header and signature kept. */
@@ -105,7 +97,7 @@ export async function standInDigest(jwk: JsonWebKey): Promise<string> {
 }
 
 /** A deal identifier: 16 random bytes (OBT-TRM-5.2-01). */
-const dealId = (): string => toB64url(crypto.getRandomValues(new Uint8Array(16)));
+const dealId = (): string => toB64url(randomBytes(16));
 
 /**
  * The times of the deal, counted back from the moment of the check: the quote 18 minutes before, the accept 14, the
@@ -130,11 +122,7 @@ export async function tryDeal(kind: StepBreak, keyData: TryKeyData, extra: { par
   const t = Math.floor(at.getTime() / 1000);
 
   // The seller's Business Key, checked as the key tab checks it: the caller of checkStep holds a valid key (9-03).
-  const key = await checkKey(shownKey(keyData.key, extra.sellerShows ?? ['name']), {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: at,
-    checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
-    fetchStatusList: async () => keyData.status.valid, revocationLists: [], fetchCrl: async () => keyData.crl.valid,
-  });
+  const key = await checkExampleKey(shownKey(keyData.key, extra.sellerShows ?? ['name']), keyData, { now: at });
   const claims = (key.claims ?? {}) as { exp?: number; business?: Record<string, unknown> & { name?: string }; cnf?: { jwk?: JsonWebKey } };
   const shownIds = Object.fromEntries(['tax_id', 'vat_id', 'euid', 'lei']
     .filter((n) => typeof claims.business?.[n] === 'string').map((n) => [n, claims.business?.[n] as string]));
@@ -225,7 +213,6 @@ export const PART11_ADDRESS = '/spec/part-11';
 /** A step that passed links to clause 9 as a whole; a refused one to the row that refused it. */
 export const CLAUSE9_ANCHOR = 'clause-9';
 
-type Tone = 'ok' | 'bad';
 
 /** The first step a receiver refused, if any. */
 function refusedOf(o: StepTry): DealStepTry | undefined {
@@ -237,7 +224,7 @@ function refusalOf(W: StepTryWords, r: Extract<StepCheckResult, { ok: false }>):
   return fillWord((W.failure as Record<string, string>)[r.code] ?? W.failure.other, { d: r.detail.replace(/\.$/, '') });
 }
 
-function stepVerdictOf(W: StepTryWords, o: StepTry): { tone: Tone; mark: string; title: string; line: string } {
+function stepVerdictOf(W: StepTryWords, o: StepTry): Verdict {
   const bad = refusedOf(o);
   if (!bad || !bad.result || bad.result.ok) {
     const whole = o.steps.every((s) => s.result?.ok === true && s.result.complete);
@@ -268,15 +255,15 @@ function dealStepsOf(W: StepTryWords, o: StepTry, lang: SiteLang): string {
   } as Intl.DateTimeFormatOptions).format(new Date(s * 1000));
   const items = o.steps.map((s): ShownStep => {
     const r = s.result;
-    const [mark, tone, detail]: [string, StepTone, string] = !r ? [NOT_REACHED, 'skip', W.notMade]
-      : r.ok ? (r.complete ? ['✓', 'ok', W.passed] : ['!', 'skip', W.verdict.notChecked])
-        : ['✗', 'bad', refusalOf(W, r)];
+    // A step that is right as far as it was read, but not read whole, is a gap in the answer: not made (null).
+    const sign = signOf(!r ? undefined : r.ok ? (r.complete ? true : null) : false);
+    const detail = !r ? W.notMade : !r.ok ? refusalOf(W, r) : r.complete ? W.passed : W.verdict.notChecked;
     const sides = { from: W.sides[s.from], to: W.sides[s.to] };
     const who = s.receivedAt === null ? fillWord(W.who, sides) : fillWord(W.whoAt, { ...sides, t: timeOf(s.receivedAt) });
     const row = r && !r.ok ? r.rule : CLAUSE9_ANCHOR;
     const label = r && !r.ok ? fillWord(W.rule, { id: r.rule }) : W.clause9;
     const more = r ? `<br><span class="c"><code>${escapeHtmlValue(r.code)}</code>, <a href="${PART11_ADDRESS}#${row}">${escapeHtmlValue(label)}</a></span>` : '';
-    return { tone, mark, html: `<b>${escapeHtmlValue(W.kinds[s.step])}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
+    return { ...sign, html: `<b>${escapeHtmlValue(W.kinds[s.step])}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
   return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
@@ -292,11 +279,8 @@ export function renderStepTry(o: StepTry, lang: SiteLang = 'en'): { html: string
   // A seller key that is not valid: no step is taken, whatever the break; the page's own key never gives it.
   const word = o.keyVerdict === 'valid' ? W.lesson[o.kind] : W.failure.no_key;
   const payloads = o.steps.filter((s) => s.payload).map((s) => s.payload);
-  const card = `<article class="answer tone-${v.tone}">`
-    + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + stepRowsOf(W, o, lang)
+  const card = answerCardHtml(v, stepRowsOf(W, o, lang)
     + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${dealStepsOf(W, o, lang)}</details>`
-    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(payloads, null, 2))}</pre></details>`
-    + '</article>';
+    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(payloads, null, 2))}</pre></details>`);
   return { html: `<p class="lesson">${escapeHtmlValue(word)}</p>${card}`, said: `${v.title}. ${word}` };
 }

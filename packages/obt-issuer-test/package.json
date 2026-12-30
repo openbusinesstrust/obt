@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/issuer-test",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The test that an issuer passes before the Open Business Trust (OBT) issuer list names it: the test sales, the runner and the report, for receipts and Business Keys.",
   "keywords": ["obt", "open-business-trust", "issuer", "conformance", "e-invoicing", "en16931"],
   "license": "Apache-2.0",

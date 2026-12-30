@@ -7,17 +7,17 @@
  * (8.1, 8.3-05), and checkPermit with the permit rules (8.3). No DOM here (page.ts wires it), so a test runs every
  * break in Node. Nothing is sent.
  */
-import { checkKey, keyDigestOf } from '@openbusinesstrust/checker';
+import { keyDigestOf } from '@openbusinesstrust/checker';
 import { checkPermit, PERMIT_STEP_IDS, type PermitCheckResult, type PermitKey } from '@openbusinesstrust/checker/permit';
 import { claimsOf } from '@openbusinesstrust/checker/claim';
-import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { checkPermitClaims } from '@openbusinesstrust/receipt-rules/permit-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js';
+import { fromBase64 } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, freshNonce, type TryKeyData } from './tryKeyFlow.js';
 import { PERMIT_TRY_WORDS, type PermitTryWords } from './tryPermitWords.js';
-import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
+import { answerCardHtml, checkExampleKey, dec, enc, ES256, fromB64url, kbJwtOf, randomBytes, sha256, signJws, textB64url, toB64url, toBase64, type Verdict } from './tryShared.js';
 
 /** The acts the visitor may give, in the order of their numbers (OBT-PMT-5.5-01): a few of clause 5.5's fourteen. */
 export const PERMIT_ACTS = ['quote', 'order', 'accept', 'issue_invoice', 'pay'] as const;
@@ -71,13 +71,6 @@ export interface PermitTry {
   compact: string;
 }
 
-const enc = new TextEncoder();
-const dec = new TextDecoder();
-const fromB64url = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const toB64url = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const textB64url = (s: string): string => toB64url(enc.encode(s));
-const ES256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
-const sha256 = async (b: Uint8Array): Promise<Uint8Array> => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
 const isoSeconds = (s: number): string => `${new Date(s * 1000).toISOString().slice(0, 19)}Z`;
 const utcDate = (s: number): string => new Date(s * 1000).toISOString().slice(0, 10);
 /** The last second of the month `months` after the month of `s`, UTC. */
@@ -86,15 +79,9 @@ const endOfMonth = (s: number, months: number): number => {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months + 1, 1) / 1000 - 1;
 };
 
-async function signJws(header: object, payload: object, key: CryptoKey): Promise<string> {
-  const input = `${textB64url(JSON.stringify(header))}.${textB64url(JSON.stringify(payload))}`;
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(input)));
-  return `${input}.${toB64url(sig)}`;
-}
-
 /** zlib deflate (RFC 1950), the form of a Token Status List's `lst`, as the checker inflates it. */
 async function deflate(bytes: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+  const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream('deflate'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
@@ -104,12 +91,6 @@ async function permitListOf(cancelled: boolean, iat: number, holder: CryptoKey):
   if (cancelled) bits[PERMIT_INDEX >> 3] |= 1 << (PERMIT_INDEX & 7);
   const payload = { sub: PERMIT_LIST_URI, iat, exp: iat + 7200, ttl: 3600, status_list: { bits: 1, lst: toB64url(await deflate(bits)) } };
   return signJws({ typ: 'statuslist+jwt', alg: 'ES256' }, payload, holder);
-}
-
-/** A KB-JWT over what is shown (RFC 9901 clause 4.3; OBT-PMT-8.3-06), signed with the permit's `cnf` key. */
-async function kbJwtOf(shown: string, o: { aud: string; nonce: string; iat: number; key: CryptoKey }): Promise<string> {
-  const sdHash = toB64url(await sha256(enc.encode(shown)));
-  return signJws({ typ: 'kb+jwt', alg: 'ES256' }, { iat: o.iat, aud: o.aud, nonce: o.nonce, sd_hash: sdHash }, o.key);
 }
 
 /** The act the agent asks for: the first act of the permit; for "ask for an act it does not have", the first it lacks. */
@@ -167,9 +148,9 @@ export function permitClaimsOf(o: {
  * digests beside its own. Returns the issuer-signed JWT and the disclosure.
  */
 async function signedPermitOf(claims: Record<string, unknown>, taxId: string, signer: CryptoKey): Promise<{ jwt: string; disclosure: string }> {
-  const salt = toB64url(crypto.getRandomValues(new Uint8Array(16)));
+  const salt = toB64url(randomBytes(16));
   const disclosure = textB64url(JSON.stringify([salt, 'tax_id', taxId]));
-  const decoy = (): string => toB64url(crypto.getRandomValues(new Uint8Array(32)));
+  const decoy = (): string => toB64url(randomBytes(32));
   const sd = [toB64url(await sha256(enc.encode(disclosure))), decoy(), decoy()].sort();
   const payload = JSON.parse(JSON.stringify(claims)) as { subAttrs: Array<{ attrs: Record<string, unknown> }>; _sd_alg?: string };
   payload._sd_alg = 'sha-256';
@@ -196,12 +177,7 @@ export async function tryPermit(kind: PermitBreak, picked: readonly string[], ke
   const asked = askedActOf(kind, acts);
 
   // The Business Key beside the permit, with no KB-JWT (OBT-PMT-8.1), checked as the key tab checks it.
-  const key = await checkKey(shownKey(keyData.key, KEY_SHOWN), {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: at,
-    checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
-    fetchStatusList: async () => (kind === 'key_cancelled' ? keyData.status.cancelled : keyData.status.valid),
-    revocationLists: [], fetchCrl: async () => keyData.crl.valid,
-  });
+  const key = await checkExampleKey(shownKey(keyData.key, KEY_SHOWN), keyData, { now: at, status: kind === 'key_cancelled' ? keyData.status.cancelled : keyData.status.valid });
   const businessOfKey = (key.claims?.business ?? {}) as { country?: string; legal_form?: string; tax_id?: string; name?: string };
 
   const holder = await crypto.subtle.importKey('jwk', keyData.holderKey, ES256, false, ['sign']);
@@ -213,10 +189,8 @@ export async function tryPermit(kind: PermitBreak, picked: readonly string[], ke
   const agentKey = kind === 'own_key' ? holder : agentPair.privateKey;
 
   const meta = JSON.parse(dec.decode(data.typeMetadata)) as { vct: string };
-  let b64 = '';
-  for (const b of await sha256(data.typeMetadata)) b64 += String.fromCharCode(b);
   const signed = permitClaimsOf({
-    at, keyDigest: await keyDigestOf(keyData.key), agent: agentPublic, acts, vct: meta.vct, typeMetadataSri: `sha256-${btoa(b64)}`,
+    at, keyDigest: await keyDigestOf(keyData.key), agent: agentPublic, acts, vct: meta.vct, typeMetadataSri: `sha256-${toBase64(await sha256(data.typeMetadata))}`,
     business: { country: String(businessOfKey.country ?? ''), legal_form: String(businessOfKey.legal_form ?? '') }, startsLater: kind === 'starts_later',
   });
   // "The agent signs its own permit": the agent's key signs where only the business's holder key may (7.2, 8.3-01).
@@ -262,14 +236,13 @@ export const PERMIT_STEP_IN_PART2: Readonly<Record<string, string>> = {
 };
 export const PART2_ADDRESS = '/spec/part-2';
 
-type Tone = 'ok' | 'bad';
 
 /** The green answer: valid, every step made, and shown by the agent that holds the permit's key (8.3-06). */
 function wholeValid(r: PermitCheckResult): boolean {
   return r.verdict === 'valid' && r.complete && r.holderBound === true;
 }
 
-function permitVerdictOf(W: PermitTryWords, o: PermitTry): { tone: Tone; mark: string; title: string; line: string } {
+function permitVerdictOf(W: PermitTryWords, o: PermitTry): Verdict {
   const r = o.result;
   const V = W.verdict;
   const act = W.acts[o.asked];
@@ -318,10 +291,10 @@ function permitRowsOf(W: PermitTryWords, o: PermitTry, lang: SiteLang): string {
 function permitStepsOf(W: PermitTryWords, r: PermitCheckResult, lang: SiteLang): string {
   const items = PERMIT_STEP_IDS.map((id): ShownStep => {
     const s = r.steps.find((x) => x.id === id);
-    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const detail = s ? s.detail : W.notReached;
     const rule = PERMIT_STEP_IN_PART2[id];
     const more = `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART2_ADDRESS}#${rule}">${escapeHtmlValue(fillWord(W.rule, { id: rule }))}</a></span>`;
-    return { tone, mark, html: `<b>${escapeHtmlValue(W.steps[id] ?? id)}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
+    return { ...signOf(s ? s.ok : undefined), html: `<b>${escapeHtmlValue(W.steps[id] ?? id)}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
   return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
@@ -340,11 +313,8 @@ export function renderPermitTry(o: PermitTry, lang: SiteLang = 'en'): { html: st
   const word = noActs ? W.lesson.no_acts : W.lesson[o.kind];
   const act = W.acts[o.asked];
   const lesson = fillWord(escapeHtmlValue(word), { act: `<b>${escapeHtmlValue(act)}</b>` });
-  const card = `<article class="answer tone-${v.tone}">`
-    + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + permitRowsOf(W, o, lang)
+  const card = answerCardHtml(v, permitRowsOf(W, o, lang)
     + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${permitStepsOf(W, r, lang)}</details>`
-    + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
-    + '</article>';
+    + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : ''));
   return { html: `<p class="lesson">${lesson}</p>${card}`, said: `${v.title}. ${fillWord(word, { act })}` };
 }

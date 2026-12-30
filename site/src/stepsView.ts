@@ -7,13 +7,19 @@
 import { fillWord } from './siteWords.js';
 
 export type StepTone = 'ok' | 'bad' | 'skip';
-/** One step: its tone, its sign, and its words (HTML, every value in it escaped by the caller). */
-export interface ShownStep { tone: StepTone; mark: string; html: string }
+/** How far a step came: made and right, made and wrong, not made (a gap in the answer), or not reached at all. */
+export interface StepSign { tone: StepTone; mark: string; reached: boolean }
+/** One step: its sign, and its words (HTML, every value in it escaped by the caller). */
+export interface ShownStep extends StepSign { html: string }
 /** The words of a fold: `{n}` is how many steps it holds. `passed` when every one of them passed. */
 export interface FoldWords { passed: string; other: string }
 
-/** The sign of a step that the check did not reach, because one before it said no. */
-export const NOT_REACHED = '·';
+/** The sign of a step, from the check's own answer to it: `undefined` when a step before it said no and it was not reached. */
+export function signOf(ok: boolean | null | undefined): StepSign {
+  if (ok === undefined) return { tone: 'skip', mark: '·', reached: false };
+  if (ok === null) return { tone: 'skip', mark: '–', reached: true };
+  return ok ? { tone: 'ok', mark: '✓', reached: true } : { tone: 'bad', mark: '✗', reached: true };
+}
 
 /** A list this short is shown whole; and a fold holds two steps at the least. */
 const SHOWN_WHOLE = 5;
@@ -23,7 +29,7 @@ const itemOf = (s: ShownStep): string => `<li class="${s.tone}"><span class="m" 
 
 /** The list of the steps, folded. The steps after one that failed were not reached: they fold too, but the last shows. */
 export function stepsHtml(steps: readonly ShownStep[], words: FoldWords): string {
-  const tells = (i: number): boolean => steps.length <= SHOWN_WHOLE || i === 0 || i === steps.length - 1 || steps[i].tone === 'bad' || (steps[i].tone === 'skip' && steps[i].mark !== NOT_REACHED);
+  const tells = (i: number): boolean => steps.length <= SHOWN_WHOLE || i === 0 || i === steps.length - 1 || steps[i].tone === 'bad' || (steps[i].tone === 'skip' && steps[i].reached);
   const out: string[] = [];
   let run: ShownStep[] = [];
   const close = (): void => {

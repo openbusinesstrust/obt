@@ -300,8 +300,8 @@ export const cases = [
   ['a consolidated-version ELI (it redirects for any date, Part 3 clause 5.5)', (c) => { c.decisions[0].law[0].act = 'http://data.europa.eu/eli/dir/2006/112/2025-04-14'; }],
   ['no withholding, yet a withholder named (Part 3 clause 5.6: absent otherwise)', (c) => { c.withholding = { applies: false, known_at: 'issue', by: 'customer' }; }],
   ['a decision that cites only EU law (no Portuguese article)', (c) => { c.decisions[0].law = c.decisions[0].law.filter((l) => !l.act.startsWith('PT-')); }],
-  ['a Portuguese article with a degree sign for the ordinal', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = l.article.replace('6.º', '6°'); }],
-  ['a Portuguese article written with words and commas', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = '6.º, n.º 6, alínea a)'; }],
+  ['a Portuguese article with a degree sign for the ordinal', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = l.article.replace('6.º', '6°'); delete l.ref; }],
+  ['a Portuguese article written with words and commas', (c) => { const l = c.decisions[0].law.find((x) => x.act === 'PT-CIVA'); l.article = '6.º, n.º 6, alínea a)'; delete l.ref; }],
   ['a line in two decisions', (c) => { c.document.line_count = 3; c.decisions = [{ ...c.decisions[0], lines: [[1, 2]], net: '500.00' }, { ...c.decisions[0], lines: [[2, 3]], net: '500.00' }]; }],
   ['a line with no decision', (c) => { c.document.line_count = 2; c.decisions[0].lines = [[1, 1]]; }],
   ['the status URL over plain HTTP', (c) => { c.status.status_list.uri = 'http://openbusinesstrust.eu/status/x/1'; }],
@@ -426,7 +426,7 @@ export const cases = [
   ['a legal reference to another article than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-04)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_45'; }],
   ['a legal reference that names no edition (OBT-RCP-5.5-37, Part 10 OBT-REF-7-02)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112/art_44'; }],
   ['a legal reference to another act than its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-03)', (c) => { c.decisions[0].law[0].ref = 'eu:reg-impl.2011.282@2025-04-14/art_44'; }],
-  ['a legal reference without the a contrario reading of its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-05)', (c) => { c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a'; }],
+  ['a legal reference without the a contrario reading of its entry (OBT-RCP-5.5-37, Part 10 OBT-REF-7-05)', (c) => { c.decisions[0].law[2].ref = 'pt:civa@2026-11-05/art_6/par_6/pnt_a'; }],
   ['a legal reference that does not parse, never repaired (OBT-RCP-5.5-37, LexPin LEXPIN-4-03)', (c) => { c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/article_44'; }],
   // The reports are a list, each with its regime; the e-invoices are a list, each with its syntax and BT-24.
   ['the report as one object, not a list (OBT-RCP-5.8-05)', (c) => { c.report = c.report[0]; }],
@@ -1804,10 +1804,13 @@ export const good = [
   ['verba 2.27 at 6 %, the list item and its Directive point cited (OBT-RCP-5.5-19, 5.5-36, OBT-PT-3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.27' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(10)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); ptTaxPointAtInvoice(c); }],
   ['a list item\'s lettered point, verba 2.5 a) at 6 % (OBT-PT-3-10, 3-11)', (c) => { Object.assign(c.decisions[0], S23(), { rate: '6', vat: '60.00', law: [{ act: 'PT-CIVA', article: '18.º n.º 1 a)' }, { act: 'PT-CIVA', article: 'Lista I verba 2.5 a)' }, { act: 'http://data.europa.eu/eli/dir/2006/112/oj', article: 'Annex III(3)' }] }); c.decisions[0].basis = { rate: 'national_list_item', facts: [{ kind: 'seller_establishment', source: 'seller_stated' }, { kind: 'buyer_taxable_status', source: 'seller_stated' }, { kind: 'buyer_location', source: 'seller_stated' }, { kind: 'supply_nature', source: 'seller_stated' }, { kind: 'supply_condition', source: 'seller_stated' }] }; Object.assign(c.document, { vat: '60.00', gross: '1060.00' }); ptTaxPointAtInvoice(c); }],
   ['an assumed fact under a provisional promise (OBT-RCP-5.5-22)', (c) => { c.decisions[0].basis.facts.push({ kind: 'supply_location', source: 'assumed' }); c.assurance.treatment = 'provisional'; }],
-  ['each law entry with its legal reference, the national one read a contrario (OBT-RCP-5.5-37, Part 10 clause 7)', (c) => {
+  ['the only legal reference taken away: the member is optional (OBT-RCP-5.5-37, Part 10 OBT-REF-7-08)', (c) => {
+    delete c.decisions[0].law[2].ref;
+  }],
+  ['in December 2026, each law entry with its legal reference: the Directive\'s text of 14 April 2025 is in force to 20 December 2026 (OBT-RCP-5.5-37, Part 10 OBT-REF-7-02 to 7-05)', (c) => {
+    inDecember2026(c);
     c.decisions[0].law[0].ref = 'eu:dir.2006.112@2025-04-14/art_44';
     c.decisions[0].law[1].ref = 'eu:dir.2006.112@2025-04-14/art_196';
-    c.decisions[0].law[2].ref = 'pt:civa@2026-05-20/art_6/par_6/pnt_a!a-contrario';
   }],
   ['a platform\'s facilitation service to a consumer on 1 July 2028, citing Art. 46a (OBT-RCP-5.5-38)', facilitationService2028],
   ['the call-off of a call-off stock in Germany: K, Art. 17a(3) with Art. 138(1), M16 (OBT-RCP-5.3-10, OBT-PT-3-08)', callOffStock()],

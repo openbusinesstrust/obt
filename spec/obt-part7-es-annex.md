@@ -1,6 +1,6 @@
 # OBT Part 7, Annex ES: Spain
 
-**Version:** v0 working draft, 29 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 30 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Executive summary
 
@@ -444,7 +444,7 @@ members are as in Part 3 Annex B.
 | VAT decisions: AEAT code | `N2` |
 | VAT decisions: Mention on the document | "Inversión del sujeto pasivo" |
 | VAT decisions: Legal basis | `ES-LIVA` Art. 69.Uno.1.º (a contrario) |
-| VAT decisions: Ref | `es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1!a-contrario` |
+| VAT decisions: Ref | `es:l.1992.37@2027-01-01/art_69/par_uno/pnt_1!a-contrario` |
 
 **As software reads it** (the `es` blocks and each decision's category and Spanish `law` entries only; from `receipt-v0/example-claims-es.json`).
 
@@ -467,7 +467,7 @@ members are as in Part 3 Annex B.
             "act": "ES-LIVA",
             "article": "69.Uno.1.º",
             "reading": "a_contrario",
-            "ref": "es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1!a-contrario"
+            "ref": "es:l.1992.37@2027-01-01/art_69/par_uno/pnt_1!a-contrario"
           }
         ]
       }
@@ -531,3 +531,4 @@ members are as in Part 3 Annex B.
 | v0 working draft | 28 December 2026 | Twin: the `legal_basis` of S1 and E6 say what OBT-ES-3-06 and Annex B say. S1 is the margin the scheme taxes, with VATEX-EU-D, F, I or J, and not the share art. 143 exempts, which is E6; E6 takes that share with VATEX-EU-309, in the margin scheme (S1 named all of arts. 141 to 147, and E6 named no VATEX code). |
 | v0 working draft | 28 December 2026 | OBT-ES-6-04: the open point on a move is closed as a known limit. A move does not end the activity (Real Decreto 1065/2007 arts. 10.1 and 11.1, quoted), but whether «Mis actividades económicas» still shows the activity's first start date after a move is not stated. If it shows only the new place's date, the count can be lower than the activity's years, never higher. |
 | v0 working draft | 29 December 2026 | OBT-ES-6-04: an activity ends by a declaración de baja when all of the business's activities end, or by a declaración de modificación when one ends and others go on (Real Decreto 1065/2007 arts. 11.1 and 10.2 b)); before, the rule named only the baja. The proof that a move does not end the activity is the AEAT guide's change of the activity's place, not art. 11.1. A move can stop a key already issued (Part 1 Annex A.3, OBT-KEY-7-04). |
+| v0 working draft | 30 December 2026 | Annex E: the example's `ref` names `es:l.1992.37@2027-01-01`, the Ley del IVA's newest text, from 1 January 2027 (the example's tax point is 13 January 2027), not `es:l.1992.37@2026-11-25`, in force until 31 December 2026 (Part 10 OBT-REF-7-02). Art. 69.Uno.1.º has stood unchanged since 1 January 2015. |

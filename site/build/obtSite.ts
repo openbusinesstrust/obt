@@ -18,27 +18,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { lockSvg, ringSvg, TALK_COUNT, TALK_STYLE } from './art.js';
 import { annexSlugOf, COUNTRIES, fillCountries } from './countries.js';
 import { DESIGN_STYLE, ICON_LINK, topBarHtml } from './design.js';
+import { load, RULES_DIR, SITE_DIR, TREE_ROOT, WORDS_FILE } from './tree.js';
 
-/** This site's folder, and the tree's root: the nearest folder above it that holds the OBT packages. */
-export const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export { SITE_DIR, TREE_ROOT };
 export const SITE_PAGE = path.join(SITE_DIR, 'index.html');
 /** Each language's page: English at the site's root, the others in a folder of their own. */
 export const SITE_PAGES = { en: SITE_PAGE, pt: path.join(SITE_DIR, 'pt/index.html'), es: path.join(SITE_DIR, 'es/index.html') } as const;
 export type SiteLang = keyof typeof SITE_PAGES;
 export const ORIGIN = 'https://openbusinesstrust.eu';
-function treeRootOf(from: string): string {
-  for (let at = from; ; at = path.dirname(at)) {
-    if (fs.existsSync(path.join(at, 'packages/receipt-rules/package.json'))) return at;
-    if (path.dirname(at) === at) throw new Error(`no OBT tree above ${from}: packages/receipt-rules is not there`);
-  }
-}
-export const TREE_ROOT = treeRootOf(SITE_DIR);
-const RULES_DIR = path.join(TREE_ROOT, 'packages/receipt-rules');
-const load = <T>(file: string): Promise<T> => import(pathToFileURL(file).href) as Promise<T>;
 
 // The packages, by their files (the site has no node_modules of its own; the rules package holds esbuild and ajv).
 export interface EngineListingEntry {
@@ -65,12 +56,12 @@ const { inputsSha256, CHECKER_DIR, VAT_CONFORMANCE_DIR } = await load<{
 }>(path.join(RULES_DIR, 'build/packages.ts'));
 // The view's styles and words: two modules with no imports, so the build loads no receipt rule.
 const VIEW_STYLE_FILE = path.join(RULES_DIR, 'src/receiptViewStyle.ts');
-const WORDS_FILE = path.join(RULES_DIR, 'src/receiptPageWords.ts');
 const { RECEIPT_VIEW_STYLE } = await load<{ RECEIPT_VIEW_STYLE: string }>(VIEW_STYLE_FILE);
-const { RECEIPT_PAGE_WORDS } = await load<{ RECEIPT_PAGE_WORDS: Record<SiteLang, { engine: EngineWords }> }>(WORDS_FILE);
+const { RECEIPT_PAGE_WORDS, testSetName } = await load<{ RECEIPT_PAGE_WORDS: Record<SiteLang, { engine: EngineWords }>; testSetName: (own: Readonly<Record<string, string>>, id: string, locale: string) => string }>(WORDS_FILE);
 // The page's words and its script's words, in each language (no imports at run time: they import types only).
 const PAGE_WORDS_FILE = path.join(SITE_DIR, 'src/pageWords.ts');
 const SITE_WORDS_FILE = path.join(SITE_DIR, 'src/siteWords.ts');
+const SALE_WORDS_FILE = path.join(SITE_DIR, 'src/saleWords.ts');
 /** The one country list: the page's sentence that names the countries. */
 const COUNTRIES_FILE = path.join(SITE_DIR, 'build/countries.ts');
 /** The one design of the site, and the art of the page. */
@@ -78,6 +69,7 @@ const DESIGN_FILES = ['build/design.ts', 'build/art.ts'].map((f) => path.join(SI
 interface SiteWordsOf { htmlLang: string; path: string; name: string; flow: { dateLocale: string; engines: { noneTitle: string; noneText: string } } }
 const { SITE_WORDS } = await load<{ SITE_WORDS: Record<SiteLang, SiteWordsOf> }>(SITE_WORDS_FILE);
 const { PAGE_WORDS } = await load<{ PAGE_WORDS: Record<SiteLang, Record<string, string>> }>(PAGE_WORDS_FILE);
+const { SALE_WORDS } = await load<{ SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>> }>(SALE_WORDS_FILE);
 const CONFORMANCE_FILE = path.join(VAT_CONFORMANCE_DIR, 'src/index.mjs');
 
 const TEMPLATE = path.join(SITE_DIR, 'src/index.template.html');
@@ -154,7 +146,7 @@ export function testedEnginesHtml(listing: readonly EngineListingEntry[], lang: 
   const day = (iso: string): string => new Intl.DateTimeFormat(flow.dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso.slice(0, 10)}T00:00:00Z`));
   const items = listing.map((e) => {
     const packs = e.packs.map((p) => {
-      const name = w.pack[p.pack] ?? p.pack;
+      const name = testSetName(w.pack, p.pack, flow.dateLocale);
       const said = p.passed === p.cases ? w.passes(name, p.version) : w.part(name, p.version, p.passed, p.cases);
       return p.current === false ? `${said} ${w.earlier}` : said;
     }).join('; ');
@@ -284,18 +276,20 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
     engineListing: engines.listing,
     // The page's language: the script picks its words by it (siteWords.ts).
     lang,
+    // The drawing's words in this page's language only (English is the drawing's own): the biggest list of the page.
+    sale: lang === 'en' ? {} : SALE_WORDS[lang],
   };
 
   const words = SITE_WORDS[lang];
   const parts = languageParts(lang);
   const pageWords = Object.fromEntries(Object.entries(PAGE_WORDS[lang]).map(([k, v]) => [k, fillCountries(v, lang)]));
-  const inBar = ['nav.aria', 'nav.spec', 'nav.countries', 'nav.tests', 'nav.langs', 'brand.aria'];
+  const inBar = ['nav.aria', 'nav.spec', 'nav.countries', 'nav.tests', 'nav.use', 'nav.langs', 'brand.aria'];
   let html = fillWords(fs.readFileSync(TEMPLATE, 'utf8'), pageWords, [...inBar, 'hero.langNote', 'lock.aria', 'lock.sum', 'lock.paid', 'lock.talk']);
   html = fill(html, 'DESIGN', DESIGN_STYLE);
   html = fill(html, 'ICON', ICON_LINK);
   html = fill(html, 'TOP_BAR', topBarHtml({
     home: '#top', homeAria: escHtml(pageWords['brand.aria']), navAria: escHtml(pageWords['nav.aria']), end: parts.switcher,
-    words: { spec: pageWords['nav.spec'], countries: pageWords['nav.countries'], tests: pageWords['nav.tests'] },
+    words: { spec: pageWords['nav.spec'], countries: pageWords['nav.countries'], tests: pageWords['nav.tests'], use: pageWords['nav.use'] },
   }));
   html = fill(html, 'LOCK', lockSvg(escHtml(pageWords['lock.aria']), escHtml(pageWords['lock.sum']), escHtml(pageWords['lock.paid'])));
   html = fill(html, 'TALK_STYLE', TALK_STYLE);
@@ -325,7 +319,7 @@ export async function buildObtSite(lang: SiteLang = 'en'): Promise<{ html: strin
     ...bundled.inputs,
     TEMPLATE, ISSUERS, TIME_STAMP_AUTHORITIES, TYPE_METADATA, ...Object.values(EXAMPLE_FILES).map((f) => path.join(FIXTURES, f)),
     TRY_KEY_DATA, KEY_TYPE_METADATA, PERMIT_TYPE_METADATA, TRY_AUDIT_DATA,
-    VIEW_STYLE_FILE, WORDS_FILE, PAGE_WORDS_FILE, SITE_WORDS_FILE, COUNTRIES_FILE, ...DESIGN_FILES, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
+    VIEW_STYLE_FILE, WORDS_FILE, PAGE_WORDS_FILE, SITE_WORDS_FILE, SALE_WORDS_FILE, COUNTRIES_FILE, path.join(SITE_DIR, 'build/tree.ts'), ...DESIGN_FILES, IMPLEMENTATIONS_FILE, ...engines.read, CONFORMANCE_FILE, fileURLToPath(import.meta.url),
   ];
   const sha = inputsSha256(inputs, { site: SITE_DIR, spec: SPEC_DIR });
   const line = `<!-- obt site; inputs sha256 ${sha}. Built from site/src by its build script (site/build/build.ts): never edit. -->`;

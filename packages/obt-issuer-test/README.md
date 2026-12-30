@@ -34,7 +34,7 @@ The package holds:
 
 It is ES modules with types, and needs Node 20.19 or newer. It uses the reference checker
 (`@openbusinesstrust/checker`) and the VAT test sets (`@openbusinesstrust/vat-conformance`) of its own version.
-Version 0.1.0 is a draft of version 0 of the standard. Licence: Apache 2.0 (`LICENSE`).
+Version 0.1.1 is a draft of version 0 of the standard. Licence: Apache 2.0 (`LICENSE`).
 
 The sections from "The test set" to "The example" are about receipts. "The Business Key test" is about keys.
 

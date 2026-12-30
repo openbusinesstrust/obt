@@ -16,7 +16,8 @@ import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { AUDIT_TRY_WORDS, type AuditTryWords, type AuditVerdictWord } from './tryAuditWords.js';
 import { PART2_ADDRESS } from './tryPermitFlow.js';
-import { stepsHtml, type ShownStep } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
+import { answerCardHtml, dec, fromB64url, type Verdict } from './tryShared.js';
 
 /** The breaks, in the order the page lists them. Each one changes one thing. */
 export const AUDIT_BREAKS = [
@@ -70,8 +71,6 @@ export interface AuditTry {
   amounts: TryAuditData['amounts'];
 }
 
-const dec = new TextDecoder();
-const fromB64url = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const objectOf = (text: string): Record<string, unknown> => JSON.parse(text) as Record<string, unknown>;
 
 /** The kept steps by their step digests, each with its members. */
@@ -157,7 +156,6 @@ export const REPLAY_ORDER_ROW = 'OBT-PMT-11.3-08';
 export const REPLAY_CODES_ROW = 'OBT-PMT-11.3-09';
 export const REPLAY_RESTS_ROW = 'OBT-PMT-11.3-11';
 
-type Tone = 'ok' | 'warn' | 'bad';
 
 /** The card's words for each verdict of the replay; a refusal of the export with no words of its own reads `other`. */
 const VERDICT_WORD: Readonly<Record<AuditReplay['verdict'], AuditVerdictWord>> = {
@@ -166,10 +164,10 @@ const VERDICT_WORD: Readonly<Record<AuditReplay['verdict'], AuditVerdictWord>> =
 };
 /** The verdicts of a replay that read the steps (OBT-PMT-11.3-09); any other is a refusal of the export (11.3-08). */
 const READ_VERDICTS: readonly AuditReplay['verdict'][] = ['ok', 'breach', 'not_checked'];
-const STEP_TONE: Readonly<Record<ReplayStepCode, 'ok' | 'bad' | 'skip'>> = {
-  ok: 'ok', approved: 'ok', breach: 'bad', fact_mismatch: 'bad', answer_mismatch: 'bad', version_not_in_force: 'bad', bad_entry: 'bad', not_checked: 'skip',
+/** What each code of a step says of it: right, wrong, or not checked (null), as signOf reads it. */
+const STEP_OK: Readonly<Record<ReplayStepCode, boolean | null>> = {
+  ok: true, approved: true, breach: false, fact_mismatch: false, answer_mismatch: false, version_not_in_force: false, bad_entry: false, not_checked: null,
 };
-const STEP_MARK = { ok: '✓', bad: '✗', skip: '!' } as const;
 
 const priceOf = (lang: SiteLang, amount: string, currency: string): string => (
   new Intl.NumberFormat(SITE_WORDS[lang].flow.dateLocale, { style: 'currency', currency }).format(Number(amount))
@@ -180,10 +178,10 @@ function ruleLink(W: AuditTryWords, code: string, row: string): string {
   return `<code>${escapeHtmlValue(code)}</code>, <a href="${PART2_ADDRESS}#${row}">${escapeHtmlValue(fillWord(W.rule, { id: row }))}</a>`;
 }
 
-function auditVerdictOf(W: AuditTryWords, o: AuditTry): { tone: Tone; mark: string; title: string; line: string } {
+function auditVerdictOf(W: AuditTryWords, o: AuditTry): Verdict {
   const v = o.result.verdict;
   const words = W.verdict[VERDICT_WORD[v]];
-  const [tone, mark]: [Tone, string] = v === 'ok' ? ['ok', '✓'] : v === 'not_checked' ? ['warn', '!'] : ['bad', '✗'];
+  const [tone, mark]: [Verdict['tone'], string] = v === 'ok' ? ['ok', '✓'] : v === 'not_checked' ? ['warn', '!'] : ['bad', '✗'];
   return { tone, mark, title: words.title, line: fillWord(words.line, { d: o.result.detail.replace(/\.$/, '') }) };
 }
 
@@ -227,9 +225,8 @@ function auditStepsOf(W: AuditTryWords, o: AuditTry, lang: SiteLang): string {
       lines.push(fillWord(W.total, { n: String(t.steps), m: String(t.gotNote) }));
       if (!t.complete) lines.push(W.totalIncomplete);
     }
-    const tone = STEP_TONE[s.code];
     const codes = `${ruleLink(W, s.code, REPLAY_CODES_ROW)}; ${ruleLink(W, rests.on === 'own_word' ? `${rests.on}, ${rests.why}` : rests.on, REPLAY_RESTS_ROW)}`;
-    return { tone, mark: STEP_MARK[tone], html: `<b>${escapeHtmlValue(label)}</b>`
+    return { ...signOf(STEP_OK[s.code]), html: `<b>${escapeHtmlValue(label)}</b>`
       + lines.map((l) => `<br><span class="d">${escapeHtmlValue(l)}</span>`).join('')
       + `<br><span class="c">${codes}</span>` };
   });
@@ -245,11 +242,8 @@ export function renderAuditTry(o: AuditTry, lang: SiteLang = 'en'): { html: stri
   const W = AUDIT_TRY_WORDS[lang];
   const v = auditVerdictOf(W, o);
   const word = fillWord(W.lesson[o.kind], { large: priceOf(lang, o.amounts.large, o.amounts.currency) });
-  const card = `<article class="answer tone-${v.tone}">`
-    + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + auditRowsOf(W, o)
+  const card = answerCardHtml(v, auditRowsOf(W, o)
     + (o.result.steps.length ? `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${auditStepsOf(W, o, lang)}</details>` : '')
-    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(o.result, null, 2))}</pre></details>`
-    + '</article>';
+    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(o.result, null, 2))}</pre></details>`);
   return { html: `<p class="lesson">${escapeHtmlValue(word)}</p>${card}`, said: `${v.title}. ${word}` };
 }

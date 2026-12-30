@@ -27,7 +27,7 @@ import { isObject } from './basics.mjs';
 export const REPORT_FORMAT = 'obt-issuer-test-report/v0';
 export const REPORT_JWS_TYPE = 'obt-issuer-test-report+jws';
 /** The runner that writes a report: this package and its version. */
-export const RUNNER = Object.freeze({ name: '@openbusinesstrust/issuer-test', version: '0.1.0' });
+export const RUNNER = Object.freeze({ name: '@openbusinesstrust/issuer-test', version: '0.1.1' });
 /** The most certificates of `x5c`: a seal and a few intermediates. */
 export const MAX_SEAL_CHAIN = 5;
 

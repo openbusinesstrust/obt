@@ -84,7 +84,7 @@ export interface ReceiptPageWords {
     part: (pack: string, version: string, passed: number, cases: number) => string;
     /** Added after a pack's result when its version is an earlier one than the version run today. */
     earlier: string;
-    /** A pack's name by its id; an id not here is shown as it is. */
+    /** The name of a VAT test set of no country, by its id. A country's set has its country's name (`testSetName`). */
     pack: Record<string, string>;
   };
 }
@@ -173,7 +173,7 @@ const en: ReceiptPageWords = {
     passes: (pack, version) => `${pack} ${version} passes`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} of ${cases}`,
     earlier: '(an earlier version)',
-    pack: { 'eu-core': 'EU core', honesty: 'Honesty', pt: 'Portugal' },
+    pack: { 'eu-core': 'EU core', 'eu-commission': 'EU Commission examples', honesty: 'Honesty' },
   },
 };
 
@@ -261,7 +261,7 @@ const pt: ReceiptPageWords = {
     passes: (pack, version) => `${pack} ${version}: aprovado`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} de ${cases}`,
     earlier: '(uma versão anterior)',
-    pack: { 'eu-core': 'Núcleo UE', honesty: 'Honestidade', pt: 'Portugal' },
+    pack: { 'eu-core': 'Núcleo UE', 'eu-commission': 'Exemplos da Comissão Europeia', honesty: 'Honestidade' },
   },
 };
 
@@ -270,12 +270,12 @@ const es: ReceiptPageWords = {
   title: 'Comprobante de conformidad del IVA',
   status: { valid: 'Válido', invalid: 'Anulado', suspended: 'En revisión', withdrawn: 'Retirado', replaced: 'Sustituido', corrected: 'Corregido', unknown: 'Desconocido' },
   statusLine: {
-    invalid: 'El documento se anuló. No confíe en este comprobante.',
-    suspended: 'Este comprobante está en revisión. No confíe en él por ahora.',
+    invalid: 'El documento se anuló. No confíes en este comprobante.',
+    suspended: 'Este comprobante está en revisión. No confíes en él por ahora.',
     withdrawn: 'Este comprobante se retiró: su declaración de IVA era errónea. El documento sigue vigente hasta que una nota de crédito o de débito lo corrija.',
     replaced: 'Existe un comprobante más reciente para este documento.',
-    corrected: 'Una nota de crédito o de débito corrige este documento. No confíe solo en sus importes ni en su IVA: lea el comprobante de la nota.',
-    unknown: 'No se puede leer el estado de este comprobante. No confíe en él.',
+    corrected: 'Una nota de crédito o de débito corrige este documento. No confíes solo en sus importes ni en su IVA: lee el comprobante de la nota.',
+    unknown: 'No se puede leer el estado de este comprobante. No confíes en él.',
   },
   sealedBy: (issuer, time) => `Sellado por ${issuer} · ${time}`,
   label: { document: 'Documento', seller: 'Vendedor', buyer: 'Comprador', decision: 'Decisión de IVA', withholding: 'Retención', taxAuthority: 'Autoridad tributaria', promise: 'Compromiso', law: 'Ley' },
@@ -339,7 +339,7 @@ const es: ReceiptPageWords = {
   download: 'Descargar el archivo del comprobante',
   downloadStamp: 'Descargar el sello de tiempo',
   notReady: 'El comprobante de este documento aún no está listo. Aparecerá aquí solo: esta página vuelve a comprobarlo cada minuto.',
-  notFound: 'Ningún comprobante tiene esta dirección. Compruebe la dirección en su documento.',
+  notFound: 'Ningún comprobante tiene esta dirección. Comprueba la dirección en tu documento.',
   unreadable: 'No se puede leer este comprobante ahora. Esta página vuelve a comprobarlo cada minuto.',
   notFoundTitle: 'Ningún comprobante aquí',
   engine: {
@@ -349,9 +349,18 @@ const es: ReceiptPageWords = {
     passes: (pack, version) => `${pack} ${version}: superado`,
     part: (pack, version, passed, cases) => `${pack} ${version}: ${passed} de ${cases}`,
     earlier: '(una versión anterior)',
-    pack: { 'eu-core': 'Núcleo UE', honesty: 'Honestidad', pt: 'Portugal' },
+    pack: { 'eu-core': 'Núcleo UE', 'eu-commission': 'Ejemplos de la Comisión Europea', honesty: 'Honestidad' },
   },
 };
 
 export const RECEIPT_PAGE_WORDS: Readonly<Record<PageLang, ReceiptPageWords>> = { en, pt, es };
+
+/**
+ * What a person calls a VAT test set: its own name, or, for a set named by a country's two letters, the country's name in
+ * the language of `locale`. So a new country needs no entry here. An id that is neither is shown as it is.
+ */
+export function testSetName(own: Readonly<Record<string, string>>, id: string, locale: string): string {
+  if (Object.hasOwn(own, id)) return own[id];
+  return /^[a-z]{2}$/.test(id) ? new Intl.DisplayNames([locale], { type: 'region' }).of(id.toUpperCase()) ?? id : id;
+}
 

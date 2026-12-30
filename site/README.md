@@ -10,15 +10,19 @@ in the page. It is served at https://openbusinesstrust.eu, built by the public r
 | `src/siteWords.ts` | Every word of the page's script: the checker's answers and the header's lock |
 | `src/checkerFlow.ts` | What the checker does with an input, and how its answer reads |
 | `src/page.ts` | The page's script: the paste box, the drop zone, the examples, the result |
+| `src/readerPlace.ts` | A reader who reloads or comes back is where they were, whatever length the scripts give the page |
 | `src/lockFlow.ts` | The lock in the header: three real checks and how they show |
 | `src/lockLight.ts` | The light behind the lock: one small shader |
 | `src/stepsView.ts` | The list of checks in every answer, with its folds |
-| `src/saleData.ts`, `src/saleFlow.ts`, `src/saleWords.ts` | The drawing "One sale, start to end" |
+| `src/saleData.ts`, `src/saleFlow.ts`, `src/saleWords.ts` | The drawing "One sale, start to end"; each page carries its words in its own language only |
+| `src/try*Flow.ts`, `src/try*Words.ts` | The tabs of "Try a part", each with its words |
+| `src/tryShared.ts` | What the tabs share: signing, the check of an example key, the card of an answer |
 | `src/tryAuditData.json`, `build/make-try-audit-data.mjs` | The example of the Audit tab of "Try a part" |
 | `issuers.json` | The OBT issuer list the page checks against (Part 3 clause 10) |
 | `implementations.json` | The VAT engine versions tested against the OBT VAT test sets |
 | `index.html`, `pt/index.html`, `es/index.html` | BUILT: one file per language |
 | `build/obtSite.ts`, `build/build.ts` | The build |
+| `build/tree.ts` | Where the site stands in its tree, and how it loads a package's file |
 | `build/design.ts` | THE ONE DESIGN: the colours, the letters, the logo, the top bar, the buttons |
 | `build/art.ts` | The logo and the three rings, drawn from their formulas |
 | `fonts/` | The two fonts, and their licence (SIL Open Font License 1.1) |
@@ -232,10 +236,10 @@ After "Break it" in the third row:
 "One sale" starts with the fixed price, the simplest flow. It stays on the screen while the page scrolls past it, and the scroll moves its time: down goes on, up goes back.
 The bar, a step, a dot and the play button go to the same moments. It stays only where all of it fits (a window of about
 1000 by 640 or more, and a tall tablet). On a phone, and for a visitor who asked for less motion, it is a drawing in the
-page, as before.
+page, as before. A visitor can ask for less motion during the visit too: then play stops and the drawing stands in the page.
 
 An answer's list of checks (`src/stepsView.ts`) shows the first check, each one that failed or was not made, and the last. The
-others are folded into one line, "⋮ 9 more checks passed". A press opens it.
+others are folded into one line, "⋮ 9 more checks passed". A press opens it. `signOf` there is the one rule for the sign of a check.
 
 A tested engine shows under "One spec, country by country" once `implementations.json` lists one. With none, nothing shows there
 (the test sets' page says so).

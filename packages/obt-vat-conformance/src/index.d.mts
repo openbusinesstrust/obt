@@ -147,13 +147,15 @@ export declare function strayCodePointOf(value: unknown): 'a surrogate that is n
 export declare function strayMemberOf(value: unknown): { holds: 'a surrogate that is no half of a pair' | 'a noncharacter'; at: string; inName: boolean } | null;
 /** Every earlier published version of these packs, pinned in the code: `<pack>@<version>` to the SHA-256 of its file. */
 export declare const EARLIER_VERSIONS: Readonly<Record<string, string>>;
+/** `<pack>@<version>` to the first day (UTC, YYYY-MM-DD) its published bytes stood in the package, for every version that is run or was published. */
+export declare const MADE_ON: Readonly<Record<string, string>>;
 /** `<pack>@<version>` when `bytes` are the exact bytes of an earlier published version's file; null when not. */
 export declare function earlierVersionOf(bytes: Uint8Array, earlier?: Readonly<Record<string, string>>): string | null;
 /**
  * One published version of a pack: the SHA-256 of its file, the ids of its cases, if it is the version that is run, and
  * the day its law was read (the version did not exist before that day).
  */
-export interface PublishedPack { sha256: string; ids: readonly string[]; live?: boolean; law_read_on?: string }
+export interface PublishedPack { sha256: string; ids: readonly string[]; live?: boolean; law_read_on?: string; made_on?: string }
 /** `<pack>@<version>` to its published version: the versions that are run, and the earlier ones the code pins (`EARLIER_VERSIONS`). */
 export declare function publishedPacks(dir?: string, earlier?: Readonly<Record<string, string>>): Map<string, PublishedPack>;
 /** `publishedPacks`, as `<pack>@<version>` to the SHA-256 of its file. */

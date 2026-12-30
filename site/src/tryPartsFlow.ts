@@ -10,17 +10,16 @@
  * own deal with the seller is not shown: the `for` of its note is made over a stand-in step digest, which no checker
  * opens (8.8-05).
  */
-import { checkKey, keyDigestOf, type KeyCheckResult } from '@openbusinesstrust/checker';
+import { keyDigestOf, type KeyCheckResult } from '@openbusinesstrust/checker';
 import { checkParts, forDigestOf, partDigestOf, shownDigestOf, type PartResult, type PartsResult } from '@openbusinesstrust/checker/part';
 import { claimsOf } from '@openbusinesstrust/checker/claim';
-import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES } from './checkerFlow.js';
 import { fillWord, SITE_WORDS, type SiteLang } from './siteWords.js';
 import { shownKey, type KeyFact, type TryKeyData } from './tryKeyFlow.js';
 import { PARTS_TRY_WORDS, type PartsTryWords } from './tryPartsWords.js';
 import { dealTimesOf, standInDigest, tryDeal, type DealStepTry } from './tryStepFlow.js';
-import { NOT_REACHED, stepsHtml, type ShownStep } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
+import { answerCardHtml, checkExampleKey, dec, ES256, fromB64url, randomBytes, signJws, toB64url, type Verdict } from './tryShared.js';
 
 /** The breaks, in the page's order: each changes the first part one way, and one rule of 9-13 refuses it. */
 export const PART_BREAKS = [
@@ -34,11 +33,6 @@ export const PART_SHOWN: readonly KeyFact[] = ['name', 'tax_id'];
 export const SELLER_SHOWN: readonly KeyFact[] = ['name', 'tax_id'];
 
 const DAY = 86400;
-const enc = new TextEncoder();
-const ES256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
-const toB64url = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const textB64url = (s: string): string => toB64url(enc.encode(s));
-const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
 
 /**
  * The end of a note, from the moment the buyer gets it: the start of a UTC day (8.8-05), the first day of the next
@@ -59,9 +53,7 @@ function partNoteAsSigned(members: Record<string, unknown>): Record<string, unkn
 
 /** A part note in its compact form: header exactly alg ES256 and typ obt-part+jwt (OBT-TRM-8.8-05). */
 async function signNote(payload: Record<string, unknown>, key: CryptoKey): Promise<string> {
-  const input = `${textB64url(JSON.stringify({ alg: 'ES256', typ: 'obt-part+jwt' }))}.${textB64url(JSON.stringify(payload))}`;
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(input)));
-  return `${input}.${toB64url(sig)}`;
+  return signJws({ alg: 'ES256', typ: 'obt-part+jwt' }, payload, key);
 }
 
 /** The value of one disclosed fact of a key presentation (`name`, or `business.name`), or null. */
@@ -69,7 +61,7 @@ export function shownValueOf(presentation: string, fact: KeyFact): string | null
   for (const d of presentation.split('~').slice(1)) {
     if (d === '') continue;
     try {
-      const [, name, value] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))) as [string, string, unknown];
+      const [, name, value] = JSON.parse(dec.decode(fromB64url(d))) as [string, string, unknown];
       if ((name === fact || name === `business.${fact}`) && typeof value === 'string') return value;
     } catch { /* not a disclosure: skipped */ }
   }
@@ -128,14 +120,14 @@ export async function tryParts(kind: PartBreak, second: boolean, keyData: TryKey
   } = {}): Promise<PartMade> => {
     const shown = shownKey(issued.key, PART_SHOWN);
     const from = await keyDigestOf(shown);
-    const salt = toB64url(random(16));
+    const salt = toB64url(randomBytes(16));
     const payload: Record<string, unknown> = {
       from: change.from === 'other' ? other : from,
       to: change.to === 'self' ? from : change.to === 'other' ? other : S,
       exp: change.expired ? noteExpOf(moment, 'expired') : exp,
       shown: await shownDigestOf(shown),
       // The salt (128 bits, 8.8-05) and the step digest of the subcontractor's own deliver to the seller: a stand-in here.
-      for: await forDigestOf(salt, `sha256:${toB64url(random(32))}`),
+      for: await forDigestOf(salt, `sha256:${toB64url(randomBytes(32))}`),
     };
     const signer = await crypto.subtle.importKey('jwk', change.signWith ?? issued.holderKey, ES256, false, ['sign']);
     const signed = partNoteAsSigned(payload);
@@ -170,11 +162,7 @@ export async function tryParts(kind: PartBreak, second: boolean, keyData: TryKey
   // deal made of that key. Rule 5: each part's key at the moment, with no key binding (Part 1 clause 8.2, OBT-KEY-6.1-01).
   const sellerIds = deal.sellerIds ? [deal.sellerIds] : [];
   const status = kind === 'key_cancelled' ? P.cancelled : keyData.status.valid;
-  const keyCheck = (presentation: string, at: number): Promise<KeyCheckResult> => checkKey(presentation, {
-    trustAnchors: [keyData.root], trustAnchorIssuers: [EXAMPLE_ISSUERS], trustAnchorPolicies: [EXAMPLE_POLICIES], now: new Date(at * 1000),
-    checkClaims: (claims) => checkKeyClaims(claims), typeMetadata: keyData.typeMetadata,
-    fetchStatusList: async () => status, revocationLists: [], fetchCrl: async () => keyData.crl.valid,
-  });
+  const keyCheck = (presentation: string, at: number): Promise<KeyCheckResult> => checkExampleKey(presentation, keyData, { now: new Date(at * 1000), status });
 
   // The part check reads only what checkStep gave for the deliver, and only when it passed (9-13).
   const result = deliver.result?.ok ? await checkParts(deliver.result, file, {
@@ -189,7 +177,6 @@ export const PART11_ADDRESS = '/spec/part-11';
 /** Every part links to row 9-13, the row that holds the rules of a part. */
 export const PART_ROW = 'OBT-TRM-9-13';
 
-type Tone = 'ok' | 'bad';
 
 /** Each made part's answer, in the order the seller made them. */
 function answersOf(o: PartsTry): Array<{ part: PartMade; answer: PartResult | null }> {
@@ -201,7 +188,7 @@ function refusalOf(W: PartsTryWords, r: PartResult): string {
   return fillWord((W.failure as Record<string, string>)[r.code] ?? W.failure.other, { d: r.detail.replace(/\.$/, '') });
 }
 
-function verdictOf(W: PartsTryWords, o: PartsTry): { tone: Tone; mark: string; title: string; line: string } {
+function verdictOf(W: PartsTryWords, o: PartsTry): Verdict {
   if (!o.result) return { tone: 'bad', mark: '✗', title: W.verdict.notValid, line: W.verdict.deliverRefused };
   const bad = answersOf(o).find((a) => a.answer?.code !== 'ok');
   if (!bad) return { tone: 'ok', mark: '✓', title: W.verdict.valid, line: W.verdict.validLine };
@@ -228,11 +215,11 @@ function partsOf(W: PartsTryWords, o: PartsTry, lang: SiteLang): string {
     const title = fillWord(W.subcontractor, { n: String(i + 1) });
     const who = part.name ?? W.rows.hidden;
     if (!answer) {
-      return { tone: 'skip', mark: NOT_REACHED, html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(W.notChecked)}</span>` };
+      return { ...signOf(undefined), html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span><br><span class="d">${escapeHtmlValue(W.notChecked)}</span>` };
     }
     const ok = answer.code === 'ok';
     const label = answer.rule === null ? W.row : fillWord(W.rule, { n: String(answer.rule) });
-    return { tone: ok ? 'ok' : 'bad', mark: ok ? '✓' : '✗', html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span>`
+    return { ...signOf(ok), html: `<b>${escapeHtmlValue(title)}</b> <span class="d">${escapeHtmlValue(who)}</span>`
       + `<br><span class="d">${escapeHtmlValue(ok ? W.passed : refusalOf(W, answer))}</span>`
       + `<br><span class="c"><code>${escapeHtmlValue(answer.code)}</code>, <a href="${PART11_ADDRESS}#${PART_ROW}">${escapeHtmlValue(label)}</a></span>` };
   });
@@ -248,11 +235,8 @@ export function renderPartsTry(o: PartsTry, lang: SiteLang = 'en'): { html: stri
   const W = PARTS_TRY_WORDS[lang];
   const v = verdictOf(W, o);
   const word = W.lesson[o.kind];
-  const card = `<article class="answer tone-${v.tone}">`
-    + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + rowsOf(W, o, lang)
+  const card = answerCardHtml(v, rowsOf(W, o, lang)
     + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${partsOf(W, o, lang)}</details>`
-    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify({ deliver: o.deliver.payload, partsFile: o.file }, null, 2))}</pre></details>`
-    + '</article>';
+    + `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify({ deliver: o.deliver.payload, partsFile: o.file }, null, 2))}</pre></details>`);
   return { html: `<p class="lesson">${escapeHtmlValue(word)}</p>${card}`, said: `${v.title}. ${word}` };
 }

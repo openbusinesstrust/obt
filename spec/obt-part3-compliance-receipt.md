@@ -1,6 +1,6 @@
 # OBT Part 3: Compliance Receipt
 
-**Version:** v0 working draft, 28 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
+**Version:** v0 working draft, 30 December 2026 · **Status:** public working draft, open for comment · **Editor:** LJ (Tytle)
 
 ## Intellectual Property Rights
 
@@ -855,6 +855,7 @@ is the sale's receipt, sealed with its time stamp and decoded: [Examples, the Co
 | Place of supply | `DE` (`general_service`) |
 | Who owes the VAT | the customer (`art_196`) |
 | Legal basis | Directive 2006/112 Art. 44; Directive 2006/112 Art. 196; `PT-CIVA` Art. 6.º n.º 6 a) (a contrario) |
+| Ref (`PT-CIVA` Art. 6.º n.º 6 a)) | `pt:civa@2026-11-05/art_6/par_6/pnt_a!a-contrario` |
 | What the decision rests on | `seller_establishment` (seller stated), `buyer_taxable_status` (checked), `buyer_location` (seller stated), `supply_nature` (seller stated) |
 | Engine | `example-vat` 1.4.0 |
 | Withholding | none (known at issue) |
@@ -958,7 +959,8 @@ is the sale's receipt, sealed with its time stamp and decoded: [Examples, the Co
           {
             "act": "PT-CIVA",
             "article": "6.º n.º 6 a)",
-            "reading": "a_contrario"
+            "reading": "a_contrario",
+            "ref": "pt:civa@2026-11-05/art_6/par_6/pnt_a!a-contrario"
           }
         ],
         "basis": {
@@ -1215,3 +1217,4 @@ a valid national invoice but cannot be an EN 16931 invoice (clause 5.5-10).
 | v0 working draft | 20 December 2026 | OBT-RCP-4-02: the decision of a seller established outside the Union whose customer owes the VAT of a Member State is under the rules of that State (Art. 219a(1)). The rule said the seller's State, which Art. 219a(2)(a) cannot name for such a seller ("the Member State in which the supplier has established his business"). The Commission's explanatory notes on invoicing (2013) say that "the exceptions do not apply". Northern Ireland (`XI`) is in the Union only for a decision of goods (Directive Title V Chapter 1, Arts. 31 to 39). For a service, a seller or a place `XI` is outside the Union (Annex A.4 says so too). Clause 3.1: the seller's State outside the Union is the governing State only for a supply placed outside the Union, where "no Member State's invoicing rules will apply" (4-02 says so too). 4-05 names France, which has an annex since 19 December 2026 (the checker already read it). Words only: clause 5.5 and its History row quote the Directive in "..." (they used «»); the History rows of 19 December (`governing_state`) and 20 December (self-billing) name the changes to clauses 3.1 and 4.2 that they left out. 10-04: a checker reads each certificate of a chain and each CRL as DER, and refuses one that DER does not take, with one exception: a BOOLEAN DEFAULT FALSE written as FALSE (X.690 clause 11.5) reads as FALSE. The authority signed those bytes, so the reading changes no certificate or CRL. The checker already read them so; the rule did not say so. Words only: 10-07 gives the reason why a hold listed by a CRL issued no earlier than the expiry stands (after the expiry only a CRL with expiredCertsOnCRL speaks for the certificate). Before, it cited RFC 5280 clause 3.3, which does not hold for a CRL issued at the expiry itself. Also words only: clause 1 is wrapped so that its list of types is on one line, which the issuer test set quotes. |
 | v0 working draft | 20 December 2026 | Editorial: plainer words in the text added since 18 December 2026; no rule changed. |
 | v0 working draft | 28 December 2026 | OBT-RCP-5.5-15 and 5.5-26: a `margin_scheme` decision is `taxable`, as the scheme taxes the margin (Arts. 308, 315), with VATEX-EU-D, -F, -I or -J; a travel agent's share for transactions performed outside the Community is `zero_rated_credit` with VATEX-EU-309 (Arts. 309, 153). The text named no treatment, and the examples used `exempt_no_credit`, which 5.5-26 keeps for an exemption without deduction (Arts. 132, 135, 136, 284). 5.5-15 took only VATEX-EU-D, -F, -I or -J; it now also takes VATEX-EU-309. The schema now checks each pair. An entry with VATEX-EU-D, -F, -I, -J or -309 is a `margin_scheme` entry (it was not said), and the schema checks that too. Its `rate` "0" and `vat` 0.00 are said: the VAT is inside the margin and not shown. 5.5-19 names the margin scheme as a source of a zero category; 5.5-29 gives the rate in force for S, L and M only (it gave it for every category, while 5.5-11 gives "0" for Z, E, AE, K and G); 5.5-18 says an entry that shows no VAT, not one with no VAT. |
+| v0 working draft | 30 December 2026 | The example's `PT-CIVA` entry carries its legal reference, `pt:civa@2026-11-05/art_6/par_6/pnt_a!a-contrario`, in the newest text of the CIVA known on 30 December 2026; its two Directive entries carry none, as no edition read is in force on the example's day (Part 10 OBT-REF-7-02). The readable table shows it. **[open: waits]** The examples are dated 14 January 2027: the acts of the year's end can start a newer text of the CIVA and of the Directive, and the references move with it. |

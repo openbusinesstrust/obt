@@ -5,7 +5,7 @@
  * 14/01/2027; 14 ene 2027). A status word of the status list is the receipt view's own word (receiptPageWords.ts
  * `status`), in lower case. A citation of the law is written as each language writes it.
  */
-import type { SiteLang } from './siteWords.js';
+import { wordsFrom, type SiteLang } from './siteWords.js';
 
 export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>> = {
   pt: {
@@ -763,7 +763,7 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     'The check says: cancelled. Nothing is paid': 'La verificación dice: anulado. No se paga nada',
     'The buyer\'s software reads the OBT status list before it pays. The list says: cancelled. The seller issues a new invoice, and its receipt may name the old one.': 'El software del comprador lee la lista de estado OBT antes de pagar. La lista dice: anulado. El vendedor emite una nueva factura, y su comprobante puede nombrar la antigua.',
     'Receipt: cancelled': 'Comprobante: anulado',
-    'Cancelled. Do not pay.': 'Anulado. No pague.',
+    'Cancelled. Do not pay.': 'Anulado. No pagues.',
     'cancelled': 'anulado',
     'Not paid: the invoice is cancelled': 'No pagado: la factura está anulada',
     'Not paid': 'No pagado',
@@ -774,8 +774,8 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     'The check finds the change. Nothing is paid': 'La verificación detecta el cambio. No se paga nada',
     'The receipt holds the fingerprint of the invoice that the issuer sealed. The changed invoice has another fingerprint. So the buyer\'s software does not pay.': 'El comprobante guarda la huella digital de la factura que el emisor selló. La factura modificada tiene otra huella digital. Por eso el software del comprador no paga.',
     'Invoice: changed': 'Factura: modificada',
-    'Not valid. Do not pay.': 'No válido. No pague.',
-    'Your document': 'Su documento',
+    'Not valid. Do not pay.': 'No válido. No pagues.',
+    'Your document': 'Tu documento',
     'another document': 'otro documento',
     'Not paid: the invoice was changed': 'No pagado: la factura fue modificada',
     'The buyer\'s software': 'El software del comprador',
@@ -875,13 +875,13 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     'invalid': 'anulado',
     'the document was cancelled': 'el documento fue anulado',
     'suspended': 'en revisión',
-    'do not rely on it for now: under review': 'no confíe en él por ahora: en revisión',
+    'do not rely on it for now: under review': 'no confíes en él por ahora: en revisión',
     'withdrawn': 'retirado',
     'the issuer\'s statement was wrong': 'la declaración del emisor era incorrecta',
     'replaced': 'sustituido',
     'a newer receipt for the same document exists': 'existe un comprobante más reciente para el mismo documento',
     'corrected': 'corregido',
-    'a credit or debit note corrects the document: read the note\'s receipt': 'una nota de crédito o de débito corrige el documento: lea el comprobante de la nota',
+    'a credit or debit note corrects the document: read the note\'s receipt': 'una nota de crédito o de débito corrige el documento: lee el comprobante de la nota',
     'Who a business is, and the facts an issuer checked, each with its date and its source. The business holds it and shows it.': 'Quién es una empresa, y los hechos que comprobó un emisor, cada uno con su fecha y su fuente. La empresa la guarda y la muestra.',
     'Marta Costa (not real), sole trader, Portugal': 'Marta Costa (no es real), empresaria individual, Portugal',
     'yes: VIES, 10 Jan 2027': 'sí: VIES, 10 ene 2027',
@@ -997,9 +997,9 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     'credit note NC 2027/7': 'nota de crédito NC 2027/7',
     'Goes back to': 'Vuelve a',
     'A cancelled invoice': 'Una factura anulada',
-    'When a seller cancels an invoice, the issuer changes the status of its receipt on the OBT status list. Every later check says: do not rely on it. A credit note is not a cancellation: it corrects an invoice, and the receipt of that invoice then says: corrected.': 'Cuando un vendedor anula una factura, el emisor cambia el estado de su comprobante en la lista de estado OBT. Todas las verificaciones posteriores dicen: no confíe en él. Una nota de crédito no es una anulación: corrige una factura, y el comprobante de esa factura pasa a decir: corregido.',
+    'When a seller cancels an invoice, the issuer changes the status of its receipt on the OBT status list. Every later check says: do not rely on it. A credit note is not a cancellation: it corrects an invoice, and the receipt of that invoice then says: corrected.': 'Cuando un vendedor anula una factura, el emisor cambia el estado de su comprobante en la lista de estado OBT. Todas las verificaciones posteriores dicen: no confíes en él. Una nota de crédito no es una anulación: corrige una factura, y el comprobante de esa factura pasa a decir: corregido.',
     'A checker shows': 'Un verificador muestra',
-    'The document was cancelled. Do not rely on this receipt.': 'El documento fue anulado. No confíe en este comprobante.',
+    'The document was cancelled. Do not rely on this receipt.': 'El documento fue anulado. No confíes en este comprobante.',
     'Then': 'Luego',
     'a new invoice; its receipt may name the old one': 'una nueva factura; su comprobante puede nombrar la antigua',
     'What an attacker cannot do': 'Lo que un atacante no puede hacer',
@@ -1036,10 +1036,10 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     '€21.40': '21,40 €',
     'the session order': 'el pedido de la sesión',
     'one, sealed': 'uno, sellado',
-    'A freelancer in Portugal sells a service to a company in Germany. An AI agent acts for each of them: a purveyor sells, a procurer buys. They agree on the price: €1,000. Follow each document.': 'Un autónomo en Portugal vende un servicio a una sociedad en Alemania. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. Acuerdan el precio: 1000 €. Siga cada documento.',
-    'A freelancer in Portugal sells a €1,000 service to a company in Germany. An AI agent acts for each of them: a purveyor sells, a procurer buys. The price is fixed. Follow each document.': 'Un autónomo en Portugal vende un servicio de 1000 € a una sociedad en Alemania. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. El precio es fijo. Siga cada documento.',
-    'A freelancer in Portugal sells a training stream to a company in Germany, at €0.10 a minute. An AI agent acts for each of them: a purveyor sells, a procurer buys. The procurer pays each minute. Each period ends with a statement and an invoice: here, the month. Follow each document.': 'Un autónomo en Portugal vende una formación en directo a una sociedad en Alemania, a 0,10 € por minuto. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. El agente comprador paga cada minuto. Cada periodo termina con un extracto y una factura: aquí, el mes. Siga cada documento.',
-    'A freelancer in Portugal sells a €1,000 service to a company in Germany. Follow each document.': 'Un autónomo en Portugal vende un servicio de 1000 € a una sociedad en Alemania. Siga cada documento.',
+    'A freelancer in Portugal sells a service to a company in Germany. An AI agent acts for each of them: a purveyor sells, a procurer buys. They agree on the price: €1,000. Follow each document.': 'Un autónomo en Portugal vende un servicio a una sociedad en Alemania. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. Acuerdan el precio: 1000 €. Sigue cada documento.',
+    'A freelancer in Portugal sells a €1,000 service to a company in Germany. An AI agent acts for each of them: a purveyor sells, a procurer buys. The price is fixed. Follow each document.': 'Un autónomo en Portugal vende un servicio de 1000 € a una sociedad en Alemania. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. El precio es fijo. Sigue cada documento.',
+    'A freelancer in Portugal sells a training stream to a company in Germany, at €0.10 a minute. An AI agent acts for each of them: a purveyor sells, a procurer buys. The procurer pays each minute. Each period ends with a statement and an invoice: here, the month. Follow each document.': 'Un autónomo en Portugal vende una formación en directo a una sociedad en Alemania, a 0,10 € por minuto. Un agente de IA actúa por cada uno: un agente vendedor vende, un agente comprador compra. El agente comprador paga cada minuto. Cada periodo termina con un extracto y una factura: aquí, el mes. Sigue cada documento.',
+    'A freelancer in Portugal sells a €1,000 service to a company in Germany. Follow each document.': 'Un autónomo en Portugal vende un servicio de 1000 € a una sociedad en Alemania. Sigue cada documento.',
     'each minute': 'cada minuto',
     'Pay to': 'Pagar a',
     'the seller\'s account': 'la cuenta del vendedor',
@@ -1072,13 +1072,9 @@ export const SALE_WORDS: Record<Exclude<SiteLang, 'en'>, Record<string, string>>
     'Example': 'Ejemplo',
     'Show: {name}': 'Mostrar: {name}',
     'Step {n}: {title}': 'Paso {n}: {title}',
-    'See this step\'s file →': 'Vea el archivo de este paso →',
+    'See this step\'s file →': 'Mira el archivo de este paso →',
   },
 };
 
-/** The word of the page's language for an English word of the drawing; the English word where the language has none. */
-export function saleWordsOf(lang: SiteLang): (words: string) => string {
-  if (lang === 'en') return (words) => words;
-  const map = SALE_WORDS[lang];
-  return (words) => (Object.prototype.hasOwnProperty.call(map, words) ? map[words] : words);
-}
+/** The word of a language for an English word of the drawing. The page has its own language's list in its data instead (page.ts). */
+export const saleWordsOf = (lang: SiteLang): (words: string) => string => wordsFrom(lang === 'en' ? {} : SALE_WORDS[lang]);

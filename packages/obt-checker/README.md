@@ -96,7 +96,7 @@ accepts version 1 steps, which are drafts: read `version` in its answer.
 
 ## Version and licence
 
-Version 0.1.0 is a draft of version 0 of the standard, so a rule can still change. Use the same version of every
+Version 0.1.1 is a draft of version 0 of the standard, so a rule can still change. Use the same version of every
 `@openbusinesstrust` package.
 
 Apache 2.0 (`LICENSE`). The specification and the test vectors are at https://github.com/openbusinesstrust/obt.

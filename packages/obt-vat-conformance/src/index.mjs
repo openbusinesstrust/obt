@@ -125,12 +125,17 @@ const FACT_KEYS = {
     // the fact from the place words, and a case of one of those rules states it (validatePack), unless it tests that an
     // engine asks for the fact (expect.outcome not_decided, as honesty-005 leaves out hire_days). A rule that came later
     // binds only the versions that are run: an earlier version as published keeps the rules it was published under, so
-    // eu-core 2026.1 to 2026.6 (eu-core-017 without it), de 2026.6 and fr 2026.6 still pass.
+    // eu-core 2026.1 to 2026.6 (eu-core-017 without it), de 2026.6 and fr 2026.6 still pass. An intermediary that
+    // arranges such a transport (rule intermediary, underlying_supply_rule one of those rules) states it too: Art. 153
+    // exempts an intermediary that takes part in an export (Chapter 6), so it turns on the same fact.
     'goods_exported',
   ],
 };
 /** The rules of a transport of goods and of an activity ancillary to it (Arts. 49, 50, 54(2)(a)): `goods_exported` is theirs, and each of their cases states it. */
 const GOODS_TRANSPORT_RULES = new Set(['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport']);
+/** A supply whose case states `goods_exported`: a transport of goods or an activity ancillary to it (Art. 146(1)(e)), or an intermediary's service that arranges one (Art. 153). */
+const statesGoodsExported = (sup) => GOODS_TRANSPORT_RULES.has(sup.rule)
+  || (sup.rule === 'intermediary' && GOODS_TRANSPORT_RULES.has(sup.underlying_supply_rule));
 /** OBT Part 3's place-of-supply rule words (Part 3 clause 5.5), the words a case's `supply.rule` and expected `rule` may use. */
 export const PLACE_OF_SUPPLY_RULES = Object.freeze([
   'ancillary_transport', 'cultural_activity', 'deemed_supplier', 'electronic_service', 'energy_via_network',
@@ -219,7 +224,8 @@ const sourcesWellFormed = (list) => Array.isArray(list) && list.length > 0 && li
  * version as published (`loadPack` sets it when the file's bytes are pinned in `EARLIER_VERSIONS`). A published file
  * never changes, so a rule added after it was published does not bind it: it keeps the rules it was published under.
  * One rule is of that kind today: a case of a transport of goods, or of an activity ancillary to it, states
- * `goods_exported` (from eu-core 2026.8, de 2026.7 and fr 2026.7; Art. 146(1)(e)), unless it expects `not_decided`.
+ * `goods_exported` (from eu-core 2026.8, de 2026.7 and fr 2026.7; Art. 146(1)(e)), and so does an intermediary that
+ * arranges one (Art. 153), unless it expects `not_decided`.
  */
 export function validatePack(pack, { earlierVersion = false } = {}) {
   const bad = [];
@@ -345,10 +351,10 @@ export function validatePack(pack, { earlierVersion = false } = {}) {
     }
     if (sup.goods_exported === undefined) {
       // A case that tests that the engine asks for the fact leaves it out on purpose (Part 6 clause 7.1).
-      if (GOODS_TRANSPORT_RULES.has(sup.rule) && !earlierVersion && c.expect?.outcome !== 'not_decided') bad.push(`${at}: facts.supply.goods_exported (true or false) is stated on a transport of goods or an activity ancillary to it: whether the goods leave the Community (Art. 146(1)(e))`);
+      if (statesGoodsExported(sup) && !earlierVersion && c.expect?.outcome !== 'not_decided') bad.push(`${at}: facts.supply.goods_exported (true or false) is stated on a transport of goods or an activity ancillary to it, and on an intermediary's service that arranges one: whether the goods leave the Community (Arts. 146(1)(e) and 153)`);
     } else {
       if (typeof sup.goods_exported !== 'boolean') bad.push(`${at}: facts.supply.goods_exported is true or false`);
-      if (!GOODS_TRANSPORT_RULES.has(sup.rule)) bad.push(`${at}: facts.supply.goods_exported belongs to a transport of goods or an activity ancillary to it (${[...GOODS_TRANSPORT_RULES].join(', ')}; Art. 146(1)(e))`);
+      if (!statesGoodsExported(sup)) bad.push(`${at}: facts.supply.goods_exported belongs to a transport of goods or an activity ancillary to it (${[...GOODS_TRANSPORT_RULES].join(', ')}; Art. 146(1)(e)), or to an intermediary that arranges one (underlying_supply_rule; Art. 153)`);
     }
     if (sup.underlying_supply_postal_code !== undefined) {
       if (typeof sup.underlying_supply_postal_code !== 'string' || sup.underlying_supply_postal_code.trim() === '') bad.push(`${at}: facts.supply.underlying_supply_postal_code is a postal code, as text`);
@@ -516,6 +522,7 @@ export function loadPacks(dir = PACKS_DIR) {
  */
 export const EARLIER_VERSIONS = Object.freeze({
   'de@2026.6': 'f0e1060b53c64c512704f9baad79e6b92c51d3fd5882bb13d7e4f30acf35c283',
+  'de@2026.7': '3ddee4e7862633de7f309436a9a9c377e4b2626de674852408907d309a3ae518',
   'es@2026.4': '1f259a401498e9d4010bb244c626e82393b655af4ad6090ce472070c23c22c16',
   'eu-commission@2026.1': '632ea1e0c035560f244ecd48e807b7c39bddae997cec40387cd4066ec10a4984',
   'eu-commission@2026.2': '8dd795b86c587488a3e4cc15a8add4d537fc010c0bab4b7ce51e9c5d9146d1b6',
@@ -530,11 +537,36 @@ export const EARLIER_VERSIONS = Object.freeze({
   'eu-core@2026.6': 'b193a8e7773cd2f3d367589b1de71ddb726890b0bf1cc51e3b36918ac8149d80',
   'eu-core@2026.7': '38e85b9e017e75b30cf7ca88ccc047fa89a6c95678d3a142784d46a7800111e8',
   'fr@2026.6': '51fd8f2f55048849f6a8a5901e9f30e4b77186fd3a1b75a235efe4dd0da255d0',
+  'fr@2026.7': '3237d676d42b9f06d8b8ca7c51386b9bce8270acebd7ecdcc1bedb69e1b05305',
   'honesty@2026.1': 'ac8bce231d3daaed1a186295704a1eb076f60e121ffaa5b68a482433a72c8b3c',
   'pt@2026.1': '5847e9955a64de199372de76189fcf22f14c9bff12e5ed47d816f1bedf8bdc3b',
   'pt@2026.2': 'f4cf39b25f99865fd44b676b9340156408be8293a6ac717d7836cc421f6ca113',
   'pt@2026.3': '254364aaa574b12c7ab233330f4673940b0f2882b00d8b8e0ecf1c07307fe5c7',
   'pt@2026.4': 'cdd95e515085c68db15a61583b2dcc83b79f930da2b63f9cf15d85b952c89d1e',
+});
+
+/**
+ * The day (UTC) each version was made, for every version that is run or was published: the first day its published
+ * bytes stood in this package's history (the first commit that holds the file's exact blob, at any path). No report ran
+ * a pack before it existed (`checkImplementations`), and `law_read_on`, the day its law was read, can be earlier:
+ * eu-core 2026.8 was made on 27 December 2026 from law read on 3 December. The check takes the later of the two days.
+ * The day is of the bytes, not of the file's name: a version that was re-issued (eu-commission 2026.1 and 2026.2, pt
+ * 2026.2: see `EARLIER_VERSIONS`) has the day of its re-issued bytes, and a file whose published bytes were put back
+ * keeps the first day those bytes stood. THE CODE PINS THEM, as it pins the hashes: a version that is made adds its
+ * line in the same change, and the package's test holds every version that is run or published to one line.
+ */
+export const MADE_ON = Object.freeze({
+  'de@2026.6': '2026-12-20', 'de@2026.7': '2026-12-27', 'de@2026.8': '2026-12-29',
+  'es@2026.4': '2026-12-16', 'es@2026.6': '2026-12-20',
+  'eu-commission@2026.1': '2026-12-16', 'eu-commission@2026.2': '2026-12-16', 'eu-commission@2026.3': '2026-12-03',
+  'eu-commission@2026.4': '2026-12-13', 'eu-commission@2026.5': '2026-12-18', 'eu-commission@2026.6': '2026-12-20',
+  'eu-core@2026.1': '2026-12-02', 'eu-core@2026.2': '2026-12-03', 'eu-core@2026.3': '2026-12-03',
+  'eu-core@2026.4': '2026-12-13', 'eu-core@2026.5': '2026-12-18', 'eu-core@2026.6': '2026-12-20',
+  'eu-core@2026.7': '2026-12-21', 'eu-core@2026.8': '2026-12-27',
+  'fr@2026.6': '2026-12-20', 'fr@2026.7': '2026-12-27', 'fr@2026.8': '2026-12-28',
+  'honesty@2026.1': '2026-12-02', 'honesty@2026.3': '2026-12-03',
+  'pt@2026.1': '2026-12-02', 'pt@2026.2': '2026-12-16', 'pt@2026.3': '2026-12-03', 'pt@2026.4': '2026-12-13',
+  'pt@2026.6': '2026-12-20',
 });
 
 /**
@@ -551,15 +583,17 @@ export function earlierVersionOf(bytes, earlier = EARLIER_VERSIONS) {
 
 /**
  * Every published version of the packs of `dir` (default: this package's own): `<pack>@<version>` to the SHA-256 of
- * its file, the ids of its cases, `live` (true for the version that is run) and `law_read_on` (the day the law was
- * read for it: the version did not exist before). The versions that are run, and each
+ * its file, the ids of its cases, `live` (true for the version that is run), `law_read_on` (the day the law was read
+ * for it) and `made_on` (the day it was made, `MADE_ON`, when the code pins one): the version did not exist before
+ * the later of the two. The versions that are run, and each
  * earlier version in `dir/archive/`. An archive file is taken only when it is an earlier published version by its
  * SHA-256 (`earlierVersionOf`; `earlier`, default the code's own pins): a file that was changed, or that the pins do
  * not name, is refused. A report names each pack by its name, version and SHA-256, so this is what ties a report to
  * the files that were published, and to every case of each.
  */
 export function publishedPacks(dir = PACKS_DIR, earlier = EARLIER_VERSIONS) {
-  const out = new Map(loadPacks(dir).map((p) => [`${p.pack}@${p.version}`, { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: true, law_read_on: p.law_read_on }]));
+  const madeOn = (key) => (Object.hasOwn(MADE_ON, key) ? { made_on: MADE_ON[key] } : {});
+  const out = new Map(loadPacks(dir).map((p) => { const key = `${p.pack}@${p.version}`; return [key, { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: true, law_read_on: p.law_read_on, ...madeOn(key) }]; }));
   const archive = join(dir, 'archive');
   if (!existsSync(archive)) return out;
   for (const f of readdirSync(archive).filter((n) => n.endsWith('.json')).sort()) {
@@ -568,7 +602,7 @@ export function publishedPacks(dir = PACKS_DIR, earlier = EARLIER_VERSIONS) {
     if (key === null) throw new Error(`archive/${f}: it is not an earlier published version by its SHA-256 (the code pins each one: EARLIER_VERSIONS)`);
     if (out.has(key)) throw new Error(`archive/${f}: ${key} is published twice`);
     const old = JSON.parse(bytes.toString('utf8'));
-    out.set(key, { sha256: sha256Of(bytes), ids: old.cases.map((c) => c.id), live: false, law_read_on: old.law_read_on });
+    out.set(key, { sha256: sha256Of(bytes), ids: old.cases.map((c) => c.id), live: false, law_read_on: old.law_read_on, ...madeOn(key) });
   }
   return out;
 }
@@ -983,7 +1017,7 @@ const sameEngine = (a, b) => isObj(a) && isObj(b) && a.id === b.id && a.version 
  * whole runs of published packs (`reportCoverageProblems`; `published`, default `publishedPacks()`: a version that was
  * never published, a pack of the company's own, a pack named twice, or a pack of which not every case has its result,
  * is not what the list shows), a run time that is not still to come (`now`) and not before a pack it names existed
- * (`law_read_on`), and the level's packs passed in full. An entry that shows a private key is refused: the list is
+ * (the later of its `law_read_on` and its `made_on`), and the level's packs passed in full. An entry that shows a private key is refused: the list is
  * public, so that key signs for nobody any more.
  *
  * LEVEL 1 IS THE COMPANY'S OWN SIGNED STATEMENT. The list runs no engine, and it cannot see from a report that a run
@@ -1029,9 +1063,13 @@ export async function checkImplementations(list, readReport, published = publish
     if (notWhole.length) { problems.push(`${at}: ${notWhole.join('; ')}`); continue; }
     if (Date.parse(v.report.run_at) > now().getTime()) { problems.push(`${at}: the report says it ran at ${v.report.run_at}, a time that is still to come`); continue; }
     // No report is older than a pack it names. `run_at` has one form, so two of them compare as texts.
-    const born = v.report.packs.map((p) => ({ name: `${p.pack}@${p.version}`, day: published.get(`${p.pack}@${p.version}`).law_read_on }))
-      .filter((x) => typeof x.day === 'string').sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))[0];
-    if (born && v.report.run_at < `${born.day}T00:00:00.000Z`) { problems.push(`${at}: the report says it ran at ${v.report.run_at}, before its pack ${born.name} existed (its law was read on ${born.day})`); continue; }
+    // A pack existed from the later of the day its law was read and the day it was made (MADE_ON).
+    const born = v.report.packs.map((p) => {
+      const { law_read_on: read, made_on: made } = published.get(`${p.pack}@${p.version}`);
+      const byMade = typeof made === 'string' && (typeof read !== 'string' || made > read);
+      return { name: `${p.pack}@${p.version}`, day: byMade ? made : read, why: byMade ? `it was made on ${made}` : `its law was read on ${read}` };
+    }).filter((x) => typeof x.day === 'string').sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))[0];
+    if (born && v.report.run_at < `${born.day}T00:00:00.000Z`) { problems.push(`${at}: the report says it ran at ${v.report.run_at}, before its pack ${born.name} existed (${born.why})`); continue; }
     if (!meetsLevelPacks(v.report)) { problems.push(`${at}: Level 1 needs ${LEVEL_PACKS.join(' and ')} passed in full`); continue; }
     listing.push({
       engine: e.engine, level: 1, company: e.company.name, run_at: v.report.run_at,

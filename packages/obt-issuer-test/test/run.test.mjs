@@ -843,20 +843,23 @@ const reportNow = () => reportOf({ answers: loaded(), set, first: FIRST, second:
 const ISSUER_OF_REPORT = 'issuer: its name, its organization_identifier and its seal_policies (1 to 8 certificate policy OIDs)';
 const reader = (over = {}) => ({ set, trustAnchors: [loaded().authority], trustAnchorIssuers: [[example.issuer.organization_identifier]], trustAnchorPolicies: [{ [example.issuer.organization_identifier]: ['2.999.1'], [example.other_issuer]: ['2.999.1'] }], fetchCrl: network(servedOf('run-2')).fetchCrl, now: REPORT_TIME, ...over });
 const copyOf = (o) => JSON.parse(JSON.stringify(o));
+/** A report as the runner of today's version writes it. The example's sealed report names the version that it was made with: a report of an earlier version stays a report. */
+const withRunnerOfNow = (report) => ({ ...report, runner: { ...RUNNER } });
 
 test('the report: what 7.5-07 names, from the two runs; it passes only when both runs pass, and it is held to its own runs', async () => {
   const report = reportNow();
   assert.deepEqual(Object.keys(report), ['format', 'issuer', 'kind', 'facts', 'build', 'test_set', 'type_metadata', 'time_stamp_authorities', 'runner', 'run_1', 'run_2', 'time', 'pass']);
   assert.deepEqual([report.format, report.issuer, report.kind, report.facts, report.build, report.test_set, report.type_metadata, report.runner, report.time, report.pass],
-    [REPORT_FORMAT, { ...example.issuer, seal_policies: ['2.999.1'] }, 'receipt', [], { engine: example.engines[0].engine }, { version: '0.1', sha256: set.sha256 }, { sha256: FIRST.type_metadata_sha256 }, { name: '@openbusinesstrust/issuer-test', version: '0.1.0' }, example.report_time, true]);
+    [REPORT_FORMAT, { ...example.issuer, seal_policies: ['2.999.1'] }, 'receipt', [], { engine: example.engines[0].engine }, { version: '0.1', sha256: set.sha256 }, { sha256: FIRST.type_metadata_sha256 }, { name: '@openbusinesstrust/issuer-test', version: RUNNER.version }, example.report_time, true]);
   assert.deepEqual([REPORT_FORMAT, REPORT_JWS_TYPE, MAX_SEAL_CHAIN], ['obt-issuer-test-report/v0', 'obt-issuer-test-report+jws', 5]);
   assert.ok(Object.isFrozen(RUNNER));
   assert.equal(RUNNER.version, JSON.parse(readFileSync(join(HERE, '../package.json'), 'utf8')).version);
   assert.deepEqual(report.time_stamp_authorities, FIRST.time_stamp_authorities);
   assert.deepEqual([report.run_1, report.run_2], [FIRST, SECOND]);
   assert.deepEqual(validateReport(report, set), []);
-  // The sealed report of the example is the report that the runner writes now from the example.
-  assert.deepEqual(payloadOf(sealed), copyOf(report));
+  // The sealed report of the example is the report that the runner writes now from the example, but for the runner's version.
+  assert.deepEqual(withRunnerOfNow(payloadOf(sealed)), copyOf(report));
+  assert.deepEqual([payloadOf(sealed).runner.name, /^\d+\.\d+\.\d+$/.test(payloadOf(sealed).runner.version)], [RUNNER.name, true]);
   // No second run, or a run that does not pass: the issuer does not pass. Such a report is a report too.
   const with_ = (over) => reportOf({ answers: loaded(), set, first: FIRST, second: SECOND, now: REPORT_TIME, ...over });
   assert.deepEqual([with_({ second: null }).pass, with_({ second: null }).run_2, with_({ second: undefined }).pass], [false, null, false]);
@@ -1030,7 +1033,7 @@ test('the sealed report: the issuer\'s own statement under its seal; a reader ch
   const keys = await globalThis.crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const sign = async (bytes) => new Uint8Array(await globalThis.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, bytes));
   const mine = await sealReport(reportNow(), { set, sign, x5c: header.x5c });
-  assert.deepEqual([mine.split('.').length, mine.split('.')[0], payloadOf(mine)], [3, h, payloadOf(sealed)]);
+  assert.deepEqual([mine.split('.').length, mine.split('.')[0], payloadOf(mine)], [3, h, withRunnerOfNow(payloadOf(sealed))]);
   // Sealed with another key than the certificate's: the signature is not the certificate's.
   assert.equal(await code(mine), 'bad_signature');
   // A report that says fail is sealed too, and reads as a report that does not pass.

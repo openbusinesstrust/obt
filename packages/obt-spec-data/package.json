@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/spec-data",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The JSON Schemas and test vectors of the Open Business Trust (OBT) specification, for a checker or an issuer in any language. The keys and certificates in it are test material.",
   "keywords": ["obt", "open-business-trust", "json-schema", "test-vectors", "sd-jwt", "e-invoicing"],
   "license": "Apache-2.0",

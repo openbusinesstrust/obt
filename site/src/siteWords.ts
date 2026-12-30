@@ -372,7 +372,7 @@ const es: SiteWords = {
     viewLocale: 'es-ES',
     dateLocale: 'es-ES',
     problems: {
-      empty: 'Pegue primero un comprobante o su dirección.',
+      empty: 'Pega primero un comprobante o su dirección.',
       unreadable: 'No se pudo leer la dirección: {d}.',
       noReceipt: 'La dirección no respondió con un comprobante.',
       https: 'La dirección de un comprobante empieza por https://.',
@@ -392,7 +392,7 @@ const es: SiteWords = {
       type: 'Verificar el tipo de comprobante',
       time: 'Confirmar que está en vigor',
       status: 'Leer la lista de estado',
-      binding: 'Comparar con su documento',
+      binding: 'Comparar con tu documento',
     },
     failure: {
       malformed: 'Esto no es un comprobante. Un comprobante empieza por eyJ y termina en ~.',
@@ -400,7 +400,7 @@ const es: SiteWords = {
       bad_header: 'Su cabecera no es la de un comprobante OBT.',
       bad_certificate: 'No se puede leer un certificado que contiene.',
       bad_chain: 'Su cadena de certificados no está permitida: {d}.',
-      bad_signature: 'El sello no coincide. Alguien cambió este comprobante después de sellarlo. Pida uno nuevo al vendedor.',
+      bad_signature: 'El sello no coincide. Alguien cambió este comprobante después de sellarlo. Pide uno nuevo al vendedor.',
       iss_not_bound: 'Nombra a un emisor distinto del de su certificado.',
       bad_disclosure: 'Un dato que contiene no coincide con su sello.',
       bad_claims: 'Sus datos incumplen las reglas del comprobante: {d}.',
@@ -413,12 +413,12 @@ const es: SiteWords = {
       einvoice_mismatch: 'La factura electrónica tiene el hash que nombra el comprobante, pero no lo que el comprobante dice de ella: {d}.',
       xml_unreadable: 'Este verificador no puede leer el archivo como factura electrónica: {d}.',
       bad_timestamp: 'Su sello de tiempo no es válido: {d}.',
-      seal_revoked: 'Su sello se revocó antes del momento en que se verifica (el de su sello de tiempo, o ahora si no lo tiene). Pida un comprobante nuevo al vendedor.',
+      seal_revoked: 'Su sello se revocó antes del momento en que se verifica (el de su sello de tiempo, o ahora si no lo tiene). Pide un comprobante nuevo al vendedor.',
     },
     failureDefault: '{d}.',
     notRun: {
       status: 'el estado (no se pudo leer la lista de estado)',
-      binding: 'su documento (suelte la factura para comparar)',
+      binding: 'tu documento (suelta la factura para comparar)',
       claims: 'las reglas del comprobante',
       type: 'el tipo de comprobante',
       revocation: 'si el sello se revocó (no se pudo leer la lista de revocación de su autoridad)',
@@ -428,9 +428,9 @@ const es: SiteWords = {
       list_seal_not_checked: 'el estado (no se pudo leer si el sello que firmó la lista de estado fue revocado)',
       list_expired: 'el estado (la lista de estado del emisor está desactualizada)',
       list_not_yet: 'el estado (la lista de estado del emisor tiene una fecha futura)',
-      seal_expired: 'cuándo se selló (su sello ha caducado desde entonces: aporte el sello de tiempo del comprobante, y su revocación se comprueba en ese momento)',
-      revoked_time_unproven: 'cuándo se selló (su sello fue revocado después de la hora que indica el comprobante: aporte el sello de tiempo del comprobante)',
-      gobl_unconfirmed: 'el contenido de su documento (nombra este comprobante, pero su cuerpo no se confirma aquí)',
+      seal_expired: 'cuándo se selló (su sello ha caducado desde entonces: aporta el sello de tiempo del comprobante, y su revocación se comprueba en ese momento)',
+      revoked_time_unproven: 'cuándo se selló (su sello fue revocado después de la hora que indica el comprobante: aporta el sello de tiempo del comprobante)',
+      gobl_unconfirmed: 'el contenido de tu documento (nombra este comprobante, pero su cuerpo no se confirma aquí)',
     },
     verdict: {
       validExample: 'Ejemplo válido',
@@ -438,16 +438,16 @@ const es: SiteWords = {
       valid: 'Válido',
       validLine: 'El sello, su cadena de certificados, los datos y el estado se confirman todos.',
       validIncomplete: 'Verificación incompleta',
-      validIncompleteLine: 'El sello, su cadena de certificados y los datos se confirman, pero algunas verificaciones no se pudieron hacer (abajo). No confíe en él hasta que se hagan.',
+      validIncompleteLine: 'El sello, su cadena de certificados y los datos se confirman, pero algunas verificaciones no se pudieron hacer (abajo). No confíes en él hasta que se hagan.',
       unknownIssuer: 'Firmado por un emisor desconocido',
-      unknownIssuerLine: 'El sello se confirma, pero su emisor no está en la lista de emisores OBT. No confíe en él como comprobante OBT.',
+      unknownIssuerLine: 'El sello se confirma, pero su emisor no está en la lista de emisores OBT. No confíes en él como comprobante OBT.',
       statusUnknown: 'Estado desconocido',
       notValid: 'No válido',
       couldNotCheck: 'No se pudo verificar.',
       sealRevokedLater: 'Sello revocado después',
       sealExpiredSince: 'Sello caducado desde entonces',
-      sealExpiredSinceLine: 'El certificado del sello ha caducado desde entonces. Solo un sello de tiempo de confianza muestra que se selló mientras el certificado era válido: aporte el sello de tiempo del comprobante. No confíe en él hasta entonces.',
-      sealRevokedLaterLine: 'El certificado del sello fue revocado después de la hora que indica este comprobante. Solo un sello de tiempo de confianza muestra que se selló antes: aporte el sello de tiempo del comprobante. No confíe en él hasta entonces.',
+      sealExpiredSinceLine: 'El certificado del sello ha caducado desde entonces. Solo un sello de tiempo de confianza muestra que se selló mientras el certificado era válido: aporta el sello de tiempo del comprobante. No confíes en él hasta entonces.',
+      sealRevokedLaterLine: 'El certificado del sello fue revocado después de la hora que indica este comprobante. Solo un sello de tiempo de confianza muestra que se selló antes: aporta el sello de tiempo del comprobante. No confíes en él hasta entonces.',
     },
     facts: {
       sealedBy: 'Sellado por',
@@ -464,7 +464,7 @@ const es: SiteWords = {
       stampNotChecked: 'por una autoridad de la que no se pudo comprobar si su certificado fue revocado: no se tiene en cuenta, la cadena se verifica ahora',
       stampNotYet: 'aún no existe: el emisor obtiene el sello de tiempo después de sellar el comprobante',
       stampUnreachable: 'no se pudo obtener de la dirección del comprobante',
-      stampNone: 'ninguno: pegue la dirección del comprobante, o suelte su archivo .tsr',
+      stampNone: 'ninguno: pega la dirección del comprobante, o suelta su archivo .tsr',
       stampNoneShort: 'ninguno',
       stampNoneTry: 'no indicado: la cadena se verifica en el momento de la verificación',
       docNoneTry: 'no indicado',
@@ -475,11 +475,11 @@ const es: SiteWords = {
       statusListSealNotChecked: 'leído, pero no se sabe si el sello que la firmó fue revocado',
       statusListExpired: 'no leído: la lista de estado del emisor está desactualizada',
       statusListNotYet: 'no leído: la lista de estado del emisor tiene una fecha futura',
-      doc: 'Su documento',
+      doc: 'Tu documento',
       docSame: '{name}el mismo documento ✓',
       docOther: '{name}otro documento ✗',
       docGoblUnconfirmed: '{name}nombra este comprobante; su contenido no se confirma aquí',
-      docNone: 'no indicado: suelte la factura para comparar',
+      docNone: 'no indicado: suelta la factura para comparar',
     },
     render: {
       notChecked: 'No verificado: {list}.',
@@ -495,8 +495,8 @@ const es: SiteWords = {
       change_fact: 'El dato {fact} se modificó después del sello. Su resumen ya no coincide con ninguno de los que el emisor firmó, por eso la verificación lo rechaza.',
       hide_fact: 'El dato {fact} se omitió: ya no está en los datos mostrados abajo. Está permitido: quien tiene el comprobante elige qué muestra, y cada dato mostrado sigue siendo el que el emisor selló.',
       change_signature: 'Se cambió un bit de la firma. La firma ya no es válida con la clave del emisor, por eso la verificación la rechaza.',
-      cancel: 'El emisor marcó la factura como anulada en su lista de estado. El comprobante está íntegro, pero no confíe en él.',
-      later: 'Un día después, la lista de estado del ejemplo ha caducado. La verificación no lee el estado, por eso no confíe en el comprobante hasta que se lea una lista vigente.',
+      cancel: 'El emisor marcó la factura como anulada en su lista de estado. El comprobante está íntegro, pero no confíes en él.',
+      later: 'Un día después, la lista de estado del ejemplo ha caducado. La verificación no lee el estado, por eso no confíes en el comprobante hasta que se lea una lista vigente.',
       no_stamp: 'Sin su sello de tiempo, la cadena se verifica en el momento de la verificación, y la respuesta lo dice. Cuando el certificado del sello haya caducado o se revoque, solo un sello de tiempo muestra que el sello se hizo antes: sin él, un comprobante así ya no puede verificarse por completo.',
       other_document: 'La factura en mano no es la que indica el comprobante: su resumen es distinto.',
     },
@@ -509,12 +509,15 @@ const es: SiteWords = {
     busy: { checking: 'Verificando…', check: 'Verificar' },
     engines: {
       noneTitle: 'Aún no hay ningún motor en la lista',
-      noneText: 'Ejecute las pruebas en su motor: el paquete y su README se publican con el repositorio público. Un pull request añade a la lista la versión de su motor con su informe firmado.',
+      noneText: 'Ejecuta las pruebas en tu motor: el paquete y su README se publican con el repositorio público. Un pull request añade a la lista la versión de tu motor con su informe firmado.',
     },
   },
 };
 
 export const SITE_WORDS: Record<SiteLang, SiteWords> = { en, pt, es };
+
+/** A reader of words from one list: the word of a key, and the key itself where the list has none (an own member only). */
+export const wordsFrom = (list: Readonly<Record<string, string>>): (words: string) => string => (words) => (Object.hasOwn(list, words) ? list[words] : words);
 
 /** One word with its slots filled: `fill('to {name} ✓', { name })`. A slot with no value stays as it is. */
 export function fillWord(word: string, values: Record<string, string>): string {

@@ -10,6 +10,7 @@
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
 import { renderOutcome, runCheck, verdictWordsOf, type CheckOutcome, type Net, type SiteData } from './checkerFlow.js';
 import { SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
+import { dec, enc, fromB64url, sha256, toB64url } from './tryShared.js';
 
 /** The breaks, in the order the page lists them. */
 export const RECEIPT_BREAKS = ['nothing', 'change_fact', 'hide_fact', 'change_signature', 'cancel', 'later', 'no_stamp', 'other_document'] as const;
@@ -19,15 +20,13 @@ export type ReceiptBreak = (typeof RECEIPT_BREAKS)[number];
 export const LATER_S = 24 * 3600;
 
 /** The document in hand for "another document": any bytes that are not the invoice the receipt names. */
-export const OTHER_DOCUMENT = { name: 'another-invoice.pdf', bytes: new TextEncoder().encode('%PDF-1.7\nanother invoice\n') };
+export const OTHER_DOCUMENT = { name: 'another-invoice.pdf', bytes: enc.encode('%PDF-1.7\nanother invoice\n') };
 
-const fromB64url = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const toB64url = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** A disclosure of an object member, as RFC 9901 writes it: [salt, name, value]. Null for anything else. */
 function memberOf(disclosure: string): [string, string, unknown] | null {
   try {
-    const a: unknown = JSON.parse(new TextDecoder().decode(fromB64url(disclosure)));
+    const a: unknown = JSON.parse(dec.decode(fromB64url(disclosure)));
     return Array.isArray(a) && a.length === 3 && typeof a[0] === 'string' && typeof a[1] === 'string' ? [a[0], a[1], a[2]] : null;
   } catch {
     return null;
@@ -47,7 +46,7 @@ export function brokenCompact(compact: string, kind: ReceiptBreak): string {
     const last = value.slice(-1);
     const changed = value.slice(0, -1) + (last === '1' ? '2' : '1');
     const out = [...disclosures];
-    out[i] = toB64url(new TextEncoder().encode(JSON.stringify([salt, name, changed])));
+    out[i] = toB64url(enc.encode(JSON.stringify([salt, name, changed])));
     return join(jws, out);
   }
   if (kind === 'hide_fact') {
@@ -80,8 +79,8 @@ export async function factPathOf(compact: string, kind: ReceiptBreak): Promise<s
   const disclosure = actedOn(compact, kind);
   const member = disclosure ? memberOf(disclosure) : null;
   if (!disclosure || !member) return null;
-  const digest = toB64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(disclosure))));
-  const payload: unknown = JSON.parse(new TextDecoder().decode(fromB64url(compact.split('~')[0].split('.')[1])));
+  const digest = toB64url(await sha256(enc.encode(disclosure)));
+  const payload: unknown = JSON.parse(dec.decode(fromB64url(compact.split('~')[0].split('.')[1])));
   const find = (node: unknown, path: string[]): string[] | null => {
     if (!node || typeof node !== 'object') return null;
     const sd = (node as { _sd?: unknown })._sd;

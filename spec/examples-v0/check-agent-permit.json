@@ -4,7 +4,7 @@
   "act": "issue_invoice",
   "verdict": "valid",
   "complete": false,
-  "permit_digest": "obt-permit:sha256:4LYJWcKARVlD2qgKK_8I9iS7cQl91aFUI5t1psRi2bA",
+  "permit_digest": "obt-permit:sha256:cB_Bl9w4VT1ksCq3QS-sSIu9LwNYEUJeOH3-GfVvXZE",
   "steps": [
     {
       "id": "parse",
@@ -22,7 +22,7 @@
       "id": "anchor",
       "ok": true,
       "code": "ok",
-      "detail": "the Business Key obt-key:sha256:Awl0wwTUB1cygkYDCpgp9aTzPSK_Dniwrd2TlGKPhBs is valid"
+      "detail": "the Business Key obt-key:sha256:FeDz0sxSiuSkfkwAcvB8vnSnmLNBnMZWXXIF918DVV4 is valid"
     },
     {
       "id": "signature",

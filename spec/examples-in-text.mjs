@@ -248,6 +248,8 @@ function receiptRows(c, L) {
     rows.push([L('decisions.*.place_of_supply'), `${code(x.place_of_supply.country)} (${code(x.place_of_supply.rule)})`]);
     if (x.liability) rows.push([L('decisions.*.liability'), `the ${x.liability.who} (${code(x.liability.basis)})`]);
     rows.push([L('decisions.*.law'), x.law.map((l) => `${actOf(l.act)} Art. ${l.article}${l.reading ? ` (${l.reading.replace(/_/g, ' ')})` : ''}`).join('; ')]);
+    // Each entry's legal reference, when it has one (OBT-RCP-5.5-37), as the annexes' tables show it.
+    for (const l of x.law.filter((e) => e.ref)) rows.push([`${L('decisions.*.law.*.ref')} (${actOf(l.act)} Art. ${l.article})`, code(l.ref)]);
     if (x.basis) rows.push([L('decisions.*.basis'), x.basis.facts.map((f) => `${code(f.kind)} (${f.source.replace(/_/g, ' ')})`).join(', ')]);
     if (x.engine) rows.push([L('decisions.*.engine'), `${code(x.engine.id)} ${x.engine.version}`]);
   });

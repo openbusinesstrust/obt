@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/vat-conformance",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Test sets for a VAT engine, from Open Business Trust (OBT): EU core cases and country packs, with a runner that reports which cases your engine passes.",
   "keywords": ["obt", "open-business-trust", "vat", "tax", "conformance", "test-suite"],
   "license": "Apache-2.0",

@@ -12,6 +12,7 @@ https://github.com/openbusinesstrust/obt. Text CC BY 4.0; code, schemas and test
 - [Check a receipt](https://openbusinesstrust.eu/obt.md#check-a-receipt): the steps of Part 3, clause 8.2 and the four answers
 - [One sale, start to end](https://openbusinesstrust.eu/obt.md#one-sale-start-to-end): one sale in steps, with AI agents and with none; what a cancelled and a changed invoice show
 - [The specification](https://openbusinesstrust.eu/spec/index.md): every part, its version, and its machine-readable files
+- [Use it](https://openbusinesstrust.eu/use/index.md): the six packages on npm, what each does, and where to start
 
 ## Specification
 - [Part 0: Overview and principles](https://openbusinesstrust.eu/spec/part-0.md): the law map, the family of parts, the principles every part keeps

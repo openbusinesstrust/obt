@@ -15,33 +15,33 @@
       "jwk": {
         "kty": "EC",
         "crv": "P-256",
-        "x": "6Z7S5azcCQlO-SVGRUdVgDjQuj3vpmE9nAAsTTCvpRA",
-        "y": "Ie4mTo0RV6ahPWkeuVFX38j1WWB0IqDT1RzofWoRHok"
+        "x": "60YAuWa2qhqRF-yJB4ogO8_Nwd8knlwjElIVqtzJ2vc",
+        "y": "ge6xA-D_doYffdOh3-Mqi5Cjw64nhgjxNi1LNmGbAiM"
       }
     },
     "status": {
       "status_list": {
-        "idx": 35,
+        "idx": 15,
         "uri": "https://seller.example/obt/permits/1"
       }
     },
     "subAttrs": [
       {
-        "sub_id": "obt-key:sha256:Awl0wwTUB1cygkYDCpgp9aTzPSK_Dniwrd2TlGKPhBs",
+        "sub_id": "obt-key:sha256:FeDz0sxSiuSkfkwAcvB8vnSnmLNBnMZWXXIF918DVV4",
         "attrs": {
           "country": "PT",
           "legal_form": "sole_trader",
           "_sd": [
-            "PO0xORDS5nRW_WF06T9DNOqvg5y8czi593PZgxjKUSI",
-            "b4U-wWoHw6t-vPYUEWlnFuOI1-OwPbZfSrJ6QrhVRak",
-            "batG1u2FcIH4ovUbWYBMMcXDDjEQeQXv0JFLXBvls2Y"
+            "TpGNCGGgfIYL9XMGRdGA1PTcot0S0etpobDEEIdHiOs",
+            "YJwGCescNlQVCigigJSBWVzb2BiEL56Dlms197uAodo",
+            "lIdWrefuD2KLvGaXR_k-TYnrI2Jklcea4JbbEMohEWQ"
           ]
         }
       }
     ],
     "_sd_alg": "sha-256",
     "obt": {
-      "rev_id": "17966842611927774976",
+      "rev_id": "156800669413165511",
       "agent": {
         "app": "app_example",
         "client_id": "cl_ExampleAgent01"
@@ -64,8 +64,8 @@
   },
   "disclosures": [
     {
-      "digest": "batG1u2FcIH4ovUbWYBMMcXDDjEQeQXv0JFLXBvls2Y",
-      "salt": "e_FAaONp14Sni-azEgP14A",
+      "digest": "YJwGCescNlQVCigigJSBWVzb2BiEL56Dlms197uAodo",
+      "salt": "dj9EHB4XEXxKCT_voNn_ug",
       "name": "tax_id",
       "value": "PT123456780"
     }

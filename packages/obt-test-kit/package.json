@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/test-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A made-up business on your own machine, with its Business Key and its AI agent, to test software for Open Business Trust (OBT). Nothing in it is real.",
   "keywords": ["obt", "open-business-trust", "testing", "test-data", "sd-jwt", "ai-agents"],
   "license": "Apache-2.0",

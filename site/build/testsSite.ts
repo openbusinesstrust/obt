@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ARCHIVE_DIR, packsOf, type Pack } from './packs.js';
 import { annexSlugOf, countryOf } from './countries.js';
+import { load, WORDS_FILE } from './tree.js';
 
 const PACKAGE_DIR = 'packages/obt-vat-conformance';
 
@@ -75,10 +76,21 @@ function archiveOf(root: string, names: ReadonlySet<string>): Map<string, TestPa
   return out;
 }
 
-/** The sets that belong to no country, as a person calls them. */
-const OTHER_SETS: Readonly<Record<string, string>> = { 'eu-core': 'EU core', 'eu-commission': 'EU Commission examples', honesty: 'Honesty' };
-/** What a person calls a set: the name of its country (countries.ts), or its own; its short name when it has neither. */
-export const packNameOf = (pack: string): string => countryOf(pack)?.names.en ?? OTHER_SETS[pack] ?? pack;
+const { RECEIPT_PAGE_WORDS, testSetName } = await load<{
+  RECEIPT_PAGE_WORDS: { en: { engine: { pack: Readonly<Record<string, string>> } } };
+  testSetName: (own: Readonly<Record<string, string>>, id: string, locale: string) => string;
+}>(WORDS_FILE);
+/**
+ * What a person calls a set: the name of its country (countries.ts), or the name a receipt and the list of the tested
+ * engines show for it (`testSetName`): its own, or its country's, also before that country has an annex. A set with no
+ * name stops the build: a reader would see a code.
+ */
+export function packNameOf(pack: string): string {
+  const name = countryOf(pack)?.names.en ?? testSetName(RECEIPT_PAGE_WORDS.en.engine.pack, pack, 'en-GB');
+  // Its code, as it is or as the browser's list of countries writes one it does not know ("EL").
+  if (name === pack || name === pack.toUpperCase()) throw new Error(`the VAT test set ${pack} has no name: give it one in packages/receipt-rules/src/receiptPageWords.ts (engine.pack), in each language`);
+  return name;
+}
 
 /** One page per pack, in Markdown, with an anchor on every case id. */
 export function testPackPages(root: string, origin: string, repository: string): TestPackPage[] {

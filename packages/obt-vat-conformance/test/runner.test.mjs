@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadPack, loadPacks, loadPublishedPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM, PLACE_OF_SUPPLY_RULES } from '../src/index.mjs';
+import { loadPack, loadPacks, loadPublishedPacks, livePackFiles, publishedPacks, publishedPackHashes, repeatedJsonMember, strayCodePointOf, strayMemberOf, EARLIER_VERSIONS, MADE_ON, earlierVersionOf, reportCoverageProblems, validatePack, compareAnswer, runConformance, endpointAdapter, VAT_DIRECTIVE_ELI, COVERS_FROM, PLACE_OF_SUPPLY_RULES } from '../src/index.mjs';
 
 /**
  * The one folder of this file's tests in the temp folder of the machine: each test makes its folders in it, and it is
@@ -17,9 +17,11 @@ const WORK = mkdtempSync(join(tmpdir(), 'obt-vat-conformance-'));
 after(() => rmSync(WORK, { recursive: true, force: true }));
 
 const packs = loadPacks();
-// A run time for the reports of these tests: the day the newest pack's law was read. No report is older than a pack it
-// names, and the tests' clock must not be still to come.
-const RAN = `${packs.map((p) => p.law_read_on).sort().at(-1)}T10:00:00.000Z`;
+// A run time for the reports of these tests: the first moment (00:00 UTC) of the day the newest pack was born, the later
+// of the day its law was read and the day it was made (MADE_ON). No report is older than a pack it names, and no report
+// is still to come: a test run on the day a version is made, at any hour of it, takes this time.
+const bornOf = (p) => [p.law_read_on, MADE_ON[`${p.pack}@${p.version}`]].filter((d) => typeof d === 'string').sort().at(-1);
+const RAN = `${packs.map(bornOf).sort().at(-1)}T00:00:00.000Z`;
 const packsDir = fileURLToPath(new URL('../packs/', import.meta.url));
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -75,8 +77,9 @@ test('the published versions: the packs that are run, and the earlier ones that 
   assert.equal(published.size, packs.length + archived.length);
   for (const p of [...packs, ...archived]) assert.equal(published.get(`${p.pack}@${p.version}`), p.sha256, `${p.pack}@${p.version}`);
   // With each version's own case ids (what a report's results are held to), and if it is the version that is run.
-  for (const p of packs) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: true, law_read_on: p.law_read_on });
-  for (const p of archived) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: false, law_read_on: p.law_read_on });
+  // And the day it was made (MADE_ON).
+  for (const p of packs) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: true, law_read_on: p.law_read_on, made_on: MADE_ON[`${p.pack}@${p.version}`] });
+  for (const p of archived) assert.deepEqual(publishedPacks().get(`${p.pack}@${p.version}`), { sha256: p.sha256, ids: p.cases.map((c) => c.id), live: false, law_read_on: p.law_read_on, made_on: MADE_ON[`${p.pack}@${p.version}`] });
   // THE CODE'S PINS ARE THE ARCHIVE, file for file: a release adds the version it replaces to both. The first test
   // holds archive.sha256 to the same files, so the three say one thing.
   assert.ok(Object.isFrozen(EARLIER_VERSIONS));
@@ -419,7 +422,10 @@ test('the fact word underlying_supply_rule: one of Part 3\'s place-of-supply rul
   const elsewhere = p.cases.findIndex((c) => c.facts.supply.rule !== 'intermediary');
   assert.ok(at >= 0 && elsewhere >= 0);
   for (const word of PLACE_OF_SUPPLY_RULES) {
-    const q = structuredClone(p); q.cases[at].facts.supply.underlying_supply_rule = word; assert.deepEqual(validatePack(q), []);
+    const q = structuredClone(p); q.cases[at].facts.supply.underlying_supply_rule = word;
+    // An intermediary of a transport of goods states whether the goods leave the Community (Art. 153).
+    if (['goods_transport', 'goods_transport_intra_eu', 'ancillary_transport'].includes(word)) q.cases[at].facts.supply.goods_exported = false;
+    assert.deepEqual(validatePack(q), [], word);
   }
   // The engine's residual answer `other` has no OBT word: a case that would need it is not written.
   for (const word of ['hotel', 'other', 'IMMOVABLE_PROPERTY', true, '']) {
@@ -494,6 +500,20 @@ test('🔒 a case of a transport of goods states goods_exported in a version tha
   assert.deepEqual(validatePack(asks).filter((m) => m.includes('goods_exported')), []);
   asks.cases[at].expect = { ...p.cases[at].expect, outcome: 'decided' };
   assert.match(validatePack(asks).join(' '), /case eu-core-017: facts\.supply\.goods_exported \(true or false\) is stated/);
+  // An intermediary that arranges a transport of goods states it as well (Art. 153), and one that arranges another
+  // supply does not.
+  const agent = p.cases.findIndex((c) => c.id === 'eu-core-007');
+  for (const rule of TRANSPORT) {
+    const q = structuredClone(p);
+    q.cases[agent].facts.supply.underlying_supply_rule = rule;
+    assert.match(validatePack(q).join(' '), /case eu-core-007: facts\.supply\.goods_exported \(true or false\) is stated on a transport of goods or an activity ancillary to it, and on an intermediary's service that arranges one/, rule);
+    for (const word of [true, false]) {
+      q.cases[agent].facts.supply.goods_exported = word;
+      assert.deepEqual(validatePack(q).filter((m) => m.includes('goods_exported')), [], `${rule} ${word}`);
+    }
+  }
+  const hotel = structuredClone(p); hotel.cases[agent].facts.supply.goods_exported = false;
+  assert.match(validatePack(hotel).join(' '), /case eu-core-007: facts\.supply\.goods_exported belongs to a transport of goods or an activity ancillary to it .*or to an intermediary that arranges one/);
 });
 
 test('the fact word underlying_supply_postal_code: text, on the rule intermediary only, beside underlying_supply_country', () => {
@@ -857,6 +877,20 @@ test('a company signs its report; the listed key verifies it, any other key or c
   assert.equal((await verifyReport('a.b', publicJwk)).ok, false);
 });
 
+test('🔒 the tests\' run time is not still to come on the day the newest version is made: a report run at it is listed by a clock at the first moment of that day', async () => {
+  const { newReportKey, signReport, checkImplementations } = await import('../src/index.mjs');
+  const { privateJwk, publicJwk } = await newReportKey();
+  const newestDay = packs.map(bornOf).sort().at(-1);
+  // The clock of a test run on the morning a version is made, before any other hour of that day.
+  const firstMoment = () => new Date(`${newestDay}T00:00:00.000Z`);
+  assert.ok(Date.parse(RAN) <= firstMoment().getTime(), `the run time ${RAN} is later than the first moment of ${newestDay}: a run on that morning would call it still to come`);
+  assert.ok(RAN.slice(0, 10) >= newestDay, `the run time ${RAN} is before the newest pack was born on ${newestDay}`);
+  const report = await runConformance(oracle, { now: () => new Date(RAN) });
+  const jws = await signReport(report, privateJwk);
+  const entry = { engine: ENGINE, level: 1, company: { name: 'Example Engine Co', key: publicJwk }, report: { href: 'reports/morning.jws', sha256: sha256(jws) } };
+  assert.deepEqual((await checkImplementations({ implementations: [entry] }, async () => `${jws}\n`, undefined, { now: firstMoment })).problems, []);
+});
+
 test('the list: an entry needs its file, its hash, its signature, its engine, and a report of whole runs of published packs with Level 1 packs passed in full', async () => {
   const { newReportKey, signReport, checkImplementations } = await import('../src/index.mjs');
   const { privateJwk, publicJwk } = await newReportKey();
@@ -961,12 +995,17 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
   await bad(await changed('run-at-hour-24', (r) => { r.run_at = '2026-12-03T24:00:00.000Z'; }), /run_at is a time in UTC/);
   await bad(await changed('run-at-no-milliseconds', (r) => { r.run_at = '2026-12-03T10:00:00Z'; }), /run_at is a time in UTC/);
   await bad(await changed('run-at-short-milliseconds', (r) => { r.run_at = '2026-12-03T10:00:00.5Z'; }), /run_at is a time in UTC/);
-  // No report is older than a pack it names: the year 1, and the day before the newest pack's law was read.
-  const newest = packs.filter((p) => `${p.law_read_on}T10:00:00.000Z` === RAN)[0];
-  const before = new RegExp(`before its pack ${newest.pack}@${newest.version.replace('.', '\\.')} existed \\(its law was read on ${newest.law_read_on}\\)`);
+  // No report is older than a pack it names: the year 1, and the day before the newest pack was born. The newest is
+  // made later than its law was read (de 2026.8: made on 29 December 2026, from law read on 19 December), so a run
+  // after its law was read and before it was made is refused too (MADE_ON).
+  const newest = packs.filter((p) => bornOf(p) === RAN.slice(0, 10))[0];
+  const made = MADE_ON[`${newest.pack}@${newest.version}`];
+  assert.ok(made > newest.law_read_on, 'the newest pack was made after its law was read');
+  const before = new RegExp(`before its pack ${newest.pack}@${newest.version.replace('.', '\\.')} existed \\(it was made on ${made}\\)`);
   await bad(await changed('run-at-year-one', (r) => { r.run_at = '0001-01-01T00:00:00.000Z'; }), before);
-  await bad(await changed('run-at-day-before', (r) => { r.run_at = new Date(Date.parse(`${newest.law_read_on}T00:00:00.000Z`) - 1).toISOString(); }), before);
-  assert.deepEqual((await checkImplementations({ implementations: [await changed('run-at-first-moment', (r) => { r.run_at = `${newest.law_read_on}T00:00:00.000Z`; })] }, read)).problems, []);
+  await bad(await changed('run-at-day-before', (r) => { r.run_at = new Date(Date.parse(`${made}T00:00:00.000Z`) - 1).toISOString(); }), before);
+  await bad(await changed('run-at-law-read', (r) => { r.run_at = `${newest.law_read_on}T12:00:00.000Z`; }), before);
+  assert.deepEqual((await checkImplementations({ implementations: [await changed('run-at-first-moment', (r) => { r.run_at = `${made}T00:00:00.000Z`; })] }, read)).problems, []);
   // A private key in the list: refused before anything is read, with what to do.
   await bad({ ...entry, company: { name: 'Example Engine Co', key: privateJwk } }, /company\.key holds a private key \(d\)\. The list is public: make a new key/);
   // A run time that is still to come; the clock can be given.
@@ -982,9 +1021,25 @@ test('the list: an entry needs its file, its hash, its signature, its engine, an
   assert.match((await checkImplementations({ implementations: [entry, entry] }, read)).problems.join('\n'), /listed twice/);
 });
 
+test('🔒 every version that is run or was published has the day it was made (MADE_ON), and no other version has one', () => {
+  const published = publishedPacks();
+  assert.deepEqual(Object.keys(MADE_ON).sort(), [...published.keys()].sort());
+  for (const [key, p] of published) {
+    assert.match(MADE_ON[key], /^\d{4}-\d{2}-\d{2}$/, key);
+    assert.equal(new Date(`${MADE_ON[key]}T00:00:00.000Z`).toISOString().slice(0, 10), MADE_ON[key], `${key}: a day that exists`);
+    assert.equal(p.made_on, MADE_ON[key], `${key}: publishedPacks carries the day`);
+  }
+  // Versions whose law was read before their published bytes existed: the day of the bytes is the later one. A
+  // re-issued version has the day of its re-issued bytes.
+  for (const [key, day] of [['eu-core@2026.6', '2026-12-20'], ['eu-core@2026.7', '2026-12-21'], ['eu-core@2026.8', '2026-12-27'], ['de@2026.7', '2026-12-27'], ['fr@2026.7', '2026-12-27'], ['eu-commission@2026.1', '2026-12-16'], ['pt@2026.2', '2026-12-16']]) {
+    assert.equal(MADE_ON[key], day, key);
+    assert.ok(published.get(key).law_read_on < day, `${key}: its law was read before it was made`);
+  }
+});
+
 test('🔒 the versions that are run today, and the number of cases of each', () => {
   // A release changes these lines with the packs: a version or a count that moves by itself is a mistake.
-  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.7 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.8 45', 'fr@2026.7 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
+  assert.deepEqual(packs.map((p) => `${p.pack}@${p.version} ${p.cases.length}`), ['de@2026.8 23', 'es@2026.6 25', 'eu-commission@2026.6 160', 'eu-core@2026.8 45', 'fr@2026.8 26', 'honesty@2026.3 11', 'pt@2026.6 34']);
   assert.equal(packs.reduce((n, p) => n + p.cases.length, 0), 324);
 });
 
@@ -1005,5 +1060,9 @@ test('🔒 a published pack file never changes: a change after a release is a ne
     ['de@2026.6', 'f0e1060b53c64c512704f9baad79e6b92c51d3fd5882bb13d7e4f30acf35c283'],
     ['eu-core@2026.7', '38e85b9e017e75b30cf7ca88ccc047fa89a6c95678d3a142784d46a7800111e8'],
     ['fr@2026.6', '51fd8f2f55048849f6a8a5901e9f30e4b77186fd3a1b75a235efe4dd0da255d0'],
+    // de 2026.7 and fr 2026.7 (de-015 and fr-015 also say why Art. 146(1)(e) does not exempt them) changed after they
+    // were released: the changes are de 2026.8 and fr 2026.8.
+    ['de@2026.7', '3ddee4e7862633de7f309436a9a9c377e4b2626de674852408907d309a3ae518'],
+    ['fr@2026.7', '3237d676d42b9f06d8b8ca7c51386b9bce8270acebd7ecdcc1bedb69e1b05305'],
   ]) assert.equal(EARLIER_VERSIONS[key], sha, key);
 });

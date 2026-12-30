@@ -269,20 +269,20 @@ describe('OBT-ES-3-10: Spain\'s form of a place, for a law entry\'s ref (OBT-RCP
     return checkReceiptClaims(c).failures;
   };
   it('a ref naming the place the article prints passes', () => {
-    expect(refFailures('es:l.1992.37@2026-11-25/art_69/par_uno/pnt_1!a-contrario')).toEqual([]);
+    expect(refFailures('es:l.1992.37@2027-01-01/art_69/par_uno/pnt_1!a-contrario')).toEqual([]);
   });
   it('a ref naming another place, another kind or another act is refused by 5.5-37, with both paths named', () => {
-    const other = refFailures('es:l.1992.37@2026-11-25/art_69/par_uno/pnt_2!a-contrario');
+    const other = refFailures('es:l.1992.37@2027-01-01/art_69/par_uno/pnt_2!a-contrario');
     expect(ids(other)).toEqual(['OBT-RCP-5.5-37']);
     expect(other[0]).toContain('names art_69/par_uno/pnt_2, and the entry\'s article "69.Uno.1.º" is art_69/par_uno/pnt_1');
-    expect(ids(refFailures('es:l.1992.37@2026-11-25/art_69/pnt_uno/pnt_1!a-contrario'))).toEqual(['OBT-RCP-5.5-37']);
+    expect(ids(refFailures('es:l.1992.37@2027-01-01/art_69/pnt_uno/pnt_1!a-contrario'))).toEqual(['OBT-RCP-5.5-37']);
     expect(ids(refFailures('es:riva@2026-11-25/art_69/par_uno/pnt_1!a-contrario'))).toEqual(['OBT-RCP-5.5-37']);
   });
   it('a disposición adicional is `dsp`, and a ref beside one names it and its levels', () => {
-    expect(refFailures('es:l.1992.37@2026-11-25/dsp_adicional-sexta!a-contrario', 'disposición adicional sexta')).toEqual([]);
-    expect(refFailures('es:l.1992.37@2026-11-25/dsp_adicional-sexta/pnt_2!a-contrario', 'disposición adicional sexta.2.º')).toEqual([]);
-    expect(ids(refFailures('es:l.1992.37@2026-11-25/dsp_adicional-sexta/par_2!a-contrario', 'disposición adicional sexta.2.º'))).toEqual(['OBT-RCP-5.5-37']);
-    expect(ids(refFailures('es:l.1992.37@2026-11-25/art_1!a-contrario', 'disposición adicional sexta'))).toEqual(['OBT-RCP-5.5-37']);
+    expect(refFailures('es:l.1992.37@2027-01-01/dsp_adicional-sexta!a-contrario', 'disposición adicional sexta')).toEqual([]);
+    expect(refFailures('es:l.1992.37@2027-01-01/dsp_adicional-sexta/pnt_2!a-contrario', 'disposición adicional sexta.2.º')).toEqual([]);
+    expect(ids(refFailures('es:l.1992.37@2027-01-01/dsp_adicional-sexta/par_2!a-contrario', 'disposición adicional sexta.2.º'))).toEqual(['OBT-RCP-5.5-37']);
+    expect(ids(refFailures('es:l.1992.37@2027-01-01/art_1!a-contrario', 'disposición adicional sexta'))).toEqual(['OBT-RCP-5.5-37']);
   });
   it.each([
     ['84.Uno.2.º a)', 'art_84/par_uno/pnt_2/pnt_a'], // LexPin's own example for Spain

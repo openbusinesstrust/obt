@@ -10,7 +10,7 @@ npm install --save-dev @openbusinesstrust/vat-conformance
 npx obt-vat-conformance --adapter ./my-adapter.mjs      # your adapter: see "The adapter"
 ```
 
-The package is ES modules with types and no dependency, and needs Node 20.19 or newer. Version 0.1.0 is a draft of
+The package is ES modules with types and no dependency, and needs Node 20.19 or newer. Version 0.1.1 is a draft of
 version 0 of the standard. Licence: Apache 2.0 (`LICENSE`); the quoted texts keep their own terms
 (`THIRD_PARTY_NOTICES.md`).
 
@@ -207,8 +207,9 @@ In `supply`:
   Art. 283(1)(a).
 - `transported_by`: `supplier` or `customer`, the one who dispatches or transports the goods, itself or through
   someone on its behalf. For an export, this is the point of Art. 146(1), (a) or (b).
-- `goods_exported`: for the rules `goods_transport`, `goods_transport_intra_eu` and `ancillary_transport` only. `true`
-  or `false`: the goods the service carries or handles are dispatched or transported out of the Community.
+- `goods_exported`: for the rules `goods_transport`, `goods_transport_intra_eu` and `ancillary_transport`, and for the
+  rule `intermediary` when its `underlying_supply_rule` is one of them, only. `true` or `false`: the goods the service
+  carries or handles are dispatched or transported out of the Community.
   - This is a plain fact. Whether the service is directly connected with the exportation, which Art. 146(1)(e)
     exempts, is the engine's reading of the law.
   - The transport itself may end in a Member State, such as at a port where the goods leave on a ship. So no adapter
@@ -217,6 +218,8 @@ In `supply`:
   - This rule came after some versions were published. It binds the versions that are run, and an earlier version as
     published keeps the rules it was published under. So eu-core 2026.1 to 2026.6, de 2026.6 and fr 2026.6 still pass
     without it.
+  - An intermediary that arranges such a transport states it too. Art. 153 exempts an intermediary that takes part
+    in an export, so it turns on the same fact.
 - `call_off_stock`: `{ event, seller_identified_in_arrival_state }` (Art. 17a).
   - `event` is `transfer_out`, `call_off`, `twelve_months_passed`, `returned`, `customer_substituted` or
     `condition_ended`.
@@ -426,7 +429,8 @@ hold:
 - the entry shows no private key (the list is public);
 - the report names the entry's engine, and one engine for the whole run;
 - the report's run time is in the format's own form and exists. It is not still to come, and not before a pack it
-  names existed (`law_read_on`);
+  names existed: the later of the day its law was read (`law_read_on`) and the first day its published bytes stood
+  in the package (`MADE_ON`, which the code pins for every version that is run or was published);
 - the report has the members of its format and no other, and writes no member twice;
 - the report holds no member name and no text that I-JSON does not take (RFC 7493 clause 2.1). That is a surrogate
   that is no half of a pair, or a noncharacter;

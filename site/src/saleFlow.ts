@@ -26,10 +26,11 @@ import { fillWord } from './siteWords.js';
  * Starts the drawing. `word` gives a word of saleData.ts in the page's language. It does nothing on a page that has no
  * such section.
  */
-export function startSaleFlow(word) {
+export function startSaleFlow(word, back) {
   if (!document.getElementById('flow')) return;
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* The reader's wish for less motion; it can change while the page is open (below). */
+  var wish = window.matchMedia('(prefers-reduced-motion: reduce)'), reduced = wish.matches;
 
   /*
    * THE THREE SITUATIONS: the two agents agree on a price (`nego`), the buying agent orders at a fixed price (`fixed`),
@@ -232,14 +233,13 @@ export function startSaleFlow(word) {
   }
   /*
    * A new length of the scene never moves the reader. Below the scene, what they read stays where it is; above it or in
-   * it, the page keeps its place. `first`: the page starts, and a browser that comes back to it (reload, back) has
-   * already put it at the place of the page's whole length.
+   * it, the page keeps its place.
    */
-  function layout(first) {
+  function layout() {
     var root = document.documentElement, y = window.scrollY, foot = pin.getBoundingClientRect().bottom, below = foot <= window.innerHeight / 2;
     root.style.overflowAnchor = 'none';
     measure();
-    var to = below && !(first && !location.hash) ? window.scrollY + pin.getBoundingClientRect().bottom - foot : y;
+    var to = below ? window.scrollY + pin.getBoundingClientRect().bottom - foot : y;
     if (Math.abs(window.scrollY - to) > 0.5) window.scrollTo({ top: to, behavior: 'instant' });
     root.style.overflowAnchor = '';
   }
@@ -411,12 +411,13 @@ export function startSaleFlow(word) {
   /* So does a link, a key that scrolls, and the focus when it leaves the scene: play would hold the page back. */
   var SCROLL_KEYS = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1 };
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href]')) letGo(); }, true);
-  document.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key] && !(e.key === ' ' && e.target.closest && e.target.closest('button'))) letGo(); }, true);
+  document.addEventListener('keydown', function (e) { if (SCROLL_KEYS[e.key] && !(e.key === ' ' && e.target.closest && e.target.closest('button,[role="button"]'))) letGo(); }, true);
   document.addEventListener('focusin', function (e) { if (!flow.contains(e.target)) letGo(); });
   /* "Skip" jumps at once: a soft scroll that starts while the page still moves to the link itself was dropped by the browser. */
   flow.querySelector('.skip').addEventListener('click', function () { document.getElementById('fits').scrollIntoView({ behavior: 'instant' }); });
   if (reduced) play.hidden = true;
-  function start() { started = true; layout(true); if (pinned) { setPlaying(false); pos = pageAt(); var m = momentAt(way, totals(), READ, pos); seek(m.i, m.t, false); } else seek(0, reduced ? endOf(0) : 0, !reduced); }
+  /* `back` puts a reader who comes back where they were (readerPlace.ts): the scene then starts at that moment. */
+  function start() { started = true; layout(); if (back) back(); if (pinned) { setPlaying(false); pos = pageAt(); var m = momentAt(way, totals(), READ, pos); seek(m.i, m.t, false); } else seek(0, reduced ? endOf(0) : 0, !reduced); }
   buildNav();
   /* At once, so that the page has its length before a link goes to a place below; and again when the letters are there. */
   start();
@@ -433,11 +434,20 @@ export function startSaleFlow(word) {
     resize = setTimeout(function () {
       resize = null;
       var next = window.innerWidth + 'x' + screenHeight(); if (next === size) return; size = next;
-      var i = cur.i, t = cur.t, was = pinned, inside = was && here;
-      layout(); if (was && !pinned) setPlaying(false);
-      if (inside && pinned) go(i, t, false); else { seek(i, t, false); if (inside) atTop(); }
+      again();
     }, 200);
   });
+  /*
+   * The scene laid out again at the same moment, with the reader still at it. A reader is at it when the page is on its
+   * way, or, where it did not stay, when the drawing is in view: it then stays at the step they see.
+   */
+  function again() {
+    var i = cur.i, t = reduced ? endOf(cur.i) : cur.t, was = pinned, inside = was ? here : visible;
+    layout(); if (was && !pinned) setPlaying(false);
+    if (inside && pinned) go(i, t, false); else { seek(i, t, false); if (was && inside) atTop(); }
+  }
+  /* "Less motion" turned on or off during the visit: the drawing stands in the page, or the scene stays again. */
+  if (wish.addEventListener) wish.addEventListener('change', function () { reduced = wish.matches; setPlaying(false); play.hidden = reduced; again(); });
 
   /* THE BAR CAN BE DRAGGED: the drawing follows the pointer, both ways, and stays at the moment where it is let go. */
   var drag = null, swallow = false;
@@ -493,7 +503,8 @@ export function startSaleFlow(word) {
     var dl = el('dl'); d.ex.forEach(function (row) { var w = el('div'); w.appendChild(el('dt', '', word(row[0]))); w.appendChild(el('dd', '', word(row[1]))); dl.appendChild(w); }); box.appendChild(dl);
     dialog.showModal();
   }
-  dialog.addEventListener('close', function () { if (resumeAfter) { resumeAfter = false; setPlaying(true); } });
+  /* Not when the reader scrolled the page under it: play would pull the page back. */
+  dialog.addEventListener('close', function () { var on = resumeAfter && (!pinned || Math.abs(window.scrollY - put) <= 1.5); resumeAfter = false; if (on) setPlaying(true); });
   dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
   dialog.querySelector('.x').addEventListener('click', function () { dialog.close(); });
   stage.addEventListener('click', function (e) { var t = e.target.closest ? e.target.closest('[data-info]') : null; if (t && stage.contains(t)) openInfo(t.getAttribute('data-info')); });

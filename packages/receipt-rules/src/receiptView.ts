@@ -10,7 +10,7 @@
  */
 import { escapeHtml } from './escapeHtml.js';
 import { RECEIPT_ANNEXES } from './receiptCheck.js';
-import { RECEIPT_PAGE_WORDS, type PageLang, type ReceiptPageWords, type ReceiptStatusWord } from './receiptPageWords.js';
+import { RECEIPT_PAGE_WORDS, testSetName, type PageLang, type ReceiptPageWords, type ReceiptStatusWord } from './receiptPageWords.js';
 import { engineTestOf, type EngineListingEntry } from './engineTest.js';
 import type { ReceiptViewFormat } from './receiptViewFormat.js';
 import { notAsSigned } from './members.js';
@@ -154,7 +154,7 @@ export function renderReceiptBody(
     const t = engineTestOf(engine, opts.engineListing);
     const tested = t.tested
       ? `${w.engine.tested(t.entry.level, t.entry.company, dayOf(t.entry.run_at.slice(0, 10), locale, f))}: ${t.entry.packs.map((p) => {
-        const name = w.engine.pack[p.pack] ?? p.pack;
+        const name = testSetName(w.engine.pack, p.pack, locale);
         const said = p.passed === p.cases ? w.engine.passes(name, p.version) : w.engine.part(name, p.version, p.passed, p.cases);
         return p.current === false ? `${said} ${w.engine.earlier}` : said;
       }).join(' · ')}`

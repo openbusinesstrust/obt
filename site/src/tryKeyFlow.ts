@@ -10,13 +10,13 @@
  * holder key, another checker, an older nonce), or one input of the check (the status, the CRL, the moment).
  * Nothing is sent: the checker's nonce is made here, fresh for each check, as a checker makes it (OBT-KEY-8-04).
  */
-import { checkKey, KEY_STEP_IDS, type KeyCheckResult, type KeyStepId } from '@openbusinesstrust/checker';
-import { checkKeyClaims } from '@openbusinesstrust/receipt-rules/key-check';
+import { KEY_STEP_IDS, type KeyCheckResult, type KeyStepId } from '@openbusinesstrust/checker';
 import { escapeHtmlValue } from '@openbusinesstrust/receipt-rules/view';
-import { EXAMPLE_ISSUERS, EXAMPLE_POLICIES, fromBase64 } from './checkerFlow.js';
+import { fromBase64 } from './checkerFlow.js';
 import { SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
 import { KEY_CARD_FACTS, KEY_TRY_WORDS, keyFactValueOf, type KeyTryWords } from './tryKeyWords.js';
-import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
+import { answerCardHtml, checkExampleKey, dec, ES256, fromB64url, kbJwtOf, randomBytes, textB64url, toB64url, type Verdict } from './tryShared.js';
 
 /** The facts the visitor may show or hide, in the page's order: the hidden members of the example key (OBT-KEY-6.2-01). */
 export const KEY_FACTS = ['name', 'tax_id', 'vat_id'] as const;
@@ -99,12 +99,6 @@ export interface KeyTry {
   compact: string;
 }
 
-const enc = new TextEncoder();
-const dec = new TextDecoder();
-const fromB64url = (s: string): Uint8Array => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const toB64url = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const textB64url = (s: string): string => toB64url(enc.encode(s));
-const ES256 = { name: 'ECDSA', namedCurve: 'P-256' } as const;
 
 /** A disclosure's name: an object member's [salt, name, value]; null for anything else. */
 function nameOf(disclosure: string): string | null {
@@ -151,15 +145,7 @@ export function changedFact(compact: string): { compact: string; changed: string
 
 /** A fresh nonce, as a checker makes one for each presentation (OBT-KEY-8-04): 16 random bytes. */
 export function freshNonce(): string {
-  return toB64url(crypto.getRandomValues(new Uint8Array(16)));
-}
-
-/** A KB-JWT over what is shown (RFC 9901 clause 4.3; OBT-KEY-8-04): `sd_hash` over the SD-JWT up to its last "~". */
-async function kbJwtOf(shown: string, o: { aud: string; nonce: string; iat: number; key: CryptoKey }): Promise<string> {
-  const sdHash = toB64url(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(shown))));
-  const input = `${textB64url(JSON.stringify({ typ: 'kb+jwt', alg: 'ES256' }))}.${textB64url(JSON.stringify({ iat: o.iat, aud: o.aud, nonce: o.nonce, sd_hash: sdHash }))}`;
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, o.key, enc.encode(input)));
-  return `${input}.${toB64url(sig)}`;
+  return toB64url(randomBytes(16));
 }
 
 /** The example key, shown with the picked facts and broken one way, through the real check. */
@@ -182,18 +168,10 @@ export async function tryKey(kind: KeyBreak, shown: readonly KeyFact[], data: Tr
   let changed: string | null = null;
   let changedWhere: KeyTry['changedWhere'] = null;
   if (kind === 'change_fact') ({ compact, changed, changedWhere } = changedFact(compact));
-  const result = await checkKey(compact, {
-    trustAnchors: [data.root],
-    // The example authority vouches for the example issuer only (as the receipt's example, checkerFlow.ts; OBT-RCP-10-06).
-    trustAnchorIssuers: [EXAMPLE_ISSUERS],
-    trustAnchorPolicies: [EXAMPLE_POLICIES],
+  const result = await checkExampleKey(compact, data, {
     now: at,
-    checkClaims: (claims) => checkKeyClaims(claims),
-    typeMetadata: data.typeMetadata,
-    fetchStatusList: async () => (kind === 'cancel' ? data.status.cancelled : kind === 'expired' ? data.status.later : data.status.valid),
-    // The CRL at the seal's distribution point, as the example authority holds it that day (OBT-RCP-10-07).
-    revocationLists: [],
-    fetchCrl: async () => (kind === 'seal_revoked' ? data.crl.sealRevoked : kind === 'expired' ? data.crl.later : data.crl.valid),
+    status: kind === 'cancel' ? data.status.cancelled : kind === 'expired' ? data.status.later : data.status.valid,
+    crl: kind === 'seal_revoked' ? data.crl.sealRevoked : kind === 'expired' ? data.crl.later : data.crl.valid,
     audience: data.audience,
     nonce,
   });
@@ -213,14 +191,13 @@ export const KEY_STEP_IN_PART1: Readonly<Record<KeyStepId, string>> = {
 };
 export const PART1_ADDRESS = '/spec/part-1';
 
-type Tone = 'ok' | 'warn' | 'bad';
 
 /** The green answer: valid, every step made, and shown by its holder (OBT-KEY-8-04). */
 function wholeValid(r: KeyCheckResult): boolean {
   return r.verdict === 'valid' && r.complete && r.holderBound === true;
 }
 
-function keyVerdictOf(W: KeyTryWords, r: KeyCheckResult): { tone: Tone; mark: string; title: string; line: string } {
+function keyVerdictOf(W: KeyTryWords, r: KeyCheckResult): Verdict {
   const V = W.verdict;
   const failed = r.steps.find((s) => s.ok === false);
   const why = (code: string, detail: string): string => fillWord((W.failure as Record<string, string>)[code] ?? W.failure.other, { d: detail.replace(/\.$/, '') });
@@ -266,10 +243,10 @@ function keyFactsOf(W: KeyTryWords, claims: Record<string, unknown>): string {
 function keyStepsOf(W: KeyTryWords, r: KeyCheckResult, lang: SiteLang): string {
   const items = KEY_STEP_IDS.map((id): ShownStep => {
     const s = r.steps.find((x) => x.id === id);
-    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', W.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const detail = s ? s.detail : W.notReached;
     const rule = KEY_STEP_IN_PART1[id];
     const more = `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART1_ADDRESS}#${rule}">${escapeHtmlValue(fillWord(W.rule, { id: rule }))}</a></span>`;
-    return { tone, mark, html: `<b>${escapeHtmlValue(W.steps[id])}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
+    return { ...signOf(s ? s.ok : undefined), html: `<b>${escapeHtmlValue(W.steps[id])}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
   return stepsHtml(items, SITE_WORDS[lang].flow.fold);
 }
@@ -287,12 +264,9 @@ export function renderKeyTry(o: KeyTry, lang: SiteLang = 'en'): { html: string; 
   const lessonKey = o.changedWhere === 'clear' ? 'change_fact_clear' : o.kind;
   const word = W.lesson[lessonKey];
   const lesson = fillWord(escapeHtmlValue(word), { fact: `<code>${escapeHtmlValue(o.changed ?? '')}</code>` });
-  const card = `<article class="answer tone-${v.tone}">`
-    + `<header class="verdict"><span class="mark" aria-hidden="true">${escapeHtmlValue(v.mark)}</span><div><h3>${escapeHtmlValue(v.title)}</h3><p>${escapeHtmlValue(v.line)}</p></div></header>`
-    + keyRowsOf(W, r)
+  const card = answerCardHtml(v, keyRowsOf(W, r)
     + (r.claims ? keyFactsOf(W, r.claims) : '')
     + `<details class="how" open><summary>${escapeHtmlValue(W.how)}</summary>${keyStepsOf(W, r, lang)}</details>`
-    + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : '')
-    + '</article>';
+    + (r.claims ? `<details class="json"><summary>${escapeHtmlValue(W.json)}</summary><pre>${escapeHtmlValue(JSON.stringify(r.claims, null, 2))}</pre></details>` : ''));
   return { html: `<p class="lesson">${lesson}</p>${card}`, said: `${v.title}. ${fillWord(word, { fact: o.changed ?? '' })}` };
 }

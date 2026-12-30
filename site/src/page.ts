@@ -1,16 +1,17 @@
 /**
  * The OBT landing page's script: wires the checker (checkerFlow.ts) to the page. Its data (the issuer list, the
- * examples, the type metadata) is in the page as JSON (#obt-data). No storage, no cookie, no other request than the
+ * examples, the type metadata) is in the page as JSON (#obt-data). No storage, no cookie (the reader's place
+ * is kept in the browser's own history entry: readerPlace.ts), no other request than the
  * ones checkerFlow names (the status list; the authority's revocation list; the receipt and its time stamp at a pasted https address). Never innerHTML of a value that is
  * not escaped: renderOutcome and renderProblem escape every value.
  */
 import {
   classifyFile, fromBase64, renderOutcome, renderProblem, resolvePasted, runCheck, EXAMPLE_NAMES,
   type ExampleName, type Net, type SiteData, bodyOf, FETCH_TEXT_MAX, FETCH_BYTES_MAX } from './checkerFlow.js';
-import { SITE_LANGS, SITE_WORDS, fillWord, type SiteLang } from './siteWords.js';
+import { SITE_LANGS, SITE_WORDS, fillWord, wordsFrom, type SiteLang } from './siteWords.js';
 import { shutGateOf, startLock } from './lockFlow.js';
 import { startSaleFlow } from './saleFlow.js';
-import { saleWordsOf } from './saleWords.js';
+import { keepPlace } from './readerPlace.js';
 import { RECEIPT_BREAKS, factPathOf, renderTry, tryReceipt } from './tryFlow.js';
 import { KEY_BREAKS, KEY_FACTS, renderKeyTry, tryKey, tryKeyDataOf, type KeyBreak, type KeyFact, type TryKeyData, type TryKeyRaw } from './tryKeyFlow.js';
 import { PERMIT_ACTS, PERMIT_BREAKS, renderPermitTry, tryPermit, tryPermitDataOf, type PermitBreak, type TryPermitData, type TryPermitRaw } from './tryPermitFlow.js';
@@ -27,6 +28,8 @@ interface RawData {
   typeMetadata: string;
   engineListing: SiteData['engineListing'];
   lang?: string;
+  /** The drawing's words in the page's language, by their English; none on the English page (saleWords.ts). */
+  sale: Record<string, string>;
   /** "Try a part", the Business Key tab (tryKeyFlow.ts). */
   tryKey: TryKeyRaw;
   /** "Try a part", the Agent Permit tab (tryPermitFlow.ts): the permit type's metadata; its business is the key tab's. */
@@ -39,9 +42,9 @@ const DOCUMENT_MAX = 50 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
 /** The page's data (#obt-data), read once: the checker's, and the Business Key, Agent Permit and audit tabs'. */
-function pageData(): { data: SiteData; tryKeyRaw: TryKeyRaw | undefined; tryPermitRaw: TryPermitRaw | undefined; tryAuditRaw: TryAuditData | undefined } {
+function pageData(): { data: SiteData; sale: Record<string, string>; tryKeyRaw: TryKeyRaw | undefined; tryPermitRaw: TryPermitRaw | undefined; tryAuditRaw: TryAuditData | undefined } {
   const raw = JSON.parse(document.getElementById('obt-data')?.textContent ?? '{}') as RawData;
-  return { data: siteDataOf(raw), tryKeyRaw: raw.tryKey, tryPermitRaw: raw.tryPermit, tryAuditRaw: raw.tryAudit };
+  return { data: siteDataOf(raw), sale: raw.sale, tryKeyRaw: raw.tryKey, tryPermitRaw: raw.tryPermit, tryAuditRaw: raw.tryAudit };
 }
 
 function siteDataOf(raw: RawData): SiteData {
@@ -86,6 +89,21 @@ const net: Net = {
 };
 
 /**
+ * An answer into its place. A visitor who already reads below the section (its end is above the middle of the window)
+ * keeps what they read where it is: the longer section grows upwards for them.
+ */
+function putAnswer(out: HTMLElement, html: string): void {
+  const [win, root, section] = [out.ownerDocument.defaultView, out.ownerDocument.documentElement, out.closest('section') ?? out];
+  const foot = (): number => section.getBoundingClientRect().bottom;
+  const before = foot();
+  root.style.overflowAnchor = 'none';
+  out.innerHTML = html;
+  const by = foot() - before;
+  if (win && before <= win.innerHeight / 2 && by !== 0) win.scrollBy({ top: by, behavior: 'instant' });
+  root.style.overflowAnchor = '';
+}
+
+/**
  * One tab of "Try a part": each call checks what is picked now and shows its answer in `out`, and its short line in the
  * one live region `said`, which it writes only while its tab is open (`isOpen`): a late answer of a tab the visitor
  * left never speaks over the open one. An answer shows only while it is still the last one asked for. `check` gives
@@ -101,14 +119,14 @@ function tryRunner(out: HTMLElement, said: HTMLElement, lang: SiteLang, isOpen: 
       if (!pending) return;
       const answer = await pending;
       if (mine === generation) {
-        out.innerHTML = answer.html;
+        putAnswer(out, answer.html);
         if (isOpen()) said.textContent = answer.said;
       }
     } catch (err) {
       if (mine === generation) {
         // The live line says the problem too, so a screen reader never keeps the last answer's line.
         const problem = fillWord(SITE_WORDS[lang].flow.problems.stopped, { d: err instanceof Error ? err.message : String(err) });
-        out.innerHTML = renderProblem(problem, lang);
+        putAnswer(out, renderProblem(problem, lang));
         if (isOpen()) said.textContent = problem;
       }
     } finally {
@@ -258,7 +276,8 @@ function startTry(data: SiteData, keyData: TryKeyData | null, permitData: TryPer
 }
 
 function start(): void {
-  const { data, tryKeyRaw, tryPermitRaw, tryAuditRaw } = pageData();
+  const back = document.defaultView ? keepPlace(document.defaultView) : () => undefined;
+  const { data, sale, tryKeyRaw, tryPermitRaw, tryAuditRaw } = pageData();
   const lang: SiteLang = data.lang ?? 'en';
   // The lock in the header (lockFlow.ts) runs the real checks on the page's own examples, offline.
   try {
@@ -268,7 +287,7 @@ function start(): void {
     }
   } catch (err) { console.error(err); }
   // The drawing of one sale (saleFlow.ts) is its own part of the page: a fault there never stops the checker.
-  try { startSaleFlow(saleWordsOf(lang)); } catch (err) { console.error(err); }
+  try { startSaleFlow(wordsFrom(sale), back); } catch (err) { console.error(err); }
   const F = SITE_WORDS[lang].flow;
   const input = document.getElementById('receipt-input') as HTMLTextAreaElement;
   const files = document.getElementById('files') as HTMLInputElement;
@@ -398,6 +417,8 @@ function start(): void {
   }
   showDoc();
   button.disabled = false;
+  // Every part has its length now: a reader who comes back is where they were.
+  back();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

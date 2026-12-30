@@ -1,6 +1,6 @@
 {
   "name": "@openbusinesstrust/checker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks Open Business Trust (OBT) documents before you rely on them: compliance receipts, Business Keys, Agent Permits and deal steps. For Node and browsers, with no dependency.",
   "keywords": ["obt", "open-business-trust", "compliance-receipt", "e-invoicing", "sd-jwt", "vat", "ai-agents"],
   "type": "module",

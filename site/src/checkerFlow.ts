@@ -23,7 +23,7 @@ import { REFERENCE_RECEIPT_FORMAT } from '@openbusinesstrust/receipt-rules/view-
 import { RECEIPT_PAGE_WORDS, type ReceiptStatusWord } from '@openbusinesstrust/receipt-rules/page-words';
 import type { EngineListingEntry } from '@openbusinesstrust/receipt-rules/engine-test';
 import { SITE_WORDS, fillWord, type FlowWords, type SiteLang } from './siteWords.js';
-import { NOT_REACHED, stepsHtml, type ShownStep, type StepTone } from './stepsView.js';
+import { signOf, stepsHtml, type ShownStep } from './stepsView.js';
 
 export const EXAMPLE_NAMES = ['valid', 'cancelled', 'changed', 'forged'] as const;
 /**
@@ -417,9 +417,9 @@ export const PART3_CHECK_ADDRESS = '/spec/part-3#clause-8.2';
 function stepsOf(F: FlowWords, r: CheckResult, codes = false): string {
   const items = STEP_IDS.map((id): ShownStep => {
     const s = stepOf(r, id);
-    const [mark, tone, detail]: [string, StepTone, string] = !s ? [NOT_REACHED, 'skip', F.render.notReached] : s.ok === true ? ['✓', 'ok', s.detail] : s.ok === false ? ['✗', 'bad', s.detail] : ['–', 'skip', s.detail];
+    const detail = s ? s.detail : F.render.notReached;
     const more = !codes ? '' : `<br><span class="c">${s ? `<code>${escapeHtmlValue(s.code)}</code>, ` : ''}<a href="${PART3_CHECK_ADDRESS}">${escapeHtmlValue(fillWord(F.render.rule, { n: String(STEP_IN_PART3[id]) }))}</a></span>`;
-    return { tone, mark, html: `<b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
+    return { ...signOf(s ? s.ok : undefined), html: `<b>${escapeHtmlValue(STEP_LABEL(F, id))}</b><br><span class="d">${escapeHtmlValue(detail)}</span>${more}` };
   });
   return stepsHtml(items, F.fold);
 }
